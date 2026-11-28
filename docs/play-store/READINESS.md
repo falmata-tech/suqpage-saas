@@ -6,8 +6,10 @@ candidate is [the local listing draft](africmade/listing-draft.json) under DEP-0
 S188. The `com.africmade.app` package has its own standalone Firebase project
 and a verified Free/App draft in the MarketVision Play account. The signed v3
 bundle is held because it predates the current identity fixes. A fresh bundle,
-native screenshots, feature graphic, supported listing translations and Console
-declarations still need qualification; no AfricMade bundle upload is claimed.
+native screenshots, Amharic language review and Console declarations still
+need qualification. The draft includes a 1024 × 500 feature graphic with the
+current AfricMade wordmark. [Google lists Amharic as a store listing language](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en).
+The app also offers Afaan Oromo and Somali. The AfricMade Play release is pending.
 
 The remainder of this worksheet is historical SuqPage evidence, not the current
 AfricMade submission plan. Last verified October 12, 2026: SuqPage package

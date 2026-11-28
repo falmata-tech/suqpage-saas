@@ -366,9 +366,10 @@ own verified opt-ins and provider state.
 
 GIVEN a visitor sees the proposed AfricMade Play listing WHEN reading its title,
 description and images THEN the name and visuals match the signed app; the copy
-describes African farms, manufacturers, artisans, small and bulk inquiries and
-independent logistics providers without promising checkout, verified stock,
-instant agent response or shipment delivery.
+describes African farms, manufacturers, artisans and buying inquiries for
+single items or bulk orders. It explains the shared list, separate seller Inbox
+requests and optional seller-listed contact methods under FE-075. AfricMade’s
+transport workflows were retired under FE-078.
 
 GIVEN the AfricMade listing is prepared for upload WHEN checking its fields THEN
 the app name is at most 30 characters, short description at most 80 and full
