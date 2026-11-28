@@ -3,7 +3,7 @@
 Current product authority: [master brief](../AFRICMADE-MASTER-PROMPT.md).
 Requirements and evidence: [traceability](../specs/TRACEABILITY.md),
 [DEP-049](../specs/deployment/DEP-049-africmade-domain-and-app-cutover.md).
-Updated 2026-11-18. This working board replaces dated `CURRENT` labels; it does
+Updated 2026-11-28. This working board replaces dated `CURRENT` labels; it does
 not authorize a provider write or rerun an already completed migration/build.
 
 ## Retire former public domains (DEP-049 / DEP-029)
@@ -17,14 +17,15 @@ not authorize a provider write or rerun an already completed migration/build.
    older checkouts contain 215 uncommitted paths. Of these, 99 require
    individual review. The 116 others match deployed content, its history or a
    deletion already in main. Preserve that work separately from this release.
-4. [ ] Qualify the scoped source through protected GitHub checks and verify
-   the deployed version.
-5. [x] Promote africmade.com as the primary Netlify domain with all aliases
-   preserved. Verified the site/account, current deployment and domain readback.
-   Live phone and desktop Chrome reached login, About and a public showroom.
-6. [ ] Retire the former managed Auth callbacks and then the former hosting
-   aliases. Read back both providers and recheck public HTTPS, login and the
-   showroom after removal. An older client bound to a retired host needs an update.
+4. [x] Qualify the source through protected GitHub and automatic Netlify publication.
+   [PR #129](https://github.com/falmata-tech/suqpage-saas/pull/129) is on main.
+5. [x] Promote africmade.com as the primary Netlify domain. Current provider
+   readback lists only www.africmade.com as an alias.
+6. [x] Retire the former managed Auth callbacks and hosting aliases. On November
+   28, Supabase readback allowed only https://africmade.com/auth/callback and
+   Netlify listed only the AfricMade apex and www hosts. The production HTTPS
+   browser tests reached public showrooms. Older builds that depend on a
+   retired host need an update.
 
 ## Somali interface (FE-049)
 
@@ -51,8 +52,10 @@ not authorize a provider write or rerun an already completed migration/build.
    All four choices fit with a 44px touch target and no page overflow at
    14 viewport widths from 320px to 1440px. Browser acceptance now checks
    the selected label against the intrinsic native control width.
-7. [ ] Publish the header adjustment through protected main and recheck the
-   names, saved preference and honey results on the deployed site.
+7. [x] Publish the header adjustment in [PR #128](https://github.com/falmata-tech/suqpage-saas/pull/128).
+   Both focused tests passed against live production on November 28. All four
+   language names fit at 11 phone widths, and the Somali preference and Malab
+   results matched the public API after reload.
 
 ## Launch workspace audit and Market filters (FE-065 / FE-078 / BE-066)
 
@@ -70,12 +73,10 @@ not authorize a provider write or rerun an already completed migration/build.
    surfaces. Send one local owner message, Join and reply as the assigned
    Support agent, verify SQL persistence and owner readback, and verify
    cross-tenant denial. Restore phone-web Inbox access from Account.
-5. [ ] Qualify the current candidate for protected CI and production. The
-   production health response before publication identifies source `bc30ab37`.
-   The production build and complete release gate passed. The latest isolated
-   browser acceptance run passed all 22 journeys on the standard provider
-   ports. The separate UI workflow suite passed 484 tests. Require current
-   protected checks and verify the deployed revision and workflows.
+5. [x] Publish through [PR #126](https://github.com/falmata-tech/suqpage-saas/pull/126).
+   The release verified 18 retired routes return 410 and that filters carry over
+   in both directions. PR #130 retested the current discovery and buyer workflows
+   and verified the live results on desktop and phone.
 
 Browser and API evidence is in `.local/launch-workspace-review/`. One staff
 Inbox navigation recovered from an interrupted development Suspense stream.
@@ -108,8 +109,8 @@ every admin mutation or use real customer accounts.
    Chrome at 1440px, 390px and 320px, expand a story, read it without a nested
    scrollbar, collapse it and go to Products. In 390px Expo web, verify both
    paragraphs and the Products section for Tana and Zema.
-4. [ ] Apply the reviewed copy to the hosted profiles only through the
-   demo-only publication and simulator safeguards.
+4. [x] Apply the reviewed copy through the demo-only safeguards. A current
+   public API read on November 28 matched all 66 entries to the approved copy.
 
 Local review passed on the existing preview at port 3127 and Expo web at 8082.
 The operational readback confirmed the edits were About-only and preserved
@@ -122,27 +123,27 @@ prior page revisions. The focused 320px acceptance test and full
 - [x] Classify all 264 demo products into reusable product groups. Local PostgreSQL proves exclusive department membership. Desktop, phone web and Expo confirmed Home, then Candles & decor, then Pure Beeswax Candles.
 - [x] Review the published demo roster against the creator footage and bind the exact before-images. Disposable PostgreSQL verified changing and rolling back both providers and both legacy examples. Apply the guarded plan only with the full release candidate qualified, then verify 66 showroom stories, 264 product videos and process chapters.
 - [x] Rewrite About and default to the seller section. Retire the logistics-company link, send old bookmarks to About and refuse new requests on both former endpoints.
-- [ ] Finish the approved one-showroom transactions and public readbacks.
-  The prior three-showroom and singleton timeouts were reconciled through the
-  live API. Nova Assembly then committed, and the public API returned the
-  reviewed cover and four product videos. Continue in roster order and keep
-  protected receipts outside Git. Require a final independent read of all 66
-  covers and 264 product videos before reporting the catalog complete.
-- [ ] Qualify the grouped candidate through protected main and Netlify. Build
-  the fresh local Android APK after verifying production. Complete and verify the hosted media rollout before publishing.
+- [x] Finish the one-showroom transactions. On November 28 the public verifier
+  found 66 approved social covers and 264 matching product video references.
+- [x] Publish the grouped changes through protected main and Netlify and build
+  the scoped local APK. The [PR #126 receipt](https://github.com/falmata-tech/suqpage-saas/pull/126)
+  records the live checks and the APK from that release. The current inquiry
+  release has its own local APK candidate.
 
 ## Small map clusters and public catalog review
 
 - [x] Reproduce the production overview click. A four-business Dire Dawa marker opened a picker at zoom 5 with the same center.
 - [x] Audit all seven public product filters and all 66 demo showrooms. All 264 products used managed MP4s. The same 24 product IDs appeared in both Agriculture and Food, including Pure Beeswax Candles. The subcategory menu exposes showroom shelf names.
 - [x] FE-021 area-first activation verified in local Chrome with synthetic tiles. Desktop focused the four Dire Dawa businesses from zoom 5 to 10. Phone web focused the two Arba Minch businesses from 5 to 11 and Expo from 6 to 11. Each first tap kept the list closed and each second tap opened the same members. Native camera dispatch passed a controlled test. The previously built APK predates this change.
-- [ ] Qualify any future production release separately.
+- [x] Verify the released map cluster and catalog behavior in PR #126. Production
+  Chrome zoomed to the area on the first tap and opened the list on the second.
 
 ## Android honey playback and web delivery
 
 - [x] Diagnose the previous Seasonal Raw Honey failure (FE-053). On the same API 35 emulator the original APK played 583 frames over 19.7 seconds with internet access. Its referrer used the configured production package despite the installed local suffix. The 20-second startup deadline could discard an otherwise viable frame. The earlier run did not record which error fired.
 - [x] The rebuilt local APK installed and opened Seasonal Raw Honey on the API 35 emulator. After pressing the gallery and YouTube Play controls, the video advanced from 19 to 77 decoded frames and from 1.24 to 3.45 seconds. The WebView reported the installed package origin, `https://com.africmade.app.local`. APK SHA-256 `79dd368a0fe0776d8af18f590a4fdb10c298777f857d0b246417f5605b078072`.
-- [ ] Qualify the web candidate through PR 125 and the five protected checks. Verify the published production web routes after the Netlify build (DEP-052).
+- [x] Integrate the web candidate through PR #125. PR #126 then verified the
+  current showroom and gallery players on the published site.
 
 ## Local seven-category update
 
@@ -161,20 +162,15 @@ Amharic and Afaan Oromo. The S197 candidate-source notes track the remaining foo
 
 ## Current position
 
-The qualified application source includes business-only transport (PR59), phone
-messaging/demo destinations (PR61), actual native Android QA (PR62) and the
-scenario-driven simulator (PR63), expanded to complete public-demo catalogs in
-PR65. PR66's finite media-maintenance safeguard is integrated as`b548640`;
-all five required source/main quality jobs pass, and the source-bound Android
-scenario/inquiry smoke passes. Exact receipts and remaining limits live in
-traceability rather than earlier unmerged-branch notes.
+Protected main includes the grouped storefront release (PR #126), Somali
+and the phone header fix (PRs #127–128), domain source cleanup (PR #129), and the
+multi-business inquiry list (PR #130). PR #130 passed all five protected checks
+and Android QA. Its merged commit `57d017b4` was verified at both public widths.
 
-Netlify project`africmade`, ID`26c795eb-5560-4a88-b38d-3cc922c2a5e6`, automatically
-publishes GitHub main. Deploy`6af801bd1efb5643dfad1c6b` independently reports the
-qualified merge, expected site and healthy API at`africmade.com`. The primary
-legacy domain remains`mirtpage.com`; domains, credentials and previous deployments
-are preserved. Non-production deploys remain disabled until their backend is
-isolated. The no-store health endpoint reports current public build identifiers.
+Netlify project `africmade` publishes protected main automatically. The primary
+domain is `africmade.com`, with `www.africmade.com` as its only alias. Deploy
+`6b0afd6ce215cdcfafdc049b` reports healthy with source `57d017b4`. Provider
+callback and physical app evidence are kept in their owning items.
 
 Supabase project`sjeiiqxgscuqajpgddcc` is active/healthy on application ledger83.
 The already-applied81 trigger/privilege hardening is verified and recorded without
@@ -186,8 +182,8 @@ correction. Every business had advanced before the pause. Current public shops
 retain their published catalog/page versions; the six changed categories require
 simulator enrollment reconciliation before any further stage. S196 records the
 earlier full-cohort evidence.
-Auth/SMTP settings and credentials are unchanged; the separate leaked-password
-protection setting remains outside this rollout.
+Managed Auth now shows the AfricMade display sender and permits only the
+AfricMade callback. The separate support-mailbox change remains deferred.
 
 The last recorded signed `com.africmade.app` artifact is version3. It passed
 static inspection but is held from Play because it predates the final identity
@@ -219,7 +215,7 @@ repository is on schema 83. The discovery, identity and product upkeep checks pa
 
 | Surface | Source / evidence | Remaining qualification |
 | --- | --- | --- |
-| AfricMade web source | PR66 / functional main`b548640`; required PR/main quality and source-bound native QA pass | S191 signed release preparation and S197 media correction remain separate |
+| AfricMade web source | PR #130, main `57d017b4`; protected PR/main quality and native QA passed | S191 signed release remains separate |
 | Published website | Automatic Netlify delivery and the complete64/256 simulator cohort are verified; its control is currently operator-disabled; public guest transport remains retired | S197 video review/correction and native owner/physical-device work remain open |
 | Android development QA | Actual navigation, keyboard, Back, live product update and saved inquiry pass in an isolated emulator | Native owner/locales/offline, physical devices, push and Play remain separate |
 | Android new package | Signed v3 recorded; version4 config and standalone Expo binding merged | Fresh build admission, signed v4, binary/device/push/Play checks |
@@ -318,29 +314,15 @@ be executed. The 2026-11-18 public readback at deployed main `00e92fca` found
 video. The local fixture uses older YouTube refs and is not a production
 before-image.
 
-1. [x] Verify current main/deployment and inventory public effective refs; do
-   not read private contacts or change hosted data.
-2. [ ] Curate one subject-fit primary creator URL for each of the 66 showrooms,
-   with both TikTok and YouTube represented; record actual moving-frame and
-   containing-page playback evidence and any provider limits.
-   The local seed now uses Bramble Berry's previously played soap-making TikTok
-   for Liya Soap Kitchen as the first exact demo-only TikTok admission. The
-   other family YouTube refs still need individual relevance/playback review;
-   this does not qualify a hosted correction.
-3. [ ] Implement and test an exact guarded correction for page, process and all
-   four product video refs together, including two unenrolled demos, rollback,
-   replay, drift, tenant exclusion, photos and simulator continuity.
-4. [ ] Review the affected desktop/phone web and Expo journeys locally, then
-   pass focused tests and the required full gates. Prepare exact hosted
-   before-images, current versions, target and rollback for review before
-   applying any public-data change. Keep the simulator paused.
-
-Before reporting demo videos delivered, run `npm run verify:published-demo-videos` against the public production origin and verify playback through the published showroom and product controls. Record the target, matched story/product counts, missing handles and player outcome. On November 19 the same command passed on the local preview (66/66 stories and 264/264 products) and failed on production (zero complete showrooms, the local Dara Art Studio and Wabi Feed Mill handles returned 404). The separate inventory of actual public handles found 66 MP4 stories and 264 MP4 products. Production has Dara Clay Works and Wabi Bottled Water. Sheger retains its rebar catalog while its local counterpart sells gates. Match footage against the live products before preparing any media correction.
-
-The fresh local seed and disposable PostgreSQL portfolio test now require one
-shared story/process/product ref per showroom and exact dual Agriculture/Food
-memberships for the six reviewed growers. Production remains at its prior media
-state until the finite guarded correction is qualified and explicitly reviewed.
+1. [x] Verify current main and the public effective video references.
+2. [x] Publish one reviewed clip per showroom. The current roster uses 63 YouTube
+   and three TikTok covers.
+3. [x] Complete the guarded correction and its replay, rollback, drift and tenant
+   tests. [PR #126](https://github.com/falmata-tech/suqpage-saas/pull/126) records
+   the qualification and live desktop/phone playback samples.
+4. [x] Verify the deployed public references. On November 28 the live public
+   verifier matched all 66 story covers and 264 product videos to the approved
+   roster. Reference verification and player observations are recorded separately.
 
 #### Historical first-party MP4 plan — superseded, do not execute
 
@@ -635,6 +617,16 @@ saved tenant/product inquiry checks pass. Screenshots were inspected. Exact nati
 compile for UI-only iterations. Broader locale/filter/offline/owner workflows
 remain follow-ups in `docs/MOBILE-TESTING.md`; DEP-044 signing/Firebase/physical/
 Play admission remains separate. Protected integration/delivery follows DEP-052.
+
+#### Android QA cache lookup
+
+1. [x] Measure the manifest-only miss on PR #130. Adding the local inquiry check
+   caused 8 minutes 36 seconds of Gradle compilation.
+2. [x] Bind the lockfile, native config, assets, patches, and build/install
+   scripts while excluding root verification commands. The local key tests
+   verified matching digests for test changes and new digests for build,
+   install, dependency and native input changes.
+3. [ ] Verify the cache and fresh Metro behavior and record measured reuse.
 
 ### S192 — AfricMade support mailbox (ADR-0031 / DEP-029)
 
@@ -2282,6 +2274,9 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Connect saved product selections, per-shop social handoffs and retryable inbox delivery.
 - [x] Compute available choices from eligible businesses/products and retain selected filters.
 - [x] Verify local desktop, phone and Expo journeys, separate seller receipts, response loss and carried-over saved items.
-- [ ] Complete repository-wide qualification and GitHub delivery.
+- [x] Merge PR #130, pass all five protected checks and the Android inquiry smoke,
+  and verify both live widths on Netlify deploy `6b0afd6ce215cdcfafdc049b`. The
+  [release receipt](https://github.com/falmata-tech/suqpage-saas/pull/130) includes
+  the full CI pass and the local fixture timeout.
 
 - [x] Reconcile the saved-inquiry driver and related entry points. The local pre-push check exercises the current screen and rejects the retired Android control. A temporary local Git remote verified failed, successful and docs-only pushes. See [DEP-053](../specs/deployment/DEP-053-native-android-qa.md).
