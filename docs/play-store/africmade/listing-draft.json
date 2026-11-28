@@ -26,7 +26,7 @@
   },
   "media": {
     "icon": "icon.png: 512x512 PNG, 62,001 bytes, generated from the same approved white-background mark as the native 1024px icon; SHA-256 496ee620cd15c28b7dfca2711384df9c1fdf614f5f5d40764111f3d2572ae3f8",
-    "featureGraphic": "feature-graphic.png: 1024x500 opaque PNG, current AfricMade wordmark on charcoal. SHA-256 641a6ef3be0a0ba1035c445fbfeac9ec07c53ad0a1ef14c16618b7fbb0544178",
+    "featureGraphic": "feature-graphic.png: 1024x500 opaque PNG, current AfricMade wordmark and “Grown, crafted and built in Africa.” SHA-256 6bd2fce8ca2eda058bdd30af66293848b4db66c084c12b999512fc2d5ab0c6de",
     "phoneScreenshots": "capture from admitted native artifact; no old Suqpage or MirtPage screenshots"
   },
   "providerWrites": 0

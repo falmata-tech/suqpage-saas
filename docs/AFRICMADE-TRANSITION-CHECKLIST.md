@@ -719,9 +719,10 @@ targets. This is build/delivery work; no new product behavior or Play submission
    remaining physical-device/push/Play limits. Commit scoped documentation and
    complete its normal protected integration if documentation changes remain.
 
-Current step: 2. The retained canonical v3 APK matches its release checksum
-and signing certificate. The pinned Firebase client and original signer files
-are still needed for a qualified release build.
+Current step: 2. The retained v3 APK matches its release checksum and
+certificate. The protected S180 Firebase file matches the pinned project,
+package, app ID and SHA-256. The original signer files remain the dependency
+for the signed successor.
 The independent source-security work within step 3 is integrated and audited;
 its remaining freeze depends on the authentic inputs in step 2. Do not override
 incompatible majors or relax release gates.
@@ -729,9 +730,10 @@ The recovered signer is recorded provider evidence; its protected local file is
 not present in this resumed checkout and must be recovered again before signing.
 The original keystore/password were recovered from `@falmatad/suqpage` and
 independently verified against the admitted certificate. `@falmatad/africmade`
-has no uploaded Android credentials. Firebase confirms the exact admitted app and certificate. Earlier client
-downloads timed out and the current Console session was unavailable. The
-predecessor is retained in the protected local v3 release folder.
+has no uploaded Android credentials. The predecessor and Firebase client are retained in their protected local
+release folders. The inquiry release also has a verified debug-signed local
+APK from `57d017b4`, with four Android ABIs and the dedicated loopback API
+and Auth endpoints. The busy Mac prevented a second local emulator session.
 
 The decoder patch remains intact. The compatible Expo57.0.33 refresh and exact
 fingerprint0.20.16/minimatch11.0.8 correction pass a clean locked installation,

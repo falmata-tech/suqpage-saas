@@ -19,12 +19,10 @@ Suqpage EAS project and independently verified against `release-policy.json`.
 The standalone AfricMade EAS project has no uploaded Android credentials; no
 provider credential or setting was changed during recovery.
 
-The authentic pinned Firebase client and signed v3 predecessor are still missing
-from this checkout. Firebase readback confirms the exact admitted project/app
-and signing fingerprints, but both configuration-download attempts timed out.
-Library and GitHub Releases have no matching previous APK. Resume artifact
-preparation only after recovering those inputs; do not fabricate a client, use
-first-release admission for an existing app, or generate a replacement signer.
+The protected S180 Firebase download matches the admitted project, app ID,
+package and pinned digest. The retained signed v3 APK matches its exact release
+checksum and upload certificate. Recover the original signer files through the
+verified Expo account before freezing the v4 source and build inputs.
 
 DEP-042 owns the 0.5.1 URL-decoder patch and distinct-run regression. Fresh locked
 native audit still fails on remaining build-tool findings; no exception has
