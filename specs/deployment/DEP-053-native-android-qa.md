@@ -58,6 +58,13 @@ The public repository uses standard runners; no new paid service is provisioned.
 
 ## Scenarios
 
+GIVEN root verification commands change WHEN the Android workflow computes its
+cache key THEN the same native build inputs select the same debug APK, and the
+current source still runs through Metro on the emulator. GIVEN a dependency,
+asset, patch, build or install lifecycle command changes THEN the previous APK
+cannot satisfy the new key. Artifact package and digest checks apply on both
+hits and misses.
+
 GIVEN a change to the saved-inquiry journey WHEN preparing a push THEN exercise the Android driver’s named controls against the current inquiry screen locally, including disabled submission, recipient and product, and the named receipt. A retired control must fail this check before remote CI. The emulator still checks Android accessibility, navigation and database persistence.
 
 GIVEN a QA build and disposable backend WHEN native controls navigate and submit
@@ -88,6 +95,7 @@ only in the protected runner workspace for that job.
 | Ordinary API persistence and tenant boundary | integration | `scripts/native-qa-backend.ts`, `scripts/native-qa-verify.ts` |
 | Normal scenario writes reach an open Android screen | native/integration | `scripts/native-qa-demo.ts`, driver screenshots and public readback (FE-079) |
 | Repeatable bounded runner and safe artifacts | operations | workflow/script checks, first native workflow run |
+| Verification-only manifest edits reuse the client; changed build inputs invalidate it | operations | `scripts/test-native-qa-cache.cjs`, workflow cache receipt |
 | Bounded fatal-error classification without log disclosure | operations | `scripts/test-native-qa-ui.py` synthetic log cases, failed-run artifact review |
 
 ## Evidence:
