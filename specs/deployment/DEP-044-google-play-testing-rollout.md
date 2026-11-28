@@ -21,13 +21,13 @@ provider credential or setting was changed during recovery.
 
 The protected S180 Firebase download matches the admitted project, app ID,
 package and pinned digest. The retained signed v3 APK matches its exact release
-checksum and upload certificate. Recover the original signer files through the
-verified Expo account before freezing the v4 source and build inputs.
+checksum and upload certificate. The original Expo upload key has been
+recovered to protected local files and independently matches that certificate.
 
-DEP-042 owns the 0.5.1 URL-decoder patch and distinct-run regression. Fresh locked
-native audit still fails on remaining build-tool findings; no exception has
-been admitted and no compilation, physical-device or Play result is claimed.
-The active checklist and traceability own the remaining steps and evidence.
+DEP-042 owns the 0.5.1 URL-decoder patch and distinct-run regression. The current
+locked production audit reports zero findings and mobile build checks pass.
+The active checklist and traceability track signed build admission and physical
+and Play verification.
 
 ## S188 — post-identity Android successor and current Play artwork
 

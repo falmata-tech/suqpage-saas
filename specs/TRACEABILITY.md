@@ -555,11 +555,11 @@ Its synthetic privacy/bound tests and the current-head native run pass. These
 results qualify compatible source tooling and the separate QA app, not the
 canonical signed v4 APK, physical device, push or Play testing.
 
-The prior provider session matched the original signer to the release policy.
-The protected S180 Firebase download now matches the pinned SHA-256 and native
-app identity, and the retained signed v3 APK matches its release checksum and
-certificate. DEP-044 and the active checklist track the remaining protected
-signer recovery and exact v4 build admission.
+The recovered original Expo upload key and the retained signed v3 APK
+independently match the release certificate. The predecessor checksum and
+protected S180 Firebase client digest match their receipts. The current locked
+audit returns zero findings. DEP-044 and the active checklist track exact v4
+build admission.
 
 ## S190 business dashboard transport only
 

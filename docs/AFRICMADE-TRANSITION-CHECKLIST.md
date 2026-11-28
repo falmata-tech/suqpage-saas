@@ -697,9 +697,9 @@ targets. This is build/delivery work; no new product behavior or Play submission
 
 1. [x] Verify the merged source, native identity and missing local build inputs.
    S190 is integrated in PR #59 and its five required PR/main checks passed.
-2. [ ] Recover the existing signer and authentic pinned Firebase client through
-   the exact provider projects; recover the canonical v3 APK for comparison.
-   Keep private material in ignored protected paths. Never substitute a new key.
+2. [x] Recover the original signer, pinned Firebase client and canonical v3 APK.
+   All match the recorded package or signing identity. The key and its
+   credentials are stored in protected, ignored files.
 3. [ ] Freeze exact source/lock/tools and build inputs for the signed successor
    after step 2. The source security portion is qualified under DEP-042:
    - [x] Pin the reviewed URL decoder 0.5.1, enforce its bounded distinct-run
@@ -719,18 +719,14 @@ targets. This is build/delivery work; no new product behavior or Play submission
    remaining physical-device/push/Play limits. Commit scoped documentation and
    complete its normal protected integration if documentation changes remain.
 
-Current step: 2. The retained v3 APK matches its release checksum and
-certificate. The protected S180 Firebase file matches the pinned project,
-package, app ID and SHA-256. The original signer files remain the dependency
-for the signed successor.
+Current step: 3. Freeze the v4 build inputs and qualify the exact release
+source. The current mobile build checks pass and the locked production audit
+reports zero findings.
 The independent source-security work within step 3 is integrated and audited;
 its remaining freeze depends on the authentic inputs in step 2. Do not override
 incompatible majors or relax release gates.
-The recovered signer is recorded provider evidence; its protected local file is
-not present in this resumed checkout and must be recovered again before signing.
-The original keystore/password were recovered from `@falmatad/suqpage` and
-independently verified against the admitted certificate. `@falmatad/africmade`
-has no uploaded Android credentials. The predecessor and Firebase client are retained in their protected local
+The original signer was recovered from the retained Expo project and
+independently verified against the admitted v3 certificate. The predecessor and Firebase client are retained in their protected local
 release folders. The inquiry release also has a verified debug-signed local
 APK from `57d017b4`, with four Android ABIs and the dedicated loopback API
 and Auth endpoints. The busy Mac prevented a second local emulator session.
