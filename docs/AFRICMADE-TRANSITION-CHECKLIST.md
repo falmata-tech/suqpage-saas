@@ -242,9 +242,10 @@ repository is on schema 83. The discovery, identity and product upkeep checks pa
   `pause_reason='operator'` in that transaction. Readback found 64 active
   enrollments, zero paused enrollments and zero pending requests. The six
   growers' enrollment category bindings and expected hashes are now stale.
-- [ ] Reconcile those six bindings and expected hashes against the new categories
-  through a separately qualified operation before any simulator resume. Leave
-  its control disabled until that check and subsequent-stage verification pass.
+- [x] Reconcile the six grower bindings in the reviewed media rollout. A
+  November 28 read-only check confirmed the saved reconciliation receipts and
+  matching category lists for six enrollments and 24 products. The simulator
+  is still operator-paused. Any resume needs its own current-stage verification.
 
 ### S199 — concise starter and demo copy (BE-039 / FE-067)
 
@@ -626,7 +627,19 @@ Play admission remains separate. Protected integration/delivery follows DEP-052.
    scripts while excluding root verification commands. The local key tests
    verified matching digests for test changes and new digests for build,
    install, dependency and native input changes.
-3. [ ] Verify the cache and fresh Metro behavior and record measured reuse.
+3. [x] Validate the new key and fresh Metro behavior in PR #131. The first run
+   compiled and saved the new artifact. The cache hit is measured on a later
+   eligible run with the same key.
+
+#### Current AfricMade Play listing
+
+1. [x] Compare the local Play draft with the business-only app. The draft still
+   advertised a live logistics agent after AfricMade retired that feature.
+2. [x] Revise the English and Amharic draft around discovery, showrooms and
+   multi-business inquiries. Review the current-logo feature graphic and pass
+   the copy limits, package and image checks.
+3. [ ] Capture real phone screenshots from the admitted Android app and finish
+   the Console review as part of the signed release.
 
 ### S192 — AfricMade support mailbox (ADR-0031 / DEP-029)
 
@@ -684,9 +697,9 @@ targets. This is build/delivery work; no new product behavior or Play submission
 
 1. [x] Verify the merged source, native identity and missing local build inputs.
    S190 is integrated in PR #59 and its five required PR/main checks passed.
-2. [ ] Recover the existing signer and authentic pinned Firebase client through
-   the exact provider projects; recover the canonical v3 APK for comparison.
-   Keep private material in ignored protected paths. Never substitute a new key.
+2. [x] Recover the original signer, pinned Firebase client and canonical v3 APK.
+   All match the recorded package or signing identity. The key and its
+   credentials are stored in protected, ignored files.
 3. [ ] Freeze exact source/lock/tools and build inputs for the signed successor
    after step 2. The source security portion is qualified under DEP-042:
    - [x] Pin the reviewed URL decoder 0.5.1, enforce its bounded distinct-run
@@ -706,18 +719,17 @@ targets. This is build/delivery work; no new product behavior or Play submission
    remaining physical-device/push/Play limits. Commit scoped documentation and
    complete its normal protected integration if documentation changes remain.
 
-Current step: 2, blocked on the pinned Firebase client and canonical v3 APK.
+Current step: 3. Freeze the v4 build inputs and qualify the exact release
+source. The current mobile build checks pass and the locked production audit
+reports zero findings.
 The independent source-security work within step 3 is integrated and audited;
 its remaining freeze depends on the authentic inputs in step 2. Do not override
 incompatible majors or relax release gates.
-The recovered signer is recorded provider evidence; its protected local file is
-not present in this resumed checkout and must be recovered again before signing.
-The original keystore/password were recovered from `@falmatad/suqpage` and
-independently verified against the admitted certificate. `@falmatad/africmade`
-has no uploaded Android credentials. Firebase confirms the exact admitted app
-and certificate, but its configuration download timed out twice. No matching
-previous APK is available in the checkout, Library or GitHub Releases. No
-provider configuration, replacement signer or native compilation was attempted.
+The original signer was recovered from the retained Expo project and
+independently verified against the admitted v3 certificate. The predecessor and Firebase client are retained in their protected local
+release folders. The inquiry release also has a verified debug-signed local
+APK from `57d017b4`, with four Android ABIs and the dedicated loopback API
+and Auth endpoints. The busy Mac prevented a second local emulator session.
 
 The decoder patch remains intact. The compatible Expo57.0.33 refresh and exact
 fingerprint0.20.16/minimatch11.0.8 correction pass a clean locked installation,
@@ -1907,12 +1919,9 @@ mounted. FE-019 S162 owns this same-account new-request contract.
 
 ### S153 N16 — localized login showroom headline
 
-- [ ] Confirm the two authored Amharic/Afaan Oromo headline values and controlling
-  copy contract; English and login behavior remain unchanged.
-- [ ] Replace only those values with natural digital-showroom wording, then run
-  focused localization/narrative/spec validation.
-- [ ] Retouch both languages on the existing physical development client and
-  include the text in the existing batch visual review; no new native build.
+S154 superseded this wording with account sign-in copy. The live AfricMade
+login page follows the newer FE-049 contract. The older strings remain in the
+catalog for compatibility.
 
 ### S153 N15 — restore foreground transport polling after Send
 

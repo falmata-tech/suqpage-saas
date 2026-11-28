@@ -555,14 +555,11 @@ Its synthetic privacy/bound tests and the current-head native run pass. These
 results qualify compatible source tooling and the separate QA app, not the
 canonical signed v4 APK, physical device, push or Play testing.
 
-The original keystore/password were independently matched to the release policy
-in the prior provider session. The protected key file, pinned Firebase client and
-canonical signed v3 APK are absent in the resumed checkout. Library title search
-and scoped scratch discovery find no matching AfricMade inputs; unrelated project
-keys/APKs are excluded. Reconnect the verified provider session or recover those
-exact inputs before signing. No replacement signer, fabricated client, first-
-release shortcut, advisory waiver or canonical signed compilation is claimed.
-DEP-044 S191 and the active checklist retain those dependencies.
+The recovered original Expo upload key and the retained signed v3 APK
+independently match the release certificate. The predecessor checksum and
+protected S180 Firebase client digest match their receipts. The current locked
+audit returns zero findings. DEP-044 and the active checklist track exact v4
+build admission.
 
 ## S190 business dashboard transport only
 

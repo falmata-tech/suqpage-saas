@@ -19,17 +19,15 @@ Suqpage EAS project and independently verified against `release-policy.json`.
 The standalone AfricMade EAS project has no uploaded Android credentials; no
 provider credential or setting was changed during recovery.
 
-The authentic pinned Firebase client and signed v3 predecessor are still missing
-from this checkout. Firebase readback confirms the exact admitted project/app
-and signing fingerprints, but both configuration-download attempts timed out.
-Library and GitHub Releases have no matching previous APK. Resume artifact
-preparation only after recovering those inputs; do not fabricate a client, use
-first-release admission for an existing app, or generate a replacement signer.
+The protected S180 Firebase download matches the admitted project, app ID,
+package and pinned digest. The retained signed v3 APK matches its exact release
+checksum and upload certificate. The original Expo upload key has been
+recovered to protected local files and independently matches that certificate.
 
-DEP-042 owns the 0.5.1 URL-decoder patch and distinct-run regression. Fresh locked
-native audit still fails on remaining build-tool findings; no exception has
-been admitted and no compilation, physical-device or Play result is claimed.
-The active checklist and traceability own the remaining steps and evidence.
+DEP-042 owns the 0.5.1 URL-decoder patch and distinct-run regression. The current
+locked production audit reports zero findings and mobile build checks pass.
+The active checklist and traceability track signed build admission and physical
+and Play verification.
 
 ## S188 — post-identity Android successor and current Play artwork
 
@@ -366,9 +364,10 @@ own verified opt-ins and provider state.
 
 GIVEN a visitor sees the proposed AfricMade Play listing WHEN reading its title,
 description and images THEN the name and visuals match the signed app; the copy
-describes African farms, manufacturers, artisans, small and bulk inquiries and
-independent logistics providers without promising checkout, verified stock,
-instant agent response or shipment delivery.
+describes African farms, manufacturers, artisans and buying inquiries for
+single items or bulk orders. It explains the shared list, separate seller Inbox
+requests and optional seller-listed contact methods under FE-075. AfricMade’s
+transport workflows were retired under FE-078.
 
 GIVEN the AfricMade listing is prepared for upload WHEN checking its fields THEN
 the app name is at most 30 characters, short description at most 80 and full

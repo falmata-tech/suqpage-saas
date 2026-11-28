@@ -205,11 +205,34 @@ test('FE-070 web, email, PWA and native configuration point to current artwork',
 
 test('DEP-044 S188 Play icon and package match the next AfricMade build',async()=>{
  const listing=JSON.parse(fs.readFileSync('docs/play-store/africmade/listing-draft.json','utf8')) as {
-  targetPackage:string;currentLocalBuildPackage:string;expectedNextVersionCode:number;media:{icon:string};
+  targetPackage:string;currentLocalBuildPackage:string;expectedNextVersionCode:number;
+  status:string;providerWrites:number;media:{icon:string;featureGraphic:string};
+  mainListing:{appName:string;shortDescription:string;fullDescription:string};
+  localizedDrafts:Record<string,{appName:string;shortDescription:string;fullDescription:string}>;
  };
  assert.equal(listing.targetPackage,'com.africmade.app');
  assert.equal(listing.currentLocalBuildPackage,listing.targetPackage);
  assert.equal(listing.expectedNextVersionCode,4);
+ assert.equal(listing.status,'draft_not_uploaded');
+ assert.equal(listing.providerWrites,0);
+ for (const copy of [listing.mainListing, ...Object.values(listing.localizedDrafts)]) {
+   assert.equal(copy.appName,'AfricMade');
+   assert.ok(copy.shortDescription.length>0 && copy.shortDescription.length<=80);
+   assert.ok(copy.fullDescription.length>0 && copy.fullDescription.length<=4000);
+   assert.doesNotMatch(copy.fullDescription,/\b(?:mirtpage|suqpage|transport|logistics|shipment|shipping|checkout)\b|ሎጂስቲክስ|ማጓጓዝ|የጭነት/i);
+   assert.match(copy.fullDescription,/WhatsApp/);
+   assert.match(copy.fullDescription,/Telegram/);
+ }
+ assert.match(listing.mainListing.fullDescription,/different sellers.*one inquiry list/);
+ assert.match(listing.mainListing.fullDescription,/Each seller receives their own products and quantities/);
+ assert.match(listing.mainListing.fullDescription,/English, Amharic, Afaan Oromo or Somali/);
+ const graphic=fs.readFileSync('docs/play-store/africmade/feature-graphic.png');
+ const graphicMetadata=await sharp(graphic).metadata();
+ assert.equal(graphicMetadata.format,'png');
+ assert.equal(graphicMetadata.width,1024);
+ assert.equal(graphicMetadata.height,500);
+ assert.equal(graphicMetadata.hasAlpha,false);
+ assert.ok(listing.media.featureGraphic.includes(createHash('sha256').update(graphic).digest('hex')));
  const store=fs.readFileSync('docs/play-store/africmade/icon.png');
  assert.ok(store.equals(fs.readFileSync('public/pwa/africmade-icon-v4-512.png')),'Play icon must use the current white-background app artwork');
  const hash=createHash('sha256').update(store).digest('hex');
