@@ -139,6 +139,19 @@ def capture(name):
     steps.append({'step': name, 'elapsedSeconds': round(time.monotonic() - started, 1)})
 
 
+def send_saved_inquiry(business):
+    find(business)
+    tap('Send to business inboxes', scroll=True)
+    type_into('Your name', 'NativeQA')
+    type_into('Phone number', '+447700900999')
+    capture('07-inquiry-keyboard')
+    dismiss_keyboard()
+    tap('Send to business inboxes', scroll=True)
+    find('Inquiry sent to ' + business, timeout=60)
+    find('Continue browsing')
+    capture('08-inquiry-received')
+
+
 def wait_backend():
     for _ in range(90):
         try:
@@ -203,14 +216,7 @@ try:
     capture('06-product-added')
     tap('View inquiry list (1)')
     find(fixture['productName'])
-    tap('Send to AfricMade Inbox', scroll=True)
-    type_into('Your name', 'NativeQA')
-    type_into('Phone number', '+447700900999')
-    capture('07-inquiry-keyboard')
-    adb('shell', 'input', 'keyevent', '4')
-    tap('Send inquiry', scroll=True)
-    find('Inquiry sent to the business.', timeout=60)
-    capture('08-inquiry-received')
+    send_saved_inquiry(fixture['businessName'])
     tap('About')
     find('About AfricMade', timeout=45)
     capture('09-about')

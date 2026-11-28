@@ -203,7 +203,7 @@ test('FE-041 S113 saved variants persist, prune against authority and never leak
 });
 
 
-test('FE-041 S118 public navigation hides carts while each business retains its independent saved group',{timeout:60000},async()=>{
+test('FE-041 standalone showroom fixture unmounts its local action on navigation and restores each saved group',{timeout:60000},async()=>{
  const browser=await chromium.launch({timeout:20000}),errors:string[]=[];
  try{const page=await browser.newPage({userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'});page.on('pageerror',error=>errors.push(error.message));await boot(page,a,[{productId:101,quantity:'2',options:{}}]);await count(page,1);
   for(const path of ['/','/featured','/about']){await page.evaluate(path=>{history.pushState(null,'',path);(window as unknown as{fixture:Fixture}).fixture.mount(null);},path);await page.getByRole('heading',{name:'Public browse',exact:true}).waitFor();await count(page,0);assert.equal(await fallback(page).count(),0);assert.equal(await page.getByRole('button',{name:`${TRANSPORT_COPY.launcherTitle} · ${TRANSPORT_COPY.launcherSubtitle}`,exact:true}).count(),0);}

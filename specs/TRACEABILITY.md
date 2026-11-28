@@ -423,6 +423,15 @@ Chromium's socket restriction does not qualify a local UI pass; actual Chrome/
 Android evidence above comes from the isolated managed workflows, and production
 browser observation is independent of the local loopback preview.
 
+## Local saved-inquiry test maintenance
+
+FE-075 / DEP-002 / DEP-053. `npm run check:inquiry-ui` compares the Android
+driver’s controls with the current saved-inquiry screen and exercises the adjacent
+About/Market fixtures. An isolated copy with the retired inbox button failed on
+the first action. `scripts/test-inquiry-pre-push.py` verifies the hook with a
+disposable local Git remote. The [Android run](https://github.com/falmata-tech/suqpage-saas/actions/runs/46160955429)
+on `4b8ce56b` exercised the emulator and database before the local hook was added.
+
 ## S195 native Android QA — initial smoke qualified
 
 DEP-053 / ADR-0033 map the isolated configuration, actual Android driver, disposable
@@ -1114,8 +1123,7 @@ belong in engineering readiness; no source merge or production change is claimed
 - Products are the current catalog, including ready/custom-order labels:
   [FE-067]/[BE-056] supersede older service-offering behavior.
 - Business contact supports localized external drafts and restored asynchronous
-  AfricMade Inbox submission under [FE-075]/[BE-062], with business-local saved
-  lists. [FE-066]/[BE-055] retirement is historical. The S189 live unsent composer
+  AfricMade Inbox submission under [FE-075]/[BE-062], with one shared saved list and business-specific recipients. Local multi-shop routing, retry and contextual choices are covered by [the quote tests](../scripts/test-multi-shop-quotes.ts) and [discovery fixture](../scripts/test-independent-discovery.ts). [FE-066]/[BE-055] retirement is historical. The S189 live unsent composer
   review does not establish successful hosted submission or owner handling.
 - Staff business authority is administrator-controlled [FE-072]/[BE-060]; owner
   consent/assignment does not restore revoked authority. Owner account-security

@@ -58,6 +58,8 @@ The public repository uses standard runners; no new paid service is provisioned.
 
 ## Scenarios
 
+GIVEN a change to the saved-inquiry journey WHEN preparing a push THEN exercise the Android driver’s named controls against the current inquiry screen locally, including disabled submission, recipient and product, and the named receipt. A retired control must fail this check before remote CI. The emulator still checks Android accessibility, navigation and database persistence.
+
 GIVEN a QA build and disposable backend WHEN native controls navigate and submit
 an inquiry THEN the expected Android screens and saved tenant-bound record agree
 with the public API, and another business receives no inquiry.
