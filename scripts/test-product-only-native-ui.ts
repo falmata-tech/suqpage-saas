@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
 import vm from 'node:vm';
 import {build} from 'esbuild';
@@ -22,11 +25,11 @@ const bundled=build({entryPoints:['apps/mobile/src/owner-forms.tsx','apps/mobile
     :args.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
     :args.path==='react-native'?`export const FlatList='FlatList',KeyboardAvoidingView='KeyboardAvoidingView',View='View',Text='Text',TextInput='TextInput',Pressable='Pressable',ScrollView='ScrollView',Platform={get OS(){return fixture.platform;}},Alert={alert(){throw Error('Unexpected alert');}},StyleSheet={create:styles=>styles,absoluteFill:{}},useWindowDimensions=()=>({width:390,height:844,fontScale:1});`
     :args.path==='expo-router'?`export const useLocalSearchParams=()=>fixture.params,router={push(){throw Error('Unexpected navigation');}};`
-    :args.path==='expo-crypto'?`export const CryptoDigestAlgorithm={},digestStringAsync=async()=>{throw Error('Unexpected hashing')},randomUUID=()=> 'fixture-idempotency-'+fixture.keys++;`
+    :args.path==='expo-crypto'?`export const CryptoDigestAlgorithm={},digestStringAsync=async(_,value)=>fixture.hash(value),randomUUID=()=> 'fixture-idempotency-'+fixture.keys++;`
     :args.path==='expo-file-system'?`export class File {constructor(){throw Error('Unexpected file access');}}`
     :args.path==='expo-image-picker'?`export const launchImageLibraryAsync=async()=>{throw Error('Unexpected image picker');};`
     :args.path==='expo-clipboard'?`export const setStringAsync=async message=>{fixture.copied.push(message);return true;};`
-    :args.path==='./runtime'?`export const useApp=()=>({t:value=>value,locale:'en',ownerRequest:async(path,body,form)=>{if(!form)throw Error('Unexpected non-product request');fixture.writes.push({path,details:JSON.parse(form.get('details')),fields:[...form.keys()]});if(fixture.failSave)throw Error('This page changed. Reload before saving.');},basket:fixture.basket,setBasket:value=>{fixture.basket=typeof value==='function'?value(fixture.basket):value;}}),useLoad=fn=>{fixture.loads.push(fn);return {data:fixture.shop,loading:fixture.loading,error:fixture.loadError,reload(){}};},request=async path=>{fixture.reads.push(path);return fixture.shop;},auth={},secure={},API='http://127.0.0.1:3102';`
+    :args.path==='./runtime'?`export const useApp=()=>({t:value=>value,locale:'en',ownerRequest:async(path,body,form)=>{if(!form)throw Error('Unexpected non-product request');fixture.writes.push({path,details:JSON.parse(form.get('details')),fields:[...form.keys()]});if(fixture.failSave)throw Error('This page changed. Reload before saving.');},basket:fixture.basket,setBasket:value=>{fixture.basket=typeof value==='function'?value(fixture.basket):value;}}),useLoad=fn=>{fixture.loads.push(fn);return {data:fixture.shop,loading:fixture.loading,error:fixture.loadError,reload(){}};},request=async(path,options)=>{if(path==='inquiries'&&options?.body){fixture.inquiries.push(options.body);return {inquiryId:1,status:'received'};}fixture.reads.push(path);return fixture.shop;},auth={},secure={},API='http://127.0.0.1:3102';`
     :args.path==='./use-public-shop'?`import{useLoad,request}from'./runtime';export const usePublicShop=handle=>useLoad(()=>handle?request('shops/'+encodeURIComponent(handle)):Promise.resolve(null),[handle]);`
     :args.path==='./use-business-inquiry'?`import {restoreBusinessInquiry} from ${JSON.stringify(process.cwd()+'/apps/mobile/src/inquiry-baskets.ts')};const restored=shop=>shop&&fixture.basket?.shop.id===shop.id?restoreBusinessInquiry(shop,fixture.basket.items.map(item=>({productId:item.product.id,quantity:item.quantity,options:item.options}))):[];const refs=()=>fixture.basket?.items.map(l=>({productId:l.product.id,options:l.options,quantity:l.quantity}))||[];
     export const useQuoteInventory=()=>({ready:true,groups:refs().length?[{id:fixture.shop.id,lines:refs()}]:[],error:''});
@@ -63,10 +66,10 @@ function field(tree:Element[],label:string){const result=tree.find(node=>name(no
 function press(node:Element){(node.props.onPress as()=>void)();}
 function text(value:unknown):string {if(Array.isArray(value))return value.map(text).join('');if(value&&typeof value==='object')return text((value as Element).props.children);return typeof value==='string'?value:'';}
 async function fixture(entry:'owner-forms'|'ProductSupply'|'MarketSearchControls'|'inquiry'|'ShowroomContent'|'product'){
-  const state={loading:false,loadError:'',platform:'android' as 'android'|'web',params:{} as Record<string,string>,shop:null as Shop|null,basket:null as {shop:Shop;items:Array<{product:Offering;quantity:string;options:Record<string,string>}>}|null,loads:[] as Array<()=>Promise<unknown>>,reads:[] as string[],copied:[] as string[],states:[] as unknown[],cursor:0,keys:0,writes:[] as Array<{path:string;details:Details;fields:string[]}>,saved:0,failSave:false};
+  const state={loading:false,loadError:'',platform:'android' as 'android'|'web',params:{} as Record<string,string>,shop:null as Shop|null,basket:null as {shop:Shop;items:Array<{product:Offering;quantity:string;options:Record<string,string>}>}|null,loads:[] as Array<()=>Promise<unknown>>,reads:[] as string[],copied:[] as string[],states:[] as unknown[],cursor:0,keys:0,hash:(v:string)=>createHash('sha256').update(v).digest('hex'),inquiries:[] as Array<{businessId:number;customerName:string;items:{productId:number}[]}>,writes:[] as Array<{path:string;details:Details;fields:string[]}>,saved:0,failSave:false};
   const output=(await bundled).outputFiles.find(file=>file.path.endsWith('/'+entry+'.js'))!;assert.ok(output);
   const module={exports:{} as Record<string,(props:Record<string,unknown>)=>Element|null>};
-  vm.runInNewContext(output.text,{module,exports:module.exports,fixture:state,FormData,Error,URLSearchParams,URL});
+  vm.runInNewContext(output.text,{module,exports:module.exports,fixture:state,FormData,Error,URLSearchParams,URL,requestAnimationFrame:(fn:()=>void)=>fn()});
   return{state,render:(exportName:string,props:Record<string,unknown>)=>{state.cursor=0;return (entry==='inquiry'?inquiryNodes:nodes)(module.exports[exportName](props));}};
 }
 function productProps(kind:string|undefined){const product={...originalProduct,...(kind?{kind}:{})};return{home:{shop:{version:8,products:kind?[product]:[]}},id:kind?'21':undefined,onSaved:()=>{},onCancel:()=>{}};}
@@ -203,4 +206,46 @@ test('FE-067 native inquiry rehydrates stale selections from current public good
   inquiry.state.loadError='';inquiry.state.loading=true;tree=inquiry.render('default',{});assert.equal(button(tree,'Copy message').props.disabled,true);inquiry.state.loading=false;
   inquiry.state.params={handle:shop.handle,id:'2'};tree=inquiry.render('default',{});assert.ok(!tree.some(node=>node.props.label==='Copy message'));
   inquiry.state.params={handle:shop.handle,id:'3',options:JSON.stringify({Color:'Purple'})};tree=inquiry.render('default',{});assert.ok(!tree.some(node=>node.props.label==='Copy message'),'A forged product-option link cannot create a handoff');
+});
+
+
+test('DEP-053 Android saved-inquiry controls reach the right product, seller and receipt before pushing',async()=>{
+  const item=catalogProduct(23,'standard_product'),shop=catalog([item]);
+  const inquiry=await fixture('inquiry');
+  inquiry.state.shop=shop;
+  inquiry.state.basket={shop,items:[{product:item,quantity:'2',options:{}}]};
+  const screen=()=>inquiry.render('default',{});
+  const driver=fileURLToPath(new URL('./test-native-qa-ui.py',import.meta.url));
+  const steps=JSON.parse(execFileSync('python3',[driver,'--inquiry-steps',shop.name],{encoding:'utf8'})) as Array<[string,string,string?]>;
+  const submitLabel=steps.filter(([action])=>action==='tap').at(-1)?.[1];
+  assert.ok(submitLabel);
+  let firstField=true;
+  for(const [action,label,value] of steps){
+    const tree=screen();
+    switch(action){
+      case 'find':
+        assert.ok(tree.some(node=>node.props.label===label||text(node.props.children)===label),label);
+        break;
+      case 'tap': {
+        const target=button(tree,label);
+        assert.ok(!target.props.disabled,label);
+        press(target);
+        await flush();
+        break;
+      }
+      case 'type_into':
+        if(firstField) assert.equal(button(tree,submitLabel).props.disabled,true);
+        firstField=false;
+        assert.equal(typeof value,'string');
+        (field(tree,label).props.onChangeText as (v:string)=>void)(value!);
+        break;
+      default: assert.fail('Unsupported emulator action '+action);
+    }
+  }
+  assert.equal(inquiry.state.inquiries.length,1);
+  const [request]=inquiry.state.inquiries;
+  assert.equal(request.businessId,shop.id);
+  assert.equal(request.customerName,'NativeQA');
+  assert.deepEqual(Array.from(request.items,line=>line.productId),[item.id]);
+  assert.equal(inquiry.state.basket.items.length,0);
 });

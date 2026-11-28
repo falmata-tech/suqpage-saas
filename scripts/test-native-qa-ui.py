@@ -1,5 +1,7 @@
 """Exercise actual driver readiness functions with controlled ADB/clock ports."""
 import ast
+import json
+import sys
 from pathlib import Path
 import re
 import subprocess
@@ -7,7 +9,25 @@ import tempfile
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 
-source = ast.parse(Path('scripts/native-qa-ui.py').read_text())
+source = ast.parse(Path(__file__).with_name('native-qa-ui.py').read_text())
+if sys.argv[1:2] == ['--inquiry-steps']:
+    # Run the emulator's own journey against recording ports without opening ADB.
+    name = 'send_saved_inquiry'
+    assert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == name
+               for n in ast.walk(source)), 'The emulator must exercise the shared inbox journey'
+    journey = next(n for n in source.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    steps = []
+
+    def record(action):
+        return lambda *args, **kwargs: steps.append([action, *args])
+
+    ports = {action: record(action) for action in ('tap', 'type_into', 'find')}
+    ports.update(capture=lambda name: None, dismiss_keyboard=lambda: None)
+    exec(compile(ast.Module(body=[journey], type_ignores=[]), 'android-inquiry', 'exec'), ports)
+    ports[name](sys.argv[2])
+    print(json.dumps(steps))
+    sys.exit(0)
+
 selected = [n for n in source.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
             and n.name in {'UiHierarchyNotReady', 'tree', 'bounds', 'find', 'dismiss_keyboard',
                            'public_crash_summary'}]

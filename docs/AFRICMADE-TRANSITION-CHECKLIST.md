@@ -2283,3 +2283,5 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Compute available choices from eligible businesses/products and retain selected filters.
 - [x] Verify local desktop, phone and Expo journeys, separate seller receipts, response loss and carried-over saved items.
 - [ ] Complete repository-wide qualification and GitHub delivery.
+
+- [x] Reconcile the saved-inquiry driver and related entry points. The local pre-push check exercises the current screen and rejects the retired Android control. A temporary local Git remote verified failed, successful and docs-only pushes. See [DEP-053](../specs/deployment/DEP-053-native-android-qa.md).

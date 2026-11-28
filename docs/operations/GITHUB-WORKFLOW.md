@@ -53,6 +53,22 @@ Chrome/visual gate for UI and exact hosted-operation controls. Stage explicit
 paths and use `check-staged-scope.mjs`; follow AGENTS rather than a downloaded
 skill's bulk-stage or history-rewrite shortcut.
 
+### Check changed journeys before a push
+
+For a changed user flow, follow its actual entry points through the last saved result.
+Find the tests that exercise those steps, including mobile drivers, browser captures
+and fixtures imported by adjacent screens. Keep tests for other entry points when
+they still represent a supported action. Run the affected tests locally on the
+combined change before pushing. If one fails, identify the first failing step and
+batch the related fixes. Record the reason before repeating a paid run.
+
+For saved inquiries, `npm run check:inquiry-ui` exercises the Android driver's
+controls on the current screen and the adjacent Market/About browser fixtures.
+The emulator remains responsible for actual Android interaction and persistence.
+For a fresh clone with no custom hooks, enable the project's path-filtered hook
+with `git config --local core.hooksPath .githooks`. Keep an existing hook setup
+and chain the project's pre-push hook if the clone already uses one.
+
 ## Pull request and review
 
 Under that standing authorization, find the existing PR for the exact head first.

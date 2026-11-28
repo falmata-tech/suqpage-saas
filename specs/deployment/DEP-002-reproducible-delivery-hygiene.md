@@ -34,6 +34,15 @@ source-bound browser and provider checks for the surfaces actually exercised.
 Rollout follows the accepted delivery contract; blocked access remains visible
 while independent preparation continues.
 
+### Local checks before CI
+
+GIVEN a visitor workflow changes WHEN preparing its first push or a CI fix THEN
+review the web, native and emulator tests that exercise that journey, confirm
+the adjacent fixtures still load, and run the relevant checks on the combined
+local changes. The saved-inquiry check and clone setup are documented in the
+[GitHub workflow](../../docs/operations/GITHUB-WORKFLOW.md). Record a timeout
+separately from a retired control or an incorrect application result.
+
 ### Standing authorization for routine follow-through
 
 The owner's 2026-11-12 instruction authorizes agents to finish routine work in

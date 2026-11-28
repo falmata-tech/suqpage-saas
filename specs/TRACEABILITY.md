@@ -423,6 +423,15 @@ Chromium's socket restriction does not qualify a local UI pass; actual Chrome/
 Android evidence above comes from the isolated managed workflows, and production
 browser observation is independent of the local loopback preview.
 
+## Local saved-inquiry test maintenance
+
+FE-075 / DEP-002 / DEP-053. `npm run check:inquiry-ui` compares the Android
+driver’s controls with the current saved-inquiry screen and exercises the adjacent
+About/Market fixtures. An isolated copy with the retired inbox button failed on
+the first action. `scripts/test-inquiry-pre-push.py` verifies the hook with a
+disposable local Git remote. The [Android run](https://github.com/falmata-tech/suqpage-saas/actions/runs/46160955429)
+on `4b8ce56b` exercised the emulator and database before the local hook was added.
+
 ## S195 native Android QA — initial smoke qualified
 
 DEP-053 / ADR-0033 map the isolated configuration, actual Android driver, disposable

@@ -10,6 +10,7 @@ Architecture decision, if changed:
 
 ## Acceptance evidence
 
+For changed journeys, name the entry points, affected tests and what passed locally before the push.
 Applicable acceptance criteria, commands/results and meaningful manual evidence:
 Current-head CI link/status; visual approval when required:
 Not run or unsupported checks, with reason:
