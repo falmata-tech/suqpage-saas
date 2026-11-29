@@ -4,30 +4,34 @@ title: Google Play testing and store rollout
 status: draft
 related: [DEP-053, DEP-042, DEP-043, FE-055, FE-063, BE-051, FE-064, BE-052, BE-053, FE-052, FE-049, DEP-046, DEP-049, DEP-051, FE-070, FE-075]
 owners: [product, operations, security]
-last_updated: 2026-10-28
+last_updated: 2026-11-28
 change_level: L4
 ---
 
 # DEP-044 — Google Play testing and store rollout
 
-## S191 — current Android successor preparation
+## S191 — signed Android version 4 verified locally
 
-The owner requested completion after S190's business-only transport change,
-merged in PR #59. Version4 remains the next candidate; no new artifact has
-been compiled. The existing canonical keystore was recovered from the retained
-Suqpage EAS project and independently verified against `release-policy.json`.
-The standalone AfricMade EAS project has no uploaded Android credentials; no
-provider credential or setting was changed during recovery.
+Protected main `74ce74e6` passed all five jobs in run `46192766022`. The
+locked production audit reports zero findings. DEP-042 owns the URL-decoder
+patch and its regression check. The retained signed v3 APK and the recovered
+upload key independently match the pinned release certificate. The compiled
+Firebase client matches the admitted app in AfricMade's standalone project.
 
-The protected S180 Firebase download matches the admitted project, app ID,
-package and pinned digest. The retained signed v3 APK matches its exact release
-checksum and upload certificate. The original Expo upload key has been
-recovered to protected local files and independently matches that certificate.
+A clean offline Gradle build compiled all four architectures. The packaged
+Hermes bytes initially matched the preceding local APK and still contained
+loopback API and Auth targets, so the candidate stopped before signing.
+The recovery isolated Metro's transform cache, temporarily held the worktree's
+local dotenv file, and rebuilt JavaScript and packaging with the same native
+outputs. The final AAB and derived universal APK carry the verified production
+targets and freshly compiled bundle. Preserve this check before every signature
+and isolate local-profile Metro state when packaging hosted builds.
 
-DEP-042 owns the 0.5.1 URL-decoder patch and distinct-run regression. The current
-locked production audit reports zero findings and mobile build checks pass.
-The active checklist and traceability track signed build admission and physical
-and Play verification.
+Independent inspection and comparison with the canonical v3 APK admit local
+`com.africmade.app` version 4. The bundle and APK pass SDK 36, signer, launcher,
+Firebase client, ZIP and 16 KB native alignment checks. Traceability records the
+artifact digests. Installed-device testing was deferred at the owner's request.
+Screenshots, push delivery, Play declarations and testing remain open.
 
 ## S188 — post-identity Android successor and current Play artwork
 

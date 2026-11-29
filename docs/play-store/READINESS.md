@@ -4,11 +4,12 @@ The files in this directory that name SuqPage are historical material for the
 older app. They are not AfricMade upload inputs. The current AfricMade text
 candidate is [the local listing draft](africmade/listing-draft.json) under DEP-044
 S188. The `com.africmade.app` package has its own standalone Firebase project
-and a verified Free/App draft in the MarketVision Play account. The signed v3
-bundle is held because it predates the current identity fixes. A fresh bundle,
-native screenshots, Amharic language review and Console declarations still
-need qualification. The draft includes a 1024 × 500 feature graphic with the
-current AfricMade wordmark. [Google lists Amharic as a store listing language](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en).
+and a verified Free/App draft in the MarketVision Play account. The signed v4
+bundle and universal APK passed local inspection under DEP-044 S191.
+Native screenshots, physical-device and push checks, Amharic language review
+and Console declarations still need qualification. The draft includes a
+1024 × 500 feature graphic with the current AfricMade wordmark.
+[Google lists Amharic as a store listing language](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en).
 The app also offers Afaan Oromo and Somali. The AfricMade Play release is pending.
 
 The remainder of this worksheet is historical SuqPage evidence, not the current

@@ -104,22 +104,17 @@ Next sequence:
    expects64 accepted enrollment requests; planned media receipts must not be
    mistaken for foreign enrollment or silently ignored.
 
-## S191 — no new signed phone APK
+## S191 — local signed Android version 4
 
-The last recorded canonical `com.africmade.app` artifact is version3 and is held
-from Play. The requested successor is version4. Emulator/debug `com.africmade.qa`
-artifacts and Metro development clients are not the requested phone release.
+The verified `com.africmade.app` version 4 AAB and universal APK are in
+`.local/africmade-v4-74ce74e6/`. Traceability records the exact digests and
+independent verification against v3. An earlier package stopped before signing
+with stale local-profile Hermes bytes. A scoped Metro repack restored the
+intended production runtime targets and passed the same package checks.
 
-Authentic signing material was previously located in the retained provider
-account, but its recoverable key/password are not available in the resumed build
-environment. The authentic Firebase client and predecessor signed APK are also
-absent there. Use the exact expected identities/hashes and admission procedures
-in DEP-044/DEP-042; obtain the real protected inputs or a verified provider
-session. Do not fabricate configuration, generate a replacement signing key,
-reuse another project's files, reuse consumed exceptions or bypass admission.
-Finish independent native QA first. Physical-device installation,16-KB runtime,
-owner Auth, push and Play checks remain separate unfinished qualification.
-The deferred Google support-mail verification/SMTP work remains deferred.
+Installed-device testing was deferred at the owner's request. Physical Android,
+16 KB runtime, owner Auth, push delivery, Play qualification, and the support
+mailbox change remain open.
 
 ## Production simulator and read-only monitoring
 
