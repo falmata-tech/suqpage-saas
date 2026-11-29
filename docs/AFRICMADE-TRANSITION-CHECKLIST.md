@@ -213,12 +213,12 @@ repository is on schema 83. The discovery, identity and product upkeep checks pa
 
 | Surface | Source / evidence | Remaining qualification |
 | --- | --- | --- |
-| AfricMade web source | PR #130, main `57d017b4`; protected PR/main quality and native QA passed | S191 signed release remains separate |
-| Published website | Automatic Netlify delivery and the complete64/256 simulator cohort are verified; its control is currently operator-disabled; public guest transport remains retired | S197 video review/correction and native owner/physical-device work remain open |
+| AfricMade web source | The inquiry workflow in PR #130 passed protected PR/main quality and native QA. The [handoff](operations/AGENT-HANDOFF.md) records the verified main baseline | Qualify new source changes through the existing GitHub workflow |
+| Published website | Automatic Netlify delivery, S197 video assignments and S199 showroom stories are verified. The demo simulator is operator-paused and public transport is retired | Simulator resume requires separate S196 verification |
 | Android development QA | Actual navigation, keyboard, Back, live product update and saved inquiry pass in an isolated emulator | Native owner/locales/offline, physical devices, push and Play remain separate |
 | Android new package | Signed v4 AAB and APK verified locally from `74ce74e6` | Device, push, screenshots and Play checks |
 | Android former packages | Retained signed artifacts and compatibility records | Historical inputs; do not submit them as the new package |
-| AfricMade Play app | Previously verified Free/App draft and local listing material | Current Console readback, declarations/screenshots, admitted bundle and actual testing |
+| AfricMade Play app | Previously verified Free/App draft, local listing material and statically verified signed v4 artifacts | Current Console readback, declarations, screenshots, submission and testing |
 
 ## Ordered work
 
@@ -228,8 +228,8 @@ repository is on schema 83. The discovery, identity and product upkeep checks pa
   all six reviewed growers have Agriculture plus Food & drink, while food mills
   28/32 remain Food-primary. Test the exact eight-business cohort and fresh
   seed behavior. The 2026-11-18 deployed public Agriculture result still has
-  only the six intended growers; no hosted category write is planned. Keep the
-  simulator operator-paused and its separate stale-binding item below open.
+  only the six intended growers. Keep the simulator operator-paused and use the
+  reconciliation readback below to qualify the current bindings.
 
 - [x] Correct production memberships for only grower IDs 5, 6, 27, 29, 31
   and 33 in one guarded transaction with a protected private before-image.
@@ -238,8 +238,8 @@ repository is on schema 83. The discovery, identity and product upkeep checks pa
   The direct operation did not use the separate finite request source.
 - [x] Set hosted simulator control to `enabled=0` and
   `pause_reason='operator'` in that transaction. Readback found 64 active
-  enrollments, zero paused enrollments and zero pending requests. The six
-  growers' enrollment category bindings and expected hashes are now stale.
+  enrollments, zero individually paused enrollments and zero pending requests.
+  This isolated the six stale bindings for the reconciliation below.
 - [x] Reconcile the six grower bindings in the reviewed media rollout. A
   November 28 read-only check confirmed the saved reconciliation receipts and
   matching category lists for six enrollments and 24 products. The simulator
