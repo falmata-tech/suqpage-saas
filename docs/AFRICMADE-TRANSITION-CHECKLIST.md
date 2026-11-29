@@ -185,13 +185,11 @@ earlier full-cohort evidence.
 Managed Auth now shows the AfricMade display sender and permits only the
 AfricMade callback. The separate support-mailbox change remains deferred.
 
-The last recorded signed `com.africmade.app` artifact is version3. It passed
-static inspection but is held from Play because it predates the final identity
-corrections. The first version4 attempt stopped before native compilation;
-the corrected standalone Expo binding is merged, but a fresh signed successor
-and its independent admission remain open. Previous one-build exceptions are
-consumed. Physical Android, 16-KB runtime, FCM/EAS sending credentials, actual push,
-store screenshots and Play qualification remain separate unfinished work.
+The current signed `com.africmade.app` candidate is version 4, built locally
+from protected main `74ce74e6`. Its AAB and derived APK passed independent
+inspection and comparison with the signed v3 predecessor. Physical Android,
+16 KB runtime, FCM/EAS sending credentials, actual push, store screenshots
+and Play qualification remain unfinished.
 
 ### Local takeover setup
 
@@ -218,7 +216,7 @@ repository is on schema 83. The discovery, identity and product upkeep checks pa
 | AfricMade web source | PR #130, main `57d017b4`; protected PR/main quality and native QA passed | S191 signed release remains separate |
 | Published website | Automatic Netlify delivery and the complete64/256 simulator cohort are verified; its control is currently operator-disabled; public guest transport remains retired | S197 video review/correction and native owner/physical-device work remain open |
 | Android development QA | Actual navigation, keyboard, Back, live product update and saved inquiry pass in an isolated emulator | Native owner/locales/offline, physical devices, push and Play remain separate |
-| Android new package | Signed v3 recorded; version4 config and standalone Expo binding merged | Fresh build admission, signed v4, binary/device/push/Play checks |
+| Android new package | Signed v4 AAB and APK verified locally from `74ce74e6` | Device, push, screenshots and Play checks |
 | Android former packages | Retained signed artifacts and compatibility records | Historical inputs; do not submit them as the new package |
 | AfricMade Play app | Previously verified Free/App draft and local listing material | Current Console readback, declarations/screenshots, admitted bundle and actual testing |
 
@@ -700,7 +698,7 @@ targets. This is build/delivery work; no new product behavior or Play submission
 2. [x] Recover the original signer, pinned Firebase client and canonical v3 APK.
    All match the recorded package or signing identity. The key and its
    credentials are stored in protected, ignored files.
-3. [ ] Freeze exact source/lock/tools and build inputs for the signed successor
+3. [x] Freeze exact source/lock/tools and build inputs for the signed successor
    after step 2. The source security portion is qualified under DEP-042:
    - [x] Pin the reviewed URL decoder 0.5.1, enforce its bounded distinct-run
      regression in full-install browser CI, refresh compatible Expo 57 tooling,
@@ -712,24 +710,19 @@ targets. This is build/delivery work; no new product behavior or Play submission
      main Android QA runs pass all screen and persistence checks. Browser
      preview and a QA debug APK do not qualify the signed successor.
    Consumed historical exceptions do not admit new findings.
-4. [ ] Compile one local AAB, derive the universal APK, and independently inspect
+4. [x] Compile one local AAB, derive the universal APK, and independently inspect
    both against DEP-044 and the v3 predecessor. A failed compilation requires
    diagnosis before a bounded retry; do not weaken release checks.
-5. [ ] Make the verified APK available, record source/artifact evidence and
-   remaining physical-device/push/Play limits. Commit scoped documentation and
-   complete its normal protected integration if documentation changes remain.
+5. [x] Make the verified APK available and record source/artifact evidence and
+   remaining physical-device/push/Play limits.
 
-Current step: 3. Freeze the v4 build inputs and qualify the exact release
-source. The current mobile build checks pass and the locked production audit
-reports zero findings.
-The independent source-security work within step 3 is integrated and audited;
-its remaining freeze depends on the authentic inputs in step 2. Do not override
-incompatible majors or relax release gates.
-The original signer was recovered from the retained Expo project and
-independently verified against the admitted v3 certificate. The predecessor and Firebase client are retained in their protected local
-release folders. The inquiry release also has a verified debug-signed local
-APK from `57d017b4`, with four Android ABIs and the dedicated loopback API
-and Auth endpoints. The busy Mac prevented a second local emulator session.
+The signed local release is complete for `74ce74e6`. The AAB and universal APK
+are in the protected local release folder and bound to their independent
+inspection in traceability. The original Gradle package was blocked before
+signing because its JavaScript reused loopback targets from a development
+cache. The isolated production repack passed against the exact rebuilt
+Hermes bytes and reused the compiled native output. Installed-device testing
+was deferred at the owner's request.
 
 The decoder patch remains intact. The compatible Expo57.0.33 refresh and exact
 fingerprint0.20.16/minimatch11.0.8 correction pass a clean locked installation,
@@ -742,9 +735,6 @@ tooling qualification, not signed-release admission. PR #69 source run
 `43642749440` and Android `43642749393` pass. The latter saves one inquiry in
 disposable PostgreSQL with other businesses unchanged and no fatal exception.
 The current published health source includes the merged change.
-Recover the authentic client, original key file and v3 predecessor before
-freezing a canonical signed build plan.
-
 ### S190 — business dashboard transport only (FE-078 / BE-066)
 
 Owner instruction 2026-11-13; clean baseline main `5557d5e` (PR #58).

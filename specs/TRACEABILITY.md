@@ -507,7 +507,7 @@ return the owned WhatsApp/Telegram number and approve both methods. There were
 no database/configuration writes and no external messages. Current Auth/SMTP
 credentials and S192's support-mailbox setup remain pending owner Google sign-in.
 
-## S191 Android release preparation
+## S191 local signed Android release
 
 DEP-042 pins `decode-uri-component` 0.5.1 for GHSA-qr28-fpjm-wq7f. The existing
 query-string import adapter is unchanged. `test-mobile-dependencies.cjs` adds
@@ -558,8 +558,29 @@ canonical signed v4 APK, physical device, push or Play testing.
 The recovered original Expo upload key and the retained signed v3 APK
 independently match the release certificate. The predecessor checksum and
 protected S180 Firebase client digest match their receipts. The current locked
-audit returns zero findings. DEP-044 and the active checklist track exact v4
-build admission.
+audit returns zero findings.
+
+Protected main `74ce74e616b05b265491636fe40ccedb795ebaa2`, tree
+`37c69c51fcfa69fa692603fd8ed16c12b7058da9`, passed all five quality jobs in
+`46192766022`. The first local Gradle package reused the development Hermes
+digest and failed the production target check before signing. The isolated
+repack regenerated Hermes, validated the compiled API and Auth origins, and
+reused the completed native compile. The repack reports 850 Gradle tasks
+up-to-date and 61 executed.
+
+Local `.local/africmade-v4-74ce74e6/` holds the signed
+`com.africmade.app` version 4 AAB and derived universal APK:
+
+- AAB SHA-256 `f75fbeee4eaf56ae4269f193c0e94fa7b6f3749912fe78f6b3f27811d1c5fe9f`.
+- APK SHA-256 `ce9ab1eca3324f0e70b5b97b2c6131771d630e46a40feba0c4f1f4e000dd64ed`.
+
+The independent checks confirm the v3 signer, SDK 36, production App Links and
+Firebase identity, 20 matching launcher rasters and 100 matching native
+libraries. All 50 64-bit libraries meet 16 KB ELF alignment, and APK ZIP
+alignment passes. The bounded archive scan found no private-material patterns.
+The repository APK verifier admitted the candidate against the retained v3 APK
+using Android Build Tools 36. Installed-device testing was deferred at the
+owner's request. Play upload, push delivery and physical-device tests remain open.
 
 ## S190 business dashboard transport only
 
