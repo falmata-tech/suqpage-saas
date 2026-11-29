@@ -1,16 +1,18 @@
 # AfricMade
 
 AfricMade helps people discover African farmers, manufacturers, artisans and
-other suppliers in one place. Visitors explore each business's Page, story,
-products and order options, then inquire through AfricMade Inbox or the
-business's listed WhatsApp and Telegram channels. There is no platform checkout.
-Transport requests use a separate logistics-provider chat and follow-up flow.
+other suppliers in one place. Visitors explore business pages, stories and
+products, then save selections from multiple sellers in one inquiry list.
+Buyers can send separate requests to each seller's AfricMade Inbox, or use
+the WhatsApp and Telegram channels each seller lists. Buyers and sellers agree
+on orders directly. Platform staff handle customer support in the business
+workspace. Transport chat, shipping and tracking belong to CargoChatter.
 
 The web application and API use Next.js, Supabase PostgreSQL, managed Auth and
 private Storage. The Expo Android app consumes shared application contracts and
 the API. The website is available at [africmade.com](https://africmade.com).
-Some stored identifiers and legacy links remain for existing clients; their
-versioned migration is governed by [BE-059](specs/backend/BE-059-africmade-data-and-protocol-compatibility.md)
+Stored compatibility identifiers and their migration are governed by
+[BE-059](specs/backend/BE-059-africmade-data-and-protocol-compatibility.md)
 and [DEP-049](specs/deployment/DEP-049-africmade-domain-and-app-cutover.md).
 
 ## Start locally
@@ -55,8 +57,9 @@ the ordinary web command; do not launch two web servers on the same port.
 ## Develop and verify
 
 Read [AGENTS.md](AGENTS.md), [the product brief](AFRICMADE-MASTER-PROMPT.md) and
-[specification workflow](specs/README.md). Resume the first incomplete dependency
-in [the active checklist](docs/AFRICMADE-TRANSITION-CHECKLIST.md). Current release
+[specification workflow](specs/README.md). For a takeover, start with the
+[agent handoff](docs/operations/AGENT-HANDOFF.md). Resume the first incomplete
+dependency in [the active checklist](docs/AFRICMADE-TRANSITION-CHECKLIST.md). Current release
 boundaries live in [DEP-049](specs/deployment/DEP-049-africmade-domain-and-app-cutover.md);
 older release documents are historical evidence.
 
@@ -93,7 +96,7 @@ skill registry can be migrated without breaking discovery. Verify discovery and
 selection in the actual host; the files do not grant provider permissions.
 
 [Engineering readiness](docs/operations/ENGINEERING-READINESS.md) records the
-current setup, known gaps and prioritized improvements. Prefer measured fixes
+prior infrastructure assessment and recovery evidence. Prefer measured fixes
 to existing commands over more frameworks, mandatory ceremonies or paid tools.
 
 [GitHub workflow](docs/operations/GITHUB-WORKFLOW.md) covers task branches,
