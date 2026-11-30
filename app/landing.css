@@ -379,7 +379,7 @@
 .public-app-purpose { color: #64767c; font-size: .7rem; font-weight: 750; }
 .public-app-rail { display: flex; position: sticky; z-index: 40; top: 66px; height: calc(100dvh - 66px); grid-column: 1; grid-row: 2; flex-direction: column; gap: 18px; padding: 18px 13px 16px; border-right: 1px solid var(--mp-line); background: rgb(255 255 255 / 94%); backdrop-filter: blur(14px); }
 .public-app-rail-group { display: grid; gap: 6px; }
-.public-app-rail-group > span { padding-inline: 11px; color: #78888d; font-size: .55rem; font-weight: 900; text-transform: uppercase; }
+.public-app-rail-group > span { padding-inline: 11px; color: #52636a; font-size: .55rem; font-weight: 900; text-transform: uppercase; }
 .public-app-rail-information { margin-top: 2px; padding-top: 16px; border-top: 1px solid var(--mp-line); }
 .public-app-rail nav { display: grid; gap: 5px; }
 .public-app-rail nav a { display: grid; min-height: 48px; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 11px; padding: 8px 11px; border-radius: 6px; color: #52656d; font-size: .78rem; font-weight: 800; }

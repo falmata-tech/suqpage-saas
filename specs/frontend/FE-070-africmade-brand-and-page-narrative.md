@@ -348,6 +348,17 @@ GIVEN a fictional example appears in Market, Featured, or a showroom WHEN its
 name or products render THEN the business has one “Example business” marker and
 its distinct story/catalog avoids repeated demo disclaimers and database-test wording.
 
+### Audit follow-up — disclosure at the buyer's decision
+
+GIVEN a published example business WHEN a buyer sees its product in Market or
+opens the product directly THEN web and Android show “Example business” beside
+the product's identity. The flag comes from the owning business, including on
+paginated results outside the map's visible group. A real business has regular
+product copy. Product names and availability labels retain their existing meaning.
+On one showroom view, place the badge next to the surface being reviewed. FE-075
+owns disclosure at inquiry submission and receipt. Verify the public projection,
+small-screen rendering, and the path from results through inquiry.
+
 GIVEN an older marked demo has a published disclaimer WHEN S200 correction is
 run under the simulator's operator pause THEN the visible summary, page story,
 availability update and product lead time use the reviewed direct wording.

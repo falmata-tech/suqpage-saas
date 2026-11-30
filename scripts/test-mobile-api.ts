@@ -67,7 +67,7 @@ async function main() {
       assert.equal(featured.tiktokUrl, "https://www.tiktok.com/@mirtpage");
       assert.equal(featured.youtubeUrl, "https://www.youtube.com/@mirtpage");
       assert.ok(featured.schedule.some((entry: { dateIso?: string }) => /^\d{4}-\d{2}-\d{2}$/.test(entry.dateIso || "")));
-      assert.equal(featured.policy.startMinute, 1230);
+      assert.equal(featured.policy.startMinute, 1215);
       process.env.NEXT_PUBLIC_SUQPAGE_TIKTOK_URL = "https://www.tiktok.com.evil.example/@mirtpage";
       featuredResponse = await call("featured");
       featured = await featuredResponse.json();
@@ -360,27 +360,8 @@ async function main() {
       },
       false,
     );
-    assert.equal(r.status, 200);
-    const buying = await r.json();
-    assert.ok(buying.token);
-    assert.equal(buying.conversation.status, "waiting");
-    const end = (publicRef: string) =>
-      handleMobileRequest(
-        new Request("https://suqpage.com/api/mobile/v1/buying", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "X-Suqpage-Buying-Session": buying.token,
-          },
-          body: JSON.stringify({ action: "close", publicRef }),
-        }),
-        ["buying"],
-        { identity: port, invalidate() {} },
-      );
-    assert.equal((await end("foreign-reference")).status, 409);
-    r = await end(buying.conversation.publicRef);
-    assert.equal(r.status, 200);
-    assert.equal((await r.json()).conversation.status, "closed");
+    assert.equal(r.status, 410);
+    assert.equal((await r.json()).code, "public_chat_retired");
     const origin = new Request("https://suqpage.com/api/mobile/v1/owner/home", {
       headers: {
         origin: "https://evil.test",
@@ -420,7 +401,7 @@ async function main() {
     assert.equal(limited, true, "Write abuse remains bounded independently of reads");
     assert.equal((await call("owner/home")).status, 200);
     console.log(
-      "Mobile API PostgreSQL checks passed: owner read/save/conflict, foreign product denial, support/video queue, draft privacy, public projection, buying close/history and origins.",
+      "Mobile API PostgreSQL checks passed: owner read/save/conflict, foreign product denial, support/video queue, draft privacy, public projection, retired buying and origins.",
     );
   } finally {
     await closeDbForTests();

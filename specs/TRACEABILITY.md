@@ -1,5 +1,13 @@
 # AfricMade traceability matrix
 
+FE-070 / FE-075 example disclosure flows through `lib/mobile/projections.ts`,
+web and mobile product results, direct inquiry and the grouped inquiry receipt.
+`test-showroom-category-projection.ts` covers the example flag. The mixed
+recipient and receipt-retry journey runs in `multi-business-inquiry.spec.ts`.
+FE-038 / BE-031 pre-hydration form safety and ordinary email-code sign-in run in
+`app.spec.ts` against the disposable browser provider. The required browser job
+also runs `test-map-group-picker-web.ts` for clustered map group activation.
+
 FE-049 Somali selection and persistence are covered by `test-enabled-locales.ts`,
 `test-localization.ts` and the browser navigation and demo-activity journeys.
 The phone navigation test also measures the selected name against its intrinsic

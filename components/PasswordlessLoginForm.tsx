@@ -3,7 +3,7 @@ import LoadingBar from "./LoadingBar";
 import { useUiText } from "@/lib/i18n/ui";
 
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Stage = "email" | "code" | "password";
 type RequestState = "idle" | "sending" | "error";
@@ -16,9 +16,12 @@ export default function PasswordlessLoginForm({ emailEnabled, initialError = "" 
   const [password, setPassword] = useState('');
   const [requestState, setRequestState] = useState<RequestState>(initialError ? "error" : "idle");
   const [message, setMessage] = useState(initialError);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => { setReady(true); }, []);
 
   async function requestCode() {
-    if (requestState === "sending") return;
+    if (!ready || requestState === "sending") return;
     setRequestState("sending");
     setMessage("");
     try {
@@ -66,7 +69,7 @@ export default function PasswordlessLoginForm({ emailEnabled, initialError = "" 
 
   if (!emailEnabled) return null;
 
-  if (stage !== "email") return <form className="platform-login-form" onSubmit={verifyEmail}>
+  if (stage !== "email") return <form className="platform-login-form" method="post" action={stage === 'password' ? '/api/auth/review' : '/api/auth/email/verify'} onSubmit={verifyEmail}>
     {requestState==='sending'&&<LoadingBar/>}
     <div className="platform-code-heading"><span>{t(stage === 'password' ? 'Email' : "Code sent to")}</span><strong>{email}</strong><button type="button" disabled={requestState === 'sending'} onClick={() => { setStage("email"); setCode(""); setPassword(''); setMessage(""); setRequestState("idle"); }}>{t("Change email")}</button></div>
     {stage === 'password'
@@ -77,10 +80,11 @@ export default function PasswordlessLoginForm({ emailEnabled, initialError = "" 
     {stage === 'code' && <button className="platform-text-button" type="button" disabled={requestState === "sending"} onClick={() => void requestCode()}>{t("Send another code")}</button>}
   </form>;
 
-  return <form className="platform-login-form" onSubmit={startEmail}>
+  return <form className="platform-login-form" method="post" action="/api/auth/email/start" onSubmit={startEmail}>
     {requestState==='sending'&&<LoadingBar/>}
-    <div className="field"><label htmlFor="login-email">{t("Email")}</label><input id="login-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={160} /></div>
+    <div className="field"><label htmlFor="login-email">{t("Email")}</label><input id="login-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={!ready} required maxLength={160} /></div>
     {message ? <p className="error" role="alert">{t(message)}</p> : null}
-    <button type="submit" disabled={requestState === "sending"}>{requestState === "sending" ? t("Sending code...") : t("Continue with email")}</button>
+    <button type="submit" disabled={!ready || requestState === "sending"}>{requestState === "sending" ? t("Sending code...") : t("Continue with email")}</button>
+    <noscript><p>{t("Sign-in is temporarily unavailable.")}</p></noscript>
   </form>;
 }

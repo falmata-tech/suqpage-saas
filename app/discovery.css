@@ -1231,6 +1231,7 @@ body:has(.nearby-showroom-viewer) .public-support-launcher { visibility: hidden;
 .discovery-product-link { display:grid; grid-template-columns:86px minmax(0,1fr); min-width:0; color:inherit; text-decoration:none; }
 .discovery-product-business { display:flex; align-items:center; min-height:44px; margin-left:86px; padding:4px 11px; color:#8e2c08; font-size:12px; font-weight:700; line-height:1.4; overflow-wrap:anywhere; text-decoration:underline; text-underline-offset:3px; }
 .discovery-product-business:hover { color:#c43a00; background:#fff3ed; }
+.discovery-product-example { margin-left:86px; padding:0 11px 8px; color:#52636a; font-size:12px; }
 .discovery-product-link:focus-visible,.discovery-product-business:focus-visible { outline:3px solid #c43a00; outline-offset:-3px; }
 
 /* Name the results action while keeping the map toolbar in one compact row. */

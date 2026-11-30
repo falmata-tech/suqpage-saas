@@ -74,6 +74,7 @@ export type NearbyGroup = { key: string; city: string; latitude: number; longitu
 export type SearchItem = {
   offeringKind?: string;
   availability?: string;
+  isDemo?: boolean;
   kind: "product" | "business";
   id: number;
   name: string;

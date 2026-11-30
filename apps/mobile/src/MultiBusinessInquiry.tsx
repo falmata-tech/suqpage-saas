@@ -144,13 +144,14 @@ export default function MultiBusinessInquiry() {
     [message, setMessage] = useState('');
   const [form, setForm] = useState(false),
     [busy, setBusy] = useState(false),
-    [sent, setSent] = useState<string[]>([]),
+    [sent, setSent] = useState<Array<Pick<Shop, 'id' | 'name' | 'isDemo'>>>([]),
     [errors, setErrors] = useState<Record<number, string>>({});
   const lock = useRef(false),
     attempts = useRef(new Map<number, QuoteAttempt>());
   const [recipient, setRecipient] = useState<number | null>(null),
     [customDraft, setCustomDraft] = useState('');
   const targets = recipient ? groups.filter((g) => g.id === recipient) : groups;
+  const practiceRecipient = Boolean(recipient && shops[recipient]?.isDemo);
   const ready =
     targets.length > 0 &&
     targets.every((g) => shops[g.id]?.id === g.id && g.lines.every((l) => resolveQuoteLine(shops[g.id]!, l)));
@@ -205,7 +206,7 @@ export default function MultiBusinessInquiry() {
             if (Platform.OS === 'web') localStorage.removeItem(roundKey(shop.id));
             else await secure.removeItem(roundKey(shop.id));
           } catch {}
-          setSent((current) => [...current, shop.name]);
+          setSent((current) => [...current, { id: shop.id, name: shop.name, isDemo: shop.isDemo }]);
         } catch (error) {
           failed = true;
           setErrors((v) => ({
@@ -241,11 +242,9 @@ export default function MultiBusinessInquiry() {
             <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: colors.ink }}>
               {t('Inquiry list')}
             </Text>
-            {!!sent.length && (
-              <Copy>
-                {t('Inquiry sent to')} {sent.join(', ')}
-              </Copy>
-            )}
+            {sent.map(shop => <Copy key={shop.id}>
+              {shop.isDemo ? t('Practice inquiry sent to {business}.', { business: shop.name }) : `${t('Inquiry sent to')} ${shop.name}`}
+            </Copy>)}
             <Status
               loading={!inventory.ready && !inventory.error}
               error={inventory.error}
@@ -280,6 +279,7 @@ export default function MultiBusinessInquiry() {
               <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 18, color: colors.ink }}>
                 {shop.name}
               </Text>
+              {shop.isDemo && <Copy muted>{t('Example business')} · {t('Practice inquiry')}</Copy>}
               {g.lines.map((l) => {
                 const p = resolveQuoteLine(shop, l);
                 return (
@@ -335,6 +335,7 @@ export default function MultiBusinessInquiry() {
             ) : form ? (
               <Card>
                 {recipient && <Copy big>{shops[recipient]?.name}</Copy>}
+                {practiceRecipient && <Copy muted>{t('This practice inquiry includes your message and phone number.')}</Copy>}
                 <Field
                   label={t('Your name')}
                   autoComplete="name"
@@ -382,7 +383,7 @@ export default function MultiBusinessInquiry() {
                 />
                 <Button
                   wrapLabel
-                  label={t(busy ? 'Sending…' : recipient ? 'Send inquiry' : 'Send to business inboxes')}
+                  label={t(busy ? 'Sending…' : practiceRecipient ? 'Send practice inquiry' : recipient ? 'Send inquiry' : 'Send to business inboxes')}
                   disabled={
                     !ready || busy || !name.trim() || !phone.trim() || (!!recipient && !customDraft.trim())
                   }

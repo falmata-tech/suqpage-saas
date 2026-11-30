@@ -87,6 +87,25 @@ before any traffic switch. Existing application data is never automatically drop
 The native operations test verifies backup, tamper rejection, missing approval,
 populated-target denial and restore into an isolated empty database.
 
+### Production recovery exercise
+
+Have the Supabase project operator confirm the latest recoverable timestamp,
+retention and available isolated restore target for the application data and
+Auth. Record the backup scope for private Storage and its matching object
+snapshot. Keep the records in the protected operations workspace.
+
+Use that isolated target to verify an existing designated owner can sign in by
+email code and still links to the same business, a previously saved inquiry is
+readable by that owner, and a private image can be fetched by its authorized
+owner. Record the source and target identities, the recovery point, elapsed time
+and the result for each canary. Never use customer contact details in evidence.
+
+Have the on-call operator confirm the production health monitor’s existing alert
+destination. Use its test alert, record when the operator received it, and have
+the operator acknowledge it. Qualify recovery after the three canaries and the
+alert receipt are recorded. `npm run test:operations` covers the isolated
+application-schema portion of this exercise.
+
 ## Security housekeeping and rollout
 
 BE-065 adds migration 81: fixed empty paths on the nine existing invoker trigger

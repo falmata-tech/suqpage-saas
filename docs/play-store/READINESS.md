@@ -12,6 +12,13 @@ and Console declarations still need qualification. The draft includes a
 [Google lists Amharic as a store listing language](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en).
 The app also offers Afaan Oromo and Somali. The AfricMade Play release is pending.
 
+For the next release, qualify the signed artifact from the selected source on
+a physical Android phone using [mobile testing](../MOBILE-TESTING.md). Record
+the package, version, signer, device and install channel. Exercise an AfricMade
+product link into the app, owner sign-in, notification receipt and tap-through,
+and the example product and practice inquiry path. Confirm the same candidate on
+the approved Play testing track before promoting it.
+
 The remainder of this worksheet is historical SuqPage evidence, not the current
 AfricMade submission plan. Last verified October 12, 2026: SuqPage package
 `com.suqpage.app`, version 5, is **Available to selected testers** on Alpha and

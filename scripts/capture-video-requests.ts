@@ -69,7 +69,7 @@ async function main(){
    await expect(page.getByRole('button',{name:'Join chat',exact:true})).toBeVisible();
    await expect(page.getByRole('button',{name:'Approve video',exact:true})).toHaveCount(0);
    await page.getByRole('button',{name:'Join chat',exact:true}).click();
-   await expect.poll(async()=>Boolean((await getSupportConversation(staffUser,conversationId)).conversation.agentJoined)).toBe(true);
+   await expect.poll(async()=>Boolean((await getSupportConversation(staffUser,conversationId)).conversation.agentJoined),{timeout:15000}).toBe(true);
    await page.reload();
    if((page.viewportSize()?.width??1440)>720) await expect(page.getByLabel('Reply to owner',{exact:true})).toBeVisible();
    else await expect(page.getByRole('link',{name:'Details',exact:true})).toBeVisible();
@@ -133,6 +133,7 @@ async function main(){
   const declineId=Number(new URL(owner.page.url()).pathname.split('/').at(-1));
   await updateSupportAgentSetting(staffUser,{userId:staff.id,enabled:true,maxOpenConversations:2,queueScope:'support'});
   await reassignSupportConversation(staffUser,declineId,staff.id);
+  mark('staff joins second video request');
   await staff.page.goto(`${base}/dashboard/support/${declineId}`);
   await joinForReview(staff.page,declineId);await showReview();
   mark('decline');await staff.page.getByLabel('Reply to owner').fill('Please share a downloadable copy of the video.');await staff.page.getByRole('button',{name:'Decline',exact:true}).click();

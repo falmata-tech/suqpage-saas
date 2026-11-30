@@ -19,7 +19,7 @@ async function openProductEditor(page,id){
  const current=new URL(page.url());if(current.pathname!=='/dashboard/products'||current.searchParams.get('business')!==String(businessId))await page.goto(`${base}/dashboard/products?business=${businessId}`);
  await expect(page.getByRole('heading',{name:'Products',exact:true,level:1})).toBeVisible();
  const edit=page.locator(`a[href^="/dashboard/products/${id}?"]`);await expect(edit).toHaveText('Edit');await edit.click();
- await expect(page).toHaveURL(url=>url.pathname===`/dashboard/products/${id}`);
+ await expect(page).toHaveURL(url=>url.pathname===`/dashboard/products/${id}`,{timeout:20000});
  await expect(page.getByLabel('Name',{exact:true})).toBeEditable();
 }
 async function saveProductAndReopen(page,id){

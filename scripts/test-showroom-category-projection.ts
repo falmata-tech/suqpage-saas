@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {shopDto,offeringDto,marketDto} from '../lib/mobile/projections';
 import {showroomCategories,showroomProductCategory} from '../lib/showroom-categories';
-import type {MarketplaceDiscoveryView,DiscoveryProductResult} from '../lib/discovery';
+import {ALL_DISCOVERY_INDUSTRIES,type MarketplaceDiscoveryView,type DiscoveryProductResult} from '../lib/discovery';
 import type {Offering,Shop,SearchItem} from '../packages/contracts/src';
 import {categoryCatalog as catalog,categoryProfile as profile,categoryName,longCategoryName} from './testing/showroom-category-fixture';
 
@@ -42,15 +42,22 @@ test('BE-044 S131 public and private management DTOs expose only canonical activ
 test('BE-044/FE-065 S130 product location comes from its own discovery row, including results outside the map cap',()=>{
   const row:DiscoveryProductResult={id:501,name:'Scoped product',description:'Merchant text',imagePath:'',
     categoryName:'',businessId:99,businessHandle:'outside-map-cap',businessName:'Far business',city:'Nairobi',region:'Nairobi County',
-    primaryIndustryKey:'other',primaryIndustryLabel:'Other',offeringKind:'standard_product',availability:'available'};
-  // Only fields consumed by marketDto are required at this pure adapter seam.
-  const view={searchProducts:[row,{...row,id:502,city:'',region:'Legacy region'}],searchBusinesses:[],showrooms:[],
-    nearbyGroups:[],places:[],countries:[],resultPage:{page:1,totalPages:1,totalItems:2}} as unknown as MarketplaceDiscoveryView;
+    primaryIndustryKey:'other',primaryIndustryLabel:'Other',offeringKind:'standard_product',availability:'available',isDemo:true};
+  const view:MarketplaceDiscoveryView={
+    industry:ALL_DISCOVERY_INDUSTRIES,industries:[ALL_DISCOVERY_INDUSTRIES],query:'',suggestions:[],
+    searchProducts:[row,{...row,id:502,city:'',region:'Legacy region',isDemo:false}],searchBusinesses:[],
+    resultCounts:{products:2,businesses:0},
+    resultPage:{page:1,pageSize:5,totalPages:1,totalItems:2,firstItem:1,lastItem:2},
+    place:'',places:[],countries:[],productionScale:'',total:0,sponsoredCount:0,locationCount:0,
+    showrooms:[],featuredNowBusinessId:null,nearbyGroups:[],
+  };
   const result=marketDto(view);
   assert.deepEqual(result.showrooms,[],'No map lookup is needed to hydrate product location');
   assert.deepEqual(result.items.map(item=>({id:item.id,city:item.city,region:item.region})),[
     {id:501,city:'Nairobi',region:'Nairobi County'},{id:502,city:'',region:'Legacy region'},
   ]);
+  assert.deepEqual(result.items.map(item=>item.isDemo),[true,false]);
   const old:SearchItem={id:1,kind:'product',name:'Old item',description:'',image:'',handle:'old',businessName:'Old business'};
   assert.equal(old.city,undefined,'Location remains additive and optional for old responses');
+  assert.equal(old.isDemo,undefined,'Example status remains additive and optional for old responses');
 });

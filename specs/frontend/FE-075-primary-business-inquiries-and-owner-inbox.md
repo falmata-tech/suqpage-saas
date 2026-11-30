@@ -79,6 +79,17 @@ read receipt is introduced. The owner follows up using the supplied phone.
    from inquiry delivery. A general Contact entry remains reachable without first
    selecting a product. Existing validated demo-contact permissions still apply.
 
+### Audit follow-up — practice inquiries
+
+GIVEN a marked example WHEN a buyer opens Contact, a product-only inquiry or a
+saved inquiry group THEN the channel choices and first-party form identify that
+recipient as an example and describe that action as a practice inquiry. A mixed
+list discloses the status next to each example shop without labeling real shops.
+After durable acceptance, the receipt for an example says a practice inquiry was
+sent. A real receipt retains the business name and ordinary delivery copy.
+Use the server-projected shop flag and retain the existing contact admission,
+canonical Inbox validation, per-shop idempotency and retry behavior.
+
 ## Owner Inbox acceptance
 
 Current persisted business authority controls Inbox access: the current owner,
