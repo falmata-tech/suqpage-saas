@@ -6,6 +6,24 @@ Requirements and evidence: [traceability](../specs/TRACEABILITY.md),
 Updated 2026-11-30. This working board replaces dated `CURRENT` labels; it does
 not authorize a provider write or rerun an already completed migration/build.
 
+## Phone workflow parity and Play preparation
+
+1. [x] Compare the buyer flow and owner tasks in Expo with the existing web
+   workflow. Reproduce the support list's dependency on Workspace and its
+   always-visible new conversation form.
+2. [x] FE-019/FE-053/FE-075. Load support and inquiries independently, surface
+   conversations and unread replies, and carry attachments into a new mobile
+   support conversation. Confirm return navigation and reply from web staff.
+3. [x] Verify the buyer’s search, detail, inquiry entry and Back in desktop and
+   phone Chrome and Expo. Verify owner draft save/discard and the support
+   attachment, staff reply, unread acknowledgement and owner follow-up across
+   320 px Expo and 390 px Chrome. Review the browser disclosure at 390 and
+   1440 px. The mobile API attachment authorization and retry regression passed.
+4. [ ] Qualify Android interactions and retain screenshots of the candidate.
+5. [ ] Run full gates, integrate through protected main and verify web delivery.
+6. [ ] DEP-044. Validate listing copy and graphics, record Android evidence and
+   prepare the closed-test handoff for the owner’s publishing stage.
+
 ## Workspace and test reliability
 
 1. [x] FE-026. Operations managers without the persisted business grant land in

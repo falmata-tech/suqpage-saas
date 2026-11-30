@@ -190,3 +190,11 @@ A visiting buyer can build one inquiry list across public showrooms, review the 
 - Verify with two distinct local sellers, per-shop draft links, database readback, partial failure, refresh and narrow/desktop layouts. Existing query, inbox, visibility, and demo-contact rules remain authoritative. Roll back by restoring the previous client and discovery projection. No schema migration.
 
 The shared list is the sole public saved-list editor on each platform. Preserve copying a prepared message or contact, approved SMS on phones, clearing one shop, and sending an edited inbox message to one recipient while the other shops stay saved. Direct product and general business inquiries stay separate from saved selections.
+
+
+### Independent mobile Inbox
+
+Given an authenticated owner opening Inbox or an inquiry alert, the inquiry
+endpoint authorizes and loads the task directly. Loading the complete showroom
+and its product inventory is unnecessary. Automatic read acknowledgement still
+requires the actual inquiry to be visible in the foreground.

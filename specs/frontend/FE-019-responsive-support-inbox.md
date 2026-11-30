@@ -1364,3 +1364,22 @@ WHEN desktop or phone staff chat loads THEN the bubble retains natural text
 height AND the transcript keeps its bounded useful viewing area. Cover real CSS
 with a focused geometry regression and recapture retained labelled app cases;
 no duplicate test conversation or chat-state change is needed for this correction.
+
+
+## Mobile conversation list and first message
+
+- Given an authenticated business owner, when they open Support in the app,
+  then the conversation list loads directly. Existing conversations and unread
+  replies are visible without completing or scrolling through a new form.
+- Given an owner creating a conversation from the app, when they choose one
+  supported private attachment, then subject, message and attachment are
+  submitted as a single idempotent operation. Existing text-only clients
+  keep their JSON request. Text and file limits match the web form.
+- Given an owner entering a thread from Support or an alert, when they tap
+  the visible return control, then they reach the support list. Returning
+  from a thread refreshes conversation status and unread indicators. The
+  thread continues to acknowledge only the staff messages actually read.
+- Given an owner with conversations using the browser, when they open
+  Support at phone or desktop width, then existing conversations appear
+  without scrolling past the entire new-message form. The owner can expand
+  the form, and an empty inbox or a form error keeps it immediately available.

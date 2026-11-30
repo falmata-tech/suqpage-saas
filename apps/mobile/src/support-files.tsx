@@ -12,8 +12,9 @@ export async function pickSupportFile():Promise<PickedSupportFile|null>{
  if(result.canceled)return null;
  const file=result.assets[0];if(file.size&&file.size>5*1024*1024)throw Error('Attachments must be 5 MB or smaller.');return file;
 }
-export async function supportReplyForm(file:PickedSupportFile,message:string,key:string){
+export async function supportMessageForm(file:PickedSupportFile,message:string,key:string,subject?:string){
  const form=new FormData();form.set('message',message);form.set('idempotencyKey',key);
+ if(subject!==undefined)form.set('subject',subject);
  if(Platform.OS==='web')form.set('attachment',await(await fetch(file.uri)).blob(),file.name);
  else form.append('attachment',new File(file.uri),file.name);
  return form;

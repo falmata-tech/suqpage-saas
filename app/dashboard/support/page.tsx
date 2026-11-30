@@ -71,24 +71,26 @@ export default async function SupportInbox({
         <div className="field full"><label htmlFor="video-note">{t("Message")}{" "}{t("(optional)")}</label><textarea id="video-note" name="note" maxLength={1500} rows={3} /></div>
         <div className="field full"><button className="btn brand">{t("Send video request")}</button></div>
       </form> : client ? (
-        <form className="panel form-grid support-new" action={createSupportConversationAction}>
-          <h2 className="full">{t("Start a conversation")}</h2>
-          <input type="hidden" name="idempotencyKey" value={crypto.randomBytes(16).toString("hex")} />
-          <div className="field full">
-            <label htmlFor="support-subject">{t("Subject")}</label>
-            <input id="support-subject" name="subject" maxLength={120} required placeholder={t("What do you need help with?")} />
-          </div>
-          <div className="field full">
-            <label htmlFor="support-message">{t("Message")}</label>
-            <textarea id="support-message" name="message" maxLength={4000} required rows={5} />
-          </div>
-          <div className="field full">
-            <label htmlFor="support-attachment">{t("Attachment")}{" "}<span className="muted">{t("(optional)")}</span></label>
-            <input id="support-attachment" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
-            <small>{t("One JPEG, PNG, WebP, or PDF up to 5 MB.")}</small>
-          </div>
-          <div className="field full"><button className="btn brand">{t("Send to AfricMade support")}</button></div>
-        </form>
+        <details className={styles.newConversation} open={result.totalItems === 0 || Boolean(query.error)}>
+          <summary className="btn secondary">{t("Start a conversation")}</summary>
+          <form className="panel form-grid support-new" action={createSupportConversationAction}>
+            <input type="hidden" name="idempotencyKey" value={crypto.randomBytes(16).toString("hex")} />
+            <div className="field full">
+              <label htmlFor="support-subject">{t("Subject")}</label>
+              <input id="support-subject" name="subject" maxLength={120} required placeholder={t("What do you need help with?")} />
+            </div>
+            <div className="field full">
+              <label htmlFor="support-message">{t("Message")}</label>
+              <textarea id="support-message" name="message" maxLength={4000} required rows={5} />
+            </div>
+            <div className="field full">
+              <label htmlFor="support-attachment">{t("Attachment")}{" "}<span className="muted">{t("(optional)")}</span></label>
+              <input id="support-attachment" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+              <small>{t("One JPEG, PNG, WebP, or PDF up to 5 MB.")}</small>
+            </div>
+            <div className="field full"><button className="btn brand">{t("Send to AfricMade support")}</button></div>
+          </form>
+        </details>
       ) : (
         <CollectionToolbar action="/dashboard/support" hidden={{queue,...(!activeView?{status}:{})}} search={view.q || ""} placeholder={t("Conversation, business, or reference")} activeFilters={activeView?false:Boolean(view.q)}>
           {activeView?<label className={styles.replyFilter}><span>{t('Reply status')}</span><select name="status" defaultValue={status}>{[['active','All active'],['needs_reply','Needs staff reply'],['overdue','Overdue'],['waiting_customer','Waiting for customer']].map(([value,label])=><option value={value} key={value}>{t(label)}</option>)}</select></label>:null}

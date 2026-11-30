@@ -14,7 +14,7 @@ import { reviewMode, reviewPassword } from '../reviewer-access-http';
 import { mobileOwnerEmailChange } from './owner-email';
 import { ReviewerAccessError } from '../reviewer-access';
 import { saveNativeBusiness } from "./business";
-import { nativeSupportAttachment, nativeSupportReply } from "./support-attachments";
+import { nativeSupportAttachment, nativeSupportCreate, nativeSupportReply } from "./support-attachments";
 import { revalidatePath } from "next/cache";
 import {
   MobileError,
@@ -310,6 +310,7 @@ async function dispatch(
         status: c.status,
         publicRef: c.publicRef,
         lastMessageAt: c.lastMessageAt,
+        unread: c.unread,
         resolvedAt:c.resolvedAt,
         agentJoined:c.agentJoined,
         replyState:c.replyState??null,
@@ -407,6 +408,8 @@ async function dispatch(
       path[2] ? numericId(path[2]) : null,
     );
   if(route === "business" && request.headers.get("content-type")?.startsWith("multipart/form-data;")) return saveNativeBusiness(request,actor);
+  if (route === "support" && request.headers.get("content-type")?.startsWith("multipart/form-data;"))
+    return nativeSupportCreate(request, actor);
   const b = await jsonBody(request);
   if (route === "business") return saveOwnerBusiness(actor, bid, b);
   if (route === "handle") {
