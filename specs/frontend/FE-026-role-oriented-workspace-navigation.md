@@ -4,11 +4,25 @@ title: Role-oriented workspace navigation
 status: in_progress
 related: [FE-065, BE-032, BE-033, FE-013, FE-017, FE-019, FE-025, FE-029, FE-031, FE-032, FE-033, FE-034, FE-035, FE-053, BE-018, BE-026, BE-028, BE-044, DEP-021, DEP-022, ADR-0013, FE-062, FE-056, FE-047, BE-054, FE-072, BE-060]
 owners: [product, frontend, operations, design]
-last_updated: 2026-10-20
+last_updated: 2026-11-30
 change_level: L2
 ---
 
 # FE-026 - Role-oriented workspace navigation
+
+## Operations home and workspace wordmark
+
+GIVEN an operations manager without the persisted business-management grant
+WHEN sign-in or Account opens the dashboard THEN Business support is the first
+screen and the workspace brand link returns there. Listing reports and Workload
+remain reachable. A manager with the grant can still open Business workspaces
+and legitimate business context. Platform staff administration remains private to
+administrators.
+
+GIVEN the dashboard header or sidebar is visible WHEN the workspace changes
+width THEN its wordmark artwork fits the link and remains fully readable. Use
+the same shared brand and accessible home link on desktop and phone.
+
 
 ## S151 B06 — one current workspace destination (implemented locally)
 

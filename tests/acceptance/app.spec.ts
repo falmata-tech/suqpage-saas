@@ -207,6 +207,37 @@ test('administrator and staff remain within workspace permissions',async({page,b
   await page.goto('/dashboard/business');await expect(page).toHaveURL(/\/dashboard$/);
 });
 
+test('operations home opens support and keeps its workspace controls usable', async ({page}) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await loginWithEmailCode(page, 'operations-1@demo.mirtpage.local', /\/dashboard\/support\?queue=support$/);
+  const support = page.getByRole('heading', {name: 'Business support', exact: true});
+  await expect(support).toBeVisible();
+
+  const brand = page.getByRole('link', {name: 'AfricMade home', exact: true}).filter({visible: true});
+  for (const width of [1440, 960, 390]) {
+    await page.setViewportSize({width, height: 900});
+    await expect(brand).toHaveCount(1);
+    const artwork = brand.locator('img').filter({visible: true});
+    await expect(artwork).toHaveCount(1);
+    const linkBox = await brand.boundingBox();
+    const imageBox = await artwork.boundingBox();
+    expect(linkBox).not.toBeNull();
+    expect(imageBox).not.toBeNull();
+    expect(imageBox!.x + imageBox!.width).toBeLessThanOrEqual(linkBox!.x + linkBox!.width + 1);
+  }
+
+  await page.getByRole('link', {name: 'Listing reports', exact: true}).filter({visible: true}).click();
+  await expect(page.getByRole('heading', {name: 'Listing reports', exact: true})).toBeVisible();
+  await brand.click();
+  await expect(support).toBeVisible();
+
+  await page.goto('/dashboard/admin/staff');
+  await expect(page).toHaveURL(/\/dashboard\/support\?queue=support$/);
+  await expect(support).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
 test('API authorization, validation, health, and security headers',async({request})=>{
   const health=await request.get('/api/health');expect(health.status()).toBe(200);expect(await health.json()).toMatchObject({status:'ok'});
   for(const prefix of ['/api/malikt/companies','/api/malikt/requests','/api/requests','/api/client/requests','/api/operations/requests','/dashboard/requests','/dashboard/design-bank','/dashboard/design-sdk']){

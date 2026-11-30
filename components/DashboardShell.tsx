@@ -4,7 +4,7 @@ import { getUiText } from "@/lib/i18n/server";
 import Link from "next/link";
 import { NavigationPendingMain, NavigationPendingProvider } from "@/components/NavigationPendingIndicator";
 import WorkspaceNavigation, { type WorkspaceNavGroup, type WorkspaceNavItem } from "@/components/WorkspaceNavigation";
-import { canMaintainBasicProducts, hasCapability, isClient, isQueueAgent } from "@/lib/capabilities";
+import { canMaintainBasicProducts, hasCapability, isClient, isQueueAgent, workspaceHomeHref } from "@/lib/capabilities";
 import {currentBusinessAuthority,currentStaffBusinessGrant} from '@/lib/staff-business-authority';
 import { authDriver } from "@/lib/config";
 import type { Business, SessionUser } from "@/lib/types";
@@ -37,7 +37,9 @@ export default async function DashboardShell({ user, business, children, support
     try { await readOwnerPage(ownerPagePort, user, business.id); pageEditor = true; }
     catch (error) { if (!(error instanceof OwnerPageError && error.status === 403)) throw error; }
   }
-  const dashboardHref = client ? "/dashboard/profile" : queueAgent ? "/dashboard/support?queue=support" : platformAdmin ? "/dashboard/admin" : `/dashboard${query}`;
+  const dashboardHref = client ? '/dashboard/profile'
+    : business && !queueAgent && !platformAdmin ? `/dashboard${query}`
+    : workspaceHomeHref(user, staffGrant);
   const identityContext = business
     ? business.name
     : queueAgent ? "Support agent"

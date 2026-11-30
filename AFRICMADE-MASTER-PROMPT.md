@@ -560,6 +560,10 @@ form. Public showroom cards and existing guarded save/discard behavior stay inta
 
 ### Operations managers and team members
 
+An operations manager without business-management access starts in Business
+support. Listing reports and Workload remain in the same workspace navigation.
+Managers with the business grant can open Business workspaces.
+
 A separate administrator-controlled, versioned business-management grant authorizes
 eligible staff to manage business content, products/categories/media, public contacts,
 location/handle, preview/publication and established business settings. Eligible

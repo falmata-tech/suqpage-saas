@@ -39,3 +39,7 @@ assert.equal(workspaceHomeHref(principal('client',1)),'/dashboard/profile');
 assert.equal(workspaceHomeHref(principal('team_member',null,'support')),'/dashboard/support?queue=support');
 assert.equal(workspaceHomeHref(principal('team_member',null,'transport')),'/dashboard/support?queue=support');
 assert.equal(workspaceHomeHref(principal('team_member')),'/dashboard');
+const manager = principal('operations_manager');
+assert.equal(workspaceHomeHref(manager), '/dashboard', 'The generic entry resolves the current stored grant on the server');
+assert.equal(workspaceHomeHref(manager, false), '/dashboard/support?queue=support');
+assert.equal(workspaceHomeHref(manager, true), '/dashboard');

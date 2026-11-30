@@ -115,7 +115,7 @@ export default function YouTubeVideo({
         /></View>
           {state === "loading" && (
             <View pointerEvents="none" style={[StyleSheet.absoluteFill, {justifyContent: "center", alignItems: "center"}]}>
-              {(poster || !social) && <View style={StyleSheet.absoluteFill}>
+              {Boolean(poster || !social) && <View style={StyleSheet.absoluteFill}>
                 <Photo refPath={poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
                   height={Math.max(200, height)} privateImage={privateImage} />
               </View>}

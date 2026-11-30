@@ -8,7 +8,7 @@ import PaginationNav from "@/components/PaginationNav";
 import facts from "@/components/BusinessRecordFacts.module.css";
 import {requireUser} from "@/lib/auth";
 import {resolveBusiness} from "@/lib/dashboard";
-import {canMaintainBasicProducts,hasCapability,isQueueAgent} from "@/lib/capabilities";
+import {canMaintainBasicProducts,hasCapability,isQueueAgent,workspaceHomeHref} from "@/lib/capabilities";
 import {currentBusinessAuthority,currentStaffBusinessGrant} from '@/lib/staff-business-authority';
 import {listBusinessesPage,listAssignedBusinessesPage,getBusinessActivityCounts,listBusinessClientAccess} from "@/lib/scalable-queries";
 import {ownerPagePort} from "@/lib/owner-page-runtime";
@@ -22,7 +22,9 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{bu
   const t=await getUiText(),user=await requireUser();
   const staff=user.access_role==='team_member'||user.access_role==='operations_manager';
   const staffGrant=staff?await currentStaffBusinessGrant(user):false;
-  if(isQueueAgent(user)&&!staffGrant)redirect("/dashboard/support?queue=support");
+  if (!staffGrant && (isQueueAgent(user) || user.access_role === 'operations_manager')) {
+    redirect(workspaceHomeHref(user, staffGrant));
+  }
   if(user.access_role==='client'&&user.business_id)redirect('/dashboard/profile');
   const params=await searchParams,business=await resolveBusiness(user,params.business);
   const admin=hasCapability(user,'platform:admin'),operations=hasCapability(user,'operations:manage');

@@ -10,6 +10,8 @@ const {browserSupabasePorts, inspectBrowserServices, browserServicesReady} =
     browserServicesReady(projectId: string, services: unknown): boolean;
   };
 
+const loopback = ['127.0.0.1', 'localhost'];
+
 // Verify the current runner project and local bindings before direct fixture access.
 export function disposableBrowserTarget(baseURL: string | undefined) {
   const env = process.env;
@@ -35,7 +37,6 @@ export function disposableBrowserTarget(baseURL: string | undefined) {
   } catch {
     throw new Error('Browser acceptance requires valid disposable app, API and database bindings.');
   }
-  const loopback = ['127.0.0.1', 'localhost'];
   if (
     origin.protocol !== 'http:' || origin.hostname !== '127.0.0.1' || !origin.port ||
     provider.protocol !== 'http:' || !loopback.includes(provider.hostname) || Number(provider.port) !== ports.api ||
@@ -54,4 +55,22 @@ export function disposableBrowserTarget(baseURL: string | undefined) {
   ) throw new Error('Browser acceptance disposable project identity and readiness could not be verified.');
 
   return {origin: origin.origin, connectionString};
+}
+
+export function browserCaptureTarget(baseURL: string) {
+  const origin = new URL(baseURL);
+  const provider = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '');
+  const database = new URL(process.env.SUQPAGE_POSTGRES_URL || '');
+  const disposable = process.env.SUQPAGE_RUNTIME_PROFILE === 'browser-test' ||
+    process.env.SUQPAGE_LOCAL_SUPABASE_PROFILE === 'browser-test';
+  if (disposable) {
+    disposableBrowserTarget(baseURL);
+  } else if (
+    origin.protocol !== 'http:' || !loopback.includes(origin.hostname) ||
+    provider.protocol !== 'http:' || !loopback.includes(provider.hostname) || provider.port !== '54321' ||
+    !['postgres:', 'postgresql:'].includes(database.protocol) || !loopback.includes(database.hostname) || database.port !== '54322'
+  ) {
+    throw new Error('Standalone captures require the standard local Supabase bindings.');
+  }
+  return { provider, database, disposable };
 }

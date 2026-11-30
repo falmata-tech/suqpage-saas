@@ -12,13 +12,14 @@ import {STARTER_VIDEO_REF,starterPage} from '../lib/business-starter';
 import {closePostgresRuntimeForTests} from '../lib/postgres-runtime-services';
 import {updateSupportAgentSetting,reassignSupportConversation,getSupportConversation} from '../lib/support';
 import type {SessionUser} from '../lib/types';
+import {browserCaptureTarget} from '../tests/acceptance/disposable-target';
 type MapTileFixture={fixtureId:string;servedCount():number;externalCount():number;assertNoExternalRequests():void};
 const {installMapTileFixture}=createRequire(path.resolve('package.json'))('./scripts/testing/map-tile-fixture.mjs') as {
  installMapTileFixture(context:BrowserContext):Promise<MapTileFixture>;
 };
 async function main(){
- const base=process.env.SUQPAGE_TEST_BASE_URL||'http://127.0.0.1:3102',provider=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!),target=new URL(process.env.SUQPAGE_POSTGRES_URL!);
- assert.equal(new URL(base).hostname,'127.0.0.1');assert.equal(provider.hostname,'127.0.0.1');assert.ok(['54321','56321'].includes(provider.port));assert.equal(target.hostname,'127.0.0.1');assert.ok(['54322','56322'].includes(target.port));
+ const base = process.env.SUQPAGE_TEST_BASE_URL || 'http://127.0.0.1:3102';
+ const { provider, database: target, disposable } = browserCaptureTarget(base);
  const pool=createPostgresPool(postgresRuntimeConfig({SUQPAGE_POSTGRES_URL:target.href})!);
  const auth=createClient(provider.origin,process.env.SUQPAGE_SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
  const browser=await chromium.launch(),ids:number[]=[],providerIds:string[]=[],dir=process.env.SUQPAGE_TEST_SCREENSHOT_DIR||'.local/video-request-review';fs.mkdirSync(dir,{recursive:true});let businessId:number|undefined;
@@ -149,7 +150,7 @@ async function main(){
   // The acceptance runner destroys its isolated Supabase project after this
   // process exits. Deleting the fixture row by row there can wait behind the
   // running server's database connections and is unnecessary for isolation.
-  if(target.port!=='56322'){
+  if (!disposable) {
    mark('cleanup local records');
    if(businessId){await pool.query('DELETE FROM audit_logs WHERE business_id=$1',[businessId]);await pool.query('DELETE FROM support_conversations WHERE business_id=$1',[businessId]);await pool.query('DELETE FROM businesses WHERE id=$1',[businessId]);}
    for(const id of ids){await pool.query('DELETE FROM audit_logs WHERE user_id=$1',[id]);await pool.query('DELETE FROM users WHERE id=$1',[id]);}

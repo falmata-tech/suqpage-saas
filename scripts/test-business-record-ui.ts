@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {createRequire} from 'node:module';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {canMaintainBasicProducts,hasCapability,isQueueAgent} from '../lib/capabilities';
+import {canMaintainBasicProducts,hasCapability,isQueueAgent,workspaceHomeHref} from '../lib/capabilities';
 import {supportThreadHref,supportViewState} from '../lib/support-navigation';
 
 async function page(entry:string) {
@@ -20,7 +20,7 @@ async function page(entry:string) {
       :a.path==='@/lib/auth'?`export const requireUser=async()=>fixture.actor;`
       :a.path==='@/lib/config'?`export const authDriver=()=> 'supabase';`
       :a.path==='@/lib/i18n/server'?`export const getUiText=async()=>s=>s;`
-      :a.path==='@/lib/capabilities'?`export const hasCapability=capability,isQueueAgent=queueAgent,canMaintainBasicProducts=maintainProducts;`
+      :a.path==='@/lib/capabilities'?`export const hasCapability=capability,isQueueAgent=queueAgent,canMaintainBasicProducts=maintainProducts,workspaceHomeHref=homeHref;`
       :a.path==='@/lib/staff-business-authority'?`export const currentStaffBusinessGrant=async actor=>fixture.staffGrant&&(actor.access_role==='team_member'||actor.access_role==='operations_manager'),currentBusinessAuthority=async(actor,id)=>actor.access_role==='platform_admin'?'administrator':actor.access_role==='client'&&actor.business_id===id?'owner':fixture.staffGrant&&(actor.access_role==='team_member'||actor.access_role==='operations_manager')?'staff':null;`
       :a.path==='@/lib/dashboard'?`export const resolveBusiness=async()=>fixture.business,resolveProductBusiness=async()=>fixture.business;`
       :a.path==='@/lib/catalog-runtime'?`export const runtimeCatalogByBusinessId=async()=>({business:fixture.business,categories:fixture.categories,products:fixture.products});`
@@ -38,7 +38,7 @@ async function page(entry:string) {
       :`export const createCategoryAction=()=>{},updateCategoryAction=()=>{},deleteCategoryAction=()=>{};`}));
   }}]});
   const module={exports:{} as {default:(p:Record<string,unknown>)=>Promise<React.ReactNode>}};
-  vm.runInNewContext(result.outputFiles[0].text,{module,exports:module.exports,fixture,ScopeError,capability:hasCapability,queueAgent:isQueueAgent,maintainProducts:canMaintainBasicProducts,threadHref:supportThreadHref,viewState:supportViewState,require:createRequire(import.meta.url),Intl,Date,Number,URLSearchParams});
+  vm.runInNewContext(result.outputFiles[0].text,{module,exports:module.exports,fixture,ScopeError,capability:hasCapability,queueAgent:isQueueAgent,maintainProducts:canMaintainBasicProducts,homeHref:workspaceHomeHref,threadHref:supportThreadHref,viewState:supportViewState,require:createRequire(import.meta.url),Intl,Date,Number,URLSearchParams});
   return {fixture,render:async(query:Record<string,string>={})=>renderToStaticMarkup(await module.exports.default({searchParams:Promise.resolve(query),params:Promise.resolve({id:'42'})}))};
 }
 
@@ -58,6 +58,16 @@ test('FE-026 selected business overview shows saved status/activity without a du
   fixture.actor.access_role='team_member';html=await render({business:'18'});
   assert.match(html,/href="\/dashboard\/products\?business=18"/);
   assert.doesNotMatch(html,/href="\/dashboard\/access|href="\/dashboard\/admin\/discovery|href="\/dashboard\/settings/,'Business-management staff do not inherit administrator-only overview links or owner account access');
+});
+
+test('FE-026 operations home checks the current business grant before opening workspaces', async () => {
+  const {render, fixture} = await page('app/dashboard/page.tsx');
+  fixture.actor.access_role = 'operations_manager';
+  fixture.staffGrant = false;
+  await assert.rejects(render({business: '18'}), {url: '/dashboard/support?queue=support'});
+
+  fixture.staffGrant = true;
+  assert.match(await render({business: '18'}), /<h1>Overview/);
 });
 
 test('FE-026 business directory uses one entity name and preserves bounded workspace origins',async()=>{

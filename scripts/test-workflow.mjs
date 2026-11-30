@@ -49,6 +49,7 @@ assert.ok(browser.includes('scripts/test-browser-clipboard.ts')&&browser.include
   'Browser CI must exercise clipboard edge cases and the real phone messaging handoff');
 assert.ok(browser.includes("      - run: npm ci\n      - name: Native dependency compatibility\n        run: node scripts/test-mobile-dependencies.cjs\n"),
   "Full-install browser CI must exercise native dependency compatibility before browser setup");
+assert.match(browser, /- run: npm run test:mobile:rendering\n/, "Full-install CI must reject raw string conditions in native views");
 function assertBrowserRegistryOverride(source) {
   const acceptance = "      - run: npm run test:acceptance\n        env:\n          SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io\n";
   const acceptanceAt = source.indexOf("      - run: npm run test:acceptance\n");

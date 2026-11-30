@@ -60,7 +60,7 @@ export default function OwnerEmailChange({ currentEmail }: { currentEmail: strin
         <Copy>{t('Both emails are confirmed. Sign in again.')}</Copy>
         <Button label={t('Sign in again')} onPress={() => void run(async () => { await signOut().catch(() => {}); router.replace('/account'); })}/>
       </>}
-      {error && <Copy>{t(error)}</Copy>}
+      {Boolean(error) && <Copy>{t(error)}</Copy>}
     </Card>}
   </>;
 }
