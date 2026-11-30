@@ -58,8 +58,10 @@ export function isClient(user: SessionUser) {
 }
 
 /** Navigation hint only; each workspace still enforces its own authorization. */
-export function workspaceHomeHref(user:SessionUser):string {
-  if(isQueueAgent(user))return "/dashboard/support?queue=support";
+export function workspaceHomeHref(user: SessionUser, staffBusinessGrant?: boolean): string {
+  if (isQueueAgent(user) || (user.access_role === 'operations_manager' && staffBusinessGrant === false)) {
+    return '/dashboard/support?queue=support';
+  }
   if(hasCapability(user,'platform:admin'))return '/dashboard/admin';
   if(user.access_role==='client'&&user.business_id)return '/dashboard/profile';
   return '/dashboard';

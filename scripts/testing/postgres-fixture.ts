@@ -111,11 +111,21 @@ export async function seedFixture() {
     await new Promise<void>((resolve, reject) => {
       const child = spawn(process.execPath, ['--import','tsx','scripts/setup.ts'], { env: { ...process.env, SUQPAGE_DEMO_INQUIRY_PHONE: '', SUQPAGE_POSTGRES_DIRECT_URL: process.env.SUQPAGE_POSTGRES_URL, SUQPAGE_POSTGRES_MIGRATION_SCHEMA: schema, SUQPAGE_CREDENTIAL_PATH: path.join(root,'credentials.txt'), SUQPAGE_SUPPRESS_CREDENTIAL_OUTPUT: '1' }, stdio: ['ignore','pipe','pipe'] });
       let log = '';
-      const timer = setTimeout(() => { child.kill('SIGTERM'); reject(new Error('Native demo fixture setup timed out.')); }, 180_000);
+      // The full demo seed can take several minutes through a local Docker VM.
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        child.kill('SIGTERM');
+      }, 300_000);
       child.stdout.on('data', value => { log += String(value); });
       child.stderr.on('data', value => { log += String(value); });
       child.on('error', error => { clearTimeout(timer); reject(error); });
-      child.on('close', code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(`Native demo fixture failed: ${log.slice(-2500)}`)); });
+      child.on('close', code => {
+        clearTimeout(timer);
+        if (timedOut) reject(new Error('Native demo fixture setup exceeded five minutes.'));
+        else if (code === 0) resolve();
+        else reject(new Error(`Native demo fixture failed: ${log.slice(-2500)}`));
+      });
     });
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 }

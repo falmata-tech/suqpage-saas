@@ -4,11 +4,25 @@ title: Local Supabase development runtime
 status: in_progress
 related: [DEP-042, DEP-031, FE-038, BE-024, BE-027, BE-030, BE-031, DEP-023, DEP-026, DEP-028, ADR-0013, ADR-0014, ADR-0015, DEP-050, BE-062]
 owners: [development, backend, operations]
-last_updated: 2026-10-27
+last_updated: 2026-11-30
 change_level: L3
 ---
 
 # DEP-027 - Local Supabase development runtime
+
+## Capture fixtures on alternate local ports
+
+GIVEN the browser acceptance runner uses a different loopback port family
+WHEN its owner lifecycle and video approval captures start THEN both validate
+the same disposable project, provider bindings and readiness as the test
+runner. Both captures hand cleanup to that verified disposable runner.
+Standalone captures keep the normal loopback development bindings and their
+scoped fixture cleanup. Reject unverified browser-test bindings before writes.
+
+GIVEN an isolated PostgreSQL test installs the full demo fixture WHEN local
+Docker takes longer than three minutes to seed THEN allow up to five minutes
+for setup and wait for the seed process to exit before removing its workspace.
+
 
 
 Current persistence contract: BE-035/DEP-031 and ADR-0020 supersede every retained

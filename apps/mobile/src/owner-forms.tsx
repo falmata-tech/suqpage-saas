@@ -381,7 +381,7 @@ export function ProductEditor({
         ))}
       </View>
       {!kind&&<Copy muted>{t('Choose Ready to ship or Made to order before saving.')}</Copy>}
-      {kind&&!isActiveProductKind(kind)&&<Copy muted>{t('The current supply type is kept unless you choose an option.')}</Copy>}
+      {!!kind && !isActiveProductKind(kind) && <Copy muted>{t('The current supply type is kept unless you choose an option.')}</Copy>}
       <Copy>{t("Order sizes")}</Copy>
       <View style={s.wrap}>
         {([

@@ -61,6 +61,7 @@ jobs:
       - run: npm ci
       - name: Native dependency compatibility
         run: node scripts/test-mobile-dependencies.cjs
+      - run: npm run test:mobile:rendering
       - run: npx playwright install --with-deps chromium
       - run: npm run test:pwa
       - name: Market, Support and shell regressions

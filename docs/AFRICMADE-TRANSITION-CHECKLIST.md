@@ -3,8 +3,22 @@
 Current product authority: [master brief](../AFRICMADE-MASTER-PROMPT.md).
 Requirements and evidence: [traceability](../specs/TRACEABILITY.md),
 [DEP-049](../specs/deployment/DEP-049-africmade-domain-and-app-cutover.md).
-Updated 2026-11-29. This working board replaces dated `CURRENT` labels; it does
+Updated 2026-11-30. This working board replaces dated `CURRENT` labels; it does
 not authorize a provider write or rerun an already completed migration/build.
+
+## Workspace and test reliability
+
+1. [x] FE-026. Operations managers without the persisted business grant land in
+   Business support. Grant and permission regressions passed. Chrome verified
+   the complete workspace wordmark at 1440, 960, and 390 CSS pixels.
+2. [x] FE-053. Use explicit boolean guards for native video, product form, and
+   email-change content. Mobile types, rendering and build checks passed.
+   Expo verified the owner workflow. The rendering gate runs in required CI.
+3. [x] DEP-027. Owner/video captures verify the disposable target on alternate
+   ports. All 27 browser scenarios passed on an alternate family. The bounded
+   local seed retry passed after two three-minute fixture timeouts.
+4. [ ] Verify exact-head CI, follow the protected merge and confirm the live web
+   source. Android CI qualifies the native source for the tested scenarios.
 
 ## Audit fixes for buyers, sign-in and delivery
 

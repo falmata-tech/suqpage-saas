@@ -61,6 +61,16 @@ fixture, and runs the production Next.js server with PostgreSQL, Supabase Auth,
 and private Storage. Its cleanup stops only that disposable project. Never reuse
 another repository's Supabase project ID, workdir, volumes, or port family.
 
+Set `SUQPAGE_BROWSER_SUPABASE_API_PORT` to an available loopback port family when
+another local project owns the defaults. On Colima hosts where Docker cannot
+mount the macOS temp directory, use a short path inside the shared checkout.
+Keep the full temp path short enough for the TypeScript runner's Unix socket.
+
+```bash
+mkdir -p .local/test-tmp
+TMPDIR="$PWD/.local/test-tmp" SUQPAGE_BROWSER_SUPABASE_API_PORT=58321 npm run test:acceptance
+```
+
 ## Connect Codex and GitHub safely
 
 Use either the Codex GitHub connector or GitHub CLI. Never paste a personal

@@ -9,8 +9,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { createClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import {installMapTileFixture} from './testing/map-tile-fixture.mjs';
-const base=process.env.SUQPAGE_TEST_BASE_URL||'http://127.0.0.1:3101';if(!['localhost','127.0.0.1'].includes(new URL(base).hostname))throw new Error('Local browser origin required');const provider=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL);const target=new URL(process.env.SUQPAGE_POSTGRES_URL);
-assert.ok(['127.0.0.1','localhost'].includes(provider.hostname)&&['54321','56321'].includes(provider.port));assert.ok(['127.0.0.1','localhost'].includes(target.hostname)&&['54322','56322'].includes(target.port));
+import {browserCaptureTarget} from '../tests/acceptance/disposable-target.ts';
+
+const base = process.env.SUQPAGE_TEST_BASE_URL || 'http://127.0.0.1:3101';
+const { provider, database: target, disposable } = browserCaptureTarget(base);
 const pool=createPostgresPool(postgresRuntimeConfig({SUQPAGE_POSTGRES_URL:target.href}));const adminAuth=createClient(provider.origin,process.env.SUQPAGE_SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const browser=await chromium.launch();const email=`page-ui-${randomUUID()}@example.test`;const out=process.env.SUQPAGE_TEST_SCREENSHOT_DIR||'/tmp/suqpage-launch-review';fs.mkdirSync(out,{recursive:true,mode:0o700});fs.chmodSync(out,0o700);let providerId;let businessId;const mediaKeys=[],tileFixtures=[];
 const fixtureContext=async()=>{const context=await browser.newContext({serviceWorkers:'block',...(process.env.SUQPAGE_RECORD_REVIEW_VIDEO==='1'?{recordVideo:{dir:`${out}/videos`}}:{})});tileFixtures.push(await installMapTileFixture(context));await context.route('https://www.youtube-nocookie.com/embed/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Declared video frame fixture</title>'}));return context;};
@@ -187,9 +189,18 @@ try{
  console.log('PASS launch owner identity/private logo/immediate location, focused product Save/list return, direct publish/live Save, staff options/visibility, desktop contact/message copying, real visitor inquiry and owner inbox, owner/admin destination sweep, desktop/390/320 captures and focused accessibility. Signup fixture uses the real local adapter; Auth sessions are test-issued; video frames/tiles are declared fixtures, no provider playback or external sends claimed.');
 
 }catch(error){for(const context of browser.contexts())for(const page of context.pages()){const gallery=page.getByRole('region',{name:'Photos and videos',exact:true});if(await gallery.count()){console.error('Gallery dimensions:',await gallery.evaluate(el=>{const t=el.querySelector('[tabindex=\"0\"]');return {width:t.clientWidth,left:t.scrollLeft,full:t.scrollWidth,slides:[...t.children].map(c=>({width:c.getBoundingClientRect().width,inert:c.inert})),selected:[...el.querySelectorAll('[aria-pressed]')].map(c=>c.getAttribute('aria-pressed'))}}));await page.screenshot({path:`${out}/gallery-failure.png`});}const errors=await page.locator('.error,[role=alert]').allTextContents().catch(()=>[]);if(errors.length){console.error('Visible workflow errors:',errors);console.error('Workflow alert node metadata:',await page.locator('.error,[role=alert]').evaluateAll(nodes=>nodes.map(node=>{const rect=node.getBoundingClientRect(),css=getComputedStyle(node),root=node.getRootNode();return {tagName:node.tagName,role:node.getAttribute('role'),id:node.id,className:typeof node.className==='string'?node.className:'',textLength:(node.textContent||'').length,width:rect.width,height:rect.height,display:css.display,visibility:css.visibility,shadowHost:root instanceof ShadowRoot?root.host.tagName:null};})).catch(()=>[]));}const invalid=await page.locator('input:invalid,select:invalid,textarea:invalid').evaluateAll(els=>els.map(el=>({id:el.id,message:el.validationMessage}))).catch(()=>[]);if(invalid.length)console.error('Invalid fields:',invalid);}console.error('Browser workflow failure:',error instanceof Error?error.message:String(error));throw error;}finally{
- const fixture=businessId?{id:businessId}:(await pool.query('SELECT business_id AS id FROM users WHERE email=$1',[email])).rows[0];
- if(fixture){const cleanup=await pool.connect();try{await cleanup.query('BEGIN');for(const table of ['owner_page_reviews','owner_page_publications','owner_page_events','owner_page_drafts','product_upkeep_commands','published_catalog_versions','audit_logs'])await cleanup.query(`DELETE FROM ${table} WHERE business_id=$1`,[fixture.id]);await cleanup.query('DELETE FROM businesses WHERE id=$1',[fixture.id]);await cleanup.query('COMMIT');}catch(e){await cleanup.query('ROLLBACK');throw e;}finally{cleanup.release();}}
- for(const key of mediaKeys){const response=await adminAuth.storage.from(process.env.SUQPAGE_SUPABASE_STORAGE_BUCKET||'mirtpage-media').remove([`pages/${key}`]);assert.ok(!response.error,'Fixture media cleanup');}
- if(providerId){const removed=await adminAuth.auth.admin.deleteUser(providerId);assert.ok(!removed.error,'Local test identity cleanup');}
- await browser.close();await pool.end();const {closePostgresRuntimeForTests}=await import('../lib/postgres-runtime-services.ts');await closePostgresRuntimeForTests();for(const fixture of tileFixtures)fixture.assertNoExternalRequests();
+ await browser.close();
+ try {
+  if (!disposable) {
+   const fixture=businessId?{id:businessId}:(await pool.query('SELECT business_id AS id FROM users WHERE email=$1',[email])).rows[0];
+   if(fixture){const cleanup=await pool.connect();try{await cleanup.query('BEGIN');for(const table of ['owner_page_reviews','owner_page_publications','owner_page_events','owner_page_drafts','product_upkeep_commands','published_catalog_versions','audit_logs'])await cleanup.query(`DELETE FROM ${table} WHERE business_id=$1`,[fixture.id]);await cleanup.query('DELETE FROM businesses WHERE id=$1',[fixture.id]);await cleanup.query('COMMIT');}catch(e){await cleanup.query('ROLLBACK');throw e;}finally{cleanup.release();}}
+   for(const key of mediaKeys){const response=await adminAuth.storage.from(process.env.SUQPAGE_SUPABASE_STORAGE_BUCKET||'mirtpage-media').remove([`pages/${key}`]);assert.ok(!response.error,'Fixture media cleanup');}
+   if(providerId){const removed=await adminAuth.auth.admin.deleteUser(providerId);assert.ok(!removed.error,'Local test identity cleanup');}
+  }
+ } finally {
+  await pool.end();
+  const {closePostgresRuntimeForTests}=await import('../lib/postgres-runtime-services.ts');
+  await closePostgresRuntimeForTests();
+ }
+ for(const fixture of tileFixtures)fixture.assertNoExternalRequests();
 }

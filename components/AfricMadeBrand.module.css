@@ -1,4 +1,4 @@
-.artwork { display: inline-flex; flex: none; }
+.artwork { display: inline-flex; flex: none; max-width: 100%; }
 .normal { display: block; }
 .reverse { display: none; }
 :global(.landing-footer:not(.landing-footer-light)) .normal { display: none; }

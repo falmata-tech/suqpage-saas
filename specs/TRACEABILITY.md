@@ -1,5 +1,13 @@
 # AfricMade traceability matrix
 
+FE-026 operations home and the shared workspace wordmark are exercised in
+`tests/acceptance/app.spec.ts`. `scripts/test-business-record-ui.ts` covers
+authorized business contexts and the support redirect after grant removal.
+FE-053 native rendering runs in the required browser CI job with the full
+mobile dependencies installed. DEP-027 owner and video capture scenarios
+reuse `tests/acceptance/disposable-target.ts` to verify their isolated provider
+and database bindings when the runner selects an alternate port family.
+
 FE-070 / FE-075 example disclosure flows through `lib/mobile/projections.ts`,
 web and mobile product results, direct inquiry and the grouped inquiry receipt.
 `test-showroom-category-projection.ts` covers the example flag. The mixed
