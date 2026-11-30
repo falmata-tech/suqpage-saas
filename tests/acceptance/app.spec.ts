@@ -148,7 +148,9 @@ test('linked products offer a prepared message and first-party inbox contact',as
     await page.setViewportSize({width,height:900});await page.goto('/@selam-weave');
     await page.locator('a[href*="?product="]').first().click();await expect(page).toHaveURL(/product=\d+/);
     const url=page.url();await page.reload();await expect(page).toHaveURL(url);
-    await expect(page.locator('[data-product-page]').getByText('Example business',{exact:true})).toBeVisible();
+    const product=page.locator('[data-product-page]').filter({visible:true});
+    await expect(product).toHaveCount(1);
+    await expect(product.getByText('Example business',{exact:true}).filter({visible:true})).toHaveCount(1);
     await page.getByRole('button',{name:'Inquire about this product only',exact:true}).click();
     const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Example business · Practice inquiry',{exact:true})).toBeVisible();
