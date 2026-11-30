@@ -19,9 +19,10 @@ not authorize a provider write or rerun an already completed migration/build.
    attachment, staff reply, unread acknowledgement and owner follow-up across
    320 px Expo and 390 px Chrome. Review the browser disclosure at 390 and
    1440 px. The mobile API attachment authorization and retry regression passed.
-4. [ ] FE-053. Put the product identity, availability and eligible actions
-   before the media gallery on short phones. Keep option selection and
-   availability checks intact. Qualify Android interactions and screenshots.
+4. [ ] FE-053/FE-070. Put the product identity and availability before the
+   media gallery on short phones. Chrome and Expo confirmed the open product,
+   inquiry entry and search restoration at 320 px. Desktop Chrome still shows
+   the product alongside its gallery. Android qualification remains pending.
 5. [ ] Run full gates, integrate through protected main and verify web delivery.
 6. [ ] DEP-044. Validate listing copy and graphics, record Android evidence and
    prepare the closed-test handoff for the owner’s publishing stage.
