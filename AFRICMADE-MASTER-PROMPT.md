@@ -292,6 +292,9 @@ single-item, bulk or both order sizes, and optional capacity/minimum-order/
 lead-time facts. These are merchant claims, not calculated or verified by the
 platform. Public product details show entered facts so a buyer can decide whether
 to inquire; the inquiry itself still asks only for optional quantity.
+On native phones, the name, seller, availability and price intent lead the
+product page. Inquiry actions are immediately available for eligible products
+without variants. Products with options keep actions with their option choices.
 
 Admitted owner video links use canonical supported provider IDs, never arbitrary
 iframe markup. Preserve media ordering, ownership, visibility and the gallery limits

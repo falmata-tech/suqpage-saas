@@ -66,20 +66,44 @@ export default function Product() {
     inquiry.setItems(()=>[...remaining,item]);
     setNotice(t("Added to inquiry list"));
   }
+  const inquiryActions = shop && product ? (
+    <View style={{ gap: 8 }}>
+      <Button
+        accentColor={shop.accentColor}
+        disabled={!ready}
+        wrapLabel
+        label={t("Inquire about this item only")}
+        onPress={() => inquire(true)}
+      />
+      <Button
+        accentColor={shop.accentColor}
+        disabled={!ready||!inquiry.ready}
+        wrapLabel
+        secondary
+        label={t("Add to inquiry list")}
+        icon="plus"
+        onPress={() => inquire(false)}
+      />
+      {Boolean(notice) && <Copy>{notice}</Copy>}
+    </View>
+  ) : null;
   return (
     <Screen>
       <ResourceLoading load={load} variant="product"/>
       <Status error={inquiry.error} retry={inquiry.retry}/>
       {shop && product ? (
         <CatalogSafety business={shop} productId={product.id}>
+          <View style={{ gap: 6 }}>
+            <Copy big heading>{product.name}</Copy>
+            <Copy muted>{shop.name}</Copy>
+            {shop.isDemo && <Copy muted>{t("Example business")}</Copy>}
+            <ProductSupply kind={product.kind} availability={product.availability}/>
+            {product.priceMinor !== null ? (
+              <Copy big>{(product.priceMinor / 100).toLocaleString()} ETB</Copy>
+            ) : <Copy>{t("Ask for price")}</Copy>}
+          </View>
+          {product.options.length === 0 && inquiryActions}
           <Gallery media={product.media} />
-          <Copy big>{product.name}</Copy>
-          <Copy muted>{shop.name}</Copy>
-          {shop.isDemo && <Copy muted>{t("Example business")}</Copy>}
-          <ProductSupply kind={product.kind} availability={product.availability}/>
-          {product.priceMinor !== null ? (
-            <Copy big>{(product.priceMinor / 100).toLocaleString()} ETB</Copy>
-          ) : <Copy>{t("Ask for price")}</Copy>}
           {orderScopeLabels(product.orderScope).length ? <View style={s.wrap}>{orderScopeLabels(product.orderScope).map(label=><View key={label} style={{backgroundColor:'#fff1e9',borderColor:'#d7b4a3',borderWidth:1,borderRadius:20,paddingHorizontal:12,paddingVertical:8}}><Text style={{color:'#8f340f',fontWeight:'600'}}>{t(label)}</Text></View>)}</View> : null}
           {(product.quantityUnit || product.minimumOrderSummary || product.leadTimeSummary || product.capacitySummary) ? <Card>
             {product.quantityUnit ? <Copy>{t("Offered by")}: {product.quantityUnit}</Copy> : null}
@@ -104,21 +128,7 @@ export default function Product() {
               </View>
             </Card>
           ))}
-          <Button
-            accentColor={shop.accentColor}
-            disabled={!ready}
-            label={t("Inquire about this item only")}
-            onPress={() => inquire(true)}
-          />
-          <Button
-            accentColor={shop.accentColor}
-            disabled={!ready||!inquiry.ready}
-            secondary
-            label={t("Add to inquiry list")}
-            icon="plus"
-            onPress={() => inquire(false)}
-          />
-          {Boolean(notice) && <Copy>{notice}</Copy>}
+          {product.options.length > 0 && inquiryActions}
         </CatalogSafety>
       ) : (
         shop && <Copy>{t("Currently unavailable")}</Copy>

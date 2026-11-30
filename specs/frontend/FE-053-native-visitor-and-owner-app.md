@@ -1427,3 +1427,12 @@ their own 24-unit outline icons, preserving the current color, stroke and target
 sizes. `scripts/test-native-owner-icons.ts` compiles the actual Icon component
 and proves both paths differ from its unknown-name arrow fallback. This is
 component evidence, not an authenticated owner-workflow claim.
+
+
+## Product identity at phone width
+
+Given a buyer opening a product on a short Android screen, the product name,
+seller, listed availability, and price intent appear before the media gallery.
+For a product without options, the inquiry actions appear with those details.
+Products with required options keep their actions beside the option controls.
+Availability, blocked-seller, and incomplete-selection guards continue to apply.
