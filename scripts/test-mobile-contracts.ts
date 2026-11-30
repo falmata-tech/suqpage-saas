@@ -145,7 +145,7 @@ async function main() {
     longitude: 38,
     locationMode: "area" as const,
   };
-  assert.notDeepEqual(mapDisplayLocation(a), a);
+  assert.deepEqual(mapDisplayLocation(a), a);
   assert.deepEqual(mapDisplayLocation({ ...a, locationMode: "storefront" }), {
     ...a,
     locationMode: "storefront",

@@ -1,31 +1,11 @@
 import type {Page} from '@playwright/test';
 import {test, expect} from './fixtures';
 import { execFileSync } from "node:child_process";
-import {createRequire} from 'node:module';
-import fs from 'node:fs';
-import os from 'node:os';
+import {disposableBrowserTarget} from './disposable-target';
 import path from "node:path";
 import pg from 'pg';
 
-const {browserSupabasePorts,inspectBrowserServices,browserServicesReady}=createRequire(path.resolve('package.json'))('./scripts/acceptance-supabase-readiness.mjs') as {
-  browserSupabasePorts():{api:number;db:number};
-  inspectBrowserServices(projectId:string):unknown;
-  browserServicesReady(projectId:string,services:unknown):boolean;
-};
-
-// This case writes only through the real admin form. Refuse it before sign-in
-// unless the target is the runner's current disposable project, not a dev DB.
-function disposableFeaturedTarget(baseURL:string|undefined){
-  const environment=process.env,credentials=environment.SUQPAGE_TEST_CREDENTIALS||'',runnerRoot=path.dirname(credentials),ports=browserSupabasePorts();
-  if(environment.SUQPAGE_RUNTIME_PROFILE!=='browser-test'||environment.SUQPAGE_LOCAL_SUPABASE_PROFILE!=='browser-test'||environment.SUQPAGE_DATABASE_DRIVER!=='postgres'||!baseURL||baseURL!==environment.SUQPAGE_TEST_BASE_URL||credentials!==environment.SUQPAGE_CREDENTIAL_PATH||path.basename(credentials)!=='credentials.txt'||path.dirname(runnerRoot)!==os.tmpdir()||!/^suqpage-acceptance-[A-Za-z0-9]+$/.test(path.basename(runnerRoot)))throw new Error('Featured mutation acceptance requires its disposable runner target.');
-  const connectionString=environment.SUQPAGE_POSTGRES_URL||'';let origin:URL,provider:URL,database:URL;
-  try{origin=new URL(baseURL);provider=new URL(environment.SUQPAGE_SUPABASE_URL||'');database=new URL(connectionString);}catch{throw new Error('Featured acceptance requires valid disposable app/API/database bindings.');}
-  if(origin.protocol!=='http:'||origin.hostname!=='127.0.0.1'||!origin.port||provider.protocol!=='http:'||!['127.0.0.1','localhost'].includes(provider.hostname)||Number(provider.port)!==ports.api||environment.NEXT_PUBLIC_SUPABASE_URL!==environment.SUQPAGE_SUPABASE_URL||!['127.0.0.1','localhost'].includes(database.hostname)||Number(database.port)!==ports.db||connectionString!==environment.SUQPAGE_POSTGRES_DIRECT_URL||connectionString!==environment.SUQPAGE_LOCAL_POSTGRES_URL)throw new Error('Featured acceptance database/API bindings differ from its disposable runner.');
-  const config=fs.readFileSync(path.join(runnerRoot,'supabase-browser-project/supabase/config.toml'),'utf8'),projectId=/^project_id = "([^"]+)"$/m.exec(config)?.[1]||'';
-  if(!/^suqpage-browser-[0-9]+$/.test(projectId)||Number(/^\[api\]\r?\n[\s\S]*?^port = (\d+)$/m.exec(config)?.[1])!==ports.api||Number(/^\[db\]\r?\n[\s\S]*?^port = (\d+)$/m.exec(config)?.[1])!==ports.db||!browserServicesReady(projectId,inspectBrowserServices(projectId)))throw new Error('Featured acceptance disposable project identity/readiness is not verified.');
-  return {origin:origin.origin,connectionString};
-}
-async function readFeaturedOverride(target:ReturnType<typeof disposableFeaturedTarget>,dateIso:string){
+async function readFeaturedOverride(target:ReturnType<typeof disposableBrowserTarget>,dateIso:string){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(dateIso))throw new Error('A canonical Featured date is required.');
   const client=new pg.Client({connectionString:target.connectionString,connectionTimeoutMillis:5000,statement_timeout:5000,options:'-c default_transaction_read_only=on'});
   try{
@@ -77,6 +57,21 @@ async function signOut(page: Page) {
 }
 
 // FE-040–043/BE-032–034: current standard-page acceptance replaces retired studios.
+test('sign-in keeps credentials out of URLs before JavaScript is ready', async ({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,javaScriptEnabled:false,serviceWorkers:'block'});
+  try {
+    const page=await context.newPage();
+    await page.goto('/login');
+    const form=page.locator('form.platform-login-form');
+    await expect(form.getByLabel('Email',{exact:true})).toBeDisabled();
+    await expect(form.locator('button[type=submit]')).toBeDisabled();
+    await expect(form).toHaveAttribute('method','post');
+    await expect(form).toHaveAttribute('action','/api/auth/email/start');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/login$/);
+  } finally { await context.close(); }
+});
+
 test('passwordless signup, private account contacts and sign-out',async({page})=>{
   const email=`acceptance-${Date.now()}@example.test`;
   await loginWithEmailCode(page,email,/\/request$/);
@@ -153,11 +148,16 @@ test('linked products offer a prepared message and first-party inbox contact',as
     await page.setViewportSize({width,height:900});await page.goto('/@selam-weave');
     await page.locator('a[href*="?product="]').first().click();await expect(page).toHaveURL(/product=\d+/);
     const url=page.url();await page.reload();await expect(page).toHaveURL(url);
+    const product=page.locator('[data-product-page]').filter({visible:true});
+    await expect(product).toHaveCount(1);
+    await expect(product.getByText('Example business',{exact:true}).filter({visible:true})).toHaveCount(1);
     await page.getByRole('button',{name:'Inquire about this product only',exact:true}).click();
     const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Example business · Practice inquiry',{exact:true})).toBeVisible();
     await expect(dialog.getByRole('heading',{name:'Inquire about this product',exact:true})).toBeVisible();
     await expect(dialog.getByRole('button',{name:'Copy message',exact:true})).toBeVisible();
     await dialog.getByRole('button',{name:'Send to AfricMade Inbox',exact:true}).click();
+    await expect(dialog.getByRole('button',{name:'Send practice inquiry',exact:true})).toBeVisible();
     await expect(dialog.getByRole('textbox',{name:'Your message',exact:true})).toHaveValue(/I'm interested in:/);
     await expect(dialog.getByRole('textbox',{name:'Your name',exact:true})).toBeVisible();
     await expect(dialog.getByRole('textbox',{name:'Phone number',exact:true})).toBeVisible();
@@ -171,7 +171,7 @@ test('linked products offer a prepared message and first-party inbox contact',as
 test('administrator and staff remain within workspace permissions',async({page,baseURL})=>{
   // Adds two real admin saves, reloads and readback to the existing two sign-ins.
   test.setTimeout(180_000);
-  const target=disposableFeaturedTarget(baseURL);
+  const target=disposableBrowserTarget(baseURL);
   await loginWithEmailCode(page,'admin@mirtpage.local');
   for(const route of ['/dashboard/admin/businesses','/dashboard/admin/staff','/dashboard/admin/page-reviews','/dashboard/admin/businesses?location=pending','/dashboard/support/agents','/dashboard/admin/sponsors','/dashboard/admin/featured-schedule']){
     const response=await page.goto(route);expect(response?.status()).toBe(200);await expect(page.locator('main')).toBeVisible();

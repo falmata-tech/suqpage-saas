@@ -141,13 +141,14 @@ def capture(name):
 
 def send_saved_inquiry(business):
     find(business)
+    find('Example business · Practice inquiry')
     tap('Send to business inboxes', scroll=True)
     type_into('Your name', 'NativeQA')
     type_into('Phone number', '+447700900999')
     capture('07-inquiry-keyboard')
     dismiss_keyboard()
     tap('Send to business inboxes', scroll=True)
-    find('Inquiry sent to ' + business, timeout=60)
+    find('Practice inquiry sent to ' + business + '.', timeout=60)
     find('Continue browsing')
     capture('08-inquiry-received')
 

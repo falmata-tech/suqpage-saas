@@ -318,6 +318,11 @@ availability/supply context and source-business city/link where relevant. Keep
 product and business targets distinct. Support card-level Add when a valid
 selection can be formed, plus navigable `/@handle?product=<id>` details for more
 information and option choices. Missing, foreign or unpublished items fail safely.
+Public example listings show one “Example business” marker near the supplier in
+product results and details. Mark example inquiry choices and each example in a
+grouped inquiry. Name a submission to an example as a practice inquiry in its
+receipt. Individual receipts keep that distinction when the same request includes
+active suppliers and examples.
 
 A direct **Inquire about this product only** action prepares that selection alone.
 It does not merge with, clear or submit the saved list. **Add to inquiry list**
@@ -470,6 +475,9 @@ Details: FE-021/FE-033/FE-058/FE-065/FE-071, BE-019/BE-023/BE-054 and ADR-0027.
 Normal sign-in uses managed Supabase email codes. An immutable provider UUID must
 link to one application user; application roles, tenant bindings and suspension
 remain authoritative. Do not collect or expose a password in normal signup/login.
+Keep the server-rendered web sign-in controls inactive until the asynchronous
+client flow is ready. Use POST for every credential-bearing form and keep email,
+verification codes and reviewer passwords off navigation URLs.
 The separately authorized store-review exception binds one ordinary marked demo
 owner; it grants no staff or other-tenant access and exposes no credential in UI,
 source, logs or builds. Google login remains disabled until explicitly qualified.

@@ -69,8 +69,15 @@ build outcomes. The active checklist tracks open delivery work.
 
 1. Keep S192 support-mailbox setup deferred until the owner resumes it.
 2. Review dependency updates against the current lockfile and retained evidence.
-3. Establish backup freshness, restore ownership and external health-alert receipt
-   using existing provider capabilities before adding services or paid plans.
+3. Assign the production recovery operator and use the
+   [provider recovery exercise](../POSTGRES-ONLY-RUNBOOK.md#production-recovery-exercise)
+   to record backup freshness, a full isolated restore and an acknowledged alert.
+4. Confirm the first category and the owners who consent to a supplier pilot.
+   Start with one category and city so staff can qualify listings and follow up
+   on each inquiry. Verify the contact and current fulfillment terms with each
+   owner, use the ordinary signup and publication workflow, and demonstrate
+   owner receipt and response to one agreed test inquiry per storefront before
+   calling it live. Keep the catalog examples visibly marked during the pilot.
 
 S189 did not rotate credentials, add a publisher, replace provider accounts or
 change other products. BE-065 records the finite, tested correction to nine

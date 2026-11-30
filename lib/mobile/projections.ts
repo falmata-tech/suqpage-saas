@@ -89,6 +89,7 @@ export function marketDto(v: MarketplaceDiscoveryView): Market {
     image: p.imagePath,
     handle: p.businessHandle,
     businessName: p.businessName,
+    isDemo: p.isDemo,
     city: p.city,
     region: p.region,
     offeringKind:p.offeringKind,
@@ -102,6 +103,7 @@ export function marketDto(v: MarketplaceDiscoveryView): Market {
     image: b.heroImagePath,
     handle: b.handle,
     businessName: b.name,
+    isDemo: b.isDemo,
   }));
   const all = [...products, ...businesses];
   const order = v.searchOrder;

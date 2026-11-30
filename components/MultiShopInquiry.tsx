@@ -124,7 +124,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
   );
   const [details, setDetails] = useState(false),
     [busy, setBusy] = useState(false),
-    [sent, setSent] = useState<string[]>([]);
+    [sent, setSent] = useState<Array<Pick<Shop, 'id' | 'name' | 'isDemo'>>>([]);
   const [name, setName] = useState(''),
     [phone, setPhone] = useState(''),
     [message, setMessage] = useState('');
@@ -158,6 +158,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
     [groups, shops, t],
   );
   const targets = recipient ? sections.filter((s) => s.group.handle === recipient) : sections;
+  const practiceRecipient = Boolean(recipient && targets[0]?.shop?.isDemo);
   const ready = targets.length > 0 && targets.every((section) => section.valid);
   function compose(handle: string | null, draft = '') {
     setRecipient(handle);
@@ -219,7 +220,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
           writeShopLines(group.handle, remainingQuoteLines(readShopLines(group.handle), group.lines));
           finishWebQuote(shop.id);
           attempts.current.delete(shop.id);
-          setSent((list) => [...list, shop.name]);
+          setSent((list) => [...list, { id: shop.id, name: shop.name, isDemo: shop.isDemo }]);
         } catch (e) {
           failed = true;
           setErrors((old) => ({
@@ -263,11 +264,9 @@ export default function MultiShopInquiry({ groups, close }: Props) {
         </button>
       </header>
       <div className={styles.multiScroll}>
-        {sent.length > 0 && (
-          <p className={styles.success} role="status">
-            {t('Inquiry sent to')} {sent.join(', ')}
-          </p>
-        )}
+        {sent.map(shop => <p key={shop.id} className={styles.success} role="status">
+          {shop.isDemo ? t('Practice inquiry sent to {business}.', { business: shop.name }) : `${t('Inquiry sent to')} ${shop.name}`}
+        </p>)}
         {sections.map(({ group: g, shop, links, draft, valid }) => {
           return (
             <section key={g.handle} className={styles.shopGroup} aria-label={shop?.name || g.handle}>
@@ -275,6 +274,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
                 <ClipboardList size={18} />
                 {shop?.name || g.handle}
               </h3>
+              {shop?.isDemo && <p className={styles.note}>{t('Example business')} · {t('Practice inquiry')}</p>}
               {shop === undefined ? (
                 <p role="status">{t('Loading…')}</p>
               ) : shop === null ? (
@@ -349,6 +349,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
         {groups.length === 0 && !sent.length && <p>{t('Your inquiry list is empty.')}</p>}
         {details && groups.length > 0 && (
           <form id="multi-shop-send" className={styles.platform} onSubmit={submit}>
+            {practiceRecipient && <p>{t('This practice inquiry includes your message and phone number.')}</p>}
             <label>
               {t('Your name')}
               <input
@@ -426,7 +427,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
             disabled={busy || !ready || !name.trim() || !phone.trim() || (!!recipient && !customDraft.trim())}
             className={styles.platformButton}
           >
-            {t(busy ? 'Sending…' : recipient ? 'Send inquiry' : 'Send to business inboxes')}
+            {t(busy ? 'Sending…' : practiceRecipient ? 'Send practice inquiry' : recipient ? 'Send inquiry' : 'Send to business inboxes')}
           </button>
         ) : (
           <button className={styles.platformButton} disabled={!ready} onClick={() => compose(null)}>

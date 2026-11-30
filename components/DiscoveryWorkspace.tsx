@@ -161,6 +161,7 @@ function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,m
       <span className="discovery-product-result-copy"><small>{product.categoryName}</small><strong>{product.name}</strong><span className={independentStyles.supply}>{t(productSupplyLabel(product.offeringKind || '', product.availability || 'available'))}</span><p>{product.description}</p><em>{discoveryLocationLabel([product.city, product.region])}</em></span>
     </Link>
     <Link className="discovery-product-business" href={`/@${encodeURIComponent(product.businessHandle)}?ref=discovery`} onClick={rememberCurrentPublicWorkspace}>{t("From {business}", { business: product.businessName })}</Link>
+    {product.isDemo && <small className="discovery-product-example">{t("Example business")}</small>}
     {['limited','available'].includes(product.availability)&&<MarketAddToInquiry id={product.id} handle={product.businessHandle} remember={rememberCurrentPublicWorkspace}/>}
   </article>;
 

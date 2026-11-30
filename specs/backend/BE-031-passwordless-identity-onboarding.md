@@ -76,6 +76,9 @@ command. Creating a public business-page project is a later deliberate action.
   exact-origin and privacy-preserving IP/email rate limits, and calls
   `signInWithOtp` with managed user creation enabled. Its public response is
   generic for accepted provider outcomes.
+- The FE-038 web sign-in controls stay inactive until client handlers are ready.
+  Credential-bearing forms use POST and keep email, code and reviewer password
+  data out of navigation URLs.
 - Hosted and local Auth configure both the new-identity confirmation template
   and existing-identity magic-link template as the same six-digit Suqpage OTP
   message. Both render `{{ .Token }}` and neither renders a confirmation URL.

@@ -29,7 +29,7 @@ const bundled=build({entryPoints:['components/DiscoveryWorkspace.tsx'],bundle:tr
  :a.path==='@/lib/platform-state'?`export const readPlatformState=()=>null;`
  :a.path==='./useBlockedBusinesses'?`export const useBlockedBusinesses=()=>({list:[],save:async()=>{throw new Error('Preference writes are outside the helper renderer scope');}});`
  :a.path==='@/lib/use-market-feed'?`export const useMarketFeed=()=>({});`
- :a.path==='@/lib/product-inquiry'?`export const productHref=()=>'';`
+ :a.path==='@/lib/product-inquiry'?`export const productHref=()=>'',MAX_INQUIRY_SELECTIONS=20,selectionKey=(id,options)=>JSON.stringify([id,options]);`
  :a.path==='@/lib/offerings'?`export const productSupplyLabel=()=>'';`
  :`export default '${a.path}';`
  }));

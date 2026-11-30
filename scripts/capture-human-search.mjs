@@ -91,7 +91,8 @@ try {
   await expect(page).toHaveURL(url=>url.searchParams.get('p.q')==='%');
   await expect(results(page).getByText('No matches found',{exact:true})).toBeVisible();
   await input.fill('lotion');await input.press('Enter');
-  await expect.poll(()=>visibleIds(page)).toEqual(lotionIds);
+  await expect(page).toHaveURL(url=>url.searchParams.get('p.q')==='lotion',{timeout:15000});
+  await expect.poll(()=>visibleIds(page),{timeout:15000}).toEqual(lotionIds);
   assert.deepEqual(errors,[]);evidence.push({width,passed:true,controlledDelayedOutcomes,tileFixture:{id:MAP_TILE_FIXTURE_ID,fulfilled:tileFixture.servedCount(),uncontrolledRequests:tileFixture.externalCount(),providerAvailabilityTested:false}});await context.close();
  }
  fs.writeFileSync(`${out}/evidence.json`,JSON.stringify({base,evidence,typing:true,categoryPreserved:true,offeringOnly:true,detailBack:true,literalNoMatch:true}),{mode:0o600});

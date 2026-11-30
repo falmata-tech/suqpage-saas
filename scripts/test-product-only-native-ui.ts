@@ -7,10 +7,12 @@ import vm from 'node:vm';
 import {build} from 'esbuild';
 import type {Offering,Shop} from '@africmade/contracts';
 import {visibleCatalogProduct,restoreCatalogSelections} from '../apps/mobile/src/catalog-products';
+import {createUiText} from '../lib/i18n/core';
 
 type Element={type:string|((props:Record<string,unknown>)=>Element|null);props:Record<string,unknown>&{children?:unknown}};
 type Details={name:string;description:string;priceMinor:number|null;offeringKind?:string;availability:string;isPublished:boolean;expectedContentVersion:number;idempotencyKey:string;media:Array<{kind:string;ref:string}>};
 const originalProduct={id:21,name:'QA wooden door',description:'Solid wood, made to your measurements.',priceMinor:120050,kind:'made_to_order',availability:'limited',published:false,media:[{kind:'image',ref:'private/door.webp'},{kind:'video',ref:'youtube:fixture'}]};
+const englishText=createUiText({});
 const originalSearch={query:'door',categories:['furniture'],countries:['ET'],cities:['ET:Addis Ababa'],madeToOrder:false,page:4};
 
 // Actual components and the shared supply/search domain helpers are bundled.
@@ -29,7 +31,7 @@ const bundled=build({entryPoints:['apps/mobile/src/owner-forms.tsx','apps/mobile
     :args.path==='expo-file-system'?`export class File {constructor(){throw Error('Unexpected file access');}}`
     :args.path==='expo-image-picker'?`export const launchImageLibraryAsync=async()=>{throw Error('Unexpected image picker');};`
     :args.path==='expo-clipboard'?`export const setStringAsync=async message=>{fixture.copied.push(message);return true;};`
-    :args.path==='./runtime'?`export const useApp=()=>({t:value=>value,locale:'en',ownerRequest:async(path,body,form)=>{if(!form)throw Error('Unexpected non-product request');fixture.writes.push({path,details:JSON.parse(form.get('details')),fields:[...form.keys()]});if(fixture.failSave)throw Error('This page changed. Reload before saving.');},basket:fixture.basket,setBasket:value=>{fixture.basket=typeof value==='function'?value(fixture.basket):value;}}),useLoad=fn=>{fixture.loads.push(fn);return {data:fixture.shop,loading:fixture.loading,error:fixture.loadError,reload(){}};},request=async(path,options)=>{if(path==='inquiries'&&options?.body){fixture.inquiries.push(options.body);return {inquiryId:1,status:'received'};}fixture.reads.push(path);return fixture.shop;},auth={},secure={},API='http://127.0.0.1:3102';`
+    :args.path==='./runtime'?`export const useApp=()=>({t:fixture.t,locale:'en',ownerRequest:async(path,body,form)=>{if(!form)throw Error('Unexpected non-product request');fixture.writes.push({path,details:JSON.parse(form.get('details')),fields:[...form.keys()]});if(fixture.failSave)throw Error('This page changed. Reload before saving.');},basket:fixture.basket,setBasket:value=>{fixture.basket=typeof value==='function'?value(fixture.basket):value;}}),useLoad=fn=>{fixture.loads.push(fn);return {data:fixture.shop,loading:fixture.loading,error:fixture.loadError,reload(){}};},request=async(path,options)=>{if(path==='inquiries'&&options?.body){fixture.inquiries.push(options.body);return {inquiryId:1,status:'received'};}fixture.reads.push(path);return fixture.shop;},auth={},secure={},API='http://127.0.0.1:3102';`
     :args.path==='./use-public-shop'?`import{useLoad,request}from'./runtime';export const usePublicShop=handle=>useLoad(()=>handle?request('shops/'+encodeURIComponent(handle)):Promise.resolve(null),[handle]);`
     :args.path==='./use-business-inquiry'?`import {restoreBusinessInquiry} from ${JSON.stringify(process.cwd()+'/apps/mobile/src/inquiry-baskets.ts')};const restored=shop=>shop&&fixture.basket?.shop.id===shop.id?restoreBusinessInquiry(shop,fixture.basket.items.map(item=>({productId:item.product.id,quantity:item.quantity,options:item.options}))):[];const refs=()=>fixture.basket?.items.map(l=>({productId:l.product.id,options:l.options,quantity:l.quantity}))||[];
     export const useQuoteInventory=()=>({ready:true,groups:refs().length?[{id:fixture.shop.id,lines:refs()}]:[],error:''});
@@ -66,7 +68,7 @@ function field(tree:Element[],label:string){const result=tree.find(node=>name(no
 function press(node:Element){(node.props.onPress as()=>void)();}
 function text(value:unknown):string {if(Array.isArray(value))return value.map(text).join('');if(value&&typeof value==='object')return text((value as Element).props.children);return typeof value==='string'?value:'';}
 async function fixture(entry:'owner-forms'|'ProductSupply'|'MarketSearchControls'|'inquiry'|'ShowroomContent'|'product'){
-  const state={loading:false,loadError:'',platform:'android' as 'android'|'web',params:{} as Record<string,string>,shop:null as Shop|null,basket:null as {shop:Shop;items:Array<{product:Offering;quantity:string;options:Record<string,string>}>}|null,loads:[] as Array<()=>Promise<unknown>>,reads:[] as string[],copied:[] as string[],states:[] as unknown[],cursor:0,keys:0,hash:(v:string)=>createHash('sha256').update(v).digest('hex'),inquiries:[] as Array<{businessId:number;customerName:string;items:{productId:number}[]}>,writes:[] as Array<{path:string;details:Details;fields:string[]}>,saved:0,failSave:false};
+  const state={t:englishText,loading:false,loadError:'',platform:'android' as 'android'|'web',params:{} as Record<string,string>,shop:null as Shop|null,basket:null as {shop:Shop;items:Array<{product:Offering;quantity:string;options:Record<string,string>}>}|null,loads:[] as Array<()=>Promise<unknown>>,reads:[] as string[],copied:[] as string[],states:[] as unknown[],cursor:0,keys:0,hash:(v:string)=>createHash('sha256').update(v).digest('hex'),inquiries:[] as Array<{businessId:number;customerName:string;items:{productId:number}[]}>,writes:[] as Array<{path:string;details:Details;fields:string[]}>,saved:0,failSave:false};
   const output=(await bundled).outputFiles.find(file=>file.path.endsWith('/'+entry+'.js'))!;assert.ok(output);
   const module={exports:{} as Record<string,(props:Record<string,unknown>)=>Element|null>};
   vm.runInNewContext(output.text,{module,exports:module.exports,fixture:state,FormData,Error,URLSearchParams,URL,requestAnimationFrame:(fn:()=>void)=>fn()});

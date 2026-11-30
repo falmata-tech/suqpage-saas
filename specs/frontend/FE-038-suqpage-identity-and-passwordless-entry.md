@@ -10,6 +10,16 @@ change_level: L3
 
 # FE-038 - Suqpage identity and passwordless account entry
 
+## Audit follow-up — private submission before hydration
+
+GIVEN the browser receives the sign-in form WHEN its JavaScript is delayed or
+unavailable THEN the email field and submission stay disabled until the client
+handler is ready. Every credential-bearing form declares POST, including the
+code and restricted reviewer-password stages. An early click or Enter must
+never navigate with an email, code or password in its URL. Once ready, the
+existing same-origin email-code flow and exact verification limits still apply.
+Verify in Chrome with JavaScript blocked and with an ordinary local OTP sign-in.
+
 ## Planned S146 — owner-only sign-in email boundary
 
 FE-072/BE-060 grant administrator-approved staff business/showroom management,

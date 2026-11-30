@@ -406,7 +406,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
       {catalog.business.is_demo && !businessProfile ? <p className="showroom-example-note" role="note">{t("Example business")}</p> : null}
       {businessProfile ? <BusinessProfile {...designProps} profile={businessProfile} previewMode={previewMode} embedded={embedded}
         selectedIds={savedCart.map(line => line.product.id)} onBackToProducts={backToProducts} onContact={contactWithSelections}
-        productDetail={selected || routedProduct ? <ProductPage ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
+        productDetail={selected || routedProduct ? <ProductPage isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
           backHref={`/@${catalog.business.handle}`} onBack={backToProducts}
           onAdd={options => selected && add(selected, options)} onInquire={options => selected && inquireNow(selected, options)}
           isAdded={options => Boolean(selected && savedCart.some(line => selectionKey(line.product.id, line.options) === selectionKey(selected.id, options)))}
@@ -482,6 +482,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                   {t(productSupplyLabel(selected.offering_kind, selected.availability))}
                 </span>
                 <h2>{selected.name}</h2>
+                {Boolean(catalog.business.is_demo) && <small>{t("Example business")}</small>}
                 {orderScopeLabels(selected.order_scope).length ? <ul className="product-dialog-order-tags" aria-label={t("Order sizes")}>{orderScopeLabels(selected.order_scope).map(label=><li key={label}>{t(label)}</li>)}</ul> : null}
                 {selected.price_minor !== null ? (
                   <p className="product-dialog-price">{formatEtbPrice(selected.price_minor)}</p>
@@ -713,7 +714,8 @@ function InquiryDrawer({
     <aside ref={panel} className={inquiryStyles.panel} role="dialog" aria-modal="true" aria-label={t("Business inquiry")} tabIndex={-1}>
       <header className={inquiryStyles.head}><div><h2>{!cart.length ? t("Contact this business") : cart.length > 1 ? t("Inquire about {value1} items", { value1: cart.length }) : t("Inquire about this {value1}", { value1: t(cart[0] ? offeringNoun(cart[0].product.offering_kind) : "item") })}</h2><p>{catalog.business.name}</p></div><button type="button" className={inquiryStyles.close} aria-label={t("Close inquiry")} disabled={busy} onClick={close}><X size={20} aria-hidden="true" /></button></header>
       <div className={inquiryStyles.scroll}>
-        {directOnly&&!cart.length?<p role="alert">{t("This product is not available for inquiry.")}</p>:receipt ? <div className={inquiryStyles.platform}><p role="status" className={inquiryStyles.success}>{t("Inquiry sent to the business.")}</p><p>{t("The business can contact you using the phone number you provided.")}</p><button type="button" className={inquiryStyles.platformButton} onClick={close}>{t("Done")}</button></div> : <>
+        {Boolean(catalog.business.is_demo) && !receipt && <p className={inquiryStyles.note}>{t("Example business")} · {t("Practice inquiry")}</p>}
+        {directOnly&&!cart.length?<p role="alert">{t("This product is not available for inquiry.")}</p>:receipt ? <div className={inquiryStyles.platform}><p role="status" className={inquiryStyles.success}>{t(catalog.business.is_demo ? "Practice inquiry sent." : "Inquiry sent to the business.")}</p>{!catalog.business.is_demo && <p>{t("The business can contact you using the phone number you provided.")}</p>}<button type="button" className={inquiryStyles.platformButton} onClick={close}>{t("Done")}</button></div> : <>
           {cart.length > 1 ? <ul className={inquiryStyles.list} aria-label={t("Inquiry items")}>{cart.map((line,index)=><li key={selectionKey(line.product.id,line.options)}>{item(line,index,true)}</li>)}</ul> : cart[0]?item(cart[0],0,!directOnly):null}
           {previewOnly ? <p className={inquiryStyles.note}>{t("Preview only. No inquiry will be sent.")}</p> : <>
             <section className={inquiryStyles.methods} aria-label={t("Choose how to contact")}>
@@ -731,11 +733,11 @@ function InquiryDrawer({
               {contactCopyNotice&&<p role="status" className={inquiryStyles.note}>{contactCopyNotice}</p>}
             </section>
             {showPlatform&&<form id="africmade-inquiry-details" className={inquiryStyles.platform} onSubmit={sendInquiry}>
-              <p>{t("Ask about products, quantities or a general question. The business will receive your message and phone number.")}</p>
+              <p>{t(catalog.business.is_demo ? "This practice inquiry includes your message and phone number." : "Ask about products, quantities or a general question. The business will receive your message and phone number.")}</p>
               <label>{t("Your name")}<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} maxLength={80} required disabled={busy}/></label>
               <label>{t("Phone number")}<input type="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} maxLength={60} required disabled={busy}/></label>
               <label>{t("Your message")}<textarea aria-label={t("Your message")} value={inboxMessage} onChange={e=>setInboxMessage(e.target.value)} maxLength={10000} disabled={busy} rows={6}/></label>
-              <button type="submit" className={inquiryStyles.platformButton} disabled={busy||!name.trim()||!phone.trim()||!inboxMessage.trim()}>{t(busy?"Sending…":"Send inquiry")}</button>
+              <button type="submit" className={inquiryStyles.platformButton} disabled={busy||!name.trim()||!phone.trim()||!inboxMessage.trim()}>{t(busy?"Sending…":catalog.business.is_demo?"Send practice inquiry":"Send inquiry")}</button>
             </form>}
             {openError&&<p role="alert" tabIndex={-1} className={inquiryStyles.error}>{t(openError)}</p>}
             {phoneDevice&&handoffs.some(link=>link.kind==="phone"&&canOpenPublicContact(catalog.business.is_demo,catalog.business.approvedDemoContactMethods,link.kind))&&<section className={inquiryStyles.methods}><h3>{t("Other ways to contact")}</h3>{handoffs.filter(link=>link.kind==="phone"&&canOpenPublicContact(catalog.business.is_demo,catalog.business.approvedDemoContactMethods,link.kind)).map(link=><a key={link.kind} href={link.href} onClick={event=>void openSocial(event,link)}>{link.label}</a>)}</section>}

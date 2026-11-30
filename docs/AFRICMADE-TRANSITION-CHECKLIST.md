@@ -3,8 +3,20 @@
 Current product authority: [master brief](../AFRICMADE-MASTER-PROMPT.md).
 Requirements and evidence: [traceability](../specs/TRACEABILITY.md),
 [DEP-049](../specs/deployment/DEP-049-africmade-domain-and-app-cutover.md).
-Updated 2026-11-28. This working board replaces dated `CURRENT` labels; it does
+Updated 2026-11-29. This working board replaces dated `CURRENT` labels; it does
 not authorize a provider write or rerun an already completed migration/build.
+
+## Audit fixes for buyers, sign-in and delivery
+
+1. [x] FE-070/FE-065 and FE-075. Carry the public example flag through product discovery, details, inquiry choices and individual receipts. Installed Chrome and Expo web passed the buyer review. The disposable mixed-recipient inquiry test verified individual receipts and no duplicate on retry.
+2. [x] FE-038/BE-031. Keep the browser sign-in form inert before hydration and use POST for credential-bearing forms. Installed Chrome and the disposable provider tests verify the disabled form and the ordinary OTP journey.
+3. [x] DEP-002. Repair the discovery projection and map fixtures and include them in required browser CI. The owner and staff acceptance journey passed, including reopening a saved product. The production build, mobile API and inquiry gate passed.
+4. [x] DEP-045, DEP-052 and DEP-044. Prepare the [supplier pilot](operations/ENGINEERING-READINESS.md#assessment-follow-ups), [recovery drill](POSTGRES-ONLY-RUNBOOK.md#production-recovery-exercise) and [signed-device validation](play-store/READINESS.md). The isolated application-schema restore passed.
+5. [ ] Confirm the consenting pilot suppliers, qualify the production Auth/private Storage restore and acknowledged alert, then exercise the signed app on a physical Android phone and the approved Play test track. Production backup availability requires an authenticated Supabase project session.
+
+The two temporary local Android sessions ended at startup or hierarchy capture
+and were closed. Use the source-bound Android QA workflow for verification of
+the implemented native controls.
 
 ## Retire former public domains (DEP-049 / DEP-029)
 
