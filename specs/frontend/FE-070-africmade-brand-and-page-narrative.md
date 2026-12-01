@@ -823,3 +823,11 @@ Local design → integrated local brand/copy → visual approval → full gates 
 DEP-049 controlled hosted/domain/app rollout. Retain previous assets/artifact
 for rollback and classified legacy routes. No deployment, new native build, paid service
 or provider configuration change follows from this Ready local phase alone.
+
+
+### Product links on phone-width web
+
+When a buyer follows a showroom product link on a phone, the selected
+product's name, price intent and availability appear above the gallery and
+within the viewport. The product details remain adjacent to the media on
+wide screens. Returning to products restores the showroom's product list.

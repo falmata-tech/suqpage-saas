@@ -184,6 +184,7 @@ export type Conversation = {
   status: string;
   publicRef: string;
   lastMessageAt: number;
+  unread?: boolean;
   resolvedAt?: number | null;
   agentJoined?: boolean;
   replyState?: 'needs_reply' | 'overdue' | 'waiting_customer' | null;

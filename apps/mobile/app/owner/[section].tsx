@@ -21,33 +21,41 @@ export default function OwnerScreen() {
       view?: string;
       returnTo?: string;
     }>(),
-    { session, t, ownerRequest } = useApp();
-  const navigate=useOwnerNavigation();
-  const load = useLoad(
-    () =>
-      session && !['setup','transport','transport-history'].includes(screen)
-        ? ownerRequest<OwnerHome>("owner/home")
-        : Promise.resolve(null),
-    [screen, id, session?.user.id],
-    ["products","inquiries","support"].includes(screen),
-  );
+    { session, t } = useApp();
   if (!session)
     return (
       <Screen>
         <Copy>{t("Sign in to AfricMade.")}</Copy>
-        <Button
-          label={t("Sign in")}
-          onPress={() => router.replace("/account")}
-        />
+        <Button label={t("Sign in")} onPress={() => router.replace("/account")} />
       </Screen>
     );
-  if (screen === 'transport' || screen === 'transport-history') return <Redirect href="/account"/>;
-  if (screen === "setup")
+  if (screen === "transport" || screen === "transport-history") return <Redirect href="/account"/>;
+  if (screen === "setup") return <Screen><Setup /></Screen>;
+  if (screen === "support" || screen === "inquiries" || screen === "chat") {
+    const thread = screen === "chat";
+    const back = () => {
+      if (thread && returnTo === "support" && router.canGoBack()) router.back();
+      else if (thread) router.replace("/owner/support");
+      else router.replace("/account");
+    };
     return (
       <Screen>
-        <Setup />
+        <Button secondary wrapLabel label={t(thread ? "Back to support inbox" : "Back to account")} onPress={back} />
+        {screen === "inquiries" ? <Inquiries focusId={id}/> : thread ? (id ? <OwnerChat key={id} id={id}/> : <Copy>{t("Page not found.")}</Copy>) : <SupportList/>}
       </Screen>
     );
+  }
+  return <OwnerWorkspace screen={screen} id={id} view={view} returnTo={returnTo} />;
+}
+
+function OwnerWorkspace({ screen, id, view, returnTo }: {screen: string; id?: string; view?: string; returnTo?: string}) {
+  const { t, ownerRequest } = useApp();
+  const navigate=useOwnerNavigation();
+  const load = useLoad(
+    () => ownerRequest<OwnerHome>("owner/home"),
+    [screen, id],
+    screen === "products",
+  );
   const backToProfile=()=>router.replace("/account");
   const backToShowroom=()=>router.replace({pathname:'/owner/[section]',params:{section:'showroom',returnTo:'profile'}});
   const backToBusiness=()=>router.replace({pathname:'/owner/[section]',params:{section:'business',returnTo:'profile'}});
@@ -57,7 +65,7 @@ export default function OwnerScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen key={`${screen}:${screen==='page'?'':view||''}:${id||''}`} scroll={screen!=='product'}>
-        <ResourceLoading load={load} variant={screen==='products'?'list':screen==='settings'||screen==='showroom'?'profile':screen==='chat'?'thread':'editor'}/>
+        <ResourceLoading load={load} variant={screen==='products'?'list':screen==='settings'||screen==='showroom'?'profile':'editor'}/>
         {screen!=='page'&&<View style={screen==='product'?{paddingHorizontal:16,paddingTop:12}:undefined}><Button secondary label={t(screen==='product'?'Products':returnTo==='showroom'?'Back to your page':returnTo==='settings'?'Account settings':returnTo==='business'?'Business details':'Back to account')} onPress={()=>navigate(screen==='product'?backToProducts:returnTo==='showroom'?backToShowroom:returnTo==='settings'?backToSettings:returnTo==='business'?backToBusiness:backToProfile)}/></View>}
         {load.data && (
           <>
@@ -79,12 +87,6 @@ export default function OwnerScreen() {
                   })
                 }
               />
-            ) : screen === "inquiries" ? (
-              <Inquiries focusId={id}/>
-            ) : screen === "support" ? (
-              <SupportList />
-            ) : screen === "chat" && id ? (
-              <OwnerChat id={id} />
             ) : screen === "products" ? (
               <>
                 <Copy big heading>{t("Products")}</Copy>

@@ -200,8 +200,49 @@ async function main() {
     r=await handleMobileRequest(new Request(`https://suqpage.com/api/mobile/v1/owner/support/${support.id}/attachments/${attachment.id}`,{headers:{authorization:`Bearer ${otherToken}`}}),["owner","support",String(support.id),"attachments",String(attachment.id)],{identity:otherPort});assert.equal(r.status,404);
     r=await attach(pdf,otherPort,otherToken);assert.equal(r.status,404);
     r=await attach(new Blob(["not a pdf"],{type:"application/pdf"}));assert.equal(r.status,400);
+    const createSupportKey = crypto.randomUUID();
+    function createWithAttachment(file: Blob, credential = token, identity = port) {
+      const form = new FormData();
+      form.set("subject", "Mobile attachment on first message");
+      form.set("message", "Attached fixture");
+      form.set("idempotencyKey", createSupportKey);
+      form.set("attachment", file, "first-message.pdf");
+      return handleMobileRequest(new Request("https://suqpage.com/api/mobile/v1/owner/support", {
+        method: "POST",
+        headers: { authorization: `Bearer ${credential}` },
+        body: form,
+      }), ["owner", "support"], { identity });
+    }
+    r = await createWithAttachment(pdf, "invalid-token");
+    assert.equal(r.status, 401);
+    r = await createWithAttachment(new Blob(["not a PDF"], { type: "application/pdf" }));
+    assert.equal(r.status, 400);
+    r = await createWithAttachment(pdf);
+    assert.equal(r.status, 200);
+    const created = await r.json();
+    assert.equal(created.duplicate, false);
+    r = await createWithAttachment(pdf);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ...created, duplicate: true });
+
+    r = await call("owner/support/" + created.id);
+    assert.equal(r.status, 200);
+    const createdThread = await r.json();
+    assert.equal(createdThread.messages.length, 1);
+    assert.equal(createdThread.messages[0].attachment.originalName, "first-message.pdf");
+    const createdFileId = createdThread.messages[0].attachment.id;
+    r = await handleMobileRequest(new Request(`https://suqpage.com/api/mobile/v1/owner/support/${created.id}/attachments/${createdFileId}`, {
+      headers: { authorization: `Bearer ${otherToken}` },
+    }), ["owner", "support", String(created.id), "attachments", String(createdFileId)], { identity: otherPort });
+    assert.equal(r.status, 404);
+    r = await call("owner/support");
+    assert.equal(r.status, 200);
+    const listed = (await r.json()).items.find((item: { id: number }) => item.id === created.id);
+    assert.equal(listed.unread, false);
+
+    const createdFile = await db.prepare("SELECT storage_key FROM support_attachments WHERE id=?").get(createdFileId);
     const stored=await db.prepare("SELECT storage_key FROM support_attachments WHERE id=?").get(attachment.id);
-    const {getMediaObjectStore}=await import("../lib/media-storage");await getMediaObjectStore().remove("support",[stored.storage_key]);
+    const {getMediaObjectStore}=await import("../lib/media-storage");await getMediaObjectStore().remove("support",[stored.storage_key,createdFile.storage_key]);
 
     const createKey = crypto.randomUUID();
     async function createOffering(kind = "made_to_order") {

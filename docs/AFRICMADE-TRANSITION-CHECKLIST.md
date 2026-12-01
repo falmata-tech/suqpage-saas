@@ -6,6 +6,32 @@ Requirements and evidence: [traceability](../specs/TRACEABILITY.md),
 Updated 2026-11-30. This working board replaces dated `CURRENT` labels; it does
 not authorize a provider write or rerun an already completed migration/build.
 
+## Phone workflow parity and Play preparation
+
+1. [x] Compare the buyer flow and owner tasks in Expo with the existing web
+   workflow. Reproduce the support list's dependency on Workspace and its
+   always-visible new conversation form.
+2. [x] FE-019/FE-053/FE-075. Load support and inquiries independently, surface
+   conversations and unread replies, and carry attachments into a new mobile
+   support conversation. Confirm return navigation and reply from web staff.
+3. [x] Verify the buyer’s search, detail, inquiry entry and Back in desktop and
+   phone Chrome and Expo. Verify owner draft save/discard and the support
+   attachment, staff reply, unread acknowledgement and owner follow-up across
+   320 px Expo and 390 px Chrome. Review the browser disclosure at 390 and
+   1440 px. The mobile API attachment authorization and retry regression passed.
+4. [x] FE-053/FE-070. Put the product identity and availability before the
+   media gallery on short phones. Chrome and Expo confirmed the open product,
+   inquiry entry and search restoration at 320 px. Desktop Chrome still shows
+   the product alongside its gallery. Android QA run 46540968660 confirms
+   the first-screen inquiry action, keyboard, system Back and a persisted
+   practice inquiry for the same application source. The owner support
+   exchange passed in Expo and Chrome.
+5. [ ] Run full gates, integrate through protected main and verify web delivery.
+6. [x] DEP-044. Validate the store icon, feature graphic and listing copy.
+   Prepare the closed-test worksheet and four opaque 1080 × 1920 Android
+   screenshot proofs. Review against the newly signed bundle in the
+   publishing stage.
+
 ## Workspace and test reliability
 
 1. [x] FE-026. Operations managers without the persisted business grant land in

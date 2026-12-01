@@ -292,6 +292,9 @@ single-item, bulk or both order sizes, and optional capacity/minimum-order/
 lead-time facts. These are merchant claims, not calculated or verified by the
 platform. Public product details show entered facts so a buyer can decide whether
 to inquire; the inquiry itself still asks only for optional quantity.
+On native phones, the name, seller, availability and price intent lead the
+product page. Inquiry actions are immediately available for eligible products
+without variants. Products with options keep actions with their option choices.
 
 Admitted owner video links use canonical supported provider IDs, never arbitrary
 iframe markup. Preserve media ordering, ownership, visibility and the gallery limits
@@ -553,6 +556,11 @@ scoped under BE-017/FE-018 and never follows queue membership alone.
 Save/Cancel, preview and publication show truthful pending/error states and preserve
 unsaved inputs according to the focused editor contract. Incoming product inquiries
 are a primary private business task with independent Support authorization.
+The native Inbox and Support load their own authorized resources independently of
+the showroom. Web and native Support present existing conversations with an
+explicit action to start another. Owners can include an image or PDF with the
+first message or a reply, and unread state updates after a confirmed read.
+
 
 Planned FE-056 native correction: product management uses compact private rows,
 while a product editor keeps one reachable Save/Cancel bar outside its scrolling

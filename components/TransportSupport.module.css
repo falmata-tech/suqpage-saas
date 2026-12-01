@@ -284,3 +284,17 @@
 
 .partnerEntry { margin:0; padding:4px 18px 16px; font-size:13px; }
 .partnerEntry a { display:inline-flex; min-height:44px; align-items:center; color:#a63108; text-underline-offset:3px; }
+
+.newConversation {
+  margin-bottom: 16px;
+}
+
+.newConversation summary {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.newConversation[open] summary {
+  margin-bottom: 12px;
+}

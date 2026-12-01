@@ -2,8 +2,10 @@
 .navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
 .navigation a, .navigation button, .photo { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: #515b61; font-size: 13px; text-decoration: none; }
 .navigation a:hover, .navigation button:hover, .photo:hover { color: #a43107; }
-.layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: clamp(24px,4vw,56px); align-items: start; }
-.media, .copy { min-width: 0; }
+.layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); grid-template-areas: "media identity" "media copy"; grid-template-rows: auto 1fr; column-gap: clamp(24px,4vw,56px); align-items: start; }
+.identity { grid-area: identity; min-width: 0; }
+.media { grid-area: media; min-width: 0; }
+.copy { grid-area: copy; min-width: 0; }
 .stage { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 12px; background: #f3f4f4; }
 .stage > img, .stage > iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
 .stage > iframe { background: #202428; }
@@ -11,8 +13,8 @@
 .play { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 24px; background: #202428; color: #fff; box-shadow: 0 4px 18px #0002; }
 .labels { display: flex; flex-wrap: wrap; gap: 8px; }
 .category { font-size: 12px; color: #a43107; font-weight: 650; }
-.copy h2 { margin: 8px 0 14px; font-size: clamp(24px,2.5vw,34px); line-height: 1.2; overflow-wrap: anywhere; }
-.copy h2:focus, .unavailable h2:focus { outline: none; }
+.identity h2 { margin: 8px 0 14px; font-size: clamp(24px,2.5vw,34px); line-height: 1.2; overflow-wrap: anywhere; }
+.identity h2:focus, .unavailable h2:focus { outline: none; }
 .priceRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
 .priceRow strong { font-size: 19px; }
 .priceRow span { padding: 5px 9px; border-radius: 5px; background: #f2f3f3; font-size: 12px; color: #515b61; }
@@ -36,7 +38,7 @@
 .primary { background: #c23806; color: #fff; border: 1px solid #c23806; }
 .secondary { background: #fff; color: #252a2d; border: 1px solid #cdd3d4; }
 .unavailable { display: grid; justify-items: center; gap: 16px; padding: 60px 12px; text-align: center; }
-@container (max-width: 700px) { .layout { grid-template-columns: minmax(0,1fr); gap: 24px; } .stage { aspect-ratio: 4 / 3; } .navigation { gap: 8px; } .navigation a, .navigation button { font-size: 12px; } .navigation button { max-width: 120px; } }
+@container (max-width: 700px) { .page { scroll-margin-top: 84px; } .layout { grid-template-columns: minmax(0,1fr); grid-template-areas: "identity" "media" "copy"; grid-template-rows: auto; gap: 20px; } .stage { aspect-ratio: 4 / 3; } .navigation { gap: 8px; } .navigation a, .navigation button { font-size: 12px; } .navigation button { max-width: 120px; } }
 @media (prefers-reduced-motion: reduce) { .page { scroll-behavior: auto; } }
 .gallery { min-width: 0; }
 .galleryViewer { position: relative; }

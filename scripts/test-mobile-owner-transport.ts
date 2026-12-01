@@ -27,7 +27,7 @@ const bundle=build({entryPoints:['apps/mobile/src/BusinessTransportWorkspace.tsx
   :a.path==='./TransportCoordinator'?`export default 'TransportCoordinator';`
   :a.path==='./AttentionAlerts'?`export const TransportAlerts='TransportAlerts';`
   :a.path==='./owner-forms'?`export const ActionStatus='ActionStatus',useAction=()=>({busy:false,error:'',run:async fn=>fn()});`
-  :a.path==='./support-files'?`export const Attachment='Attachment',pickSupportFile=()=>{throw Error('Unexpected attachment');},supportReplyForm=()=>{throw Error('Unexpected attachment');};`
+  :a.path==='./support-files'?`export const Attachment='Attachment',pickSupportFile=()=>{throw Error('Unexpected attachment');},supportMessageForm=()=>{throw Error('Unexpected attachment');};`
   :`export const ChatReadTranscript='ChatReadTranscript';export default 'ChatReadSentinel';`
  }));
 }}]});
@@ -120,15 +120,27 @@ test('FE-019 N07 Support empty/single/multiple-page states preserve its draft an
  const{fixture,render}=await screen('owner-inbox');
  const draw=()=>render({},'SupportList'),noPager=(tree:Element[])=>assert.ok(!tree.some(node=>node.type==='Button'&&['Previous','Next'].includes(String(node.props.label))));
  fixture.history.data={items:[],page:1,pages:1,total:0};let tree=draw();assert.ok(text(tree).includes('No support conversations yet.'));noPager(tree);
- change(field(tree,'Subject'),'Unsaved support subject');change(field(tree,'How can we help?'),'Unsaved support message');tree=draw();assert.equal(button(tree,'Start chat').props.disabled,false);
+ press(button(tree,'Start a conversation'));tree=draw();
+ change(field(tree,'Subject'),'Unsaved support subject');change(field(tree,'Message'),'Unsaved support message');tree=draw();
+ assert.equal(button(tree,'Send to AfricMade support').props.disabled,false);
+ press(button(tree,'Back to support inbox'));
  fixture.history.loading=true;tree=draw();assert.ok(!text(tree).includes('No support conversations yet.'));noPager(tree);
  fixture.history.loading=false;fixture.history.error='Unable to connect. Please try again.';tree=draw();assert.ok(!text(tree).includes('No support conversations yet.'));noPager(tree);
  fixture.history.error='';fixture.history.data=null;tree=draw();assert.ok(!text(tree).includes('No support conversations yet.'));noPager(tree);
- const item={id:81,subject:'Existing support case',status:'closed'};fixture.history.data={items:[item],page:1,pages:1,total:1};tree=draw();assert.ok(text(tree).includes(item.subject));assert.ok(!text(tree).includes('No support conversations yet.'));noPager(tree);
+ const item={id:81,subject:'Existing support case',status:'closed',unread:true};fixture.history.data={items:[item],page:1,pages:1,total:1};tree=draw();assert.ok(text(tree).includes(item.subject));assert.ok(text(tree).includes('Unread'));
+ assert.ok(!text(tree).includes('No support conversations yet.'));noPager(tree);
  fixture.history.data={items:[item],page:1,pages:3,total:21};tree=draw();assert.equal(button(tree,'Previous').props.disabled,true);assert.equal(button(tree,'Next').props.disabled,false);
  press(button(tree,'Next'));tree=draw();fixture.responses.push(Promise.resolve(fixture.history.data));await fixture.loaders.at(-1)!();assert.equal(fixture.calls.at(-1)?.path,'owner/support?page=2');assert.equal(button(tree,'Previous').props.disabled,false);
  press(button(tree,'Next'));tree=draw();assert.equal(button(tree,'Next').props.disabled,true);press(button(tree,'Previous'));tree=draw();assert.equal(button(tree,'Next').props.disabled,false);
- for(const state of[{loading:true,error:''},{loading:false,error:'Unable to connect. Please try again.'}]){Object.assign(fixture.history,state);tree=draw();assert.ok(text(tree).includes(item.subject));assert.ok(!text(tree).includes('No support conversations yet.'));assert.equal(field(tree,'Subject').props.value,'Unsaved support subject');assert.equal(field(tree,'How can we help?').props.value,'Unsaved support message');}
+ for(const state of[{loading:true,error:''},{loading:false,error:'Unable to connect. Please try again.'}]){
+  Object.assign(fixture.history,state);tree=draw();
+  assert.ok(text(tree).includes(item.subject));
+  assert.ok(!text(tree).includes('No support conversations yet.'));
+  press(button(tree,'Start a conversation'));tree=draw();
+  assert.equal(field(tree,'Subject').props.value,'Unsaved support subject');
+  assert.equal(field(tree,'Message').props.value,'Unsaved support message');
+  press(button(tree,'Back to support inbox'));
+ }
  assert.equal(fixture.calls.filter(call=>call.body).length,0,'Observing or paging history never submits its composed message');
 });
 

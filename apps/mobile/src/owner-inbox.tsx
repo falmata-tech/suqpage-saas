@@ -1,7 +1,7 @@
-import { Attachment, pickSupportFile, supportReplyForm, type PickedSupportFile } from "./support-files";
+import { Attachment, pickSupportFile, supportMessageForm, type PickedSupportFile } from "./support-files";
 import { inquiryContactLinks } from "../../../lib/inquiry-contact-links";
 import React, { useState, useCallback, useEffect, useRef } from "react";
-import { View, AppState } from "react-native";
+import { View, AppState, Pressable } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import * as Crypto from "expo-crypto";
 import type { Page, Inquiry, Conversation, Message } from "@africmade/contracts";
@@ -45,84 +45,99 @@ export function Inquiries({focusId}:{focusId?:string}={}) {
     {!focus&&load.data&&load.data.pages>1&&<View style={s.row}><Button secondary label={t("Previous")} disabled={page<=1} onPress={()=>setPage(p=>p-1)}/><Copy>{load.data.page} / {load.data.pages}</Copy><Button secondary label={t("Next")} disabled={page>=load.data.pages} onPress={()=>setPage(p=>p+1)}/></View>}
   </>;
 }
+function openSupportThread(id: number) {
+  router.push({ pathname: "/owner/[section]", params: { section: "chat", id, returnTo: "support" } });
+}
+
 export function SupportList() {
-  const { t, ownerRequest } = useApp(),
-    action = useAction();
-  const [page, setPage] = useState(1),
-    [subject, setSubject] = useState(""),
-    [message, setMessage] = useState(""),
-    [key, setKey] = useState(() => Crypto.randomUUID());
+  const { t, ownerRequest } = useApp();
+  const action = useAction();
+  const [page, setPage] = useState(1);
+  const [composing, setComposing] = useState(false);
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [attachment, setAttachment] = useState<PickedSupportFile | null>(null);
+  const [key, setKey] = useState(() => Crypto.randomUUID());
   const load = useLoad(
     () => ownerRequest<Page<Conversation>>("owner/support?page=" + page),
     [page],
+    true,
   );
+
+  function send() {
+    void action.run(async () => {
+      const result = attachment
+        ? await ownerRequest<{ id: number }>(
+            "owner/support", undefined, await supportMessageForm(attachment, message, key, subject),
+          )
+        : await ownerRequest<{ id: number }>("owner/support", { subject, message, idempotencyKey: key });
+      setKey(Crypto.randomUUID());
+      setSubject("");
+      setMessage("");
+      setAttachment(null);
+      setComposing(false);
+      if (page === 1) load.reload();
+      else setPage(1);
+      openSupportThread(result.id);
+    }, "");
+  }
+
+  if (composing) return (
+    <>
+      <Copy big heading>{t("Start a conversation")}</Copy>
+      <Card>
+        <Field label={t("Subject")} value={subject} onChangeText={setSubject} maxLength={120} editable={!action.busy}/>
+        <Field label={t("Message")} value={message} onChangeText={setMessage} maxLength={4000} multiline editable={!action.busy}/>
+        {attachment && <Copy>{attachment.name}</Copy>}
+        <Button secondary wrapLabel disabled={action.busy} label={t(attachment ? "Remove" : "Attach file")} onPress={() => {
+          if (attachment) setAttachment(null);
+          else void action.run(async () => {
+            const file = await pickSupportFile();
+            if (file) setAttachment(file);
+          }, "");
+        }}/>
+        <ActionStatus state={action}/>
+        <Button wrapLabel disabled={action.busy || !subject.trim() || !message.trim()} label={t("Send to AfricMade support")} onPress={send}/>
+        <Button secondary wrapLabel disabled={action.busy} label={t("Back to support inbox")} onPress={() => setComposing(false)}/>
+      </Card>
+    </>
+  );
+
   return (
     <>
-      <Copy big heading>{t("Support")}</Copy>
-      <Card>
-        <Field label={t("Subject")} value={subject} onChangeText={setSubject} />
-        <Field
-          label={t("How can we help?")}
-          value={message}
-          onChangeText={setMessage}
-          multiline
-        />
-        <ActionStatus state={action} />
-        <Button
-          disabled={action.busy || !subject.trim() || !message.trim()}
-          label={t("Start chat")}
-          onPress={() =>
-            void action.run(async () => {
-              const result = await ownerRequest<{ id: number }>(
-                "owner/support",
-                { subject, message, idempotencyKey: key },
-              );
-              setKey(Crypto.randomUUID());
-              setSubject("");
-              setMessage("");
-              load.reload();
-              router.push({
-                pathname: "/owner/[section]",
-                params: { section: "chat", id: result.id },
-              });
-            }, "")
-          }
-        />
-      </Card>
+      <View style={{ gap: 6 }}>
+        <Copy big heading>{t("Support")}</Copy>
+        <Copy muted>{t("Keep questions and replies together with your AfricMade account.")}</Copy>
+      </View>
+      <Button wrapLabel label={t("Start a conversation")} onPress={() => setComposing(true)}/>
       <ResourceLoading load={load} variant="rows"/>
-      {load.data?.items.map((c) => (
-        <Card key={c.id}>
-          <Copy>{c.subject}</Copy>
-          <Copy muted>
-            {t(clientChatPresentation(c).statusKey)}
-          </Copy>
-          <Button
-            secondary
-            label={t("Open")}
-            onPress={() =>
-              router.push({
-                pathname: "/owner/[section]",
-                params: { section: "chat", id: c.id },
-              })
-            }
-          />
-        </Card>
-      ))}
-      {!load.loading&&!load.error&&load.data?.items.length===0&&<Copy muted>{t("No support conversations yet.")}</Copy>}
-      {load.data&&load.data.pages>1&&<View style={s.row}>
-        <Button
-          secondary
-          label={t("Previous")}
-          disabled={page <= 1}
-          onPress={() => setPage((p) => p - 1)}
-        />
-        <Button
-          secondary
-          label={t("Next")}
-          disabled={!load.data || page >= load.data.pages}
-          onPress={() => setPage((p) => p + 1)}
-        />
-      </View>}
+      {load.data?.items.map(conversation => {
+        const status = t(clientChatPresentation(conversation).statusKey);
+        const unread = conversation.unread ? t("Unread") : "";
+        return (
+          <Pressable
+            key={conversation.id}
+            accessibilityRole="button"
+            accessibilityLabel={[conversation.subject, unread, status].filter(Boolean).join(", ")}
+            onPress={() => openSupportThread(conversation.id)}
+            style={({ pressed }) => [s.card, { gap: 6, opacity: pressed ? 0.75 : 1 }]}
+          >
+            <Copy muted>{conversation.publicRef}</Copy>
+            <Copy big>{conversation.subject}</Copy>
+            <View style={s.wrap}>
+              {conversation.unread && <Copy>{unread}</Copy>}
+              <Copy muted>{status}</Copy>
+            </View>
+          </Pressable>
+        );
+      })}
+      {!load.loading && !load.error && load.data?.items.length === 0 && <Copy muted>{t("No support conversations yet.")}</Copy>}
+      {load.data && load.data.pages > 1 && (
+        <View style={s.wrap}>
+          <Button secondary label={t("Previous")} disabled={page <= 1} onPress={() => setPage(page - 1)}/>
+          <Button secondary label={t("Next")} disabled={page >= load.data.pages} onPress={() => setPage(page + 1)}/>
+        </View>
+      )}
     </>
   );
 }
@@ -248,7 +263,7 @@ export function OwnerChat({ id }: { id: string }) {
                 label={t("Send reply")}
                 onPress={() =>
                   runCommand(async () => {
-                    if(attachment){await ownerRequest(`owner/support/${id}/attachments`,undefined,await supportReplyForm(attachment,message,key));}
+                    if(attachment){await ownerRequest(`owner/support/${id}/attachments`,undefined,await supportMessageForm(attachment,message,key));}
                     else await ownerRequest("owner/support/" + id, {action:"message",message,idempotencyKey:key});
                   },()=>{
                     setAttachment(null);

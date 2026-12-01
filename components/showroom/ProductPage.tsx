@@ -29,16 +29,18 @@ export default function ProductPage({ product, backHref, onBack, onAdd, onInquir
   return <article className={styles.page} data-product-page>
     <div className={styles.navigation}><a href={backHref} onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />{t("Back to {value1}", { value1: t(catalogLabel).toLowerCase() })}</a>{product ? <button type="button" onClick={copyLink}><Copy size={16} aria-hidden="true" />{t("Copy {value1} link", { value1: t(noun) })}</button> : null}</div>
     {!product ? <div className={styles.unavailable}><PackageOpen size={36} aria-hidden="true" /><h2 ref={heading} tabIndex={-1}>{t("Item unavailable")}</h2>{isDemo && <small>{t("Example business")}</small>}<p>{t("This item is no longer listed. Browse the shop’s other products.")}</p></div> : <div className={styles.layout}>
-      <div className={styles.media}><ProductMediaGallery key={product.id} items={productMedia(product)} name={product.name} /></div>
-      <div className={styles.copy}>
+      <div className={styles.identity}>
         <div className={styles.labels}>
           {product.category_name ? <span className={styles.category}>{product.category_name}</span> : null}
         </div>
         <h2 ref={heading} tabIndex={-1}>{product.name}</h2>
         {isDemo && <small>{t("Example business")}</small>}
         <div className={styles.priceRow}><strong>{product.price_minor !== null ? formatEtbPrice(product.price_minor) : t("Ask for price")}</strong>{unit ? <span>{unit}</span> : null}</div>
-        {orderScopeLabels(product.order_scope).length ? <ul className={styles.orderTags} aria-label={t("Order sizes")}>{orderScopeLabels(product.order_scope).map(label=><li key={label}>{t(label)}</li>)}</ul> : null}
         <p className={styles.availability}>{t(productSupplyLabel(product.offering_kind, product.availability))}</p>
+      </div>
+      <div className={styles.media}><ProductMediaGallery key={product.id} items={productMedia(product)} name={product.name} /></div>
+      <div className={styles.copy}>
+        {orderScopeLabels(product.order_scope).length ? <ul className={styles.orderTags} aria-label={t("Order sizes")}>{orderScopeLabels(product.order_scope).map(label=><li key={label}>{t(label)}</li>)}</ul> : null}
         {(product.minimum_order_summary || product.lead_time_summary || product.capacity_summary) ? <dl className={styles.facts}>
           {product.minimum_order_summary ? <div><dt>{t("Minimum order")}</dt><dd>{product.minimum_order_summary}</dd></div> : null}
           {product.lead_time_summary ? <div><dt>{t("Typical lead time")}</dt><dd>{product.lead_time_summary}</dd></div> : null}
