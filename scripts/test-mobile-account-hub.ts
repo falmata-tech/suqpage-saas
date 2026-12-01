@@ -10,7 +10,7 @@ const bundled=build({entryPoints:['apps/mobile/src/owner-profile.tsx','apps/mobi
   a.path==='react'?`export const useState=initial=>{const i=fixture.cursor++;if(!(i in fixture.states))fixture.states[i]=typeof initial==='function'?initial():initial;return[fixture.states[i],v=>fixture.states[i]=typeof v==='function'?v(fixture.states[i]):v];};export const useEffect=()=>{},useRef=initial=>({current:initial}),createContext=()=>({}),useContext=()=>fixture.attention;export default {};`
   :a.path==='jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
   :a.path==='react-native'?`export const View='View',Text='Text',Pressable='Pressable',Platform={OS:'android'},AppState={currentState:'active'},StyleSheet={create:value=>value},useWindowDimensions=()=>({width:390,height:844,fontScale:1});`
-  :a.path==='expo-router'?`export const Redirect='Redirect',useLocalSearchParams=()=>fixture.params,useGlobalSearchParams=()=>fixture.params,usePathname=()=>fixture.path,router={push:route=>fixture.routes.push({kind:'push',route}),replace:route=>fixture.routes.push({kind:'replace',route}),navigate:route=>fixture.routes.push({kind:'navigate',route})};`
+  :a.path==='expo-router'?`export const Redirect='Redirect',useLocalSearchParams=()=>fixture.params,useGlobalSearchParams=()=>fixture.params,usePathname=()=>fixture.path,router={canGoBack:()=>fixture.canGoBack,back:()=>fixture.routes.push({kind:'back'}),push:route=>fixture.routes.push({kind:'push',route}),replace:route=>fixture.routes.push({kind:'replace',route}),navigate:route=>fixture.routes.push({kind:'navigate',route})};`
   :a.path==='react-native-safe-area-context'?`export const useSafeAreaInsets=()=>({bottom:0});`
   :a.path==='runtime'?`export const useApp=()=>fixture.app,useLoad=fn=>{fixture.loads.push(fn);return{data:fixture.app.session?fixture.home:null,loading:false,error:'',reload(){}};},request=async()=>{throw Error('Unexpected public request');},API='https://suqpage.com';`
   :a.path==='ui'?`export const Copy='Copy',Button='Button',Card='Card',Photo='Photo',Field='Field',Chip='Chip',Status='Status',Icon='Icon',Screen='Screen',colors={},s={},useOpenLink=()=>()=>{};`
@@ -25,12 +25,17 @@ const bundled=build({entryPoints:['apps/mobile/src/owner-profile.tsx','apps/mobi
   :`export default '${a.path}';`
  }));
 }}]});
-async function component(entry:string){const fixture={states:[] as unknown[],cursor:0,routes:[] as Array<{kind:string;route:unknown}>,loads:[] as Array<()=>Promise<unknown>>,home,params:{section:'showroom',returnTo:'profile'} as Record<string,string>,path:'/account',devices:0,attention:null as unknown,app:{t:createUiText({}),locale:'en',session:{user:{id:'owner'}},ownerRequest:async()=>{throw Error('Unexpected write');},signOut:async()=>{},logoutPending:false}};
+async function component(entry:string){const fixture={states:[] as unknown[],cursor:0,routes:[] as Array<{kind:string;route:unknown}>,loads:[] as Array<()=>Promise<unknown>>,home,params:{section:'showroom',returnTo:'profile'} as Record<string,string>,path:'/account',canGoBack:true,devices:0,attention:null as unknown,app:{t:createUiText({}),locale:'en',session:{user:{id:'owner'}},ownerRequest:async()=>{throw Error('Unexpected write');},signOut:async()=>{},logoutPending:false}};
  const output=(await bundled).outputFiles.find(file=>file.path.endsWith('/'+entry+'.js'))!;assert.ok(output,entry);
  const module={exports:{} as Record<string,(props:Record<string,unknown>)=>Node>};vm.runInNewContext(output.text,{module,exports:module.exports,fixture});
  const render=(name:string,props:Record<string,unknown>={})=>{fixture.cursor=0;return nodes(module.exports[name](props));};return{fixture,render};}
 function nodes(value:unknown):Node[]{if(!value||typeof value!=='object')return[];const node=value as Node;return[node,...[node.props.children].flat(Infinity).flatMap(nodes)];}
 const name=(node:Node)=>typeof node.type==='function'?node.type.name:node.type;
+function workspaceTree(render: Awaited<ReturnType<typeof component>>['render']) {
+ const workspace=render('default')[0];
+ assert.equal(name(workspace),'OwnerWorkspace');
+ return nodes((workspace.type as (props:Record<string,unknown>)=>unknown)(workspace.props));
+}
 function text(value:unknown):string {if(Array.isArray(value))return value.map(text).join('');if(value&&typeof value==='object')return text((value as Node).props.children);return typeof value==='string'||typeof value==='number'?String(value):'';}
 const button=(tree:Node[],label:string)=>tree.find(n=>(name(n)==='Button'&&n.props.label===label)||(name(n)==='Pressable'&&n.props.accessibilityLabel===label));
 const press=(node:Node)=>{assert.ok(node);(node.props.onPress as()=>void)();};
@@ -54,10 +59,10 @@ test('FE-056 actual Settings is read-first and separates profile, notification c
  let signouts=0;fixture.app.signOut=async()=>{signouts++;throw Error('provider logout failed');};tree=render('Settings',{home});press(button(tree,'Sign out')!);await new Promise<void>(r=>setImmediate(r));assert.equal(signouts,1);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'replace',route:'/account'});
 });
 test('FE-056 actual owner route dispatch preserves focused editor callbacks and denied-session privacy',async()=>{
- const{fixture,render}=await component('[section]');for(const section of ['showroom','business','settings','cover','handle','page']){fixture.params={section,returnTo:'profile',...(section==='page'?{view:'preview'}:{})};const tree=render('default');if(section!=='page')assert.ok(button(tree,'Back to account'));if(section==='showroom')assert.ok(tree.some(n=>name(n)==='ShowroomMenu'));if(section==='business')assert.ok(tree.some(n=>name(n)==='BusinessSummary'));if(section==='settings')assert.ok(tree.some(n=>name(n)==='Settings'));if(section==='page'){const editor=tree.find(n=>name(n)==='PageEditor');assert.equal(editor?.props.initialPreview,true);assert.equal(editor?.props.backLabel,'Back to account');(editor!.props.onSaved as()=>void)();assert.equal(fixture.routes.at(-1)!.route,'/account');}}
- fixture.params={section:'business',view:'edit',returnTo:'profile'};let tree=render('default');const business=tree.find(n=>name(n)==='BusinessForm');assert.ok(business);(business.props.onCancel as()=>void)();assert.equal(fixture.routes.at(-1)!.route,'/account','The business editor owns its Cancel control and receives the original Account destination');
- fixture.params={section:'product',id:'21',returnTo:'profile'};tree=render('default');const product=tree.find(n=>name(n)==='ProductEditor');assert.ok(product);assert.equal(tree.find(n=>name(n)==='Screen')?.props.scroll,false,'Product editor owns the only scrolling body');press(button(tree,'Products')!);const parent={kind:'replace',route:{pathname:'/owner/[section]',params:{section:'products'}}};assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent);(product.props.onCancel as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent);(product.props.onSaved as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent,'Product parent, Cancel and Save consistently return to Products');
- fixture.app.session=null as never;tree=render('default');assert.ok(button(tree,'Sign in'));assert.ok(!JSON.stringify(tree).includes('PRIVATE_')&&!JSON.stringify(tree).includes('Fixture Store'));for(const load of fixture.loads.slice(-1))assert.equal(await load(),null);
+ const{fixture,render}=await component('[section]');for(const section of ['showroom','business','settings','cover','handle','page']){fixture.params={section,returnTo:'profile',...(section==='page'?{view:'preview'}:{})};const tree=workspaceTree(render);if(section!=='page')assert.ok(button(tree,'Back to account'));if(section==='showroom')assert.ok(tree.some(n=>name(n)==='ShowroomMenu'));if(section==='business')assert.ok(tree.some(n=>name(n)==='BusinessSummary'));if(section==='settings')assert.ok(tree.some(n=>name(n)==='Settings'));if(section==='page'){const editor=tree.find(n=>name(n)==='PageEditor');assert.equal(editor?.props.initialPreview,true);assert.equal(editor?.props.backLabel,'Back to account');(editor!.props.onSaved as()=>void)();assert.equal(fixture.routes.at(-1)!.route,'/account');}}
+ fixture.params={section:'business',view:'edit',returnTo:'profile'};let tree=workspaceTree(render);const business=tree.find(n=>name(n)==='BusinessForm');assert.ok(business);(business.props.onCancel as()=>void)();assert.equal(fixture.routes.at(-1)!.route,'/account','The business editor owns its Cancel control and receives the original Account destination');
+ fixture.params={section:'product',id:'21',returnTo:'profile'};tree=workspaceTree(render);const product=tree.find(n=>name(n)==='ProductEditor');assert.ok(product);assert.equal(tree.find(n=>name(n)==='Screen')?.props.scroll,false,'Product editor owns the only scrolling body');press(button(tree,'Products')!);const parent={kind:'replace',route:{pathname:'/owner/[section]',params:{section:'products'}}};assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent);(product.props.onCancel as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent);(product.props.onSaved as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent,'Product parent, Cancel and Save consistently return to Products');
+ const previousLoads=fixture.loads.length;fixture.app.session=null as never;tree=render('default');assert.ok(button(tree,'Sign in'));assert.ok(!JSON.stringify(tree).includes('PRIVATE_')&&!JSON.stringify(tree).includes('Fixture Store'));assert.equal(fixture.loads.length,previousLoads);
 });
 test('FE-056 actual main navigation says Account for owners and Login for visitors, with no inquiries tab',async()=>{
  const{fixture,render}=await component('main-navigation');let tree=render('default');assert.ok(button(tree,'Account'));assert.ok(!button(tree,'Dashboard')&&!button(tree,'Inquiries'));fixture.app.session=null as never;tree=render('default');assert.ok(button(tree,'Login'));assert.ok(!button(tree,'Account'));
@@ -89,7 +94,8 @@ test('FE-067 native owner catalog keeps retired services private and distinguish
  const{fixture,render}=await component('[section]');fixture.params={section:'products'};
  const previous=fixture.home.shop.products;
  try{Object.assign(fixture.home.shop,{products:[{id:21,name:'Retained service',kind:'service',availability:'available',published:true,media:[]},{id:22,name:'Custom table',kind:'made_to_order',availability:'limited',published:true,media:[]}]});
-  const tree=render('default'),visible=tree.map(node=>text(node.props.children)).join('\n');assert.ok(visible.includes('Products')&&visible.includes('Retired listing'));assert.ok(button(tree,'Add product'));assert.ok(!button(tree,'Add product or service'));assert.equal(tree.filter(node=>text(node.props.children)==='Published').length,1,'Only the tangible product retains its publication label');
+  const tree=workspaceTree(render);
+  const visible=tree.map(node=>text(node.props.children)).join('\n');assert.ok(visible.includes('Products')&&visible.includes('Retired listing'));assert.ok(button(tree,'Add product'));assert.ok(!button(tree,'Add product or service'));assert.equal(tree.filter(node=>text(node.props.children)==='Published').length,1,'Only the tangible product retains its publication label');
   assert.equal(tree.find(node=>name(node)==='Screen')?.props.scroll,true);const photos=tree.filter(node=>name(node)==='Photo');assert.equal(photos.length,2);for(const photo of photos){assert.equal(photo.props.height,72);assert.equal(photo.props.privateImage,true);const parent=tree.find(node=>node.props.children===photo);assert.equal((parent?.props.style as Record<string,unknown>)?.width,72);}const edit=tree.filter(node=>name(node)==='Button'&&node.props.label==='Edit');assert.equal(edit.length,2);assert.ok(edit.every(node=>node.props.wrapLabel===true));press(edit[1]);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'push',route:{pathname:'/owner/[section]',params:{section:'product',id:22}}});
   const labels=tree.filter(node=>name(node)==='ProductSupply');assert.deepEqual(labels.map(node=>[node.props.kind,node.props.availability]),[['service','available'],['made_to_order','limited']]);
  }finally{fixture.home.shop.products=previous;}
@@ -113,9 +119,27 @@ test('FE-078 authenticated legacy transport pages return to Account without load
   assert.equal(tree.length,1);
   assert.equal(tree[0].type,'Redirect');
   assert.equal(tree[0].props.href,'/account');
-  assert.equal(await fixture.loads.at(-1)!(),null);
+  assert.equal(fixture.loads.length,0);
  }
  fixture.app.session=null as never;
  assert.ok(button(render('default'),'Sign in'));
- assert.equal(await fixture.loads.at(-1)!(),null);
+ assert.equal(fixture.loads.length,0);
+});
+
+test('FE-019 and FE-075 native communication routes load independently and return to their inbox',async()=>{
+ const {fixture,render}=await component('[section]');
+ for(const [section,view] of [['inquiries','Inquiries'],['support','SupportList'],['chat','OwnerChat']]){
+  fixture.params={section,id:'42'};
+  const tree=render('default');
+  assert.ok(tree.some(node=>name(node)===view));
+  assert.equal(fixture.loads.length,0,'Communication routes must not load the showroom');
+ }
+ press(button(render('default'),'Back to support inbox')!);
+ assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.pop())),{kind:'replace',route:'/owner/support'});
+ fixture.params.returnTo='support';
+ press(button(render('default'),'Back to support inbox')!);
+ assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.pop())),{kind:'back'});
+ fixture.canGoBack=false;
+ press(button(render('default'),'Back to support inbox')!);
+ assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.pop())),{kind:'replace',route:'/owner/support'});
 });

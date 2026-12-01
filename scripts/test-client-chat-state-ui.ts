@@ -69,7 +69,7 @@ const bundled=build({stdin:{contents:entry,resolveDir:process.cwd(),loader:'tsx'
     :a.path==='./TransportPlanView'?`export const TransportPlanSummary=()=>null;export default()=>null;`
     :a.path==='./AttentionAlerts'?`export const TransportAlerts=()=>null;export default()=>null;`
     :a.path==='./owner-forms'?`export const ActionStatus=()=>null,useAction=()=>({busy:false,run:async fn=>fn()});`
-    :a.path==='./support-files'?`export const Attachment=()=>null,pickSupportFile=()=>{throw Error('Unexpected file action');},supportReplyForm=()=>{throw Error('Unexpected file action');};`
+    :a.path==='./support-files'?`export const Attachment=()=>null,pickSupportFile=()=>{throw Error('Unexpected file action');},supportMessageForm=()=>{throw Error('Unexpected file action');};`
     :`export const ChatReadTranscript=({children})=>children;export default()=>null;` }));
 }}]});
 type Snapshot=ClientChatSnapshot&{publicRef?:string;subject?:string;unread?:boolean;id?:number};
@@ -111,7 +111,29 @@ test('FE-019/FE-053 actual customer React views preserve drafts through explicit
   });
   const items:Snapshot[]=[{id:1,subject:'Assigned internally',publicRef:'SUP-1',status:'open',replyState:'needs_reply',assignedUserName:'Hidden agent',agentJoined:false},{id:2,subject:'Internal urgent',publicRef:'SUP-2',status:'open',replyState:'overdue'},{id:3,subject:'Reply requested',publicRef:'SUP-3',status:'open',replyState:'waiting_customer'},{id:4,subject:'Ended request',publicRef:'SUP-4',status:'closed',resolvedAt:null},{id:5,subject:'Resolved request',publicRef:'SUP-5',status:'closed',resolvedAt:123}];
   for(const kind of ['support-list','history']){
-   await t.test(kind+' explains empty history without unusable pagination',async()=>{const p=await page(kind,[]);try{await expect(p.getByText(kind==='support-list'?'No support conversations yet.':'No conversations yet.',{exact:true})).toBeVisible();for(const label of['Previous','Next'])await expect(p.getByRole('button',{name:label,exact:true})).toHaveCount(0);if(kind==='support-list'){await p.getByRole('textbox',{name:'Subject',exact:true}).fill('Unsaved support subject');await p.getByRole('textbox',{name:'How can we help?',exact:true}).fill('Unsaved support message');await expect(p.getByRole('button',{name:'Start chat',exact:true})).toBeEnabled();}assert.equal((await calls(p)).filter(item=>item.body).length,0);}finally{await p.close();}});
+   await t.test(kind+' explains empty history without unusable pagination',async()=>{
+    const p=await page(kind,[]);
+    try{
+     await expect(p.getByText(kind==='support-list'?'No support conversations yet.':'No conversations yet.',{exact:true})).toBeVisible();
+     for(const label of ['Previous','Next']) await expect(p.getByRole('button',{name:label,exact:true})).toHaveCount(0);
+     if(kind==='support-list'){
+      const start=p.getByRole('button',{name:'Start a conversation',exact:true});
+      const subject=p.getByRole('textbox',{name:'Subject',exact:true});
+      const message=p.getByRole('textbox',{name:'Message',exact:true});
+      await expect(subject).toHaveCount(0);
+      await start.click();
+      await subject.fill('Unsaved support subject');
+      await message.fill('Unsaved support message');
+      await expect(p.getByRole('button',{name:'Send to AfricMade support',exact:true})).toBeEnabled();
+      await p.getByRole('button',{name:'Back to support inbox',exact:true}).click();
+      await expect(subject).toHaveCount(0);
+      await start.click();
+      await expect(subject).toHaveValue('Unsaved support subject');
+      await expect(message).toHaveValue('Unsaved support message');
+     }
+     assert.equal((await calls(p)).filter(item=>item.body).length,0);
+    }finally{await p.close();}
+   });
    await t.test(kind+' distinguishes response/ended/resolved without raw live or staff urgency',async()=>{const p=await page(kind,items);try{await expect(p.getByText('Waiting for our team',{exact:true})).toHaveCount(2);await expect(p.getByText('Waiting for your reply',{exact:true})).toHaveCount(1);await expect(p.getByText('Chat ended',{exact:true})).toHaveCount(1);await expect(p.getByText('Resolved',{exact:true})).toHaveCount(1);for(const label of['Previous','Next'])await expect(p.getByRole('button',{name:label,exact:true})).toHaveCount(0);assert.doesNotMatch(await p.locator('body').innerText(),/Hidden agent|Assigned to|Overdue|Live chat/);assert.equal((await calls(p)).filter(item=>item.body).length,0);}finally{await p.close();}});
   }
   await t.test('actual client CSS wraps a long accepted identity at320px without hiding its reference or actions',async()=>{const p=await page('web');try{

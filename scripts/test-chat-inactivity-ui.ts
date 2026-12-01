@@ -45,7 +45,7 @@ const bundle=build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
   args.path==='./owner-forms'?`
    import React,{useState} from 'react';export const useAction=()=>{const[busy,setBusy]=useState(false),[error,setError]=useState('');return{busy,error,run:async fn=>{setBusy(true);setError('');try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);}}};};export const ActionStatus=({state})=><div role='alert'>{state.error}</div>;
   `:
-  args.path==='./support-files'?`export const Attachment=()=>null,pickSupportFile=async()=>null,supportReplyForm=async()=>new FormData();`:
+  args.path==='./support-files'?`export const Attachment=()=>null,pickSupportFile=async()=>null,supportMessageForm=async()=>new FormData();`:
   args.path==='./ChatReadObserver'?`export const useVisibleChatRead=()=>{};`:
   /TransportPlanView$/.test(args.path)?`export const TransportPlanSummary=()=>null;export default()=>null;`:/AttentionAlerts$/.test(args.path)?`export const TransportAlerts=()=>null;export default ()=>null;`: /ChatReadSentinel$/.test(args.path)?`export const ChatReadTranscript=({children})=>children;export default ()=>null;`:`export default ()=>null;`
  }));
