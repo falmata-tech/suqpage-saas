@@ -12,7 +12,7 @@ const missing = new RegExp(`complete reviewed ledger through ${LATEST_POSTGRES_M
 function policy() {
   assert.equal(isSupportedPostgresMigrationLedger(full), true);
   assert.equal(isSupportedPostgresMigrationLedger(legacy), true);
-  for(const end of [80,81,82,83,84]){
+  for(const end of [80,81,82,83,84,85]){
     assert.equal(isSupportedPostgresMigrationLedger(full.filter(version=>version<=end)), true, `Exact schema${end} remains recognizable for rollback and recovery.`);
     assert.equal(isSupportedPostgresMigrationLedger(legacy.filter(version=>version<=end)), true);
   }
