@@ -7,7 +7,7 @@ import {disposableBrowserTarget} from './disposable-target';
 
 test.use({channel:process.env.SUQPAGE_QA_GOOGLE_CHROME==='1'?'chrome':undefined});
 
-async function signIn(page: Page, email: string, testAddress: string) {
+async function signIn(page: Page, email: string, testAddress: string, dashboard: RegExp) {
   await page.context().clearCookies();
   await page.context().setExtraHTTPHeaders({'x-forwarded-for':testAddress});
   await page.goto('/login');
@@ -25,8 +25,10 @@ async function signIn(page: Page, email: string, testAddress: string) {
     return code.length;
   }).toBe(6);
   await page.getByLabel('Six-digit code').fill(code);
-  await page.getByRole('button',{name:'Continue',exact:true}).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await Promise.all([
+    page.waitForURL(dashboard,{waitUntil:'load'}),
+    page.getByRole('button',{name:'Continue',exact:true}).click(),
+  ]);
 }
 
 test('FE-080 owner evidence, staff recommendation and admin approval reach the buyer map',async({page,baseURL,request},testInfo)=>{
@@ -61,7 +63,7 @@ test('FE-080 owner evidence, staff recommendation and admin approval reach the b
 
     const ownerHeading = page.getByRole('heading',{name:'Producer verification',exact:true});
     await page.setViewportSize({width:390,height:844});
-    await signIn(page,shops.rows[0].owner_email,'198.51.100.79');
+    await signIn(page,shops.rows[0].owner_email,'198.51.100.79',/\/dashboard\/profile$/);
     await page.getByRole('main').getByRole('link',{name:/Producer verification/}).first().click();
     await expect(ownerHeading).toBeVisible();
     const note = 'Our synthetic workshop weaves, finishes and packs its own cotton textiles.';
@@ -71,7 +73,7 @@ test('FE-080 owner evidence, staff recommendation and admin approval reach the b
     await expect(page.getByText('Submitted for review',{exact:true})).toBeVisible();
     await testInfo.attach('owner-submitted-phone',{body:await page.screenshot(),contentType:'image/png'});
 
-    await signIn(page,reviewerEmail,'198.51.100.80');
+    await signIn(page,reviewerEmail,'198.51.100.80',/\/dashboard\/support\?queue=support$/);
     await page.goto('/dashboard/verification');
     await expect(ownerHeading).toBeVisible();
     await page.locator(`main a[href*="case=${fixtureBusinessId}"]`).click();
@@ -84,7 +86,7 @@ test('FE-080 owner evidence, staff recommendation and admin approval reach the b
     await testInfo.attach('reviewer-recommendation-phone',{body:await page.screenshot(),contentType:'image/png'});
 
     await page.setViewportSize({width:1440,height:960});
-    await signIn(page,'admin@mirtpage.local','198.51.100.81');
+    await signIn(page,'admin@mirtpage.local','198.51.100.81',/\/dashboard$/);
     await page.goto('/dashboard/admin');
     const decisions = page.getByRole('heading',{name:'Producer cases awaiting approval',exact:true});
     await expect(decisions).toBeVisible();
