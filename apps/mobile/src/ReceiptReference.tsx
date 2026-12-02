@@ -21,6 +21,6 @@ export default function ReceiptReference({reference,label}:{reference:string;lab
   return <View style={{gap:6}}>
     <Copy selectable>{t(label)} · {reference}</Copy>
     <Button secondary label={t('Copy reference')} onPress={()=>void copy()}/>
-    {feedback&&<Copy>{t(feedback)}</Copy>}
+    {feedback ? <Copy>{t(feedback)}</Copy> : null}
   </View>;
 }
