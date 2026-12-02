@@ -2,7 +2,7 @@
 id: BE-060
 title: Revocable global staff business-management authority
 status: in_progress
-related: [FE-072, FE-026, FE-042, FE-053, FE-056, BE-032, BE-033, BE-044, BE-009, BE-031, FE-038, FE-073, BE-061, DEP-050, DEP-049, ADR-0030]
+related: [FE-072, FE-026, FE-042, FE-053, FE-056, BE-032, BE-033, BE-044, BE-009, BE-031, FE-038, FE-073, BE-061, DEP-050, DEP-049, ADR-0030, BE-068]
 owners: [backend, security, operations]
 last_updated: 2026-12-01
 change_level: L3

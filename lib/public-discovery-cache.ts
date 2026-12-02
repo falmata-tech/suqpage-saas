@@ -5,6 +5,7 @@ import { getFeaturedProgramCacheVersion } from "./featured-program-settings";
 import { unstable_cache } from "next/cache";
 import { ownerPageEditorEnabled } from "./owner-page-runtime";
 import { runtimeCurrentPageCovers } from "./owner-page-publication-runtime";
+import { withProducerMapStatus } from './producer-verification-postgres';
 import {
   getFeaturedShowroomsView,
   getMarketplaceDiscoveryView,
@@ -40,7 +41,7 @@ export async function getPublicMarketplaceView(input: { industry?: string | read
   // Public results are offerings; businesses remain in the map projection.
   // Normalize legacy type URLs before SQL counting and pagination.
   input = { ...input, industry: discoveryCategoryKey(input.industry), type: "products", place: discoveryPlaceKey(input.place) };
-  const view = await (query ? getMarketplaceDiscoveryView({...input,excludedBusinessIds:excluded}) : cachedMarketplace(discoveryCategoryKey(input.industry), discoveryPlaceKey(input.place), input.page || "1", input.type || "all", await getFeaturedProgramCacheVersion(),JSON.stringify(excluded)));
+  const view = await withProducerMapStatus(await (query ? getMarketplaceDiscoveryView({...input,excludedBusinessIds:excluded}) : cachedMarketplace(discoveryCategoryKey(input.industry), discoveryPlaceKey(input.place), input.page || "1", input.type || "all", await getFeaturedProgramCacheVersion(),JSON.stringify(excluded))));
   if (query || !ownerPageEditorEnabled()) return view;
   const covers = await runtimeCurrentPageCovers(view.showrooms.map((showroom) => showroom.id));
   return { ...view, showrooms: view.showrooms.map((showroom) => ({ ...showroom, heroImagePath: covers.get(showroom.id) || "" })), searchBusinesses: view.searchBusinesses.map((showroom) => ({ ...showroom, heroImagePath: covers.get(showroom.id) || "" })) };
@@ -76,7 +77,7 @@ export async function getCachedIndependentMarketplace(options:Parameters<typeof 
 /** Public adapter resolves personal exclusions before any shared cache use. */
 export async function getIndependentPublicMarketplace(scope:MarketScope,search:MarketSearch) {
   const excluded=await readExcludedBusinesses();
-  const view=await getCachedIndependentMarketplace({scope,q:search.query,industry:search.categories,subcategory:search.subcategory,country:search.countries,city:search.cities,place:search.legacyPlaces,madeToOrder:search.madeToOrder,page:search.page,excludedBusinessIds:excluded});
+  const view=await withProducerMapStatus(await getCachedIndependentMarketplace({scope,q:search.query,industry:search.categories,subcategory:search.subcategory,country:search.countries,city:search.cities,place:search.legacyPlaces,madeToOrder:search.madeToOrder,page:search.page,excludedBusinessIds:excluded}));
   if(!ownerPageEditorEnabled()||!view.showrooms.length)return view;
   const covers=await runtimeCurrentPageCovers(view.showrooms.map(s=>s.id));
   return {...view,showrooms:view.showrooms.map(s=>({...s,heroImagePath:covers.get(s.id)||s.heroImagePath}))};

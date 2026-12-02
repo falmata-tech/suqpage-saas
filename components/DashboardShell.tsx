@@ -60,6 +60,7 @@ export default async function DashboardShell({ user, business, children, support
       { href: "/dashboard/admin/businesses", label: "Businesses", icon: "businesses", activePaths:['/dashboard','/dashboard/products','/dashboard/settings','/dashboard/access','/dashboard/page-editor','/dashboard/catalog','/dashboard/admin/discovery',...(business?['/dashboard/admin/sponsors']:[])] },
       { href: "/dashboard/admin/staff", label: "Staff", icon: "staff", activePaths:["/dashboard/support/agents"] },
       { href: "/dashboard/reports", label: "Listing reports", icon: "reports" },
+      { href: "/dashboard/verification", label: "Producer verification", icon: "reports" },
     ]),
     group("Featured", [
       { href: "/dashboard/admin/featured-schedule", label: "Featured schedule", icon: "schedule" },
@@ -76,6 +77,7 @@ export default async function DashboardShell({ user, business, children, support
     ]),
     group('Settings',[
       {href:'/dashboard/business',label:'Business details',icon:'businesses'},
+      {href:'/dashboard/producer-verification',label:'Producer verification',icon:'reports'},
       {href:'/dashboard/account',label:'Account settings',icon:'account'},
     ]),
     group('Explore',[
@@ -86,12 +88,16 @@ export default async function DashboardShell({ user, business, children, support
   ].filter((item):item is WorkspaceNavGroup=>Boolean(item));
   const agentGroups = [
     group("Chats", [{href:dashboardHref,label:"Business support",icon:"support"},
-      ...(user.staff_queue_scope==='support'?[{href:'/dashboard/reports',label:'Listing reports',icon:'reports' as const}]:[])]),
+      ...(['support','all'].includes(user.staff_queue_scope ?? '')?[
+        {href:'/dashboard/reports',label:'Listing reports',icon:'reports' as const},
+        {href:'/dashboard/verification',label:'Producer verification',icon:'reports' as const},
+      ]:[])]),
     group('Workspace',[staffGrant?{href:'/dashboard',label:'Business workspaces',icon:'businesses'}:null]),
   ].filter((item): item is WorkspaceNavGroup => Boolean(item));
   const operationsGroups = operations && !platformAdmin ? [group("Chats",[
     {href:"/dashboard/support?queue=support",label:"Business support",icon:"support"},
     {href:'/dashboard/reports',label:'Listing reports',icon:'reports'},
+    {href:'/dashboard/verification',label:'Producer verification',icon:'reports'},
     {href:"/dashboard/support/agents",label:"Workload & availability",icon:"staff"},
   ])].filter((item): item is WorkspaceNavGroup => Boolean(item)) : [];
   const staffHomeGroups=[group("Workspace",[

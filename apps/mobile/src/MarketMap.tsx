@@ -1,3 +1,4 @@
+import {producerMapLabel} from '../../../lib/producer-verification';
 import React, {forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react';
 import {Platform, View} from 'react-native';
 import {Map, Camera, Marker,TransformRequestManager, type CameraRef} from '@maplibre/maplibre-react-native';
@@ -57,7 +58,7 @@ export default forwardRef<MapControls, MapProps>(function MarketMap({shops,group
       <Camera ref={camera} initialViewState={viewport.current} minZoom={1} maxZoom={MAP_NATIVE_MAX_ZOOM}/>
       {markers.map(item => <Marker key={item.key} id={item.key} lngLat={item.center} anchor="top" offset={[0, item.kind === 'shop' ? -31 : -18]} pointerEvents={Platform.OS === 'ios' && item.kind !== 'shop' ? 'box-only' : 'box-none'} onPress={event => {event.stopPropagation(); select(item);}}>
         <MapMarker nativeMarker item={item} selected={item.shop?.id === selectedId}
-          label={item.shop ? `${item.shop.name}. ${item.shop.city}. ${t('Open page preview')}` : item.expansionZoom!==undefined?item.count===1?t('1 business. Zoom in.'):t('{count} businesses. Zoom in.',{count:item.count}):t('{count} businesses. View businesses.', {count: item.count })}
+          label={item.shop ? `${item.shop.name}. ${item.shop.city}. ${t(producerMapLabel(item.shop))}. ${t('Open page preview')}` : item.expansionZoom!==undefined?item.count===1?t('1 business. Zoom in.'):t('{count} businesses. Zoom in.',{count:item.count}):t('{count} businesses. View businesses.', {count: item.count })}
           badge={item.presence ? t(item.presence === 'featured' ? 'Featured' : 'Live') : ''}
           nearby={t('Nearby')} onPress={() => select(item)}/>
       </Marker>)}

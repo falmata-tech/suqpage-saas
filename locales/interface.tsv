@@ -2036,3 +2036,50 @@ Sign-in is disabled for this account.	ለዚህ መለያ መግባት ታግዷ
 Sign-in is disabled for this staff account.	ለዚህ የሰራተኛ መለያ መግባት ታግዷል።	Seenuun herrega hojjetaa kanaaf cufameera.	Gelitaanka koontada shaqaalahan waa la joojiyey.	መእተዊ መለለዪ እዚ ሰራሕተኛ ተዓጽዩ።
 Staff sign-in disabled. Open work has been handed off.	የሰራተኛ መግባት ታግዷል። ክፍት ስራዎች ተላልፈዋል።	Seenuun hojjetaa cufameera. Hojii hin xumuramne dabarfameera.	Gelitaanka shaqaalaha waa la joojiyey. Shaqadii furnayd waa la wareejiyey.	መእተዊ ሰራሕተኛ ተዓጽዩ። ክፉት ስራሕ ተረኪቡ።
 A listing report needs your review.	አንድ የዝርዝር ሪፖርት ግምገማዎን ይፈልጋል።	Gabaasni tokko gamaaggama kee barbaada.	Warbixin ayaa u baahan dib-u-eegistaada.	ሓደ ጸብጻብ ናይ ምዝገባ ገምጋምካ የድሊ።
+Producer verification	የአምራች ማረጋገጫ	Mirkaneessa oomishtootaa	Xaqiijinta soo-saaraha	ምርግጋጽ ኣፍራዪ
+Verified producer	የተረጋገጠ አምራች	Oomishtaa mirkanaa'e	Soo-saare la xaqiijiyey	ዝተረጋገጸ ኣፍራዪ
+Verification in progress	ማረጋገጫው በሂደት ላይ ነው	Mirkaneessi adeemsa irra jira	Xaqiijintu way socotaa	ምርግጋጽ ኣብ መስርሕ ኣሎ
+Demo listing	የምሳሌ ማሳያ	Tarree fakkeenyaa	Liis tusaale ah	ናይ ኣብነት ዝርዝር
+Submitted for review	ለግምገማ ተልኳል	Gamaaggamaaf ergame	Dib-u-eegis ayaa loo gudbiyey	ንገምጋም ተላኢኹ
+In review	በመገምገም ላይ	Qoratamaa jira	Dib-u-eegis ayaa socota	ኣብ ገምጋም ኣሎ
+Waiting for administrator approval	የአስተዳዳሪ ውሳኔን በመጠበቅ ላይ	Murtii bulchaa eeggachaa jira	Go'aanka maamulaha ayaa la sugayaa	ውሳነ ኣመሓዳሪ ይጽበ
+Changes requested	ማሻሻያ ተጠይቋል	Fooyya'iinsi gaafatame	Wax-ka-beddel ayaa la codsaday	ለውጢ ተሓቲቱ
+Verification revoked	ማረጋገጫው ተሽሯል	Mirkaneessi haqame	Xaqiijintii waa la laalay	ምርግጋጽ ተሰሪዙ
+Your new business name needs review	አዲሱ የንግድ ስምዎ መገምገም አለበት	Maqaan daldalaa haaraan keessan qorannoo barbaada	Magaca ganacsigaaga cusub wuxuu u baahan yahay dib-u-eegis	ሓድሽ ስም ንግድኻ ገምጋም የድልዮ
+Submit evidence and follow your review.	ማስረጃ ይላኩ እና የግምገማውን ሂደት ይከታተሉ።	Ragaa ergii, gamaaggama hordofi.	Caddaynta gudbi oo la soco dib-u-eegistaada.	መርትዖ ለኣኽ እሞ ገምጋምካ ተኸታተል።
+Producer verification is available for real businesses.	የአምራች ማረጋገጫ ለእውነተኛ ንግዶች ይቀርባል።	Mirkaneessi oomishtootaa daldaloota dhugaatiif ni argama.	Xaqiijinta soo-saaraha waxaa heli kara ganacsiyada dhabta ah.	ምርግጋጽ ኣፍራዪ ንናይ ሓቂ ንግድታት ይቐርብ።
+Review feedback	የግምገማ አስተያየት	Yaada gamaaggamaa	Jawaabta dib-u-eegista	ርእይቶ ገምጋም
+Share public links that show your business making its products. Leave out private documents and passwords.	ንግድዎ ምርቶቹን ሲያመርት የሚያሳዩ የሕዝብ አገናኞችን ያካፍሉ። የግል ሰነዶችንና የይለፍ ቃላትን አያካትቱ።	Geessituu uummataaf banaa akka daldalli keessan oomisha isaa hojjetu agarsiisu qoodi. Sanada dhuunfaa fi jecha iccitii hin dabaliin.	La wadaag xiriirro dadweyne oo muujinaya sida ganacsigaagu wax u soo saaro. Ha ku darin dukumenti gaar ah ama eray-sir.	ንህዝቢ ክፉት ዝኾነ፣ ንግድኻ ፍርያቱ ከም ዘፍሪ ዘርኢ መላግቦ ሃብ። ብሕታዊ ሰነድን መሕለፊ ቓልን ኣይትወስኽ።
+What do you produce?	ምን ያመርታሉ?	Maal oomistu?	Maxaad soo saartaa?	እንታይ ተፍሪ?
+Public evidence link	የሕዝብ ማስረጃ አገናኝ	Geessituu ragaa uummataaf banaa	Xiriirka caddaynta dadweynaha	መላግቦ ህዝባዊ መርትዖ
+Second public link (optional)	ሁለተኛ የሕዝብ አገናኝ (አማራጭ)	Geessituu uummataaf banaa lammaffaa (dirqama miti)	Xiriirka labaad ee dadweynaha (ikhtiyaari)	ካልኣይ ህዝባዊ መላግቦ (ኣማራጺ)
+Submit for verification	ለማረጋገጫ ይላኩ	Mirkaneessaaf ergi	U gudbi xaqiijin	ንምርግጋጽ ለኣኽ
+Producer verification could not be saved.	የአምራች ማረጋገጫው ሊቀመጥ አልቻለም።	Mirkaneessa oomishtootaa olkaa'uun hin danda'amne.	Xaqiijinta soo-saaraha lama kaydin karin.	ምርግጋጽ ኣፍራዪ ክዕቀብ ኣይከኣለን።
+This verification changed. Refresh and try again.	ይህ ማረጋገጫ ተቀይሯል። አድሰው እንደገና ይሞክሩ።	Mirkaneessi kun jijjiirameera. Haaromsiitii irra deebi'i.	Xaqiijintan way is beddeshay. Cusboonaysii oo mar kale isku day.	እዚ ምርግጋጽ ተቐይሩ እዩ። ኣሐድስ እሞ ደጊምካ ፈትን።
+The business name changed. Request new evidence before approval.	የንግዱ ስም ተቀይሯል። ከማጽደቅዎ በፊት አዲስ ማስረጃ ይጠይቁ።	Maqaan daldalaa jijjiirameera. Osoo hin raggaasisin ragaa haaraa gaafadhu.	Magaca ganacsigu wuu is beddelay. Codso caddayn cusub ka hor ansixinta.	ስም ንግዲ ተቐይሩ እዩ። ቅድሚ ምጽዳቕ ሓድሽ መርትዖ ሕተት።
+Production evidence	የምርት ማስረጃ	Ragaa oomishaa	Caddaynta wax-soo-saarka	መርትዖ ፍርያት
+Claim for review	ለመገምገም ይውሰዱ	Qorachuuf fudhadhu	Qaado dib-u-eegista	ንገምጋም ውሰድ
+Recommend approval	እንዲጸድቅ ሐሳብ ያቅርቡ	Akka ragga'u yaada dhiheessi	Ku tali ansixinta	ክጸድቕ ሓሳብ ኣቕርብ
+Decision reason	የውሳኔው ምክንያት	Sababii murtii	Sababta go'aanka	ምኽንያት ውሳነ
+Request changes	ማሻሻያ ይጠይቁ	Fooyya'iinsa gaafadhu	Codso wax-ka-beddel	ለውጢ ሕተት
+Approve verification	ማረጋገጫውን ያጽድቁ	Mirkaneessa raggaasisi	Ansixi xaqiijinta	ምርግጋጽ ኣጽድቕ
+Revoke verification	ማረጋገጫውን ይሻሩ	Mirkaneessa haqi	Laal xaqiijinta	ምርግጋጽ ሰርዝ
+Verification history	የማረጋገጫ ታሪክ	Seenaa mirkaneessaa	Taariikhda xaqiijinta	ታሪኽ ምርግጋጽ
+Verification updated.	ማረጋገጫው ተዘምኗል።	Mirkaneessi haaromfameera.	Xaqiijinta waa la cusboonaysiiyey.	ምርግጋጽ ተሓዲሱ።
+Back to verification queue	ወደ ማረጋገጫ ዝርዝር ይመለሱ	Gara tarree mirkaneessaatti deebi'i	Ku noqo safka xaqiijinta	ናብ መስርዕ ምርግጋጽ ተመለስ
+No producer verification cases found.	የአምራች ማረጋገጫ ጥያቄ አልተገኘም።	Gaaffiin mirkaneessa oomishtootaa hin argamne.	Codsi xaqiijinta soo-saaraha lama helin.	ሕቶ ምርግጋጽ ኣፍራዪ ኣይተረኽበን።
+Producer cases awaiting approval	ውሳኔ የሚጠብቁ የአምራች ጥያቄዎች	Gaaffii oomishtootaa murtii eegaa jiran	Codsiyada soo-saarayaasha ee ansixinta sugaya	ውሳነ ዝጽበዩ ሕቶታት ኣፍረይቲ
+Enter a public HTTPS evidence link.	የሕዝብ HTTPS ማስረጃ አገናኝ ያስገቡ።	Geessituu ragaa HTTPS uummataaf banaa galchi.	Geli xiriirka caddaynta HTTPS ee dadweynaha.	ህዝባዊ መላግቦ መርትዖ HTTPS ኣእቱ።
+Describe what you produce in 20 to 1,500 characters.	የሚያመርቱትን ከ20 እስከ 1,500 ፊደላት ይግለጹ።	Waan oomistan qubee 20 hanga 1,500 keessatti ibsi.	Ku sharax waxa aad soo saarto 20 ilaa 1,500 xaraf.	እተፍርዮ ብ20 ክሳዕ 1,500 ፊደላት ግለጽ።
+Enter a decision reason between 5 and 1,000 characters.	የውሳኔውን ምክንያት ከ5 እስከ 1,000 ፊደላት ያስገቡ።	Sababii murtii qubee 5 hanga 1,000 keessatti galchi.	Geli sababta go'aanka oo ah 5 ilaa 1,000 xaraf.	ምኽንያት ውሳነ ካብ 5 ክሳዕ 1,000 ፊደላት ኣእቱ።
+Claim an unassigned case to see the private evidence.	የግል ማስረጃውን ለማየት ገና ያልተመደበ ጥያቄ ይውሰዱ።	Ragaa dhuunfaa arguuf gaaffii hin ramadamne fudhadhu.	Qaado codsi aan loo xilsaarin si aad u aragto caddaynta gaarka ah.	ብሕታዊ መርትዖ ንምርኣይ ዘይተመደበ ሕቶ ውሰድ።
+Business name or handle	የንግድ ስም ወይም የገጽ መለያ	Maqaa daldalaa yookaan maqaa fuulaa	Magaca ganacsiga ama aqoonsiga bogga	ስም ንግዲ ወይ መለለዪ ገጽ
+Choose an eligible support reviewer.	ብቁ የድጋፍ ገምጋሚ ይምረጡ።	Qorataa deeggarsaa ulaagaa guutu filadhu.	Dooro dib-u-eege taageero oo u qalma.	ብቑዕ ገምጋሚ ደገፍ ምረጽ።
+Verification case not found.	የማረጋገጫ ጥያቄው አልተገኘም።	Gaaffiin mirkaneessaa hin argamne.	Codsiga xaqiijinta lama helin.	ሕቶ ምርግጋጽ ኣይተረኽበን።
+Producer verification access denied.	የአምራች ማረጋገጫ መዳረሻ ተከልክሏል።	Mirkaneessa oomishtootaa ilaaluuf hayyamni hin jiru.	Helitaanka xaqiijinta soo-saaraha waa la diiday.	ናብ ምርግጋጽ ኣፍራዪ መእተዊ ተኸልኪሉ።
+Verification is available for real businesses.	ማረጋገጫ ለእውነተኛ ንግዶች ይገኛል።	Mirkaneessi daldaloota dhugaatiif ni argama.	Xaqiijintu waxay u furan tahay ganacsiyada dhabta ah.	ምርግጋጽ ንናይ ሓቂ ንግድታት ይቐርብ።
+Check the verification details.	የማረጋገጫውን ዝርዝር ያረጋግጡ።	Odeeffannoo mirkaneessaa ilaali.	Hubi faahfaahinta xaqiijinta.	ዝርዝር ምርግጋጽ ርአ።
+Provide two different evidence links.	ሁለት የተለያዩ የማስረጃ አገናኞችን ያስገቡ።	Geessituu ragaa adda addaa lama kenni.	Bixi laba xiriir oo caddayn ah oo kala duwan.	ክልተ ዝተፈላለዩ መላግቦ መርትዖ ሃብ።
+Choose a verification action.	የማረጋገጫ ተግባር ይምረጡ።	Tarkaanfii mirkaneessaa filadhu.	Dooro tallaabada xaqiijinta.	ተግባር ምርግጋጽ ምረጽ።
+Claimed for review	ለግምገማ ተወስዷል	Gamaaggamaaf fudhatame	Waa loo qaatay dib-u-eegis	ንገምጋም ተወሲዱ
+Recommended for approval	እንዲጸድቅ ሐሳብ ቀርቧል	Akka ragga'u yaadni dhihaate	Ansixin ayaa lagu taliyey	ክጸድቕ ተመኺሩ

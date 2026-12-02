@@ -76,13 +76,13 @@ function prepareBrowserSupabaseProject() {
   }
   config = remapBrowserSupabaseConfigPorts(config, browserPorts)
     .replace(/^project_id = ".*"$/m, `project_id = "${browserSupabaseProjectId}"`)
-    // Three independent sign-ins run in one disposable browser suite. Keep the
-    // developer and hosted Auth limits unchanged.
-    .replace(/^email_sent = 120$/m, "email_sent = 6")
+    // Exercise the existing sign-ins and all three producer verification roles
+    // within the disposable browser suite's own finite Auth quota.
+    .replace(/^email_sent = 120$/m, "email_sent = 9")
     .replaceAll("supabase_inbucket_mirtpage", `supabase_inbucket_${browserSupabaseProjectId}`)
     .replace(/^site_url = .*$/m, `site_url = "${baseURL}"`)
     .replace(/^additional_redirect_urls = .*$/m, `additional_redirect_urls = ["${baseURL}", "${baseURL}/auth/callback"]`);
-  if (!/^email_sent = 6$/m.test(config)) throw new Error("Disposable browser email limit was not configured.");
+  if (!/^email_sent = 9$/m.test(config)) throw new Error("Disposable browser email limit was not configured.");
   fs.writeFileSync(path.join(supabaseConfigRoot, "config.toml"), config, { flag: "wx" });
   fs.copyFileSync(path.join(process.cwd(), "supabase/seed.sql"), path.join(supabaseConfigRoot, "seed.sql"));
   fs.cpSync(

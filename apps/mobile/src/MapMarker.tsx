@@ -20,6 +20,7 @@ export function MapMarker({ item, selected, label, badge, nearby, onPress, nativ
         <Path d="M5 3H31L34 11H2Z" fill={color} stroke="white" strokeWidth={1.5}/>
         <Path d="M9 16H27M9 19H27M11 30V23H25V30" fill="none" stroke="white" strokeWidth={1.4}/>
       </Svg>
+      {item.shop?.producerVerified && !item.shop.isDemo && <Text aria-hidden style={s.verification}>✓</Text>}
       </View>
       <Text numberOfLines={3} style={[s.name, selected && s.selectedName]}>{markerNameLines(item.shop?.name || "")}</Text>
     </> : <View pointerEvents={nativeGroup ? "none" : "auto"} style={s.groupHit}><View pointerEvents="none" style={[s.cluster, item.kind === "nearby" && s.nearby]}>
@@ -43,6 +44,7 @@ const s = StyleSheet.create({
     borderRadius: 4, paddingHorizontal: 4, paddingVertical: 3,
     fontSize: 11, lineHeight: 13, fontWeight: "800", color: "#c93600", textAlign: "center" },
   selectedName: { backgroundColor: "#c93600", color: "white" },
+  verification: {position:'absolute',top:4,right:0,borderRadius:8,width:16,height:16,textAlign:'center',fontSize:11,lineHeight:15,color:'#fff',backgroundColor:'#08634f',fontWeight:'800'},
   cluster: { width: 46, height: 46, borderRadius: 29, borderWidth: 3, borderColor: "white", backgroundColor: "#c93600", alignItems: "center", justifyContent: "center" },
   nearby: { width: 58, height: 58 },
   count: { fontSize: 16, fontWeight: "800", color: "white" },

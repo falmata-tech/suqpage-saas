@@ -2,7 +2,7 @@
 id: FE-021
 title: Geographic Showroom map and Daily Featured Showrooms
 status: in_progress
-related: [FE-074, FE-053, FE-058, FE-001, FE-003, FE-013, FE-017, FE-018, FE-020, FE-022, FE-024, FE-027, FE-028, FE-030, FE-033, FE-034, FE-036, FE-037, FE-048, BE-019, BE-020, BE-021, BE-023, BE-029, BE-041, DEP-016, DEP-017, DEP-024, DEP-026, DEP-049, ADR-0011, ADR-0016, FE-065]
+related: [FE-074, FE-053, FE-058, FE-001, FE-003, FE-013, FE-017, FE-018, FE-020, FE-022, FE-024, FE-027, FE-028, FE-030, FE-033, FE-034, FE-036, FE-037, FE-048, BE-019, BE-020, BE-021, BE-023, BE-029, BE-041, DEP-016, DEP-017, DEP-024, DEP-026, DEP-049, ADR-0011, ADR-0016, FE-065, FE-080]
 owners: [product, frontend, design]
 last_updated: 2026-10-26
 change_level: L3

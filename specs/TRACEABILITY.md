@@ -1936,3 +1936,17 @@ chronological transcript. `npm run validate:specs` validates the complete regist
 
 The protected local workflow receipts are in `.local/platform-operations-follow-through/`.
 Migrations 84 and 85 are required ahead of hosted publication. See DEP-049.
+
+## Producer verification
+
+FE-080 and BE-068 map the separate producer review queue, account workflow and
+public Market status to `lib/producer-verification-postgres.ts`, the two
+dashboard routes and the mobile Market and owner adapters. The isolated
+PostgreSQL test exercises role and tenant boundaries, concurrent claiming,
+idempotency, append-only history, changing a verified business name and the actual
+mobile HTTP entry point. Playwright covers owner submission, staff
+recommendation, admin approval and web map presentation. Local Chrome also
+exercised a correction and resubmission in Expo and read both public map
+statuses. The dedicated Android emulator rendered the verified pin and
+opened the matching preview with its status above the photo. Hosted publication
+is tracked under DEP-049.

@@ -1,0 +1,54 @@
+---
+id: FE-080
+title: Producer verification on the map and in account workspaces
+status: in_progress
+related: [BE-068, DEP-049, FE-021, FE-019, FE-072]
+owners: [frontend, product, operations]
+last_updated: 2026-12-02
+change_level: L3
+---
+
+# FE-080 — Producer verification
+
+## Problem
+
+Buyers can distinguish verified producers from producers whose verification is
+still in progress on the web and mobile Market map. Verification uses its own
+workflow and leaves discovery, publication and inquiry eligibility independent.
+
+## Scenarios
+
+```gherkin
+Scenario: A buyer checks a producer on the map
+  GIVEN a public producer listing
+  WHEN a buyer reads an individual pin, selected showroom or cluster choice
+  THEN its text distinguishes Verified producer from Verification in progress
+  AND the verified pin has a visible indicator that does not rely on color
+  AND demo listings continue to identify themselves as examples
+
+Scenario: An owner submits their production evidence
+  GIVEN the owner is signed in to their real business
+  WHEN they open Producer verification from Account on web or mobile
+  THEN they can send a description of what they produce and corroborating HTTPS links
+  AND they can see the current status, any requested changes and how to resubmit
+  AND their draft stays available on a corrected submission or transient error
+
+Scenario: Staff and administrators review cases
+  GIVEN an active eligible staff reviewer or administrator
+  WHEN they open Producer verification in the web dashboard
+  THEN they can find cases by business and state and see the assigned reviewer
+  AND an eligible reviewer can claim, record needed changes or recommend approval
+  AND an administrator can assign, approve or revoke through explicit actions
+  AND stale actions explain how to refresh the case without undoing another review
+```
+
+## Test plan
+
+Verify localized desktop and phone web, Expo preview and the Android map. Staff
+and administrators use responsive web. Check keyboard access, retained drafts,
+the assigned review through approval and absence of private evidence on public routes.
+
+## Rollout
+
+Publish after the BE-068 migration. Older installed builds still use the same
+public Market endpoint. Master brief §§10, 13, 16 and 18 are affected.

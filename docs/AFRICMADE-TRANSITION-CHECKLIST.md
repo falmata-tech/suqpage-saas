@@ -2339,6 +2339,13 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Wire staff claim, moderation escalation, report search and receipts, and the administrator attention view. Use additive private schema changes.
 - [x] Wire confirmation and owner follow-up on web and Expo. Verify authoritative local readback in all affected roles.
 - [x] Verify the notification permission prompt in Chrome, register a browser device, and confirm a real moderation push renders in Chrome. A new browser profile remains off until its own opt-in. Android QA showed and granted its system permission using the actual app bundle. Local sign-in mail reached the fixture inbox, and the assigned overdue email integration suite passed against a controlled transport.
-- [ ] Finish source, browser acceptance and CI gates on the implementation branch.
-- [ ] Apply migrations 84 and 85 within the guarded hosted PostgreSQL workflow before web publication. Verify public and private readback after release.
-- [ ] Qualify the AfricMade FCM/EAS sender binding and observe actual Android push on a configured build. The isolated QA APK does not carry the release Firebase client.
+- [x] Pass the source, browser acceptance and seven exact-head CI checks for [PR #138](https://github.com/falmata-tech/suqpage-saas/pull/138).
+- [x] Apply migrations 84 and 85 in the guarded hosted transaction after exercising the backup. Verify the ledger, staff grants, public Market and unauthenticated private-route denial on [Netlify deploy `6b104cd46b307b2b39153796`](https://app.netlify.com/projects/africmade/deploys/6b104cd46b307b2b39153796).
+- [x] Bind the send-only FCM credential to the production Expo project. An Android development build with the matching Firebase client received a normal fixture inquiry alert and opened that exact inbox item. The test device was revoked and the emulator closed.
+
+## Producer verification
+
+- [x] Define separate producer submission, review, decision, and public map outcomes in [FE-080](../specs/frontend/FE-080-producer-verification.md) and [BE-068](../specs/backend/BE-068-producer-verification.md).
+- [x] Implement the guarded verification ledger, current eligibility, staff queue, owner tasks, and public map status for web and mobile. Verify tenant, role and concurrent-review boundaries.
+- [x] Pass the desktop and phone Chrome and Expo submission, correction, approval and map journeys. Confirm both map labels, an Android pin and the first-viewport preview. The isolated test reviewer and case were removed, and the temporary emulator was closed.
+- [ ] Run full local and remote gates. Apply the reviewed additive migration before Netlify publishes the matching source. Record web and native distribution evidence.

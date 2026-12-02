@@ -14,6 +14,7 @@ import { Inquiries, SupportList, OwnerChat } from "../../src/owner-inbox";
 import {ownerPageTask} from '../../../../lib/owner-page-tasks';
 import {useOwnerNavigation} from '../../src/owner-edit-navigation';
 import ResourceLoading from '../../src/ResourceLoading';
+import OwnerProducerVerification from '../../src/OwnerProducerVerification';
 export default function OwnerScreen() {
   const { section: screen, id, view, returnTo } = useLocalSearchParams<{
       section: string;
@@ -31,6 +32,10 @@ export default function OwnerScreen() {
     );
   if (screen === "transport" || screen === "transport-history") return <Redirect href="/account"/>;
   if (screen === "setup") return <Screen><Setup /></Screen>;
+  if (screen === 'producer-verification') return <Screen>
+    <Button secondary label={t('Back to account')} onPress={()=>router.replace('/account')}/>
+    <OwnerProducerVerification/>
+  </Screen>;
   if (screen === "support" || screen === "inquiries" || screen === "chat") {
     const thread = screen === "chat";
     const back = () => {

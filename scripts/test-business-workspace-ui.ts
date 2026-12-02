@@ -30,6 +30,7 @@ test('FE-026 business context keeps one global menu and permission-filtered loca
   let html=renderToStaticMarkup(await module.exports.default({user:principal,business,children:'Record'}));
   const hrefs=fixture.groups.flatMap(group=>group.items.map(item=>item.href));
   assert.equal(hrefs.filter(href=>href==='/dashboard/admin/businesses').length,1);
+  assert.equal(hrefs.filter(href=>href==='/dashboard/verification').length,1);
   assert.ok(!hrefs.includes('/dashboard/admin/discovery'),'Business location is contextual, not a duplicate global Businesses destination.');
   assert.ok(!hrefs.some(href=>href.includes('business=18')),'Local business sections do not expand the global sidebar.');
   assert.match(html,/href="\/dashboard\/admin\/businesses"[^>]*>Switch business/);
@@ -46,13 +47,15 @@ test('FE-026 business context keeps one global menu and permission-filtered loca
   assert.ok(!html.includes('Business details')&&!html.includes('qa-showroom'),'Queue agents have no business context/editor sections.');
   assert.deepEqual(Array.from(fixture.groups).flatMap(group=>Array.from(group.items,item=>item.href)),['/dashboard/support?queue=support','/dashboard'],'Legacy transport staff with a grant retain their Businesses destination');
   html=renderToStaticMarkup(await module.exports.default({user:{...principal,access_role:'team_member',staff_queue_scope:'support'},business:null,children:'Queue'}));
-  assert.deepEqual(Array.from(fixture.groups).flatMap(group=>Array.from(group.items,item=>item.href)),['/dashboard/support?queue=support','/dashboard/reports','/dashboard'],'Granted Support staff gain Businesses but neither Transport nor Tracking');
+  assert.deepEqual(Array.from(fixture.groups).flatMap(group=>Array.from(group.items,item=>item.href)),['/dashboard/support?queue=support','/dashboard/reports','/dashboard/verification','/dashboard'],'Support staff can open verification and their separately granted business workspaces');
   assert.ok(!html.includes('Business details')&&!html.includes('qa-showroom'),'Support-only staff also have no business editor context');
   fixture.pageAccess=true;
   html=renderToStaticMarkup(await module.exports.default({user:transportAgent,business,children:'Record'}));
   assert.match(html,/Location &amp; visibility/);
   assert.doesNotMatch(html,/href="\/dashboard\/access\?business=18"/,'Staff business authority does not grant owner account access');
   fixture.staffGrant=false;fixture.pageAccess=false;
+  renderToStaticMarkup(await module.exports.default({user:{...principal,access_role:'team_member',staff_queue_scope:'support'},business:null,children:'Queue'}));
+  assert.deepEqual(Array.from(fixture.groups).flatMap(group=>Array.from(group.items,item=>item.href)),['/dashboard/support?queue=support','/dashboard/reports','/dashboard/verification'],'Verification remains available without the business-management grant');
   html=renderToStaticMarkup(await module.exports.default({user:transportAgent,business:null,children:'Queue'}));
   assert.deepEqual(Array.from(fixture.groups).flatMap(group=>Array.from(group.items,item=>item.href)),['/dashboard/support?queue=support'],'Revoking business management removes the Businesses destination');
   html=renderToStaticMarkup(await module.exports.default({user:transportAgent,business,children:'Record'}));
