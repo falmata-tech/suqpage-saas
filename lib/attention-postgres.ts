@@ -12,8 +12,8 @@ export class AttentionError extends Error { constructor(message: string, readonl
 type Actor = { id: number; access_role: string; business_id: number | null; enabled: boolean | number | null; queue_scope: string | null };
 type Case = { id: number; participant_kind: 'client' | 'visitor'; business_id: number | null; opened_by_user_id: number | null; assigned_user_id: number | null; assistance_category: string; status: string; visitor_session_expires_at: number | null };
 type Recipient = { key: string; userId?: number; visitorId?: number };
-type Event = { source: string; kind: AttentionKind; conversationId?: number; inquiryId?: number; now: number; emailManagers?:boolean };
-type NotificationRow = { id: number; user_id: number | null; conversation_id: number | null; inquiry_id: number | null; inquiry_business_id:number|null; kind: AttentionKind; created_at: number; read_at: number | null; assistance_category: string | null };
+type Event = { source: string; kind: AttentionKind; conversationId?: number; inquiryId?: number; listingReportId?: number; now: number; emailManagers?:boolean };
+type NotificationRow = { id: number; user_id: number | null; conversation_id: number | null; inquiry_id: number | null; listing_report_id: number | null; inquiry_business_id:number|null; kind: AttentionKind; created_at: number; read_at: number | null; assistance_category: string | null };
 const executor = () => postgresRuntimeServices().runner;
 const transport = (category: string) => ['buying_assistance','shipment_observation'].includes(category);
 
@@ -36,20 +36,26 @@ async function recipients(runner: PostgresTransactionRunner, c: Case, direction:
 }
 async function enqueue(runner: PostgresTransactionRunner, targets: Recipient[], event: Event) {
   for (const target of targets) {
-    const inserted = await runner.query<{id:number}>(`INSERT INTO attention_notifications(source_key,recipient_key,user_id,visitor_conversation_id,conversation_id,inquiry_id,kind,created_at)
-      VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(source_key,recipient_key) DO NOTHING RETURNING id`,[event.source,target.key,target.userId??null,target.visitorId??null,event.conversationId??null,event.inquiryId??null,event.kind,event.now]);
+    const inserted = await runner.query<{id:number}>(`INSERT INTO attention_notifications(source_key,recipient_key,user_id,visitor_conversation_id,conversation_id,inquiry_id,listing_report_id,kind,created_at)
+      VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(source_key,recipient_key) DO NOTHING RETURNING id`,[event.source,target.key,target.userId??null,target.visitorId??null,event.conversationId??null,event.inquiryId??null,event.listingReportId??null,event.kind,event.now]);
     if (!inserted.rows[0]) continue;
     if(event.kind==='reply_overdue'&&event.emailManagers&&target.userId)await runner.query(`INSERT INTO attention_email_deliveries(notification_id,created_at,next_attempt_at,expires_at)
-      SELECT ?,?,?,? FROM user_access_profiles p WHERE p.user_id=? AND p.access_role IN ('platform_admin','operations_manager')
+      SELECT ?,?,?,? FROM user_access_profiles p WHERE p.user_id=? AND p.staff_disabled_at IS NULL AND p.access_role IN ('platform_admin','operations_manager')
       ON CONFLICT(notification_id) DO NOTHING`,[inserted.rows[0].id,event.now,event.now,event.now+24*60*60_000,target.userId]);
     await runner.query(`INSERT INTO attention_deliveries(notification_id,subscription_id,next_attempt_at)
       SELECT ?,s.id,? FROM attention_subscriptions s WHERE s.recipient_key=? AND s.revoked_at IS NULL AND (s.expires_at IS NULL OR s.expires_at>=?)
       ON CONFLICT(notification_id,subscription_id) DO NOTHING`,[inserted.rows[0].id,event.now,target.key,event.now]);
   }
 }
+export async function enqueueReportReviewAttention(reportId:number,version:number,administratorId:number,now:number) {
+  await enqueue(executor(),[{key:'user:'+administratorId,userId:administratorId}],{
+    source:`report-review:${reportId}:${version}`,kind:'report_review',listingReportId:reportId,now,
+  });
+}
+
 export async function enqueueInquiryAttention(runner: PostgresTransactionRunner, businessId: number, inquiryId: number, now=Date.now()) {
   const rows=await runner.query<{id:number}>("SELECT u.id FROM users u JOIN user_access_profiles p ON p.user_id=u.id WHERE u.business_id=? AND p.access_role='client'",[businessId]);
-  const targets=rows.rows.length?rows.rows:(await runner.query<{id:number}>("SELECT user_id id FROM user_access_profiles WHERE access_role IN ('platform_admin','operations_manager')")).rows;
+  const targets=rows.rows.length?rows.rows:(await runner.query<{id:number}>("SELECT user_id id FROM user_access_profiles WHERE staff_disabled_at IS NULL AND access_role IN ('platform_admin','operations_manager')")).rows;
   await enqueue(runner,targets.map(row=>({key:'user:'+row.id,userId:row.id})),{source:'inquiry:'+inquiryId,kind:'inquiry',inquiryId,now});
 }
 export async function enqueueChatAttention(input: { conversationId:number; source:string; kind:Exclude<AttentionKind,'inquiry'>; direction:'participant'|'staff'; now:number; oldAgentId?:number }) {
@@ -76,15 +82,15 @@ export async function enqueueReplyOverdueAttention(conversationId:number,message
   if(!c)return 0;
   const targets=(await runner.query<{id:number}>(`SELECT u.id FROM users u JOIN user_access_profiles p ON p.user_id=u.id
     LEFT JOIN support_agent_settings s ON s.user_id=u.id
-    WHERE p.access_role IN ('platform_admin','operations_manager') OR
-      (u.id=? AND p.access_role='team_member' AND s.queue_scope IN ('all',?))`,
+    WHERE p.staff_disabled_at IS NULL AND (p.access_role IN ('platform_admin','operations_manager') OR
+      (u.id=? AND p.access_role='team_member' AND s.queue_scope IN ('all',?)))`,
     [c.assigned_user_id,transport(c.assistance_category)?'transport':'support'])).rows;
   await enqueue(runner,targets.map(row=>({key:'user:'+row.id,userId:row.id})),
     {source:supportReplyOverdueSource(conversationId,messageId,assignmentId),kind:'reply_overdue',conversationId,now,emailManagers:c.assigned_staff});
   return targets.length;
 }
-async function actor(user: SessionUser): Promise<Actor> {
-  const row=(await executor().query<Actor>(`SELECT u.id,p.access_role,u.business_id,s.enabled,s.queue_scope FROM users u JOIN user_access_profiles p ON p.user_id=u.id LEFT JOIN support_agent_settings s ON s.user_id=u.id WHERE u.id=?`,[user.id])).rows[0];
+async function actor(user: SessionUser, lock = false): Promise<Actor> {
+  const row=(await executor().query<Actor>(`SELECT u.id,p.access_role,u.business_id,s.enabled,s.queue_scope FROM users u JOIN user_access_profiles p ON p.user_id=u.id LEFT JOIN support_agent_settings s ON s.user_id=u.id WHERE u.id=? AND p.staff_disabled_at IS NULL ${lock?'FOR SHARE OF p':''}`,[user.id])).rows[0];
   if(!row || row.access_role!==user.access_role || row.business_id!==user.business_id) throw new AttentionError('Sign in to continue.');
   return row;
 }
@@ -109,6 +115,11 @@ function currentAttentionSql(participant:boolean){
       AND c.staff_joined_assignment_id=(SELECT MAX(a.id) FROM support_assignments a WHERE a.conversation_id=c.id)
       AND c.staff_joined_user_id=c.assigned_user_id
       AND n.source_key='support-manual-joined:' || c.staff_joined_assignment_id::text))
+    AND (n.kind<>'report_review' OR EXISTS(
+      SELECT 1 FROM content_reports r JOIN user_access_profiles p ON p.user_id=r.escalated_to
+      WHERE r.id=n.listing_report_id AND r.escalated_to=n.user_id AND p.access_role='platform_admin'
+        AND r.status IN ('open','review') AND r.escalated_at=n.created_at
+    ))
     AND (n.kind<>'reply_overdue' OR (c.status IN ('waiting','open') AND c.resolved_at IS NULL
       AND ${SUPPORT_RESPONSE_DEADLINE_SQL}<=? AND c.awaiting_staff_message_id IS NOT NULL
       AND n.source_key='support-reply-overdue:' || c.id::text || ':' || c.awaiting_staff_message_id::text || ':' || ${SUPPORT_RESPONSE_EPOCH_SQL}::text
@@ -125,7 +136,7 @@ async function feed(key:string, actorRow: Actor|null, visitorRow:Case|null):Prom
   const rows=(await executor().query<NotificationRow>(`SELECT n.*,c.assistance_category,i.business_id inquiry_business_id ${from} ORDER BY n.id DESC LIMIT 30`,values)).rows;
   const counts=(await executor().query<{unread:number}>(`SELECT COUNT(*) unread ${from} AND n.read_at IS NULL`,values)).rows[0];
   const items=rows.map((n):AttentionItem=>({id:n.id,kind:n.kind,channel:n.conversation_id?(transport(n.assistance_category||'')?'transport':'support'):null,createdAt:n.created_at,read:n.read_at!==null,
-    destination:n.inquiry_id?{screen:'inquiries',id:n.inquiry_id,businessId:n.inquiry_business_id??undefined}:visitorRow?{screen:'transport-chat'}:n.conversation_id?{screen:actorRow?.access_role==='client'?'owner-chat':'support-chat',id:n.conversation_id}:{screen:'support-queue'}}));
+    destination:n.listing_report_id?{screen:'listing-report',id:n.listing_report_id}:n.inquiry_id?{screen:'inquiries',id:n.inquiry_id,businessId:n.inquiry_business_id??undefined}:visitorRow?{screen:'transport-chat'}:n.conversation_id?{screen:actorRow?.access_role==='client'?'owner-chat':'support-chat',id:n.conversation_id}:{screen:'support-queue'}}));
   const subs=(await executor().query<{kind:'web'|'expo'}>('SELECT DISTINCT kind FROM attention_subscriptions WHERE recipient_key=? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>=?)',[key,Date.now()])).rows;
   return {items,unread:Number(counts.unread),latestId:items[0]?.id||0,preferences:await preferences(key),enabled:{web:subs.some(s=>s.kind==='web'),expo:subs.some(s=>s.kind==='expo')}};
 }
@@ -177,9 +188,42 @@ async function subscribe(key:string,raw:unknown,expiresAt:number|null,nativeAllo
   return {saved:true};
   });
 }
-export async function subscribeUserAttention(user:SessionUser,raw:unknown){const a=await actor(user);return subscribe('user:'+a.id,raw,Date.now()+90*24*60*60*1000,a.access_role==='client');}
+export async function subscribeUserAttention(user:SessionUser,raw:unknown) {
+  // Keep the account active through registration so offboarding cannot race a
+  // new subscription into existence after it has revoked this recipient's devices.
+  return executor().transaction(async()=>{
+    const a=await actor(user,true);
+    return subscribe('user:'+a.id,raw,Date.now()+90*24*60*60*1000,a.access_role==='client');
+  });
+}
 export async function subscribeVisitorAttention(token:unknown,raw:unknown){const c=await visitor(token);return subscribe('visitor:'+c.id,raw,c.visitor_session_expires_at,true);}
-async function revoke(key:string){await executor().query('UPDATE attention_subscriptions SET revoked_at=COALESCE(revoked_at,?) WHERE recipient_key=?',[Date.now(),key]);return {saved:true};}
-export async function revokeUserAttention(user:SessionUser){const a=await actor(user);return revoke('user:'+a.id);}
-export async function revokeVisitorAttention(token:unknown){const c=await visitor(token);return revoke('visitor:'+c.id);}
+function attentionDeviceHash(raw:unknown) {
+  try {
+    const input = validatedPushSubscription(raw);
+    return hashPrivateValue('attention-device:'+(input.kind==='web'?input.subscription.endpoint:input.token));
+  } catch {
+    throw new AttentionError('Choose a supported notification device.','invalid');
+  }
+}
+async function deviceStatus(key:string, raw:unknown) {
+  if (raw === undefined || raw === null) return false;
+  return Boolean((await executor().query(`
+    SELECT id FROM attention_subscriptions WHERE recipient_key=? AND endpoint_hash=? AND revoked_at IS NULL
+      AND (expires_at IS NULL OR expires_at>=?)
+  `,[key,attentionDeviceHash(raw),Date.now()])).rows[0]);
+}
+export async function userAttentionDeviceEnabled(user:SessionUser,raw:unknown) {
+  return deviceStatus('user:'+(await actor(user)).id,raw);
+}
+export async function visitorAttentionDeviceEnabled(token:unknown,raw:unknown) {
+  return deviceStatus('visitor:'+(await visitor(token)).id,raw);
+}
+async function revoke(key:string, raw?:unknown) {
+  const hash = raw === undefined ? null : attentionDeviceHash(raw);
+  await executor().query(`UPDATE attention_subscriptions SET revoked_at=COALESCE(revoked_at,?)
+    WHERE recipient_key=? AND (?::text IS NULL OR endpoint_hash=?)`,[Date.now(),key,hash,hash]);
+  return {saved:true};
+}
+export async function revokeUserAttention(user:SessionUser,raw?:unknown){const a=await actor(user);return revoke('user:'+a.id,raw);}
+export async function revokeVisitorAttention(token:unknown,raw?:unknown){const c=await visitor(token);return revoke('visitor:'+c.id,raw);}
 export {pushCapabilities};

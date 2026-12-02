@@ -3,7 +3,7 @@ import { getDb,closeDbForTests } from './testing/postgres-fixture';
 import { runtimeUserById } from '../lib/catalog-runtime';
 import { listBusinessAssignmentCandidates,setBusinessAssignment } from '../lib/business-assistance';
 import { currentBusinessAuthority,currentStaffBusinessGrant } from '../lib/staff-business-authority';
-import { getStaffAccount,getStaffBusinessGrant,setStaffBusinessGrant,StaffOperationError } from '../lib/staff-operations';
+import { getStaffAccount,getStaffBusinessGrant,offboardStaffAccount,setStaffBusinessGrant,StaffOperationError } from '../lib/staff-operations';
 import { readOwnerPage } from '../lib/owner-page-service';
 import { ownerPagePort } from '../lib/owner-page-runtime';
 import { migratePostgresDatabase } from '../lib/postgres-migrations';
@@ -43,6 +43,14 @@ async function main(){
   assert.equal(await currentBusinessAuthority(admin,otherBusinessId),'administrator');
   assert.equal(await currentBusinessAuthority(noGrant,businessId),null,'A missing persisted grant fails closed');
   assert.equal(await currentStaffBusinessGrant(noGrant),false);
+  assert.equal((await getStaffAccount(admin,noGrant.id)).id,noGrant.id);
+  assert.deepEqual(await getStaffBusinessGrant(admin,noGrant.id),{userId:noGrant.id,enabled:false,version:0,updatedAt:0});
+  const missingRace = await Promise.allSettled([
+    setStaffBusinessGrant(admin,noGrant.id,false,0),
+    setStaffBusinessGrant(admin,noGrant.id,false,0),
+  ]);
+  assert.equal(missingRace.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal((await getStaffBusinessGrant(admin,noGrant.id)).version,1);
   assert.equal((await readOwnerBusiness(support,businessId)).business.name,'Grant fixture');
   await saveOwnerBusiness(support,businessId,{name:'Staff-maintained fixture',expectedVersion:1,locationVersion:0});
   assert.equal((await readOwnerBusiness(owner,businessId)).business.name,'Staff-maintained fixture');
@@ -115,6 +123,32 @@ async function main(){
     const privilege=await db.prepare('SELECT has_table_privilege(?, ?, ?) allowed').get(rolname,`${schema}.staff_business_grants`,'SELECT,INSERT,UPDATE,DELETE');
     assert.equal(privilege.allowed,true,`${rolname} can use the new grant table`);
   }
+  // A staff identity with an active session and assigned support/report work.
+  const departing = await account('Departing','team_member',true,'support');
+  const caseId = Number((await db.prepare(`
+    INSERT INTO support_conversations(business_id,opened_by_user_id,assigned_user_id,participant_kind,subject,status,public_ref,created_at,updated_at,last_message_at)
+    VALUES(?,?,?,'client','Offboarding support fixture','open','LOCAL-OFFBOARD',1,1,1)
+  `).run(businessId,owner.id,departing.id)).insertedId);
+  await db.prepare(`INSERT INTO content_reports(receipt,business_id,handle,business_name,reason,request_hash,payload_hash,ip_hash,created_at,updated_at,assigned_user_id,status)
+    VALUES('local-report',?,'grant-fixture','Grant fixture','Other','local-request','local-payload','local-ip',1,1,?,'review')`).run(businessId,departing.id);
+  await db.prepare(`INSERT INTO sessions(token_hash,user_id,expires_at,created_at,last_seen_at,ip_hash,user_agent)
+    VALUES('local-offboard-token',?,9999999999999,1,1,'local-test','Local test')`).run(departing.id);
+  await db.prepare(`INSERT INTO attention_subscriptions(recipient_key,kind,endpoint_hash,subscription_json,created_at)
+    VALUES(?,'web','local-device','{}',1)`).run('user:'+departing.id);
+  await assert.rejects(()=>offboardStaffAccount(owner,departing.id),/administrator/);
+  await assert.rejects(()=>offboardStaffAccount(admin,owner.id),/Staff account not found/);
+  await offboardStaffAccount(admin,departing.id);
+  await offboardStaffAccount(admin,departing.id);
+  assert.equal(await runtimeUserById(departing.id),undefined);
+  assert.equal(await currentBusinessAuthority(departing,businessId),null);
+  assert.ok((await getStaffAccount(admin,departing.id)).staff_disabled_at);
+  assert.equal((await getStaffBusinessGrant(admin,departing.id)).enabled,false);
+  await assert.rejects(()=>setStaffBusinessGrant(admin,departing.id,true,2),/Sign-in is disabled/);
+  assert.notEqual((await db.prepare('SELECT assigned_user_id FROM support_conversations WHERE id=?').get(caseId)).assigned_user_id,departing.id);
+  assert.equal((await db.prepare("SELECT assigned_user_id FROM content_reports WHERE receipt='local-report'").get()).assigned_user_id,null);
+  assert.ok((await db.prepare('SELECT revoked_at FROM sessions WHERE user_id=?').get(departing.id)).revoked_at);
+  assert.ok((await db.prepare('SELECT revoked_at FROM attention_subscriptions WHERE recipient_key=?').get('user:'+departing.id)).revoked_at);
+  assert.equal(Number((await db.prepare("SELECT COUNT(*) total FROM audit_logs WHERE action='staff.account_offboarded'").get()).total),1);
   await db.prepare("UPDATE user_access_profiles SET access_role='team_member' WHERE user_id=?").run(admin.id);
   await assert.rejects(()=>setStaffBusinessGrant(admin,transport.id,false,1),
     (error)=>error instanceof StaffOperationError&&error.code==='forbidden');

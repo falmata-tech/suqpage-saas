@@ -44,6 +44,7 @@ export default function ProductForm({
   exampleVideoRef,
   cancelHref = `/dashboard/products?business=${businessId}`,
   listOrigin,
+  report,
 }: {
   catalog: Catalog;
   product?: Product;
@@ -55,6 +56,7 @@ export default function ProductForm({
   exampleVideoRef?:string;
   cancelHref?:string;
   listOrigin?:{q?:string;page?:string};
+  report?:string;
 }) {
   const t = useUiText();
   const formRef = useRef<HTMLFormElement>(null);
@@ -101,6 +103,7 @@ export default function ProductForm({
       {error ? <p className="error field full" role="alert">{t(error)}</p> : null}
       <ProductFormControls pending={saving}>
       <input type="hidden" name="businessId" value={businessId} />
+      {report&&<input type="hidden" name="report" value={report}/>}
       <input type="hidden" name="nav_q" value={listOrigin?.q || ""} />
       <input type="hidden" name="nav_page" value={listOrigin?.page || ""} />
       <input

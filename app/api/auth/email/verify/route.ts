@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { supabaseAuthConfig, supabaseAuthEnabled } from "@/lib/config";
 import { consumeRuntimeRateLimit, resetRuntimeRateLimit } from "@/lib/rate-limit-runtime";
 import { assertSameOrigin, audit, hashPrivateValue, requestIpFromHeaders } from "@/lib/security";
-import { verifySupabaseEmailOtp } from "@/lib/supabase-auth";
+import { runtimeUserById } from "@/lib/catalog-runtime";
+import { signOutSupabaseSession, verifySupabaseEmailOtp } from "@/lib/supabase-auth";
 
 export const runtime = "nodejs";
 const MAX_BODY_BYTES = 2 * 1024;
@@ -28,6 +29,10 @@ export async function POST(request: Request) {
     if (!identity) {
       await audit("auth.otp_verify_failed", { detail: { outcome: "invalid" }, ipHash }).catch(() => undefined);
       return NextResponse.json({ error: "That code is invalid or expired." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    if (identity.userId && !await runtimeUserById(identity.userId)) {
+      await signOutSupabaseSession();
+      return NextResponse.json({ error: "Sign-in is disabled for this account." }, { status: 403, headers: { "Cache-Control": "no-store" } });
     }
     await resetRuntimeRateLimit(rateKey);
     await audit("auth.otp_verified", { userId: identity.userId, detail: { outcome: identity.userId ? "linked" : "onboarding" }, ipHash }).catch(() => undefined);

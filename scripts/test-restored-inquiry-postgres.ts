@@ -4,6 +4,7 @@ import {randomUUID} from "node:crypto";
 import {getDb,closeDbForTests} from "./testing/postgres-fixture";
 import {createPostgresPublicInquiry} from "../lib/inquiries-postgres";
 import {markInquiryRead,updateInquiryStatus} from "../lib/inquiry-status-runtime";
+import {inquiryReference} from "../lib/inquiry-reference";
 import {listInquiriesPage} from "../lib/scalable-queries";
 import type {SessionUser} from "../lib/types";
 
@@ -39,6 +40,14 @@ test("isolated real inquiry transaction, concurrency, tenant/read authority and 
   await updateInquiryStatus(owner,{businessId:bid,inquiryId:first.inquiryId!,status:"contacted"});
   assert.equal((await db.prepare("SELECT note FROM inquiries WHERE id=?").get(first.inquiryId)).note,input.note);
   assert.equal((await db.prepare("SELECT read_at FROM inquiries WHERE id=?").get(first.inquiryId)).read_at,read.readAt);
+  const reference = inquiryReference(first.inquiryId);
+  const followUp = await listInquiriesPage(bid,{status:'follow_up'});
+  assert.deepEqual(followUp.items.map(item=>item.id),[first.inquiryId,pair[0].inquiryId,general.inquiryId]);
+  assert.equal((await listInquiriesPage(bid,{status:'follow_up',q:reference})).items[0].id,first.inquiryId);
+  assert.equal((await listInquiriesPage(foreign,{status:'follow_up',q:reference})).items.length,0);
+  await updateInquiryStatus(owner,{businessId:bid,inquiryId:first.inquiryId,status:'closed'});
+  assert.equal((await listInquiriesPage(bid,{status:'follow_up',q:reference})).items.length,0);
+
   const staffId=Number((await db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES('Staff','inquiry-staff@example.test','unused','admin')").run()).insertedId);
   await db.prepare("INSERT INTO user_access_profiles(user_id,access_role) VALUES(?,'team_member') ON CONFLICT(user_id) DO UPDATE SET access_role='team_member'").run(staffId);
   const staff:SessionUser={...owner,id:staffId,email:"inquiry-staff@example.test",role:"admin",access_role:"team_member",business_id:null};

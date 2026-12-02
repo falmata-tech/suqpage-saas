@@ -1,10 +1,10 @@
 ---
 id: BE-060
 title: Revocable global staff business-management authority
-status: ready
+status: in_progress
 related: [FE-072, FE-026, FE-042, FE-053, FE-056, BE-032, BE-033, BE-044, BE-009, BE-031, FE-038, FE-073, BE-061, DEP-050, DEP-049, ADR-0030]
 owners: [backend, security, operations]
-last_updated: 2026-10-20
+last_updated: 2026-12-01
 change_level: L3
 ---
 
@@ -16,7 +16,7 @@ Current page permission requires owner consent and a separate per-business
 assignment; products, business settings, handle, location and publication use
 different role rules. Replace these fragmented gates with one auditable
 administrator-controlled business-management grant for each staff identity.
-Eligible existing and newly provisioned staff receive the grant by default;
+Existing persisted grants retain their value. Newly provisioned support staff start with business management disabled;
 administrators can revoke or restore it without changing chat function.
 
 ## Scope
@@ -26,8 +26,10 @@ administrators can revoke or restore it without changing chat function.
 - Persist one explicit, versioned business-management grant per eligible staff
   identity, with administrator actor and change timestamps. Backfill existing
   current staff to enabled during an additive migration, without reading their
-  old business assignments or owner consent. New staff creation inserts the
-  enabled grant in the same transaction as the account/profile.
+  old business assignments or owner consent. New administrative and fixture provisioning insert an explicit disabled grant.
+  Imported staff without a grant remain manageable and disabled by default.
+  Explicit admin changes initialize a missing grant under the same version and
+  locking contract. Existing enabled grants retain their value.
 - Authorize current-grant staff to read any business workspace and use its
   identity, location, handle, page draft/media, page publication/restore, public
   contacts, live/sharing, category, product and product-media commands. Reuse
@@ -58,9 +60,8 @@ administrators can revoke or restore it without changing chat function.
 ## Domain language and invariants
 
 - A **staff business-management grant** belongs to a current platform staff
-  identity, not a business. It is initially enabled by an administrator's staff
-  creation policy or the reviewed backfill, and an administrator alone can
-  change it. Missing, malformed or revoked grants deny staff business access.
+  identity, not a business. It is initialized disabled for new support staff, and an administrator alone can
+  change it. Retained grants are preserved. Missing, malformed or revoked grants deny staff business access.
 - Support and Transport queue scope determines chats only; business authority
   comes exclusively from this separate grant. A change to one cannot imply a
   change to the other.
@@ -237,3 +238,9 @@ after the local email quota was exhausted. An earlier genuine OTP login reached
 one owner page state. Neither provides a complete no-mock Expo owner workflow;
 that browser criterion remains pending.
 `status: ready` remains.
+
+### Staff account lifecycle
+
+GIVEN an administrator opens an active or disabled staff account WHEN the grant row is missing THEN the record loads with business access off. A version-zero repair is serialized on the staff profile and only current administrators can perform it.
+
+GIVEN an administrator confirms offboarding WHEN the durable update succeeds THEN AfricMade rejects the staff identity on subsequent requests on every surface, revokes legacy sessions and app push subscriptions, releases open business support cases to normal routing, returns active report assignments to the queue, and records the actor. Historical records stay intact. Disabled identities cannot be granted access or selected as assignees. Supabase remains the identity provider and a provider-issued token alone does not authorize use of AfricMade. Existing roles and enabled grants are preserved unless an administrator explicitly changes them.

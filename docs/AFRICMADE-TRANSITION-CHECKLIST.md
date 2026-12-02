@@ -2331,3 +2331,14 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
   the full CI pass and the local fixture timeout.
 
 - [x] Reconcile the saved-inquiry driver and related entry points. The local pre-push check exercises the current screen and rejects the retired Android control. A temporary local Git remote verified failed, successful and docs-only pushes. See [DEP-053](../specs/deployment/DEP-053-native-android-qa.md).
+
+## Platform operations and buyer follow-through
+
+- [x] Define the audit follow-ups in FE-019, FE-026, FE-063, FE-072, FE-075, BE-051, BE-060, and BE-062. Master brief §§8, 13 and 19 are affected. Staff/admin use responsive web, visitors and owners use web and the app.
+- [x] Implement and test safe staff grant defaults, missing-record recovery, role/status filters and atomic offboarding. Preserve existing grants and case history.
+- [x] Wire staff claim, moderation escalation, report search and receipts, and the administrator attention view. Use additive private schema changes.
+- [x] Wire confirmation and owner follow-up on web and Expo. Verify authoritative local readback in all affected roles.
+- [x] Verify the notification permission prompt in Chrome, register a browser device, and confirm a real moderation push renders in Chrome. A new browser profile remains off until its own opt-in. Android QA showed and granted its system permission using the actual app bundle. Local sign-in mail reached the fixture inbox, and the assigned overdue email integration suite passed against a controlled transport.
+- [ ] Finish source, browser acceptance and CI gates on the implementation branch.
+- [ ] Apply migrations 84 and 85 within the guarded hosted PostgreSQL workflow before web publication. Verify public and private readback after release.
+- [ ] Qualify the AfricMade FCM/EAS sender binding and observe actual Android push on a configured build. The isolated QA APK does not carry the release Firebase client.

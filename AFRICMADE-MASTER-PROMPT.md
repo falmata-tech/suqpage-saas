@@ -341,7 +341,9 @@ SMS remains secondary. No external message is sent automatically.
 
 An AfricMade Inbox submission is an asynchronous inquiry to the selected business,
 not a live chat. Its owner reads the canonical message and contact details in a
-private business inbox; the visitor sees a receipt, not a delivery or sale claim.
+private business inbox. Web and the app show a copyable reference for each seller
+and tell buyers how the business can follow up. The owner Inbox can find that
+reference and show new and contacted inquiries oldest first.
 Authorize creation and reads by current product visibility and tenant boundaries.
 Transport and owner Support remain separate. Details: FE-041/FE-075, BE-055/BE-062
 and §9.
@@ -540,7 +542,9 @@ access on every request/transaction, never a navigation hint or stale client rol
 Administrators manage moderation, staff, business visibility, sponsors, Featured
 schedules and authorized operational tasks. Business work is contextual: select a
 business, read saved facts, then open its relevant page/product/details/location/
-access task. Keep originating list filters and navigation on return. Admin privilege
+access task. The overview links overdue replies, report handoffs, pending
+invitations and owner access issues to their records. Keep originating list
+filters and navigation on return. Admin privilege
 is explicit; it is not an accidental tenant-query bypass or an owner's Auth session.
 
 ### Owner (client)
@@ -570,14 +574,20 @@ form. Public showroom cards and existing guarded save/discard behavior stay inta
 
 An operations manager without business-management access starts in Business
 support. Listing reports and Workload remain in the same workspace navigation.
-Managers with the business grant can open Business workspaces.
+Managers with the business grant can open Business workspaces. A waiting
+conversation offers Claim where staff see the reply requirement. Operations
+and assigned reviewers can hand reports to a named administrator for removal
+review, and administrators can return to the precise report from its listing.
 
 A separate administrator-controlled, versioned business-management grant authorizes
 eligible staff to manage business content, products/categories/media, public contacts,
-location/handle, preview/publication and established business settings. Eligible
-existing/new staff receive persisted enabled grants under BE-060; missing, malformed
-or revoked grants deny access. Admin can revoke/restore; recheck inside reads and
-commit locks so stale editors cannot write after revocation. Owner assistance consent
+location/handle, preview/publication and established business settings. New
+support agents start with business access off, and persisted grants retain their
+value. An administrator can inspect a missing grant and explicitly initialize
+or change it with current authority and version checks. Offboarding disables
+AfricMade sign-in, revokes app sessions and subscriptions, and hands off open
+work with an audit record. Authority is rechecked during reads and commits.
+Owner assistance consent
 and old per-business assignments are retained history, not current authority.
 
 This grant never includes another user's private account, sign-in email, password,
@@ -619,8 +629,11 @@ authorized Resume. Indexed bounded maintenance, not browser heartbeat/close or a
 unbounded polling loop, owns these transitions. Details and exact lifecycle rules
 remain in BE-018/BE-050, FE-019/FE-062 and DEP-043.
 
-Optional attention/sound/Web Push/Expo Push follows the saved permission/preference
-and current recipient authority. Provider handoff is not human Read or guaranteed
+Optional attention/sound/Web Push/Expo Push follows the saved permission,
+current device settings and recipient authority. New inquiries and meaningful
+support activity reach owners. Named moderation reviews reach administrators
+through Alerts and eligible web push. Email is used for account access/security
+and the assigned-overdue support escalation policy. Provider handoff is not human Read or guaranteed
 OS display. Generic localized payloads contain no transcript/contact/carrier details;
 private feeds, subscriptions and leased deliveries recheck access and suppress stale
 answered/ended work. Preserve quiet/mute behavior, bounded retries and honest failure

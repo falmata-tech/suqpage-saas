@@ -1924,3 +1924,15 @@ chronological transcript. `npm run validate:specs` validates the complete regist
 [BE-063]: backend/BE-063-single-coordinator-partner-interest.md
 
 [BE-064]: backend/BE-064-shipment-party-access.md
+
+## Platform operations and buyer follow-through verification
+
+| Scope | Implementation | Evidence |
+| --- | --- | --- |
+| Staff default, missing grant and offboarding (FE-072, BE-060) | Staff directory, application identity, grant and queue updates | Business assistance and role-boundary PostgreSQL tests. Chrome desktop and phone directory, explicit access and offboarding readback. |
+| Reporting, admin view and claiming (FE-019, FE-026, FE-063, BE-051) | Adjacent report controls, shared receipts, guarded moderation, actionable overview and inline Claim | Catalog-safety regression, authenticated Chrome and public Expo journeys, persisted case and report transitions. |
+| Inquiry visibility and owner follow-up (FE-075, BE-062) | Web/Expo receipts and tenant inbox filtering | Isolated inquiry persistence, grouped browser regression, matched Chrome and Expo owner status readback. |
+| Notifications (FE-062, BE-050) | Scoped moderation alerts, current-device opt-in, existing inbox and support attention | Attention delivery and email regression fixtures, Chrome permission request, real provider registration/display and report deep link. Android QA verified owner sign-in and OS permission grant; signed Firebase delivery remains a release check. |
+
+The protected local workflow receipts are in `.local/platform-operations-follow-through/`.
+Migrations 84 and 85 are required ahead of hosted publication. See DEP-049.

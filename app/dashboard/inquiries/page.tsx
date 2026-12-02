@@ -1,6 +1,7 @@
 import {redirect} from "next/navigation";
 import {workspaceHomeHref} from "@/lib/capabilities";
 
+import { inquiryReference } from "@/lib/inquiry-reference";
 import { inquiryContactLinks } from "@/lib/inquiry-contact-links";
 import { getUiText } from "@/lib/i18n/server";
 import CollectionToolbar from "@/components/CollectionToolbar";
@@ -24,19 +25,31 @@ export default async function InquiriesPage({ searchParams }: { searchParams:Pro
   const inquiries = await listInquiriesPage(business.id, query);
   const detail=query.inquiry?(await listInquiriesPage(business.id,{inquiryId:query.inquiry})).items[0]:null;
   const base=new URLSearchParams({business:String(business.id),...(query.q?{q:query.q}:{}),...(query.status?{status:query.status}:{}),...(query.page?{page:query.page}:{})});
+  const followUp = query.status === 'follow_up';
+  const viewHref = (next: boolean) => {
+    const params = new URLSearchParams({business:String(business.id)});
+    if (query.q) params.set('q',query.q);
+    if (next) params.set('status','follow_up');
+    return '/dashboard/inquiries?'+params;
+  };
   const href=(id?:number)=>`/dashboard/inquiries?${base}${id?`&inquiry=${id}`:""}`;
   return <DashboardShell user={user} business={business}><div className="inquiry-workspace" data-detail-open={Boolean(query.inquiry)}>
     <div className="dashboard-head"><div><h1>{t("Inbox")}</h1><p>{t("Customer inquiries, selected products and contact details.")}</p></div></div>
     {query.error ? <p className="error" role="alert">{t(query.error)}</p> : null}
     {!query.error && query.saved ? <p className="notice">{t("Inquiry status updated.")}</p> : null}
-    <div className="inquiry-inbox-tools"><CollectionToolbar
+    <div className="inquiry-inbox-tools">
+      <nav className="toolbar" aria-label={t('Inquiry views')}>
+        <a className="small-btn" href={viewHref(false)} aria-current={!followUp?'page':undefined}>{t('All inquiries')}</a>
+        <a className="small-btn" href={viewHref(true)} aria-current={followUp?'page':undefined}>{t('Needs follow-up')}</a>
+      </nav>
+      <CollectionToolbar
       action="/dashboard/inquiries"
       search={query.q || ""}
-      placeholder={t("Customer, phone or product")}
-      hidden={{ business: business.id }}
+      placeholder={t("Customer, phone, product or reference")}
+      hidden={{ business: business.id, status: followUp ? "follow_up" : undefined }}
       activeFilters={Boolean(query.q || query.status)}
     >
-      <label><span>{t("Status")}</span><select name="status" defaultValue={query.status || ""}><option value="">{t("All statuses")}</option><option value="new">{t("new")}</option><option value="contacted">{t("contacted")}</option><option value="confirmed">{t("confirmed")}</option><option value="closed">{t("closed")}</option><option value="cancelled">{t("cancelled")}</option></select></label>
+      {!followUp&&<label><span>{t("Status")}</span><select name="status" defaultValue={query.status || ""}><option value="">{t("All statuses")}</option><option value="new">{t("new")}</option><option value="contacted">{t("contacted")}</option><option value="confirmed">{t("confirmed")}</option><option value="closed">{t("closed")}</option><option value="cancelled">{t("cancelled")}</option></select></label>}
     </CollectionToolbar></div>
     <div className="inquiry-inbox" data-detail-open={Boolean(query.inquiry)}>
       <div className="inquiry-inbox-list" aria-label={t("Inquiries")}>
@@ -48,7 +61,7 @@ export default async function InquiriesPage({ searchParams }: { searchParams:Pro
       {detail?<section className="panel inquiry-inbox-detail" aria-label={t("Inquiry details")}>
         <a className="small-btn inquiry-back" href={href()}>{t("Back to inbox")}</a>
         <InquiryReadMarker inquiryId={detail.id} businessId={business.id} readAt={detail.read_at}/>
-        <h2>{detail.customer_name}</h2><p>{new Date(detail.created_at).toLocaleString("en-US",{hour12:true})}</p>
+        <h2>{detail.customer_name}</h2><p>{t("Inquiry reference")} <strong>{inquiryReference(detail.id)}</strong></p><p>{new Date(detail.created_at).toLocaleString("en-US",{hour12:true})}</p>
         <p><strong>{t("Phone number")}</strong><br/><span className="inquiry-contact-value">{detail.contact}</span></p>
         <div className="inline-actions">{inquiryContactLinks(detail.contact_method,detail.contact).map(link=><a key={link.label} className="small-btn" href={link.href}>{t(link.label)}</a>)}</div>
         <h3>{t("Customer message")}</h3><p className="inquiry-message">{detail.note}</p>

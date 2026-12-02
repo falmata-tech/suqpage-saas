@@ -168,7 +168,7 @@ test('FE-019 N12 installed RNWeb transport keeps compact utilities and one reach
    :a.path==='expo-file-system'?`export class File{};export const Paths={};`
    :a.path==='react-native-svg'?`import React from'react';export default({children,...props})=><svg {...props}>{children}</svg>;export const Path=props=><path {...props}/>,SvgUri=()=>null;`
    :a.path==='ChatReadSentinel'?`export const ChatReadTranscript=({children})=>children;export default()=>null;`
-   :a.path==='attention-platform'?`export const attentionRoute=()=>{},listenToAttentionTap=()=>()=>{},notificationDevice=async()=>{throw Error('No notification request admitted');};`
+   :a.path==='attention-platform'?`export const attentionRoute=()=>{},listenToAttentionTap=()=>()=>{},currentNotificationDevice=async()=>null,notificationDevice=async()=>{throw Error('No notification request admitted');};`
    :a.path==='chrome'?`export const Sheet=()=>null;`
    :a.path==='open-link'?`export const openLink=()=>{throw Error('No external navigation admitted');};`
    :`export default()=>null;`

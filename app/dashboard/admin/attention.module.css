@@ -1,0 +1,35 @@
+.group + .group {
+  margin-top: 20px;
+}
+
+.tasks {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line, #dce2e4);
+  border-radius: 8px;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
+}
+
+.task + .task {
+  border-top: 1px solid var(--line, #dce2e4);
+}
+
+.task a {
+  min-width: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 660px) {
+  .task {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

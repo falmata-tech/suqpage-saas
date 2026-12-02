@@ -12,7 +12,7 @@ const storageKey='suqpage-blocked-businesses-v1';
 const bundled=build({stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`
  import React from 'react';import {createRoot} from 'react-dom/client';import Safety from './components/PublicBusinessSafety';
  import {PublicActionDockProvider,InquiryFloatingAction} from './components/PublicActionDock';
- const f=window.fixture,content=<Safety business={f.business} productId={f.productId} disabled={f.disabled}><section data-public-catalog className={f.docked?'runtime-root':undefined} style={f.docked?{minHeight:1800}:undefined}><h1>Merchant catalog</h1><a href='#contact'>Configured merchant contact</a></section>{f.docked&&f.inquiryCount>0&&<InquiryFloatingAction handle={f.business.handle} count={f.inquiryCount} onOpen={()=>{}}/>}</Safety>;
+ const f=window.fixture,content=<Safety business={f.business} productId={f.productId} disabled={f.disabled}>{options=><><section data-public-catalog className={f.docked?'runtime-root':undefined} style={f.docked?{minHeight:1800}:undefined}><h1>Merchant catalog</h1>{options}<a href='#contact'>Configured merchant contact</a></section>{f.docked&&f.inquiryCount>0&&<InquiryFloatingAction handle={f.business.handle} count={f.inquiryCount} onOpen={()=>{}}/>}</>}</Safety>;
  createRoot(document.getElementById('root')).render(f.docked?<PublicActionDockProvider enabled transport={<button data-fixture-transport style={{width:'100%',height:f.dockHeight,minHeight:48}}>Controlled transport geometry</button>}><div className='public-app-shell public-app-shell-showroom'><header className='public-app-header'/><aside className='public-app-rail'/><main className='public-app-main public-app-showroom-main'>{content}</main></div></PublicActionDockProvider>:content);
 `},bundle:true,write:false,outfile:'listing-options.js',jsx:'automatic',loader:{'.module.css':'local-css'},plugins:[{name:'listing-options-ports',setup(builder){
   builder.onResolve({filter:/^(?:@\/lib\/i18n\/ui|next\/navigation)$/},args=>({path:args.path,namespace:'ports'}));
@@ -33,7 +33,7 @@ async function boot(page:Page,{productId,blocked=false,disabled=false,messages={
     if(path==='/api/catalog/preferences')await route.fulfill({status:transport.failPreferences?503:200,contentType:'application/json',body:JSON.stringify({saved:!transport.failPreferences})});
     else if(path==='/api/catalog/reports'){
       if(transport.deferReport){transport.pendingReports.push(route);return;}
-      await route.fulfill({status:transport.failReports?503:200,contentType:'application/json',body:JSON.stringify(transport.failReports?{error:'Report could not be saved.'}:{receipt:'fixture-report',duplicate:false})});
+      await route.fulfill({status:transport.failReports?503:200,contentType:'application/json',body:JSON.stringify(transport.failReports?{error:'Report could not be saved.'}:{receipt:'4bc6ea1efd3a44258bb4a03005697fcd',duplicate:false})});
     }else throw new Error('Unexpected fixture route '+path);
   });
   await page.goto('https://suqpage.fixture/');
@@ -45,6 +45,7 @@ async function boot(page:Page,{productId,blocked=false,disabled=false,messages={
   const bundle=await bundled;
   await page.addStyleTag({content:readFileSync('app/globals.css','utf8')+'\n'+(docked?readFileSync('app/landing.css','utf8'):'')+'\n'+bundle.outputFiles.find(file=>file.path.endsWith('.css'))!.text+'\nbody{margin:0}'});
   await page.addScriptTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.js'))!.text});
+  await page.addScriptTag({content:"Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copiedReference=value;}}});"});
   return transport;
 }
 const preferences=(page:Page)=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]') as BlockedBusiness[],storageKey);
@@ -75,8 +76,14 @@ test('FE-063 S134 one anonymous launcher opens the same dialog for report/cancel
     await expect(report.getByRole('button',{name:'Sending…',exact:true})).toBeDisabled();
     await expect.poll(()=>transport.pendingReports.length).toBe(1);assert.equal(await page.getByRole('status').count(),0,'Receipt waits for persistence acknowledgement');
     assert.deepEqual(transport.requests.at(-1)!.body,first.body,'Unchanged retry preserves the exact request key and report fields');
-    await transport.pendingReports.shift()!.fulfill({status:200,contentType:'application/json',body:JSON.stringify({receipt:'fixture-report',duplicate:false})});
-    await expect(page.getByRole('status')).toHaveText('Report received.');await expect(report).not.toBeVisible();assert.deepEqual(await preferences(page),[]);
+    await transport.pendingReports.shift()!.fulfill({status:200,contentType:'application/json',body:JSON.stringify({receipt:'4bc6ea1efd3a44258bb4a03005697fcd',duplicate:false})});
+    const receipt = page.getByRole('dialog',{name:'Report received.',exact:true});
+    await expect(receipt).toBeVisible();await expect(report).not.toBeVisible();
+    await expect(receipt.getByRole('heading',{name:'Report received.',exact:true})).toBeFocused();
+    await receipt.getByRole('button',{name:'Copy reference',exact:true}).click();
+    await expect(receipt.getByRole('status')).toHaveText('Reference copied.');
+    assert.equal(await page.evaluate(()=>Reflect.get(window,'copiedReference')),'RPT-4BC6EA1E');
+    await receipt.getByRole('button',{name:'Done',exact:true}).click();await expect(receipt).not.toBeVisible();assert.deepEqual(await preferences(page),[]);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
@@ -121,7 +128,7 @@ test('FE-063 S134 active-language options are bounded with48px controls and owne
   }finally{await browser.close();}
 });
 
-test('FE-063 S134 maximum-scroll Listing options clears the measured fixed dock and remains fully clickable',{timeout:120000},async context=>{
+test('FE-063 Listing options sits by the listing title and clears the measured fixed dock',{timeout:120000},async context=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,timeout:20000}),errors:string[]=[];
   try{for(const[width,height]of[[320,480],[390,844],[700,800],[844,390],[1440,1000]])for(const inquiryCount of[0,2]){
     const page=await browser.newPage({viewport:{width,height}});page.on('pageerror',error=>errors.push(error.message));const transport=await boot(page,{docked:true,dockHeight:inquiryCount?104:88,inquiryCount});
@@ -129,11 +136,6 @@ test('FE-063 S134 maximum-scroll Listing options clears the measured fixed dock 
     await page.waitForFunction(()=>{
       const button=Array.from(document.querySelectorAll('button')).find(button=>button.textContent?.trim()==='Listing options'),dock=document.querySelector('[data-public-action-dock]');
       return Boolean(button&&dock&&parseFloat(getComputedStyle(button).getPropertyValue('--public-action-clearance'))===Math.ceil(dock.getBoundingClientRect().height)+24);
-    });
-    await page.evaluate(async()=>{
-      const main=document.querySelector<HTMLElement>('.public-app-showroom-main')!;main.scrollTo({top:main.scrollHeight,behavior:'instant'});
-      window.scrollTo({top:document.scrollingElement!.scrollHeight,behavior:'instant'});
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     });
     const geometry=await launcher.evaluate(element=>{
       const box=element.getBoundingClientRect(),dock=document.querySelector('[data-public-action-dock]')!.getBoundingClientRect(),main=document.querySelector<HTMLElement>('.public-app-showroom-main')!;
@@ -144,8 +146,8 @@ test('FE-063 S134 maximum-scroll Listing options clears the measured fixed dock 
         scroll:{top:main.scrollTop,maximum:main.scrollHeight-main.clientHeight,mode:getComputedStyle(main).overflowY,window:window.scrollY,windowMaximum:document.scrollingElement!.scrollHeight-innerHeight},clearance:getComputedStyle(element).getPropertyValue('--public-action-clearance')};
     });
     const state=JSON.stringify({width,height,inquiryCount,geometry});
-    if(['auto','scroll'].includes(geometry.scroll.mode))assert.ok(Math.abs(geometry.scroll.top-geometry.scroll.maximum)<=1,'Actual scroll container is at its maximum '+state);
-    else assert.ok(Math.abs(geometry.scroll.window-geometry.scroll.windowMaximum)<=1,'Actual page is at its maximum '+state);
+    assert.ok(geometry.scroll.maximum>0||geometry.scroll.windowMaximum>0,'Listing can scroll below its title '+state);
+    assert.equal(await launcher.locator('xpath=../preceding-sibling::h1[1]').textContent(),'Merchant catalog');
     assert.ok(geometry.button.width>=48&&geometry.button.height>=48,state);assert.ok(geometry.button.top>=0&&geometry.button.bottom<=height,state);assert.equal(geometry.overlap,0,'Entire target clears dock at actual maximum scroll '+state);assert.ok(geometry.hits.every(Boolean),'Every sampled hit point reaches the actual action '+state);
     await launcher.click();const options=page.getByRole('dialog',{name:'Listing options',exact:true});await expect(options).toBeVisible();await options.getByRole('button',{name:'Cancel',exact:true}).click();assert.deepEqual(observedRequests(transport),[]);
     await page.close();context.diagnostic(`PASS ${width}×${height} inquiryCount=${inquiryCount}`);

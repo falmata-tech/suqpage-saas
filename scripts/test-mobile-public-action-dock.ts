@@ -33,7 +33,7 @@ const bundled=build({entryPoints:['apps/mobile/src/PublicActionDock.tsx','apps/m
     :a.path==='./blocked-businesses'?`export const useBlockedBusinesses=()=>({ready:true,list:fixture.blocked});`
     :a.path==='./overlay-visibility'?`export const overlayIsOpen=()=>fixture.modal,registerOverlay=()=>()=>{};`
     :a.path==='./owner-edit-navigation'?`export const useOwnerNavigation=()=>navigate=>navigate();`
-    :a.path==='./CatalogSafety'?`export const CatalogSafety=props=>props.children;`
+    :a.path==='./CatalogSafety'?`export const CatalogSafety=({children})=>typeof children==="function"?children(null):children;`
     :`export default '${a.path.split('/').at(-1)}';`
   }));
 }}]});

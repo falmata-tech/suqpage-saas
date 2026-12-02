@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import {userAttentionFeed} from '../lib/attention-postgres';
 import {getDb,seedFixture,closeDbForTests} from './testing/postgres-fixture';
 import {CatalogSafetyError,excludedBusinessIds,blockedBusinesses,listingReportCommand} from '../lib/catalog-safety';
 import {submitListingReport,canReviewListings} from '../lib/listing-reports';
@@ -57,8 +58,22 @@ async function main(){
       await listingReportPort.update(support,{id:reported.id,version:reported.version,action:'claim'});
       reported=(await listingReportPort.list(support,{})).items.find(item=>item.id===reported!.id);assert.ok(reported);
       await assert.rejects(()=>listingReportPort.update(support,{id:reported!.id,version:reported!.version,action:'resolve'}),e=>e instanceof CatalogSafetyError&&e.status===409,'A policy report cannot be resolved while the listing remains public');
+      const reference = 'RPT-'+reported.receipt.slice(0,8).toUpperCase();
+      assert.equal((await listingReportPort.list(support,{q:reference})).items[0].id,reported.id);
+      await assert.rejects(()=>listingReportPort.update(support,{id:reported!.id,version:reported!.version,action:'escalate',administratorId:owner.id}),CatalogSafetyError);
+      await listingReportPort.update(support,{id:reported.id,version:reported.version,action:'escalate',administratorId:admin.id});
+      reported = (await listingReportPort.list(admin,{report:String(reported.id)})).items[0];
+      assert.equal(reported.administratorId,admin.id);
+      const notice=(await userAttentionFeed(admin)).items.find(item=>item.destination.screen==='listing-report'&&item.destination.id===reported!.id);
+      assert.ok(notice);
+      assert.equal((await userAttentionFeed(support)).items.some(item=>item.id===notice.id),false);
+      assert.equal(Number((await db.prepare('SELECT COUNT(*) total FROM attention_email_deliveries WHERE notification_id=?').get(notice.id)).total),0);
+      assert.ok((await listingReportPort.list(admin,{status:'needs_admin'})).items.some(item=>item.id===reported!.id));
+      await assert.rejects(()=>listingReportPort.update(support,{id:reported!.id,version:reported!.version,action:'dismiss'}),e=>e instanceof CatalogSafetyError&&e.status===403);
+      await assert.rejects(()=>listingReportPort.update(admin,{id:reported!.id,version:reported!.version,action:'resolve'}),e=>e instanceof CatalogSafetyError&&e.status===409);
       await db.prepare('UPDATE products SET is_published=0 WHERE id=?').run(target.product_id);
-      await listingReportPort.update(support,{id:reported.id,version:reported.version,action:'resolve'});
+      await listingReportPort.update(admin,{id:reported.id,version:reported.version,action:'resolve'});
+      assert.equal((await userAttentionFeed(admin)).items.some(item=>item.id===notice.id),false,'Resolved moderation alerts no longer show as actionable');
       assert.ok((await listingReportPort.list(support,{status:'resolved'})).items.some(item=>item.id===reported!.id&&item.reason===reason));
       await db.prepare('UPDATE products SET is_published=1 WHERE id=?').run(target.product_id);
     }

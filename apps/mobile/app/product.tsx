@@ -92,10 +92,10 @@ export default function Product() {
       <ResourceLoading load={load} variant="product"/>
       <Status error={inquiry.error} retry={inquiry.retry}/>
       {shop && product ? (
-        <CatalogSafety business={shop} productId={product.id}>
+        <CatalogSafety business={shop} productId={product.id}>{listingOptions=><>
           <View style={{ gap: 6 }}>
             <Copy big heading>{product.name}</Copy>
-            <Copy muted>{shop.name}</Copy>
+            <View style={s.wrap}><Copy muted>{shop.name}</Copy>{listingOptions}</View>
             {shop.isDemo && <Copy muted>{t("Example business")}</Copy>}
             <ProductSupply kind={product.kind} availability={product.availability}/>
             {product.priceMinor !== null ? (
@@ -129,7 +129,7 @@ export default function Product() {
             </Card>
           ))}
           {product.options.length > 0 && inquiryActions}
-        </CatalogSafety>
+        </>}</CatalogSafety>
       ) : (
         shop && <Copy>{t("Currently unavailable")}</Copy>
       )}

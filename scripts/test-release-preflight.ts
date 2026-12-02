@@ -12,8 +12,8 @@ const missing = new RegExp(`complete reviewed ledger through ${LATEST_POSTGRES_M
 function policy() {
   assert.equal(isSupportedPostgresMigrationLedger(full), true);
   assert.equal(isSupportedPostgresMigrationLedger(legacy), true);
-  for(const end of [80,81,82]){
-    assert.equal(isSupportedPostgresMigrationLedger(full.filter(version=>version<=end)), true, `Exact schema${end} remains read-compatible during the guarded additive rollout.`);
+  for(const end of [80,81,82,83,84]){
+    assert.equal(isSupportedPostgresMigrationLedger(full.filter(version=>version<=end)), true, `Exact schema${end} remains recognizable for rollback and recovery.`);
     assert.equal(isSupportedPostgresMigrationLedger(legacy.filter(version=>version<=end)), true);
   }
   for (const invalid of [
@@ -79,8 +79,8 @@ async function main() {
     await assert.rejects(() => db.runner.transaction(async () => {
       await db.exec('DELETE FROM schema_migrations WHERE version>=81');
       const before=await ledger();
-      await preflight();
-      assert.deepEqual(await ledger(),before,'Schema80 admission never writes a migration marker.');
+      await assert.rejects(()=>preflight(),missing);
+      assert.deepEqual(await ledger(),before,'An older ledger is left intact while deployment is blocked.');
       throw sentinel;
     }), error => error === sentinel);
     await assert.rejects(() => db.runner.transaction(async () => {
@@ -113,7 +113,7 @@ async function main() {
 
   // Construct the physical63 prefix in an empty owned fixture. Only fixture
   // setup substitutes forward existence probes; it writes no future markers.
-  // The actual63→83 migration and readiness assertion use the unmodified reader.
+  // The actual 63 → 85 migration and readiness assertion use the unmodified reader.
   const retained = await getEmptyDb();
   try {
     const schema = String((await retained.prepare('SELECT current_schema() name').get()).name);
@@ -137,13 +137,13 @@ async function main() {
     const beforeUser = await retained.prepare('SELECT * FROM users WHERE id=?').get(admin);
     await assert.rejects(() => preflight(), missing);
     assert.deepEqual((await migratePostgresDatabase(retained.runner, schema)).applied, full.filter(version => version >= 64));
-    assert.deepEqual(await versions(), legacy, 'Only64–83 are appended; no27–30 backfill or old data-patch replay.');
+    assert.deepEqual(await versions(), legacy, 'Only64–85 are appended; no27–30 backfill or old data-patch replay.');
     assert.deepEqual(await retained.prepare('SELECT * FROM users WHERE id=?').get(admin), beforeUser);
     assert.ok((await retained.prepare("SELECT to_regclass('tracking_shipments') value").get()).value);
     await preflight();
     assert.deepEqual((await migratePostgresDatabase(retained.runner, schema)).applied, []);
     assert.deepEqual(await versions(), legacy);
   } finally { await closeDbForTests(); }
-  console.log('PASS DEP-049/BE-065 exact ledger readiness: full/retained80/81/82/83 histories, actual59-entry six-key63→83 upgrade without fake markers, all14partial groups, stale/hole64/future/noninteger rejection, read order and Auth/admin/configuration guards.');
+  console.log('PASS DEP-049/BE-065 exact ledger readiness: current/retained ledgers and older-schema deployment rejection, actual59-entry six-key63→85 upgrade without fake markers, all14partial groups, stale/hole64/future/noninteger rejection, read order and Auth/admin/configuration guards.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

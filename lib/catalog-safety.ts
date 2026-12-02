@@ -2,6 +2,10 @@
 export const REPORT_REASONS = ['Misleading listing', 'Prohibited goods', 'Abusive content', 'Other'] as const;
 export type ReportReason = typeof REPORT_REASONS[number];
 export type BlockedBusiness = {id:number;handle:string;name:string};
+export function listingReportReference(receipt: string) {
+  return `RPT-${receipt.slice(0, 8).toUpperCase()}`;
+}
+
 export const MAX_BLOCKED_BUSINESSES=100;
 export class CatalogSafetyError extends Error {
   readonly code='catalog_safety';

@@ -35,6 +35,27 @@ export default function AttentionAlerts({identity,endpoint='/api/attention',onOp
     const resume=()=>{if(!document.hidden){clearTimeout(timer);void poll();}};void poll();document.addEventListener('visibilitychange',resume);return()=>{stopped=true;clearTimeout(timer);document.removeEventListener('visibilitychange',resume);};
   },[endpoint,identity]);
   useEffect(()=>{if(open&&!dialog.current?.open)dialog.current?.showModal();else if(!open&&dialog.current?.open)dialog.current.close();},[open]);
+  async function currentDevice() {
+    if (!('serviceWorker' in navigator)) return null;
+    const registration=await navigator.serviceWorker.getRegistration();
+    const subscription=await registration?.pushManager.getSubscription();
+    return subscription ? {kind:'web',subscription:subscription.toJSON()} : null;
+  }
+  const [deviceEnabled,setDeviceEnabled]=useState(false);
+  useEffect(()=>{
+    if (!open || !feed?.push?.web.available) return;
+    let active=true;
+    void (async()=>{
+      const device=await currentDevice();
+      if(!device || !('Notification' in window) || Notification.permission!=='granted') {
+        if(active)setDeviceEnabled(false);
+        return;
+      }
+      const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'device_status',device})});
+      if(response.ok){const state=await response.json();if(active)setDeviceEnabled(Boolean(state.deviceEnabled));}
+    })().catch(()=>{});
+    return ()=>{active=false;};
+  },[open,identity,endpoint,feed?.push?.web.available]);
   async function update(body:Record<string,unknown>){setBusy(true);setError('');try{const r=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});if(!r.ok)throw new Error('alerts');const value=await r.json();if(identityRef.current!==identity)return false;setFeed(value);return true;}catch{setError('Could not update alerts. Try again.');return false;}finally{setBusy(false);}}
   async function sounds(enabled:boolean){if(enabled){audio.current ||= new AudioContext();await audio.current.resume();}await update({action:'preferences',soundEnabled:enabled,language:document.documentElement.lang||'en'});}
   async function notifications(){
@@ -43,16 +64,18 @@ export default function AttentionAlerts({identity,endpoint='/api/attention',onOp
       const registration=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
       const raw=atob(feed.push.web.publicKey.replace(/-/g,'+').replace(/_/g,'/')),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
       const subscription=await registration.pushManager.getSubscription()||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-      await update({action:'subscribe',device:{kind:'web',subscription:subscription.toJSON()}});
+      if(await update({action:'subscribe',device:{kind:'web',subscription:subscription.toJSON()}}))setDeviceEnabled(true);
     }catch{setError('Could not enable notifications. Try again.');}finally{setBusy(false);}
   }
-  async function visit(item:AttentionItem){if(!await update({action:'read',id:item.id}))return;setOpen(false);if(onOpen){onOpen();return;}const d=item.destination;window.location.assign(d.screen==='inquiries'?`/dashboard/inquiries?inquiry=${d.id}&business=${d.businessId}`:d.screen==='support-queue'?'/dashboard/support':d.screen==='owner-chat'&&item.channel==='transport'?`/dashboard/transport?conversation=${d.id}`:`/dashboard/support/${d.id}`);}
+  async function visit(item:AttentionItem){if(!await update({action:'read',id:item.id}))return;setOpen(false);if(onOpen){onOpen();return;}const d=item.destination;window.location.assign(d.screen==='listing-report'?`/dashboard/reports?report=${d.id}`:d.screen==='inquiries'?`/dashboard/inquiries?inquiry=${d.id}&business=${d.businessId}`:d.screen==='support-queue'?'/dashboard/support':d.screen==='owner-chat'&&item.channel==='transport'?`/dashboard/transport?conversation=${d.id}`:`/dashboard/support/${d.id}`);}
   return <>
     <button ref={button} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setOpen(true);void load().catch(()=>setError('Alerts are temporarily unavailable.'));}}><Bell aria-hidden="true"/>{t('Alerts')}{Boolean(feed?.unread)&&<span className={styles.badge}>{feed!.unread>99?'99+':feed!.unread}</span>}</button>
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={'alerts-title-'+identity} onClose={event=>{event.stopPropagation();setOpen(false);button.current?.focus();}} onCancel={event=>{event.stopPropagation();setOpen(false);}}>
       <header><h2 id={'alerts-title-'+identity}>{t('Alerts')}</h2><button type="button" className={styles.close} aria-label={t('Close')} onClick={()=>setOpen(false)}><X aria-hidden="true"/></button></header>
       <div className={styles.settings}><label><input type="checkbox" checked={feed?.preferences.soundEnabled||false} disabled={busy||!feed} onChange={e=>void sounds(e.target.checked).catch(()=>setError('Could not update alerts. Try again.'))}/>{t('Play a sound for new alerts')}</label></div>
-      {feed?.push?.web.available?<div className={styles.settings}><button type="button" className={styles.trigger} disabled={busy} onClick={()=>feed.enabled?.web?void update({action:'unsubscribe'}):void notifications()}>{t(feed.enabled?.web?'Turn off notifications':'Turn on notifications')}</button></div>:null}
+      {feed?.push?.web.available?<div className={styles.settings}><button type="button" className={styles.trigger} disabled={busy} onClick={()=>deviceEnabled?void currentDevice().then(async device=>{
+        if(device&&await update({action:'unsubscribe',device}))setDeviceEnabled(false);
+      }).catch(()=>setError('Could not update alerts. Try again.')):void notifications()}>{t(deviceEnabled?'Turn off notifications':'Turn on notifications')}</button></div>:null}
       {Boolean(feed?.unread)&&<div className={styles.settings}><button type="button" className={styles.trigger} disabled={busy} onClick={()=>void update({action:'read_all',id:feed!.latestId})}>{t('Mark all read')}</button></div>}
       {error?<p role="alert" className={`${styles.notice} ${styles.error}`}>{t(error)}</p>:null}
       {!feed?<p className={styles.notice}>{t('Loading…')}</p>:!feed.items.length?<p className={styles.notice}>{t('No alerts yet.')}</p>:<div className={styles.items}>{feed.items.map(item=><button key={item.id} type="button" className={styles.item} data-unread={!item.read} disabled={busy} onClick={()=>void visit(item)}><strong>{t(attentionLabel(item))}</strong><small>{item.channel?t(item.channel==='transport'?'Transport':'Business support')+' · ':''}{new Date(item.createdAt).toLocaleString(undefined,{hour12:true})}</small></button>)}</div>}

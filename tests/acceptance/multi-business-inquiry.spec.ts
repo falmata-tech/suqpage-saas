@@ -96,6 +96,9 @@ async function verifyGroupedInquiry(page: Page, chosen: InquirySelection[]) {
   for (const {shop} of chosen) {
     const receipt = shop.isDemo ? `Practice inquiry sent to ${shop.name}.` : `Inquiry sent to ${shop.name}`;
     await expect(dialog.getByText(receipt,{exact:true})).toBeVisible();
+    const stored = receipts.find(item=>item.shop===shop.id);
+    expect(stored).toBeDefined();
+    await expect(dialog.getByText('INQ-'+stored!.id,{exact:true})).toBeVisible();
   }
   expect(receipts).toHaveLength(3);
   expect(receipts[2]).toEqual(receipts[1]);

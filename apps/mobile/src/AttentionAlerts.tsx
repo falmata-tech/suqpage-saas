@@ -4,11 +4,11 @@ import {router,usePathname,useGlobalSearchParams} from 'expo-router';
 import type {AttentionFeed,AttentionItem} from '../../../lib/attention-contract';
 import {attentionLabel} from '../../../lib/i18n/attention-copy';
 import {useApp,request} from './runtime';
-import {attentionRoute,notificationDevice,listenToAttentionTap} from './attention-platform';
+import {attentionRoute,notificationDevice,currentNotificationDevice,listenToAttentionTap} from './attention-platform';
 import {Copy,Button,Icon,Status,colors,s} from './ui';
 import {Sheet} from './chrome';
-type Feed=AttentionFeed & {push?:{web:{available:boolean;publicKey:string};expo:{available:boolean}}};
-type State={feed:Feed|null;reload:()=>Promise<void>;save:(body:Record<string,unknown>)=>Promise<void>};
+type Feed=AttentionFeed & {deviceEnabled?:boolean;push?:{web:{available:boolean;publicKey:string};expo:{available:boolean}}};
+type State={feed:Feed|null;reload:()=>Promise<void>;save:(body:Record<string,unknown>)=>Promise<Feed>};
 const Context=createContext<State|null>(null);
 export function openAttention(destination:unknown){
   if(!destination||typeof destination!=='object')return;const d=destination as {screen?:unknown;id?:unknown};
@@ -19,7 +19,7 @@ export function openAttention(destination:unknown){
 export function OwnerAttentionProvider({children}:{children:React.ReactNode}){
   const {session,ready,ownerRequest}=useApp(),path=usePathname(),params=useGlobalSearchParams<{id?:string}>();const [feed,setFeed]=useState<Feed|null>(null),[pending,setPending]=useState<unknown>(null),generation=useRef(0);
   async function reload(){if(!session)return;const g=generation.current;const value=await ownerRequest<Feed>('owner/attention');if(g===generation.current)setFeed(value);}
-  async function save(body:Record<string,unknown>){const g=generation.current;const value=await ownerRequest<Feed>('owner/attention',body);if(g===generation.current)setFeed(value);}
+  async function save(body:Record<string,unknown>){const g=generation.current;const value=await ownerRequest<Feed>('owner/attention',body);if(g===generation.current)setFeed(value);return value;}
   useEffect(()=>{attentionRoute(path+(path==='/owner/chat'?`?id=${params.id}`:''));},[path,params.id]);
   useEffect(()=>listenToAttentionTap(setPending),[]);
   useEffect(()=>{
@@ -38,15 +38,24 @@ export function OwnerAttentionProvider({children}:{children:React.ReactNode}){
   return <Context.Provider value={{feed,reload,save}}>{children}</Context.Provider>;
 }
 function AlertsControl({state,inline=false,preferencesOnly=false}:{state:State;inline?:boolean;preferencesOnly?:boolean}){
-  const {t,locale}=useApp(),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  async function action(run:()=>Promise<void>){setBusy(true);setError('');try{await run();}catch(e){setError(e instanceof Error?e.message:'Could not update alerts. Try again.');}finally{setBusy(false);}}
+  const {t,locale,session}=useApp(),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  async function action(run:()=>Promise<unknown>){setBusy(true);setError('');try{await run();}catch(e){setError(e instanceof Error?e.message:'Could not update alerts. Try again.');}finally{setBusy(false);}}
   async function visit(item:AttentionItem){await state.save({action:'read',id:item.id});setOpen(false);openAttention(item.destination);}
   const available=Platform.OS==='web'?state.feed?.push?.web.available:state.feed?.push?.expo.available;
-  const enabled=Platform.OS==='web'?state.feed?.enabled?.web:state.feed?.enabled?.expo;
+  const [enabled,setEnabled]=useState(false);
+  useEffect(()=>{
+    if ((!open&&!inline)||!available) return;
+    let active=true;
+    void currentNotificationDevice().then(async device=>{
+      const response=device?await state.save({action:'device_status',device}):null;
+      if(active)setEnabled(Boolean(response?.deviceEnabled));
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  },[open,inline,available,session?.user.id]);
   const content=<>
       {enabled&&<Button secondary disabled={busy||!state.feed} label={t('Play a sound for new alerts')} onPress={()=>void action(()=>state.save({action:'preferences',soundEnabled:!state.feed?.preferences.soundEnabled,language:locale}))}/>}
-      {available&&state.feed&&<Copy muted>{t(state.feed.preferences.soundEnabled?'On':'Off')}</Copy>}
-      {available&&<Button secondary disabled={busy} label={t(enabled?'Turn off notifications':'Turn on notifications')} onPress={()=>void action(async()=>{if(enabled){await state.save({action:'unsubscribe'});return;}const device=await notificationDevice(state.feed?.push?.web.publicKey);await state.save({action:'subscribe',device});})}/>}
+      {enabled&&state.feed&&<Copy muted>{t(state.feed.preferences.soundEnabled?'On':'Off')}</Copy>}
+      {available&&<Button secondary disabled={busy} label={t(enabled?'Turn off notifications':'Turn on notifications')} onPress={()=>void action(async()=>{if(enabled){const device=await currentNotificationDevice();if(device)await state.save({action:'unsubscribe',device});setEnabled(false);return;}const device=await notificationDevice(state.feed?.push?.web.publicKey);await state.save({action:'subscribe',device});setEnabled(true);})}/>}
       {!preferencesOnly&&Boolean(state.feed?.unread)&&<Button secondary disabled={busy} label={t('Mark all read')} onPress={()=>void action(()=>state.save({action:'read_all',id:state.feed!.latestId}))}/>}
       <Status error={error} loading={!state.feed&&!error}/>
       {preferencesOnly&&state.feed&&!available&&<Copy muted>{t('Notifications are not available right now.')}</Copy>}
@@ -63,7 +72,7 @@ export function useOwnerAlertCount(){const state=useContext(Context);return stat
 export function TransportAlerts({token}:{token:string}){
   const [feed,setFeed]=useState<Feed|null>(null);
   async function reload(){setFeed(await request<Feed>('transport/attention',{buyingToken:token}));}
-  async function save(body:Record<string,unknown>){setFeed(await request<Feed>('transport/attention',{buyingToken:token,body}));}
+  async function save(body:Record<string,unknown>){const value=await request<Feed>('transport/attention',{buyingToken:token,body});setFeed(value);return value;}
   useEffect(()=>{let stopped=false,timer:ReturnType<typeof setTimeout>,failures=0;async function poll(){if(stopped)return;if(AppState.currentState===null||AppState.currentState==='active')try{await reload();failures=0;}catch{failures++;}if(!stopped)timer=setTimeout(poll,Math.min(30000,5000*2**Math.min(failures,3)));}void poll();return()=>{stopped=true;clearTimeout(timer);};},[token]);
   return <AlertsControl state={{feed,reload,save}}/>;
 }

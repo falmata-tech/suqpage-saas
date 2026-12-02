@@ -1,10 +1,10 @@
 ---
 id: FE-072
 title: Admin-controlled staff business management
-status: ready
+status: in_progress
 related: [BE-060, BE-032, BE-033, FE-026, FE-056, FE-053, FE-042, BE-044, FE-038, BE-031, FE-073, BE-061, DEP-050, DEP-049, ADR-0030]
 owners: [product, frontend, backend, security]
-last_updated: 2026-10-18
+last_updated: 2026-12-01
 change_level: L3
 ---
 
@@ -27,9 +27,9 @@ which platform staff may edit their showroom.
   owner app. Keep every other focused page task, preview and Save/Cancel behavior.
 - Replace the administrator's per-business Staff assistance assignment task with
   a read-first, per-person **Manage businesses** control in Staff. Show its saved
-  state and a focused revoke/restore action. New and existing eligible staff start
-  enabled; changing chat availability or Support/Transport function does not
-  silently change this permission.
+  state and a focused revoke/restore action. New support agents start with business
+  access off. Existing grants retain their value. Queue availability and function
+  remain independent settings.
 - Staff with current permission can find and open every business workspace and
   manage its business identity, logo, location, public visibility, handle, live
   presentation, sharing metadata, showroom page, public contacts, categories,
@@ -194,3 +194,9 @@ workflow remains partial until the same navigation passes with genuine OTP
 dispatch and no successful application-response mock. Remaining
 migration/security matrix, owner visual approval, full gates, commit and separate
 hosted deployment evidence are pending; `status: ready` remains intentional.
+
+### Staff directory and offboarding
+
+GIVEN an administrator uses desktop or phone web WHEN filtering the directory THEN support agents, operations managers, and account status are available. Staff lacking a grant remain accessible with business management off. New support accounts start with business access off. Any later global grant is confirmed explicitly.
+
+GIVEN an administrator confirms staff offboarding from the staff record THEN open work is returned to its queue and the profile shows sign-in disabled, actor, and time while retaining history. Cancelling makes no writes. Staff administration remains on responsive web.

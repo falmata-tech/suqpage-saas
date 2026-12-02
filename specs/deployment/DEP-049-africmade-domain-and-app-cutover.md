@@ -4,7 +4,7 @@ title: AfricMade domain, managed services and app release cutover
 status: draft
 related: [FE-021, FE-070, FE-071, BE-059, DEP-029, DEP-051, ADR-0029, FE-072, BE-060, DEP-050, DEP-044, FE-075, BE-062, DEP-052, ADR-0032]
 owners: [operations, security, mobile]
-last_updated: 2026-11-12
+last_updated: 2026-12-01
 change_level: L4
 ---
 
@@ -728,3 +728,15 @@ restore rehearsal, exact reviewed target/delta and separate approval. The captur
 database archive alone does not meet that gate.
 Code rollback may retain this forward-compatible row/order; deleting a referenced
 category or reversing data needs a separate reviewed beforeimage/operation.
+
+### Staff and notification schema prerequisites
+
+Apply additive migrations 84 and 85 using the existing guarded PostgreSQL workflow
+before deploying this web source. The release preflight requires the full current
+ledger (including the supported retired 27–30 representation). Earlier ledgers
+remain recognizable for recovery. Keep the additive columns during code rollback.
+Once an account has been offboarded, a rollback build must preserve the disabled
+staff checks in session and sign-in lookups. Once a moderation alert exists, the
+rollback build must preserve its restricted destination or suppress dispatch for
+that event. Verify the staff dashboard, report handoff, and in-app Alerts from
+scoped fixtures before enabling external delivery on a new build.

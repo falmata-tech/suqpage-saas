@@ -1,3 +1,4 @@
+import { inquiryIdFromReference } from './inquiry-reference';
 import { DISCOVERY_INDUSTRIES } from "./discovery-contract";
 import { runtimeAll, runtimeGet } from "./runtime-sql";
 import {
@@ -367,15 +368,18 @@ export type StaffRow = {
   open_conversations: number;
   manage_businesses: number;
   grant_version: number | null;
+  staff_disabled_at: number | null;
 };
 
-export async function listStaffPage(input: PageInput & { role?: unknown }) {
+export async function listStaffPage(input: PageInput & { role?: unknown; accountStatus?: unknown }) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const role = ["support_agent","transport_agent","team_member", "operations_manager"].includes(String(input.role))
     ? String(input.role)
     : "";
   const params: QueryValue[] = [];
   let where = " WHERE p.access_role IN ('team_member','operations_manager')";
+  if (input.accountStatus === 'active') where += ' AND p.staff_disabled_at IS NULL';
+  if (input.accountStatus === 'disabled') where += ' AND p.staff_disabled_at IS NOT NULL';
   if (role) {
     if(role === "support_agent" || role === "transport_agent") {
       where += " AND p.access_role='team_member' AND s.queue_scope=?";
@@ -387,7 +391,8 @@ export async function listStaffPage(input: PageInput & { role?: unknown }) {
   return pageRows<StaffRow>(
     `SELECT COUNT(*) total ${from}`,
     `SELECT u.id,u.email,u.name,u.must_change_password,p.access_role,s.queue_scope,
-      COALESCE(g.enabled,0) manage_businesses,g.version grant_version,
+      CASE WHEN p.staff_disabled_at IS NULL THEN COALESCE(g.enabled,0) ELSE 0 END manage_businesses,
+      g.version grant_version,p.staff_disabled_at,
       (SELECT COUNT(*) FROM support_conversations c WHERE c.assigned_user_id=u.id AND c.status='open') open_conversations,
       (
         SELECT COUNT(*) FROM staff_business_assignments a
@@ -520,6 +525,9 @@ export async function listInquiriesPage(
 ) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const statuses = ["new", "contacted", "confirmed", "closed", "cancelled"];
+  const followUp = input.status === "follow_up";
+  const referenceId = inquiryIdFromReference(request.search);
+  const order = followUp ? "ASC" : "DESC";
   const status = statuses.includes(String(input.status)) ? String(input.status) : "";
   const params: QueryValue[] = [businessId];
   let where = " WHERE i.business_id=?";
@@ -527,11 +535,15 @@ export async function listInquiriesPage(
     const id=Number(input.inquiryId);
     if(Number.isSafeInteger(id)&&id>0){where+=' AND i.id=?';params.push(id);}else where+=' AND FALSE';
   }
+  if (followUp) where += " AND i.status IN ('new','contacted')";
   if (status) {
     where += " AND i.status=?";
     params.push(status);
   }
-  where += searchClause(
+  if (referenceId !== null) {
+    where += " AND i.id=?";
+    params.push(referenceId);
+  } else where += searchClause(
     request.search,
     ["i.customer_name", "i.contact", "i.note"],
     params,
@@ -548,7 +560,7 @@ export async function listInquiriesPage(
     `SELECT i.*,
       (SELECT COUNT(*) FROM inquiry_items count_item WHERE count_item.inquiry_id=i.id) item_count
      FROM inquiries i${where}
-     ORDER BY i.created_at DESC,i.id DESC
+     ORDER BY i.created_at ${order},i.id ${order}
      LIMIT ? OFFSET ?`,
     params,
     { page: request.page, q: request.search },

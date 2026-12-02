@@ -172,7 +172,11 @@ export default async function SupportThread({
           <button className="btn brand">{noteOnly ? t("Add note") : buying ? t("Send") : privateNotes ? t("Add note") : t("Send reply")}</button>
         </form>
       ) : data.conversation.status === "waiting" && !client ? (
-        <p className="notice">{privateNotes ? t("Claim this request to add notes.") : t("Claim this conversation before replying.")}</p>
+        <form className="panel inline-actions" action={claimSupportConversationAction}>
+          <SupportNavigationFields state={view}/><input type="hidden" name="conversationId" value={id}/>
+          <p>{privateNotes ? t("Claim this request to add notes.") : t("Claim this conversation before replying.")}</p>
+          <button className="btn brand">{t("Claim conversation")}</button>
+        </form>
       ) : null}
         </div>
         <aside className={styles.conversationContext}>
@@ -181,7 +185,7 @@ export default async function SupportThread({
             <p>{data.conversation.businessName}</p>
             {!client&&work.dueAt!==null?<small className={styles.replyDue}><time dateTime={new Date(work.dueAt).toISOString()}>{t('Reply due {value1}',{value1:dateTime(work.dueAt)})}</time></small>:null}
 <div className="support-thread-actions">
-          {!client && data.conversation.status === "waiting" ? (
+          {detailsOnly && data.conversation.status === "waiting" ? (
             <form action={claimSupportConversationAction}><SupportNavigationFields state={view}/><input type="hidden" name="conversationId" value={id} /><button className="btn brand">{t("Claim conversation")}</button></form>
           ) : null}
           {!client && canManage && !data.conversation.resolvedAt ? <form action={closeSupportConversationAction}><SupportNavigationFields state={view}/><input type="hidden" name="conversationId" value={id} /><button className="btn secondary">{t("Mark resolved")}</button></form> : null}

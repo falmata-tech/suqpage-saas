@@ -8,13 +8,16 @@ import {supportAssignmentReplyDueAt,supportReplyOverdueSource} from './support-a
 import {SUPPORT_ACTIVE_ASSIGNMENT_JOIN} from './support-response-sql';
 import am from './i18n/messages/am.json';import om from './i18n/messages/om.json';import so from './i18n/messages/so.json';import ti from './i18n/messages/ti.json';
 type DeliveryRow={id:number;notification_id:number;subscription_id:number;attempts:number};
-type PayloadRow={participant_kind:string|null;id:number;kind:AttentionKind;source_key:string;user_id:number|null;visitor_conversation_id:number|null;conversation_id:number|null;inquiry_id:number|null;created_at:number;read_at:number|null;recipient_key:string;subscription_json:string;subscription_kind:string;revoked_at:number|null;expires_at:number|null;access_role:string|null;business_id:number|null;enabled:number|null;queue_scope:string|null;case_business_id:number|null;assigned_user_id:number|null;case_status:string|null;assistance_category:string|null;visitor_session_expires_at:number|null;inquiry_business_id:number|null;sound_enabled:boolean|null;language:'en'|'am'|'om'|'so'|'ti'|null;resolved_at:number|null;awaiting_staff_since:number|null;awaiting_staff_message_id:number|null;staff_joined_assignment_id:number|null;staff_joined_user_id:number|null;current_assignment_id:number|null;current_assigned_at:number|null};
+type PayloadRow={listing_report_id:number|null;report_owner:number|null;report_status:string|null;report_escalated_at:number|null;participant_kind:string|null;id:number;kind:AttentionKind;source_key:string;user_id:number|null;visitor_conversation_id:number|null;conversation_id:number|null;inquiry_id:number|null;created_at:number;read_at:number|null;recipient_key:string;subscription_json:string;subscription_kind:string;revoked_at:number|null;expires_at:number|null;access_role:string|null;business_id:number|null;enabled:number|null;queue_scope:string|null;case_business_id:number|null;assigned_user_id:number|null;case_status:string|null;assistance_category:string|null;visitor_session_expires_at:number|null;inquiry_business_id:number|null;sound_enabled:boolean|null;language:'en'|'am'|'om'|'so'|'ti'|null;resolved_at:number|null;awaiting_staff_since:number|null;awaiting_staff_message_id:number|null;staff_joined_assignment_id:number|null;staff_joined_user_id:number|null;current_assignment_id:number|null;current_assigned_at:number|null};
 const catalogs={en:{},am,om,so,ti};
 
 function permitted(r:PayloadRow,now:number){
   if (r.visitor_conversation_id !== null || (r.conversation_id !== null && !activeBusinessSupport(r.participant_kind, r.assistance_category))) return false;
   if(r.revoked_at!==null||r.read_at!==null||r.created_at<now-30*60*1000||(r.expires_at!==null&&r.expires_at<now))return false;
   if((r.visitor_conversation_id!==null||r.access_role==='client')&&['assigned','reassigned','reply_overdue'].includes(r.kind))return false;
+  if(r.kind==='report_review')return r.access_role==='platform_admin'&&r.subscription_kind==='web'&&r.recipient_key==='user:'+r.user_id&&
+    r.report_owner===r.user_id&&['open','review'].includes(r.report_status??'')&&
+    r.report_escalated_at===r.created_at;
   if(r.kind==='joined'&&(!r.staff_joined_assignment_id||r.staff_joined_assignment_id!==r.current_assignment_id||
     r.staff_joined_user_id!==r.assigned_user_id||r.source_key!==`support-manual-joined:${r.staff_joined_assignment_id}`))return false;
   if(r.kind==='reply_overdue'){
@@ -37,7 +40,7 @@ function permitted(r:PayloadRow,now:number){
 }
 function payload(r:PayloadRow):PushPayload{
   const visitor=r.visitor_conversation_id!==null,owner=r.access_role==='client';
-  const destination:AttentionItem['destination']=r.inquiry_id?{screen:'inquiries',id:r.inquiry_id,businessId:r.inquiry_business_id??undefined}:visitor?{screen:'transport-chat'}:r.conversation_id?{screen:owner?'owner-chat':'support-chat',id:r.conversation_id}:{screen:'support-queue'};
+  const destination:AttentionItem['destination']=r.listing_report_id?{screen:'listing-report',id:r.listing_report_id}:r.inquiry_id?{screen:'inquiries',id:r.inquiry_id,businessId:r.inquiry_business_id??undefined}:visitor?{screen:'transport-chat'}:r.conversation_id?{screen:owner?'owner-chat':'support-chat',id:r.conversation_id}:{screen:'support-queue'};
   const item:AttentionItem={id:r.id,kind:r.kind,channel:r.assistance_category==='shipment_observation'?'transport':'support',createdAt:r.created_at,read:false,destination};
   const t=createUiText(catalogs[parseLocale(r.language)]);
   // The legacy browser worker treats this title as a protocol token. New web
@@ -60,10 +63,12 @@ export async function dispatchAttention({send=sendAttentionPush,now=Date.now(),l
     const r=(await runner.query<PayloadRow>(`SELECT n.*,s.kind subscription_kind,s.subscription_json,s.revoked_at,s.expires_at,p.access_role,u.business_id,a.enabled,a.queue_scope,
       c.business_id case_business_id,c.assigned_user_id,c.status case_status,c.participant_kind,c.assistance_category,c.visitor_session_expires_at,i.business_id inquiry_business_id,f.sound_enabled,f.language,
       c.resolved_at,c.awaiting_staff_since,c.awaiting_staff_message_id,c.staff_joined_assignment_id,c.staff_joined_user_id,
-      current_assignment.id current_assignment_id,current_assignment.assigned_at current_assigned_at
+      current_assignment.id current_assignment_id,current_assignment.assigned_at current_assigned_at,
+      r.escalated_to report_owner,r.status report_status,r.escalated_at report_escalated_at
       FROM attention_notifications n JOIN attention_subscriptions s ON s.id=? AND s.recipient_key=n.recipient_key
-      LEFT JOIN users u ON u.id=n.user_id LEFT JOIN user_access_profiles p ON p.user_id=u.id LEFT JOIN support_agent_settings a ON a.user_id=u.id
+      LEFT JOIN users u ON u.id=n.user_id LEFT JOIN user_access_profiles p ON p.user_id=u.id AND p.staff_disabled_at IS NULL LEFT JOIN support_agent_settings a ON a.user_id=u.id
       LEFT JOIN support_conversations c ON c.id=n.conversation_id ${SUPPORT_ACTIVE_ASSIGNMENT_JOIN} LEFT JOIN inquiries i ON i.id=n.inquiry_id LEFT JOIN attention_preferences f ON f.recipient_key=n.recipient_key
+      LEFT JOIN content_reports r ON r.id=n.listing_report_id
       WHERE n.id=?`,[d.subscription_id,d.notification_id])).rows[0];
     if(!r||!permitted(r,now)){await runner.query("UPDATE attention_deliveries SET state='ignored',lease_until=NULL,error_category='no_longer_actionable' WHERE id=? AND state='sending'",[d.id]);results.ignored++;return;}
     let result:Awaited<ReturnType<AttentionPushPort>>;

@@ -4,7 +4,7 @@ title: Business inquiry channels and a focused owner Inbox
 status: in_progress
 related: [FE-079, BE-062, FE-066, FE-041, FE-049, FE-053, FE-056, FE-062, BE-001, BE-044, BE-050, BE-055, DEP-044, DEP-049]
 owners: [product, frontend, security]
-last_updated: 2026-10-21
+last_updated: 2026-12-01
 change_level: L2
 ---
 
@@ -198,3 +198,9 @@ Given an authenticated owner opening Inbox or an inquiry alert, the inquiry
 endpoint authorizes and loads the task directly. Loading the complete showroom
 and its product inventory is unnecessary. Automatic read acknowledgement still
 requires the actual inquiry to be visible in the foreground.
+
+### Buyer confirmation and owner follow-up
+
+GIVEN a buyer delivers an inquiry to AfricMade Inbox on web or the app WHEN confirmation succeeds THEN the direct and grouped flows show a copyable stable inquiry reference per business and explain that the business can contact the buyer on the supplied phone number. Practice receipts remain explicit.
+
+GIVEN an owner chooses Needs follow-up in their Inbox WHEN viewing web or the app THEN it lists their new and contacted inquiries oldest first, preserves the selected view when opening a record, and matches the buyer's reference. Existing status updates close out work and remove it from the view when it is no longer open.

@@ -1,3 +1,5 @@
+import ReceiptReference from "../src/ReceiptReference";
+import { inquiryReference } from "../../../lib/inquiry-reference";
 import MultiBusinessInquiry from '../src/MultiBusinessInquiry';
 import {copyBrowserText,openCopiedBrowserLink} from "../../../lib/browser-clipboard";
 import React,{useState,useMemo,useEffect,useRef} from "react";
@@ -63,7 +65,7 @@ function SingleBusinessInquiry(){
  }
  if(shop&&blocked.list.some(b=>b.id===shop.id))return <Screen><CatalogSafety business={shop}><View/></CatalogSafety></Screen>;
  return <Screen><ResourceLoading load={load} variant="editor"/>
-  {shop&&<><Copy big heading>{shop.name}</Copy>{shop.isDemo&&!receipt&&<Copy muted>{t("Example business")} · {t("Practice inquiry")}</Copy>}{receipt?<Card><Copy big>{t(shop.isDemo?"Practice inquiry sent.":"Inquiry sent to the business.")}</Copy>{!shop.isDemo&&<Copy>{t("The business can contact you using the phone number you provided.")}</Copy>}</Card>:id&&catalogReady&&!items.length?<Copy>{t("This product is not available for inquiry.")}</Copy>:<>
+  {shop&&<><Copy big heading>{shop.name}</Copy>{shop.isDemo&&!receipt&&<Copy muted>{t("Example business")} · {t("Practice inquiry")}</Copy>}{receipt?<Card><Copy big>{t(shop.isDemo?"Practice inquiry sent.":"Inquiry sent to the business.")}</Copy><ReceiptReference label="Inquiry reference" reference={inquiryReference(receipt)}/>{!shop.isDemo&&<Copy>{t("The business can contact you using the phone number you provided.")}</Copy>}</Card>:id&&catalogReady&&!items.length?<Copy>{t("This product is not available for inquiry.")}</Copy>:<>
    {items.map((item,index)=><Card key={selectionKey(item.product.id,item.options)}><Copy big>{item.product.name}</Copy>{Object.keys(item.options).length>0&&<Copy>{Object.entries(item.options).map(([k,v])=>`${k}: ${v}`).join(" · ")}</Copy>}
 
    </Card>)}

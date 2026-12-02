@@ -483,6 +483,9 @@ async function runPostgresFixture() {
         const passwordHash = await bcrypt.hash(password, 12);
         const userId = Number((await addUser.run(email, passwordHash, name, role, businessId)).insertedId);
         await addAccessProfile.run(userId, accessRole);
+        if (accessRole === "team_member" || accessRole === "operations_manager") {
+            await db.prepare("INSERT INTO staff_business_grants(user_id,enabled,version,updated_at) VALUES(?,0,1,0)").run(userId);
+        }
         generatedCredentials.push({ role: accessRole === "platform_admin" ? "ADMIN" : accessRole === "client" ? "CLIENT" : "STAFF", business, email, password });
         return userId;
     }

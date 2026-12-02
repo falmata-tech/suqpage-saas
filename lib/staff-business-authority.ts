@@ -11,7 +11,7 @@ export async function currentStaffBusinessGrant(actor:SessionUser):Promise<boole
     (actor.access_role!=='team_member'&&actor.access_role!=='operations_manager'))return false;
   const row=await runtimeGet<{enabled:number}>(`SELECT g.enabled FROM staff_business_grants g
     JOIN user_access_profiles p ON p.user_id=g.user_id
-    WHERE g.user_id=? AND p.access_role=?`,[actor.id,actor.access_role]);
+    WHERE g.user_id=? AND p.access_role=? AND p.staff_disabled_at IS NULL`,[actor.id,actor.access_role]);
   return Number(row?.enabled)===1;
 }
 
@@ -29,7 +29,7 @@ export async function currentBusinessAuthority(
   const profile = await runtimeGet<CurrentProfile>(`
     SELECT u.business_id,p.access_role FROM users u
     JOIN user_access_profiles p ON p.user_id=u.id
-    WHERE u.id=? ${lock ? 'FOR SHARE OF u,p' : ''}`, [actor.id]);
+    WHERE u.id=? AND p.staff_disabled_at IS NULL ${lock ? 'FOR SHARE OF u,p' : ''}`, [actor.id]);
   if (!profile || profile.access_role !== actor.access_role) return null;
   if (profile.access_role === 'platform_admin') return 'administrator';
   if (profile.access_role === 'client') {

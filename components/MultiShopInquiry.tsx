@@ -22,6 +22,8 @@ import {
   writeShopLines,
 } from '@/lib/web-quote-list';
 import { useQuoteCatalogs } from '@/lib/use-quote-catalogs';
+import CopyableReference from './CopyableReference';
+import { inquiryReference } from '@/lib/inquiry-reference';
 import { copyBrowserText, openCopiedBrowserLink } from '@/lib/browser-clipboard';
 import { publicContactDisplay, publicContactIsPhone } from '@/lib/public-contact-device';
 import styles from './showroom/InquiryComposer.module.css';
@@ -124,7 +126,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
   );
   const [details, setDetails] = useState(false),
     [busy, setBusy] = useState(false),
-    [sent, setSent] = useState<Array<Pick<Shop, 'id' | 'name' | 'isDemo'>>>([]);
+    [sent, setSent] = useState<Array<{name:string;isDemo?:boolean;inquiryId:number}>>([]);
   const [name, setName] = useState(''),
     [phone, setPhone] = useState(''),
     [message, setMessage] = useState('');
@@ -192,7 +194,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
       for (const { group, shop: catalog } of targets) {
         const shop = catalog!;
         try {
-          await deliverShopQuote(
+          const receipt = await deliverShopQuote(
             shop,
             group.lines,
             {
@@ -220,7 +222,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
           writeShopLines(group.handle, remainingQuoteLines(readShopLines(group.handle), group.lines));
           finishWebQuote(shop.id);
           attempts.current.delete(shop.id);
-          setSent((list) => [...list, { id: shop.id, name: shop.name, isDemo: shop.isDemo }]);
+          setSent((list) => [...list, { name: shop.name, isDemo: shop.isDemo, inquiryId: receipt.inquiryId }]);
         } catch (e) {
           failed = true;
           setErrors((old) => ({
@@ -264,9 +266,11 @@ export default function MultiShopInquiry({ groups, close }: Props) {
         </button>
       </header>
       <div className={styles.multiScroll}>
-        {sent.map(shop => <p key={shop.id} className={styles.success} role="status">
-          {shop.isDemo ? t('Practice inquiry sent to {business}.', { business: shop.name }) : `${t('Inquiry sent to')} ${shop.name}`}
-        </p>)}
+        {sent.map(shop => <section key={shop.inquiryId} className={styles.success}>
+          <p role="status">{shop.isDemo ? t('Practice inquiry sent to {business}.', { business: shop.name }) : `${t('Inquiry sent to')} ${shop.name}`}</p>
+          <CopyableReference label="Inquiry reference" reference={inquiryReference(shop.inquiryId)}/>
+          {!shop.isDemo&&<p>{t('The business can contact you using the phone number you provided.')}</p>}
+        </section>)}
         {sections.map(({ group: g, shop, links, draft, valid }) => {
           return (
             <section key={g.handle} className={styles.shopGroup} aria-label={shop?.name || g.handle}>

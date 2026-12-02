@@ -1,10 +1,10 @@
 ---
 id: BE-062
 title: Canonical public inquiry intake and private owner Inbox
-status: ready
+status: in_progress
 related: [FE-075, BE-001, BE-044, BE-050, BE-055, FE-066, FE-062, DEP-027, DEP-049]
 owners: [backend, security]
-last_updated: 2026-10-21
+last_updated: 2026-12-01
 change_level: L2
 ---
 
@@ -153,3 +153,7 @@ ports. No migration apply or deployment is claimed by this ready spec.
 ## Shared visitor inquiry list
 
 The grouped buyer review sends an independent canonical command for each recipient. Products, options, quantities, message text and idempotency belong to that recipient. A lost acknowledgment can be retried with the same key. Successful receipts clear only matching submitted selections. The existing validation, rate limit, inbox access and transaction apply separately to every business. Existing shop-scoped device references can restore through the public catalog by numeric ID or handle. No database migration is required.
+
+### Private follow-up view
+
+GIVEN an owner requests the follow-up view WHEN the Inbox is queried THEN it uses the normal tenant predicate and returns only that owner's new or contacted inquiries, oldest first, with the existing bounded search and pagination. A stable display reference is derived from the existing durable inquiry ID. It conveys no authority and does not provide a public read endpoint.
