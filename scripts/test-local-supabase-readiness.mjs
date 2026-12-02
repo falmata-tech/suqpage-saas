@@ -87,7 +87,7 @@ assert.deepEqual(browserSupabasePorts({ SUQPAGE_BROWSER_SUPABASE_API_PORT: "5432
 });
 assert.match(acceptance, /"--ignore-health-check"/);
 assert.match(acceptance, /await waitForBrowserSupabaseReady\([\s\S]*?supabase", \["status"/);
-assert.match(acceptance, /\.replace\(\/\^email_sent = 120\$\/m, "email_sent = 6"\)/);
+assert.match(acceptance, /\.replace\(\/\^email_sent = 120\$\/m, "email_sent = 9"\)/);
 // Execute only the actual config-preparation function, with no real filesystem,
 // process, service or network capability. This proves its finite quota remap and
 // refusal before writes, rather than just repeating the source regexp.
@@ -125,13 +125,13 @@ assert.equal(prepared.writes[0].file, "/fixture/disposable/supabase/config.toml"
 assert.equal(prepared.writes[0].options.flag, "wx");
 const disposableConfig = prepared.writes[0].value;
 assert.match(disposableConfig, /^project_id = "suqpage-browser-123"$/m);
-assert.match(configSection(disposableConfig, "auth.rate_limit"), /^email_sent = 6$/m);
-assert.equal(configSection(disposableConfig, "auth.rate_limit").replace(/^email_sent = 6$/m, "email_sent = 120"), localRates);
+assert.match(configSection(disposableConfig, "auth.rate_limit"), /^email_sent = 9$/m);
+assert.equal(configSection(disposableConfig, "auth.rate_limit").replace(/^email_sent = 9$/m, "email_sent = 120"), localRates);
 assert.equal(configSection(disposableConfig, "auth.email"), localEmail);
 assert.equal(configSection(disposableConfig, "auth.email.smtp").replaceAll("supabase_inbucket_suqpage-browser-123", "supabase_inbucket_mirtpage"), localSmtp);
 assert.match(disposableConfig, /^site_url = "http:\/\/127\.0\.0\.1:3109"$/m);
 assert.equal(prepared.copies.length, 2);
-for (const baseline of ["email_sent = 2", "email_sent = 6", "email_sent = 0", "email_sent = 999", "email_sent = 120\nemail_sent = 120", "# email quota missing"]) {
+for (const baseline of ["email_sent = 2", "email_sent = 9", "email_sent = 0", "email_sent = 999", "email_sent = 120\nemail_sent = 120", "# email quota missing"]) {
     const rejected = prepareConfigFixture(config.replace(/^email_sent = 120$/m, baseline));
     assert.match(rejected.error?.message || "", /Unexpected developer email limit/);
     assert.deepEqual(rejected.writes, []);
