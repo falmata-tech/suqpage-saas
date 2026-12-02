@@ -113,7 +113,7 @@ async function main() {
 
   // Construct the physical63 prefix in an empty owned fixture. Only fixture
   // setup substitutes forward existence probes; it writes no future markers.
-  // The actual63→83 migration and readiness assertion use the unmodified reader.
+  // The actual 63 → 85 migration and readiness assertion use the unmodified reader.
   const retained = await getEmptyDb();
   try {
     const schema = String((await retained.prepare('SELECT current_schema() name').get()).name);
