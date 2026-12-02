@@ -5,12 +5,15 @@ import type { AccessRole, Business, SessionUser } from "./types";
 import {hasCapability} from "./capabilities";
 import { authDriver } from "./config";
 import { finalizeSupabaseIdentity, provisionSupabaseEmailIdentity, removePendingSupabaseIdentity } from "./supabase-auth";
-import { routeWaitingSupportConversations } from "./support";
+import { lockSupportWork, reassignSupportConversation, routeWaitingSupportConversations } from "./support";
 import {audit} from './security';
+import {BUSINESS_SUPPORT_SQL} from './retired-transport';
 
 export type StaffRole = Extract<AccessRole, "team_member" | "operations_manager">;
 export type StaffAccount = {
   id:number; email:string; name:string; access_role:StaffRole; must_change_password:number;
+  staff_disabled_at: number | null;
+  disabled_by_name?: string | null;
   queue_scope?: "support"|"transport"|"all"|null;
 };
 export type ManagedClient = { id:number; email:string; name:string; business_id:number; business_name:string; request_type:"onboarding"|"change" };
@@ -35,35 +38,44 @@ async function requireCurrentAdministrator(actor:SessionUser, lock=false):Promis
 export async function getStaffBusinessGrant(actor:SessionUser,userId:number):Promise<StaffBusinessGrant> {
   await requireCurrentAdministrator(actor);
   if(!Number.isSafeInteger(userId)||userId<1)throw new StaffOperationError('Staff account not found.',404,'not_found');
-  const row=await runtimeGet<GrantRow>(`SELECT g.user_id,g.enabled,g.version,g.updated_at FROM staff_business_grants g
-    JOIN user_access_profiles p ON p.user_id=g.user_id
-    WHERE g.user_id=? AND p.access_role IN ('team_member','operations_manager')`,[userId]);
-  if(!row)throw new StaffOperationError('Staff business permission not found.',404,'not_found');
+  const row = await runtimeGet<GrantRow>(`
+    SELECT p.user_id, CASE WHEN p.staff_disabled_at IS NULL THEN COALESCE(g.enabled,0) ELSE 0 END enabled,
+      COALESCE(g.version,0) version, COALESCE(g.updated_at,0) updated_at
+    FROM user_access_profiles p LEFT JOIN staff_business_grants g ON g.user_id=p.user_id
+    WHERE p.user_id=? AND p.access_role IN ('team_member','operations_manager')
+  `,[userId]);
+  if (!row) throw new StaffOperationError('Staff account not found.',404,'not_found');
   return presentGrant(row);
 }
 
 export async function setStaffBusinessGrant(actor:SessionUser,userId:number,enabled:boolean,expectedVersion:number):Promise<StaffBusinessGrant> {
-  if(typeof enabled!=='boolean'||!Number.isSafeInteger(expectedVersion)||expectedVersion<1){
+  if(typeof enabled!=='boolean'||!Number.isSafeInteger(expectedVersion)||expectedVersion<0){
     throw new StaffOperationError('Reload this staff permission before saving.',409,'invalid_version');
   }
   if(!Number.isSafeInteger(userId)||userId<1)throw new StaffOperationError('Staff account not found.',404,'not_found');
   return runtimeTransaction(async()=>{
     await requireCurrentAdministrator(actor,true);
-    const target=await runtimeGet<{access_role:AccessRole}>(`SELECT access_role FROM user_access_profiles
-      WHERE user_id=? FOR SHARE`,[userId]);
+    const target=await runtimeGet<{access_role:AccessRole;staff_disabled_at:number|null}>(`SELECT access_role,staff_disabled_at FROM user_access_profiles
+      WHERE user_id=? FOR UPDATE`,[userId]);
     if(target?.access_role!=='team_member'&&target?.access_role!=='operations_manager'){
       throw new StaffOperationError('Staff account not found.',404,'not_found');
     }
-    const row=await runtimeGet<GrantRow>(`SELECT user_id,enabled,version,updated_at FROM staff_business_grants
+    if (target.staff_disabled_at) throw new StaffOperationError('Sign-in is disabled for this staff account.',409,'disabled');
+    const row = await runtimeGet<GrantRow>(`SELECT user_id,enabled,version,updated_at FROM staff_business_grants
       WHERE user_id=? FOR UPDATE`,[userId]);
-    if(!row)throw new StaffOperationError('Staff permission is unavailable. Refresh before saving.',409,'missing_grant');
-    if(Number(row.version)!==expectedVersion)throw new StaffOperationError('This permission changed. Reload before saving.',409,'stale_version');
-    if((Number(row.enabled)===1)===enabled)return presentGrant(row);
-    const now=Date.now();
-    const saved=await runtimeGet<GrantRow>(`UPDATE staff_business_grants
-      SET enabled=?,version=version+1,updated_by_user_id=?,updated_at=?
-      WHERE user_id=? AND version=? RETURNING user_id,enabled,version,updated_at`,
-      [Number(enabled),actor.id,now,userId,expectedVersion]);
+    if (Number(row?.version ?? 0) !== expectedVersion) {
+      throw new StaffOperationError('This permission changed. Reload before saving.',409,'stale_version');
+    }
+    if (row && (Number(row.enabled)===1)===enabled) return presentGrant(row);
+    const now = Date.now();
+    const saved = row
+      ? await runtimeGet<GrantRow>(`UPDATE staff_business_grants
+          SET enabled=?,version=version+1,updated_by_user_id=?,updated_at=?
+          WHERE user_id=? AND version=? RETURNING user_id,enabled,version,updated_at`,
+          [Number(enabled),actor.id,now,userId,expectedVersion])
+      : await runtimeGet<GrantRow>(`INSERT INTO staff_business_grants(user_id,enabled,version,updated_by_user_id,updated_at)
+          VALUES(?,?,1,?,?) RETURNING user_id,enabled,version,updated_at`,
+          [userId,Number(enabled),actor.id,now]);
     if(!saved)throw new StaffOperationError('This permission changed. Reload before saving.',409,'stale_version');
     await audit(enabled?'staff.business_management_enabled':'staff.business_management_revoked',{
       userId:actor.id,detail:{targetUserId:userId,version:Number(saved.version)},
@@ -72,14 +84,45 @@ export async function setStaffBusinessGrant(actor:SessionUser,userId:number,enab
   });
 }
 
+export async function offboardStaffAccount(actor:SessionUser,userId:number) {
+  if (!Number.isSafeInteger(userId) || userId < 1) throw new StaffOperationError('Staff account not found.',404,'not_found');
+  await runtimeTransaction(async () => {
+    await lockSupportWork();
+    await requireCurrentAdministrator(actor,true);
+    const staff = await runtimeGet<{staff_disabled_at:number|null}>(`
+      SELECT staff_disabled_at FROM user_access_profiles
+      WHERE user_id=? AND access_role IN ('team_member','operations_manager') FOR UPDATE
+    `,[userId]);
+    if (!staff) throw new StaffOperationError('Staff account not found.',404,'not_found');
+    if (staff.staff_disabled_at) return;
+    const now = Date.now();
+    await runtimeRun('UPDATE user_access_profiles SET staff_disabled_at=?,staff_disabled_by=? WHERE user_id=?',[now,actor.id,userId]);
+    await runtimeRun('UPDATE staff_business_grants SET enabled=0,version=version+1,updated_by_user_id=?,updated_at=? WHERE user_id=? AND enabled=1',[actor.id,now,userId]);
+    await runtimeRun('UPDATE support_agent_settings SET enabled=0,updated_by_user_id=?,updated_at=? WHERE user_id=?',[actor.id,now,userId]);
+    await runtimeRun('UPDATE sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL',[now,userId]);
+    await runtimeRun('UPDATE attention_subscriptions SET revoked_at=? WHERE recipient_key=? AND revoked_at IS NULL',[now,'user:'+userId]);
+    const conversations = await runtimeAll<{id:number}>(`
+      SELECT c.id FROM support_conversations c WHERE c.assigned_user_id=? AND c.status='open' AND ${BUSINESS_SUPPORT_SQL}
+      ORDER BY c.id
+    `,[userId]);
+    for (const conversation of conversations) await reassignSupportConversation(actor,conversation.id,null,now);
+    await runtimeRun(`
+      UPDATE content_reports SET assigned_user_id=NULL,version=version+1,updated_at=?
+      WHERE assigned_user_id=? AND status IN ('open','review')
+    `,[now,userId]);
+    await routeWaitingSupportConversations(actor);
+    await audit('staff.account_offboarded',{userId:actor.id,detail:{targetUserId:userId,handedOffConversations:conversations.length}});
+  });
+}
+
 const clean = (value: unknown, max: number) => String(value ?? "").trim().replace(/[\u0000-\u001F\u007F]/g, "").slice(0, max);
 
 export async function listStaffAccounts(): Promise<StaffAccount[]> {
   return runtimeAll<StaffAccount>(`
-    SELECT u.id,u.email,u.name,u.must_change_password,p.access_role,s.queue_scope
+    SELECT u.id,u.email,u.name,u.must_change_password,p.access_role,s.queue_scope,p.staff_disabled_at
     FROM users u JOIN user_access_profiles p ON p.user_id=u.id
     LEFT JOIN support_agent_settings s ON s.user_id=u.id
-    WHERE p.access_role IN ('team_member','operations_manager')
+    WHERE p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
     ORDER BY p.access_role,u.name
   `);
 }
@@ -87,9 +130,10 @@ export async function listStaffAccounts(): Promise<StaffAccount[]> {
 export async function getStaffAccount(actor:SessionUser,userId:number):Promise<StaffAccount> {
   await requireCurrentAdministrator(actor);
   if(!Number.isSafeInteger(userId)||userId<1)throw new StaffOperationError('Staff account not found.',404,'not_found');
-  const row=await runtimeGet<StaffAccount>(`SELECT u.id,u.email,u.name,u.must_change_password,p.access_role,s.queue_scope
+  const row=await runtimeGet<StaffAccount>(`SELECT u.id,u.email,u.name,u.must_change_password,p.access_role,s.queue_scope,p.staff_disabled_at,actor.name disabled_by_name
     FROM users u JOIN user_access_profiles p ON p.user_id=u.id
     LEFT JOIN support_agent_settings s ON s.user_id=u.id
+    LEFT JOIN users actor ON actor.id=p.staff_disabled_by
     WHERE u.id=? AND p.access_role IN ('team_member','operations_manager')`,[userId]);
   if(!row)throw new StaffOperationError('Staff account not found.',404,'not_found');
   return row;
@@ -150,7 +194,7 @@ export async function createStaffAccount(raw: { name:unknown; email:unknown; pas
       const userId = Number(inserted!.id);
       await runtimeRun("INSERT INTO user_access_profiles(user_id,access_role) VALUES(?,?)", [userId, accessRole]);
       await runtimeRun(`INSERT INTO staff_business_grants(user_id,enabled,version,updated_by_user_id,updated_at)
-        VALUES(?,1,1,?,?)`, [userId,actor.id,Date.now()]);
+        VALUES(?,0,1,?,?)`, [userId,actor.id,Date.now()]);
       await runtimeRun("INSERT INTO support_agent_settings(user_id,enabled,updated_by_user_id,updated_at,queue_scope) VALUES(?,1,?,?,?)",[userId,actor.id,Date.now(),queueScope]);
       if (providerUserId) await runtimeRun("INSERT INTO auth_identity_links(user_id,provider,provider_user_id,email_at_link,created_at) VALUES(?,'supabase',?,?,?)", [userId, providerUserId, email, Date.now()]);
       const routing = await routeWaitingSupportConversations(actor);

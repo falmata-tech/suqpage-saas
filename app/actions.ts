@@ -135,12 +135,13 @@ export async function adminUpdateBusinessAction(formData:FormData){
   const user=await requireUser();if(!hasCapability(user,"platform:admin"))throw new Error("Administrator access required.");
   const businessId=int(formData,"businessId"),returnBusiness=int(formData,"returnBusiness"),status=text(formData,"status",20),business=await runtimeBusinessById(businessId);
   const returnPath=returnBusiness===businessId?(formData.get('returnTo')==='access'?'/dashboard/access':'/dashboard'):"/dashboard/admin/businesses";
-  const returnParams=returnBusiness===businessId?{business:businessId,error:"Only an established business page can be suspended or restored."}:{error:"Only an established business page can be suspended or restored."};
+  const report = returnPath === '/dashboard/access' ? int(formData,'report') || undefined : undefined;
+  const returnParams=returnBusiness===businessId?{business:businessId,report,error:"Only an established business page can be suspended or restored."}:{error:"Only an established business page can be suspended or restored."};
   if(!business||business.status==="draft"||!operationalStatuses.has(status))go(returnPath,returnParams);
   await runtimeRun("UPDATE businesses SET status=? WHERE id=?",[status,businessId]);
   await audit("admin.business_status_updated",{userId:user.id,businessId,detail:{status}});
   revalidatePath("/");revalidatePath("/dashboard/admin/businesses");revalidatePath("/dashboard");
-  if(returnBusiness===businessId)go(returnPath,{business:businessId,saved:"status"});
+  if(returnBusiness===businessId)go(returnPath,{business:businessId,report,saved:"status"});
   go("/dashboard/admin/businesses",{saved:1});
 }
 
@@ -168,6 +169,7 @@ export async function updateCategoryAction(formData:FormData){return categoryAct
 export async function deleteCategoryAction(formData:FormData){return categoryAction("delete",formData);}
 
 const productFormFields = new Set([
+  "report",
   "nav_q",
   "nav_page",
   "optionGroups",
@@ -314,6 +316,8 @@ async function saveBasicProductUpkeep(formData:FormData,focused:boolean):Promise
   revalidatePath("/dashboard/products");
   revalidatePath("/");
   revalidatePath(`/dashboard/products/${result.productId}`);
+  const report = user.access_role==='platform_admin' ? int(formData,'report') : 0;
+  if (focused && report > 0) go(returnPath,{business:businessId,report,saved:1});
   if(focused)redirect(productListHref(businessId,origin,true));
   go(`/dashboard/products/${result.productId}`,{business:businessId,saved:1,version:result.contentVersion});
 }

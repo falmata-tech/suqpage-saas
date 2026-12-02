@@ -50,6 +50,8 @@ import { AlHayaDesign, HomeVibeDesign, NovaTechDesign, UsaShopDesign, type Desig
 import { CompositionShowroom, InvalidComposition } from "./bank/CompositionShowroom";
 import BusinessProfile from "./BusinessProfile";
 import ProductPage from "./ProductPage";
+import CopyableReference from "../CopyableReference";
+import { inquiryReference } from "@/lib/inquiry-reference";
 import PublicBusinessSafety from '../PublicBusinessSafety';
 import {openQuoteList,readShopLines,writeShopLines} from "@/lib/web-quote-list";
 import { InquiryFloatingAction, useShowroomInquiryDock } from "@/components/PublicActionDock";
@@ -370,7 +372,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
   const ShowroomRoot = embedded || withinPublicApp ? "div" : "main";
 
   return (
-    <PublicBusinessSafety business={catalog.business} productId={selected?.id} disabled={previewMode}>
+    <PublicBusinessSafety business={catalog.business} productId={selected?.id} disabled={previewMode}>{listingOptions=><>
       {!(previewMode && businessProfile) ? <nav
         className={`showroom-host-bar${withinPublicApp ? " showroom-host-bar-shell" : ""}`}
         aria-label={t("Page return navigation")}
@@ -404,9 +406,10 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
       >
       {!embedded && !businessProfile ? <h1 className="sr-only">{catalog.business.name} {" "}{t("on AfricMade")}</h1> : null}
       {catalog.business.is_demo && !businessProfile ? <p className="showroom-example-note" role="note">{t("Example business")}</p> : null}
-      {businessProfile ? <BusinessProfile {...designProps} profile={businessProfile} previewMode={previewMode} embedded={embedded}
+      {!businessProfile && !selected && listingOptions}
+      {businessProfile ? <BusinessProfile {...designProps} listingOptions={listingOptions} profile={businessProfile} previewMode={previewMode} embedded={embedded}
         selectedIds={savedCart.map(line => line.product.id)} onBackToProducts={backToProducts} onContact={contactWithSelections}
-        productDetail={selected || routedProduct ? <ProductPage isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
+        productDetail={selected || routedProduct ? <ProductPage listingOptions={listingOptions} isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
           backHref={`/@${catalog.business.handle}`} onBack={backToProducts}
           onAdd={options => selected && add(selected, options)} onInquire={options => selected && inquireNow(selected, options)}
           isAdded={options => Boolean(selected && savedCart.some(line => selectionKey(line.product.id, line.options) === selectionKey(selected.id, options)))}
@@ -482,6 +485,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                   {t(productSupplyLabel(selected.offering_kind, selected.availability))}
                 </span>
                 <h2>{selected.name}</h2>
+                {listingOptions}
                 {Boolean(catalog.business.is_demo) && <small>{t("Example business")}</small>}
                 {orderScopeLabels(selected.order_scope).length ? <ul className="product-dialog-order-tags" aria-label={t("Order sizes")}>{orderScopeLabels(selected.order_scope).map(label=><li key={label}>{t(label)}</li>)}</ul> : null}
                 {selected.price_minor !== null ? (
@@ -548,7 +552,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
         </div>
       )}
       </ShowroomRoot>
-    </PublicBusinessSafety>
+    </>}</PublicBusinessSafety>
   );
 }
 
@@ -715,7 +719,7 @@ function InquiryDrawer({
       <header className={inquiryStyles.head}><div><h2>{!cart.length ? t("Contact this business") : cart.length > 1 ? t("Inquire about {value1} items", { value1: cart.length }) : t("Inquire about this {value1}", { value1: t(cart[0] ? offeringNoun(cart[0].product.offering_kind) : "item") })}</h2><p>{catalog.business.name}</p></div><button type="button" className={inquiryStyles.close} aria-label={t("Close inquiry")} disabled={busy} onClick={close}><X size={20} aria-hidden="true" /></button></header>
       <div className={inquiryStyles.scroll}>
         {Boolean(catalog.business.is_demo) && !receipt && <p className={inquiryStyles.note}>{t("Example business")} · {t("Practice inquiry")}</p>}
-        {directOnly&&!cart.length?<p role="alert">{t("This product is not available for inquiry.")}</p>:receipt ? <div className={inquiryStyles.platform}><p role="status" className={inquiryStyles.success}>{t(catalog.business.is_demo ? "Practice inquiry sent." : "Inquiry sent to the business.")}</p>{!catalog.business.is_demo && <p>{t("The business can contact you using the phone number you provided.")}</p>}<button type="button" className={inquiryStyles.platformButton} onClick={close}>{t("Done")}</button></div> : <>
+        {directOnly&&!cart.length?<p role="alert">{t("This product is not available for inquiry.")}</p>:receipt ? <div className={inquiryStyles.platform}><p role="status" className={inquiryStyles.success}>{t(catalog.business.is_demo ? "Practice inquiry sent." : "Inquiry sent to the business.")}</p><CopyableReference label="Inquiry reference" reference={inquiryReference(receipt)}/>{!catalog.business.is_demo && <p>{t("The business can contact you using the phone number you provided.")}</p>}<button type="button" className={inquiryStyles.platformButton} onClick={close}>{t("Done")}</button></div> : <>
           {cart.length > 1 ? <ul className={inquiryStyles.list} aria-label={t("Inquiry items")}>{cart.map((line,index)=><li key={selectionKey(line.product.id,line.options)}>{item(line,index,true)}</li>)}</ul> : cart[0]?item(cart[0],0,!directOnly):null}
           {previewOnly ? <p className={inquiryStyles.note}>{t("Preview only. No inquiry will be sent.")}</p> : <>
             <section className={inquiryStyles.methods} aria-label={t("Choose how to contact")}>

@@ -18,7 +18,8 @@ export async function preflight(read: { get: typeof runtimeGet; all: typeof runt
     "SELECT version FROM schema_migrations ORDER BY version LIMIT ?",
     [LATEST_POSTGRES_MIGRATION_VERSION + 1],
   );
-  if (!isSupportedPostgresMigrationLedger(migrations.map(row => row.version))) {
+  const versions = migrations.map(row => row.version);
+  if (versions.at(-1) !== LATEST_POSTGRES_MIGRATION_VERSION || !isSupportedPostgresMigrationLedger(versions)) {
     throw new Error(`PostgreSQL migrations must match a complete reviewed ledger through ${LATEST_POSTGRES_MIGRATION_VERSION} before this release can serve traffic.`);
   }
 

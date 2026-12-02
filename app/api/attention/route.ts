@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { apiUser } from '@/lib/auth';
 import { assertSameOrigin } from '@/lib/security';
 import { publicSupportSession } from '@/lib/public-support-channel';
-import { AttentionError, userAttentionFeed, visitorAttentionFeed, readUserAttention, readVisitorAttention, readAllUserAttention, readAllVisitorAttention, userAttentionPreferences, visitorAttentionPreferences,subscribeUserAttention,subscribeVisitorAttention,revokeUserAttention,revokeVisitorAttention,pushCapabilities,assertVisitorAttentionChannel } from '@/lib/attention-postgres';
+import { AttentionError, userAttentionFeed, visitorAttentionFeed, readUserAttention, readVisitorAttention, readAllUserAttention, readAllVisitorAttention, userAttentionPreferences, visitorAttentionPreferences,subscribeUserAttention,subscribeVisitorAttention,revokeUserAttention,revokeVisitorAttention,pushCapabilities,userAttentionDeviceEnabled,visitorAttentionDeviceEnabled,assertVisitorAttentionChannel } from '@/lib/attention-postgres';
 import { SupportError } from '@/lib/support';
 
 function json(value: unknown, status = 200) { return NextResponse.json(value,{status,headers:{'Cache-Control':'private, no-store'}}); }
@@ -27,12 +27,14 @@ export async function POST(request:NextRequest){
     if(!raw||typeof raw!=='object'||Array.isArray(raw))return json({error:'Request could not be accepted.'},400);
     const b=raw as Record<string,unknown>;if(Object.keys(b).some(k=>!['action','id','soundEnabled','language','device'].includes(k)))return json({error:'Request could not be accepted.'},400);
     const s=await scope(request);
-    if(b.action==='read'){if(s.user)await readUserAttention(s.user,b.id);else await readVisitorAttention(s.token,b.id);}
+    let deviceEnabled: boolean | undefined;
+    if(b.action==='device_status')deviceEnabled=s.user?await userAttentionDeviceEnabled(s.user,b.device):await visitorAttentionDeviceEnabled(s.token,b.device);
+    else if(b.action==='read'){if(s.user)await readUserAttention(s.user,b.id);else await readVisitorAttention(s.token,b.id);}
     else if(b.action==='read_all'){if(s.user)await readAllUserAttention(s.user,b.id);else await readAllVisitorAttention(s.token,b.id);}
     else if(b.action==='preferences'){if(s.user)await userAttentionPreferences(s.user,b);else await visitorAttentionPreferences(s.token,b);}
     else if(b.action==='subscribe'){if(s.user)await subscribeUserAttention(s.user,b.device);else await subscribeVisitorAttention(s.token,b.device);}
-    else if(b.action==='unsubscribe'){if(s.user)await revokeUserAttention(s.user);else await revokeVisitorAttention(s.token);}
+    else if(b.action==='unsubscribe'){if(s.user)await revokeUserAttention(s.user,b.device);else await revokeVisitorAttention(s.token,b.device);}
     else return json({error:'Choose an alert action.'},400);
-    return json({...(s.user?await userAttentionFeed(s.user):await visitorAttentionFeed(s.token)),push:pushCapabilities()});
+    return json({...(s.user?await userAttentionFeed(s.user):await visitorAttentionFeed(s.token)),deviceEnabled,push:pushCapabilities()});
   }catch(e){return error(e);}
 }

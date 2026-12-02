@@ -1,7 +1,9 @@
+import ReceiptReference from './ReceiptReference';
 import React, { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
+import { inquiryReference } from '../../../lib/inquiry-reference';
 import { copyBrowserText } from '../../../lib/browser-clipboard';
 import { publicContactDisplay, publicContactIsPhone } from '../../../lib/public-contact-device';
 import * as Crypto from 'expo-crypto';
@@ -144,7 +146,7 @@ export default function MultiBusinessInquiry() {
     [message, setMessage] = useState('');
   const [form, setForm] = useState(false),
     [busy, setBusy] = useState(false),
-    [sent, setSent] = useState<Array<Pick<Shop, 'id' | 'name' | 'isDemo'>>>([]),
+    [sent, setSent] = useState<Array<{name:string;isDemo?:boolean;inquiryId:number}>>([]),
     [errors, setErrors] = useState<Record<number, string>>({});
   const lock = useRef(false),
     attempts = useRef(new Map<number, QuoteAttempt>());
@@ -184,7 +186,7 @@ export default function MultiBusinessInquiry() {
       for (const group of targets) {
         const shop = shops[group.id]!;
         try {
-          await deliverShopQuote(
+          const receipt = await deliverShopQuote(
             shop,
             group.lines,
             {
@@ -206,7 +208,7 @@ export default function MultiBusinessInquiry() {
             if (Platform.OS === 'web') localStorage.removeItem(roundKey(shop.id));
             else await secure.removeItem(roundKey(shop.id));
           } catch {}
-          setSent((current) => [...current, { id: shop.id, name: shop.name, isDemo: shop.isDemo }]);
+          setSent((current) => [...current, { name: shop.name, isDemo: shop.isDemo, inquiryId: receipt.inquiryId }]);
         } catch (error) {
           failed = true;
           setErrors((v) => ({
@@ -242,9 +244,11 @@ export default function MultiBusinessInquiry() {
             <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: colors.ink }}>
               {t('Inquiry list')}
             </Text>
-            {sent.map(shop => <Copy key={shop.id}>
-              {shop.isDemo ? t('Practice inquiry sent to {business}.', { business: shop.name }) : `${t('Inquiry sent to')} ${shop.name}`}
-            </Copy>)}
+            {sent.map(shop => <Card key={shop.inquiryId}>
+              <Copy>{shop.isDemo ? t('Practice inquiry sent to {business}.', { business: shop.name }) : `${t('Inquiry sent to')} ${shop.name}`}</Copy>
+              <ReceiptReference label="Inquiry reference" reference={inquiryReference(shop.inquiryId)}/>
+              {!shop.isDemo&&<Copy>{t('The business can contact you using the phone number you provided.')}</Copy>}
+            </Card>)}
             <Status
               loading={!inventory.ready && !inventory.error}
               error={inventory.error}

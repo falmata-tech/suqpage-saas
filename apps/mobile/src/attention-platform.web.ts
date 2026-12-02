@@ -7,4 +7,9 @@ export async function notificationDevice(publicKey?:string){
   const subscription=await registration.pushManager.getSubscription()||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   return {kind:'web' as const,subscription:subscription.toJSON()};
 }
+export async function currentNotificationDevice() {
+  if(!('serviceWorker' in navigator)||!('Notification' in window)||Notification.permission!=='granted')return null;
+  const subscription=await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+  return subscription?{kind:'web' as const,subscription:subscription.toJSON()}:null;
+}
 export function listenToAttentionTap(_open:(destination:unknown)=>void){return ()=>{};}

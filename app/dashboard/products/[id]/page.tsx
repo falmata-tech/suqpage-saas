@@ -23,6 +23,7 @@ export default async function EditProduct({
     saved?: string;
     version?: string;
     error?: string;
+    report?:string;
     nav_q?:string;
     nav_page?:string;
   }>;
@@ -39,6 +40,7 @@ export default async function EditProduct({
   );
   if (!product) notFound();
   const listOrigin=productListView({q:query.nav_q,page:query.nav_page}),cancelHref=productListHref(business.id,listOrigin);
+  const report = user.access_role==='platform_admin' && /^[1-9][0-9]{0,15}$/.test(query.report ?? '') ? query.report : undefined;
   return (
     <DashboardShell user={user} business={business}>
       <div className="navigation-trail">
@@ -62,6 +64,7 @@ export default async function EditProduct({
         >
           {t("Open preview ↗")}</Link>
       </div>
+      {report&&<Link className="small-btn" href={'/dashboard/reports?report='+report}>{t('Back to listing report')}</Link>}
       {query.saved ? (
         <p className="notice">
           {t("Item saved.")}</p>
@@ -72,6 +75,7 @@ export default async function EditProduct({
         catalog={catalog}
         product={product}
         action={basicProductUpkeepEditAction}
+        report={report}
         cancelHref={cancelHref}
         listOrigin={listOrigin}
         businessId={business.id}

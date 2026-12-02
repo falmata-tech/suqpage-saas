@@ -277,6 +277,10 @@ function baseSelect(includeTransportCompany = false) {
 
 async function canRead(user: SessionUser, row: Pick<ConversationRow, "business_id" | "status" | "assigned_user_id" | "assistance_category">) {
   if (user.access_role === "client") return Boolean(row.business_id) && user.business_id === row.business_id && Boolean(await currentSupportClient(user));
+  const current = await runtimeGet<{access_role:string}>(`
+    SELECT access_role FROM user_access_profiles WHERE user_id=? AND staff_disabled_at IS NULL
+  `,[user.id]);
+  if (current?.access_role !== user.access_role) return false;
   if (hasCapability(user, "operations:manage")) return true;
   if (user.access_role === "team_member") {
     if (user.staff_queue_scope === "transport") return false;
@@ -491,7 +495,7 @@ export async function submitOwnerTransportCallback(
 function acceptsQueue(scope: SupportQueueScope, category: SupportAssistanceCategory) {
   return scope === "all" || scope === (isCallbackRequest(category) ? "transport" : "support");
 }
-async function lockSupportWork() {
+export async function lockSupportWork() {
   await runtimeGet("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':support-work',0))");
 }
 export const SUPPORT_IDLE_END_DETAIL='automatic inactivity ending';
@@ -618,7 +622,7 @@ async function supportAgentWorkload(userId: number, requireSignInReady = false) 
   }>(`
     SELECT s.enabled,s.queue_scope
     FROM support_agent_settings s JOIN user_access_profiles p ON p.user_id=s.user_id
-    WHERE s.user_id=? AND p.access_role IN ('team_member','operations_manager')
+    WHERE s.user_id=? AND p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
       AND ${SUPPORT_AGENT_IDENTITY_SQL}
   `, [userId, requireSignInReady ? requiresManagedStaffIdentity() : 0]);
 }
@@ -637,7 +641,7 @@ async function leastLoadedAgent(category: SupportAssistanceCategory = "general")
     JOIN user_access_profiles p ON p.user_id=u.id
     LEFT JOIN support_conversations c
       ON c.assigned_user_id=u.id AND c.status='open' AND ${BUSINESS_SUPPORT_SQL}
-    WHERE s.enabled=1 AND p.access_role IN ('team_member','operations_manager')
+    WHERE s.enabled=1 AND p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
       AND ${SUPPORT_AGENT_IDENTITY_SQL}
       AND (s.queue_scope='all' OR s.queue_scope=?)
     GROUP BY u.id,u.name
@@ -684,7 +688,7 @@ export const SUPPORT_WAITING_CANDIDATES_QUERY = `
   SELECT c.id,c.assistance_category FROM support_conversations c
   WHERE ${BUSINESS_SUPPORT_SQL} AND c.status='waiting' AND c.assigned_user_id IS NULL AND EXISTS(
     SELECT 1 FROM support_agent_settings s JOIN user_access_profiles p ON p.user_id=s.user_id
-    WHERE s.enabled=1 AND p.access_role IN ('team_member','operations_manager')
+    WHERE s.enabled=1 AND p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
       AND ${SUPPORT_AGENT_IDENTITY_SQL}
       AND (s.queue_scope='all' OR s.queue_scope=CASE
         WHEN c.assistance_category IN ('shipment_observation','buying_assistance') THEN 'transport' ELSE 'support' END)
@@ -738,7 +742,7 @@ export async function routeWaitingSupportConversations(
   }
   return runtimeTransaction(async () => {
     await lockSupportWork();
-    if (!await runtimeGet("SELECT 1 FROM user_access_profiles WHERE user_id=? AND access_role IN ('platform_admin','operations_manager') FOR SHARE", [user.id])) {
+    if (!await runtimeGet("SELECT 1 FROM user_access_profiles WHERE user_id=? AND access_role IN ('platform_admin','operations_manager') AND staff_disabled_at IS NULL FOR SHARE", [user.id])) {
       throw new SupportError("Operations access is required.", "forbidden");
     }
     const queueWhere = ` AND ${BUSINESS_SUPPORT_SQL}`;
@@ -746,7 +750,7 @@ export async function routeWaitingSupportConversations(
       SELECT c.id,c.assistance_category FROM support_conversations c
       WHERE c.status='waiting' AND c.assigned_user_id IS NULL${queueWhere} AND EXISTS(
         SELECT 1 FROM support_agent_settings s JOIN user_access_profiles p ON p.user_id=s.user_id
-        WHERE s.enabled=1 AND p.access_role IN ('team_member','operations_manager')
+        WHERE s.enabled=1 AND p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
           AND ${SUPPORT_AGENT_IDENTITY_SQL}
           AND (s.queue_scope='all' OR s.queue_scope=CASE
             WHEN c.assistance_category IN ('buying_assistance','shipment_observation') THEN 'transport' ELSE 'support' END)
@@ -1096,7 +1100,7 @@ export async function joinSupportConversation(user:SessionUser,conversationId:nu
  return runtimeTransaction(async()=>{
   await lockSupportWork();
   const actor=await runtimeGet<{access_role:string;business_id:number|null}>(`SELECT p.access_role,u.business_id FROM users u
-    JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=? FOR SHARE OF u,p`,[user.id]);
+    JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=? AND p.staff_disabled_at IS NULL FOR SHARE OF u,p`,[user.id]);
   if(!actor||actor.access_role!==user.access_role||actor.business_id!==user.business_id||
     !['team_member','operations_manager','platform_admin'].includes(actor.access_role))throw new SupportError('Staff access is required.','forbidden');
   const row=await requireConversation(user,conversationId);
@@ -1122,7 +1126,7 @@ export async function acknowledgeSupportRead(user: SessionUser, conversationId: 
   return runtimeTransaction(async () => {
     await lockSupportWork();
     const current = await runtimeGet<{ access_role: string; business_id: number | null }>(`
-      SELECT p.access_role,u.business_id FROM users u JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=?
+      SELECT p.access_role,u.business_id FROM users u JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=? AND p.staff_disabled_at IS NULL
     `, [user.id]);
     if (!current || current.access_role !== user.access_role || (user.access_role === 'client' && current.business_id !== user.business_id)) {
       throw new SupportError('Support conversation was not found.', 'not_found');
@@ -1384,7 +1388,7 @@ export async function postSupportMessage(
   if (!body) throw new SupportError("Write a support message.", "message_required");
   return runtimeTransaction(async () => {
     await lockSupportWork();
-    const actor=await runtimeGet<{access_role:string;business_id:number|null}>(`SELECT p.access_role,u.business_id FROM users u JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=? FOR SHARE OF u,p`,[user.id]);
+    const actor=await runtimeGet<{access_role:string;business_id:number|null}>(`SELECT p.access_role,u.business_id FROM users u JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=? AND p.staff_disabled_at IS NULL FOR SHARE OF u,p`,[user.id]);
     if(!actor||actor.access_role!==user.access_role||actor.business_id!==user.business_id)throw new SupportError('Support conversation was not found.','not_found');
     const senderSide=actor.access_role==='client'?'participant':'staff';
     const row = await requireConversation(user, conversationId);
@@ -1462,7 +1466,7 @@ export async function closeSupportConversation(user: SessionUser, conversationId
   return runtimeTransaction(async () => {
     await lockSupportWork();
     const actor=await runtimeGet<{access_role:string;business_id:number|null}>(`SELECT p.access_role,u.business_id FROM users u
-      JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=? FOR SHARE OF u,p`,[user.id]);
+      JOIN user_access_profiles p ON p.user_id=u.id WHERE u.id=? AND p.staff_disabled_at IS NULL FOR SHARE OF u,p`,[user.id]);
     if(!actor||actor.access_role!==user.access_role||actor.business_id!==user.business_id)throw new SupportError('Support conversation was not found.','not_found');
     if(user.access_role==='client'&&!await currentSupportClient(user,true))throw new SupportError('Support conversation was not found.','not_found');
     const row = await requireConversation(user, conversationId);
@@ -1563,7 +1567,7 @@ export async function listSupportAgentWorkloads(user: SessionUser): Promise<Supp
     LEFT JOIN support_agent_settings s ON s.user_id=u.id
     LEFT JOIN support_conversations c
       ON c.assigned_user_id=u.id AND c.status='open' AND ${BUSINESS_SUPPORT_SQL}
-    WHERE p.access_role IN ('team_member','operations_manager')
+    WHERE p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
     GROUP BY u.id,u.name,u.email,p.access_role,s.enabled,s.queue_scope
     ORDER BY COALESCE(s.enabled,0) DESC,COUNT(c.id),lower(u.name)
   `)).map((value) => {
@@ -1587,7 +1591,7 @@ function supportAgentRows() {
     LEFT JOIN support_agent_settings s ON s.user_id=u.id
     LEFT JOIN support_conversations c
       ON c.assigned_user_id=u.id AND c.status='open' AND ${BUSINESS_SUPPORT_SQL}
-    WHERE p.access_role IN ('team_member','operations_manager')
+    WHERE p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
     GROUP BY u.id,u.name,u.email,p.access_role,s.enabled,s.queue_scope
   `;
 }
@@ -1701,7 +1705,7 @@ export async function updateSupportAgentSetting(
     }
     const staff = await runtimeGet(`
       SELECT 1 FROM user_access_profiles
-      WHERE user_id=? AND access_role IN ('team_member','operations_manager')
+      WHERE user_id=? AND access_role IN ('team_member','operations_manager') AND staff_disabled_at IS NULL
     `, [userId]);
     if (!staff) throw new SupportError("Support agent was not found.", "invalid_agent");
     const currentWorkload = await supportAgentWorkload(userId);

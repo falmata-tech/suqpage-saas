@@ -4,7 +4,7 @@ title: Inquiry and chat alerts with truthful read receipts
 status: in_progress
 related: [FE-069, FE-066, BE-050, DEP-043, ADR-0026, FE-019, FE-026, FE-049, FE-053, FE-068, FE-075, BE-062]
 owners: [frontend, customer-support]
-last_updated: 2026-10-22
+last_updated: 2026-12-01
 change_level: L3
 ---
 
@@ -182,3 +182,18 @@ configured social accounts receive visitor handoffs; chosen products and the
 simple message follow the active UI language. Retained private history stays
 scoped. Public transport chat and authenticated owner support remain unchanged.
 Local implementation and review evidence are tracked in checklist S105.
+
+
+### Platform workflows and device checks
+
+A named moderation escalation appears under administrator Alerts and opens the exact
+report. New inquiries and staff replies continue to reach the owner Account and its
+notification preferences on web and Android. Prompt only after the user chooses to
+enable notifications. Verify browser permission state plus actual service-worker
+display and separate provider/device delivery evidence. Keep Android permission,
+native display and Expo/FCM handoff distinct in the release evidence.
+
+The current device can opt in even if another device is already registered.
+Turning notifications off in settings revokes that device's subscription.
+Server-side lookups are recipient-scoped and sign-out retains the existing
+account safety behavior.

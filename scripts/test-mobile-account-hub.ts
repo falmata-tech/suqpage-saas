@@ -7,7 +7,7 @@ const bundled=build({entryPoints:['apps/mobile/src/owner-profile.tsx','apps/mobi
  b.onResolve({filter:/^(?:react(?:\/jsx-runtime)?|react-native|expo-router|react-native-safe-area-context|(?:\.\/|\.\.\/\.\.\/src\/)(?:runtime|ui|owner-forms|owner-inbox|owner-handle|CountrySelector|CitySelector|OwnerLocationPicker|LocationVisibilityChoices|AttentionAlerts|chrome|attention-platform|OwnerTransportHistory|OwnerEmailChange|owner-edit-navigation|OwnerEditConfirmation))$/},a=>({path:a.path.split('/').at(-1)!,namespace:'ports'}));
  b.onResolve({filter:/BusinessTransportWorkspace$/},()=>({path:'BuyingScreen',namespace:'ports'}));
  b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'js',contents:
-  a.path==='react'?`export const useState=initial=>{const i=fixture.cursor++;if(!(i in fixture.states))fixture.states[i]=typeof initial==='function'?initial():initial;return[fixture.states[i],v=>fixture.states[i]=typeof v==='function'?v(fixture.states[i]):v];};export const useEffect=()=>{},useRef=initial=>({current:initial}),createContext=()=>({}),useContext=()=>fixture.attention;export default {};`
+  a.path==='react'?`export const useState=initial=>{const i=fixture.cursor++;if(!(i in fixture.states))fixture.states[i]=typeof initial==='function'?initial():initial;return[fixture.states[i],v=>fixture.states[i]=typeof v==='function'?v(fixture.states[i]):v];};export const useEffect=effect=>fixture.effects.push(effect),useRef=initial=>({current:initial}),createContext=()=>({}),useContext=()=>fixture.attention;export default {};`
   :a.path==='jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
   :a.path==='react-native'?`export const View='View',Text='Text',Pressable='Pressable',Platform={OS:'android'},AppState={currentState:'active'},StyleSheet={create:value=>value},useWindowDimensions=()=>({width:390,height:844,fontScale:1});`
   :a.path==='expo-router'?`export const Redirect='Redirect',useLocalSearchParams=()=>fixture.params,useGlobalSearchParams=()=>fixture.params,usePathname=()=>fixture.path,router={canGoBack:()=>fixture.canGoBack,back:()=>fixture.routes.push({kind:'back'}),push:route=>fixture.routes.push({kind:'push',route}),replace:route=>fixture.routes.push({kind:'replace',route}),navigate:route=>fixture.routes.push({kind:'navigate',route})};`
@@ -21,11 +21,11 @@ const bundled=build({entryPoints:['apps/mobile/src/owner-profile.tsx','apps/mobi
   :a.path==='OwnerEmailChange'?`export const nativeOwnerEmailChangeEnabled=false;export default 'OwnerEmailChange';`
   :a.path==='AttentionAlerts'?`export const OwnerAlerts='OwnerAlerts',useOwnerAlertCount=()=>0;`
   :a.path==='chrome'?`export const Sheet='Sheet';`
-  :a.path==='attention-platform'?`export const attentionRoute=()=>{},listenToAttentionTap=()=>{},notificationDevice=async()=>{fixture.devices++;return{platform:'expo',token:'fixture-device'};};`
+  :a.path==='attention-platform'?`export const attentionRoute=()=>{},listenToAttentionTap=()=>{},currentNotificationDevice=async()=>fixture.registered?{kind:'expo',token:'fixture-device'}:null,notificationDevice=async()=>{fixture.devices++;return{kind:'expo',token:'fixture-device'};};`
   :`export default '${a.path}';`
  }));
 }}]});
-async function component(entry:string){const fixture={states:[] as unknown[],cursor:0,routes:[] as Array<{kind:string;route:unknown}>,loads:[] as Array<()=>Promise<unknown>>,home,params:{section:'showroom',returnTo:'profile'} as Record<string,string>,path:'/account',canGoBack:true,devices:0,attention:null as unknown,app:{t:createUiText({}),locale:'en',session:{user:{id:'owner'}},ownerRequest:async()=>{throw Error('Unexpected write');},signOut:async()=>{},logoutPending:false}};
+async function component(entry:string){const fixture={states:[] as unknown[],effects:[] as Array<()=>void>,registered:false,cursor:0,routes:[] as Array<{kind:string;route:unknown}>,loads:[] as Array<()=>Promise<unknown>>,home,params:{section:'showroom',returnTo:'profile'} as Record<string,string>,path:'/account',canGoBack:true,devices:0,attention:null as unknown,app:{t:createUiText({}),locale:'en',session:{user:{id:'owner'}},ownerRequest:async()=>{throw Error('Unexpected write');},signOut:async()=>{},logoutPending:false}};
  const output=(await bundled).outputFiles.find(file=>file.path.endsWith('/'+entry+'.js'))!;assert.ok(output,entry);
  const module={exports:{} as Record<string,(props:Record<string,unknown>)=>Node>};vm.runInNewContext(output.text,{module,exports:module.exports,fixture});
  const render=(name:string,props:Record<string,unknown>={})=>{fixture.cursor=0;return nodes(module.exports[name](props));};return{fixture,render};}
@@ -101,11 +101,16 @@ test('FE-067 native owner catalog keeps retired services private and distinguish
  }finally{fixture.home.shop.products=previous;}
 });
 test('FE-056 native notification preferences reuse explicit opt-in and leave the existing alert modal intact',async()=>{
- for(const enabled of [false,true]){const{fixture,render}=await component('AttentionAlerts'),commands:unknown[]=[];
-  fixture.attention={feed:{unread:2,items:[],preferences:{soundEnabled:false},push:{web:{available:false,publicKey:''},expo:{available:true}},enabled:{expo:enabled}},reload:async()=>{},save:async(body:unknown)=>{commands.push(body);}};
+ for(const enabled of [false,true]){const{fixture,render}=await component('AttentionAlerts'),commands:unknown[]=[];fixture.registered=enabled;
+  fixture.attention={feed:{unread:2,items:[],preferences:{soundEnabled:false},push:{web:{available:false,publicKey:''},expo:{available:true}},enabled:{expo:true}},reload:async()=>{},save:async(body:unknown)=>{commands.push(body);return{deviceEnabled:enabled};}};
   const renderControl=(props:Record<string,unknown>)=>{const root=render('OwnerAlerts',props)[0];assert.equal(typeof root.type,'function');return nodes((root.type as(props:Record<string,unknown>)=>unknown)(root.props));};
   let tree=renderControl({inline:true,preferencesOnly:true});assert.equal(fixture.devices,0);assert.equal(commands.length,0,'Opening preferences must not request notification permission or subscribe');assert.ok(!button(tree,'Alerts')&&!button(tree,'Mark all read')&&!tree.some(n=>name(n)==='Sheet'));
-  press(button(tree,enabled?'Turn off notifications':'Turn on notifications')!);await new Promise<void>(r=>setImmediate(r));assert.equal(fixture.devices,enabled?0:1);assert.equal((commands[0] as{action:string}).action,enabled?'unsubscribe':'subscribe');
+  for(const effect of fixture.effects.splice(0))effect();
+  await new Promise<void>(r=>setImmediate(r));
+  assert.deepEqual(JSON.parse(JSON.stringify(commands)),enabled?[{action:'device_status',device:{kind:'expo',token:'fixture-device'}}]:[]);
+  tree=renderControl({inline:true,preferencesOnly:true});
+  press(button(tree,enabled?'Turn off notifications':'Turn on notifications')!);await new Promise<void>(r=>setImmediate(r));assert.equal(fixture.devices,enabled?0:1);
+  assert.deepEqual(JSON.parse(JSON.stringify(commands.at(-1))),{action:enabled?'unsubscribe':'subscribe',device:{kind:'expo',token:'fixture-device'}});
   fixture.states=[];tree=renderControl({});assert.ok(button(tree,'Alerts'));assert.ok(tree.some(n=>name(n)==='Sheet'&&n.props.visible===false));assert.ok(button(tree,'Mark all read'),'Ordinary alert-modal acknowledgement remains separate from preferences');
  }
 });

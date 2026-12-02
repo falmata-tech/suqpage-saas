@@ -83,7 +83,7 @@ export async function dispatchSupportEscalationEmails({now=Date.now(),send,limit
       c.participant_kind,c.assistance_category,c.awaiting_staff_since,c.awaiting_staff_message_id,
       a.id assignment_id,a.assigned_user_id assignment_user_id,a.assigned_at,a.released_at,
       agent.name assigned_staff_name,ap.access_role assigned_staff_role,s.queue_scope assigned_staff_scope
-      FROM attention_notifications n JOIN users u ON u.id=n.user_id JOIN user_access_profiles p ON p.user_id=u.id
+      FROM attention_notifications n JOIN users u ON u.id=n.user_id JOIN user_access_profiles p ON p.user_id=u.id AND p.staff_disabled_at IS NULL
       JOIN support_conversations c ON c.id=n.conversation_id
       LEFT JOIN attention_preferences f ON f.recipient_key=n.recipient_key
       LEFT JOIN LATERAL (SELECT id,assigned_user_id,assigned_at,released_at FROM support_assignments

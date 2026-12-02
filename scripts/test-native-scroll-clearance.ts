@@ -26,7 +26,7 @@ test('FE-053/FE-041 measured public dock clearance pads content without shrinkin
    :a.path==='ResourceLoading'?`import React from'react';export default()=> <><div style={{height:1400,flexShrink:0}}>Controlled resource content</div><button data-last-content style={{minHeight:48}}>Last action</button></>;`
    :a.path==='blocked-businesses'?`export const useBlockedBusinesses=()=>({ready:true,list:[]});`
    :a.path==='open-link'?`export const openLink=async()=>{throw Error('Unexpected external link');};`
-   :a.path==='CatalogSafety'?`export const CatalogSafety=({children})=>children;`
+   :a.path==='CatalogSafety'?`export const CatalogSafety=({children})=>typeof children==="function"?children(null):children;`
    :a.path==='ShowroomContent'?`export const ShowroomContent=()=>null;`
    :a.path==='SponsorCarousel'?`export const SponsorCarousel=()=>null;`
    :a.path==='chrome'?`export const CategoryArt=()=>null;`

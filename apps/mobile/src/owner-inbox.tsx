@@ -1,4 +1,5 @@
 import { Attachment, pickSupportFile, supportMessageForm, type PickedSupportFile } from "./support-files";
+import { inquiryReference } from "../../../lib/inquiry-reference";
 import { inquiryContactLinks } from "../../../lib/inquiry-contact-links";
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { View, AppState, Pressable } from "react-native";
@@ -32,10 +33,10 @@ export function Inquiries({focusId}:{focusId?:string}={}) {
   },[focused,detail?.id,detail?.readAt]);
   return <>
     <Copy big heading>{t("Inbox")}</Copy><Copy muted>{t("Customer inquiries, selected products and contact details.")}</Copy>
-    {focus?<Button secondary label={t("Back to inbox")} onPress={()=>setFocus("")}/>:<View style={s.wrap}>{["","new","contacted","confirmed","closed","cancelled"].map(value=><Chip key={value} label={t(value?value[0].toUpperCase()+value.slice(1):"All")} selected={value===status} onPress={()=>{setStatus(value);setPage(1);}}/>)}</View>}
-    {!focus&&<Field label={t("Customer, phone or product")} value={query} maxLength={120} onChangeText={value=>{setQuery(value);setPage(1);}}/>}
+    {focus?<Button secondary label={t("Back to inbox")} onPress={()=>setFocus("")}/>:<View style={s.wrap}>{["","follow_up","new","contacted","confirmed","closed","cancelled"].map(value=><Chip key={value} label={t(value==="follow_up"?"Needs follow-up":value?value[0].toUpperCase()+value.slice(1):"All")} selected={value===status} onPress={()=>{setStatus(value);setPage(1);}}/>)}</View>}
+    {!focus&&<Field label={t("Customer, phone, product or reference")} value={query} maxLength={120} onChangeText={value=>{setQuery(value);setPage(1);}}/>}
     <ResourceLoading load={load} variant="rows"/><ActionStatus state={action}/>
-    {detail?<Card><Copy big heading>{detail.customerName}</Copy><Copy muted>{new Date(detail.createdAt).toLocaleString()}</Copy><Copy selectable>{detail.contact}</Copy>
+    {detail?<Card><Copy big heading>{detail.customerName}</Copy><Copy selectable>{t("Inquiry reference")} · {inquiryReference(detail.id)}</Copy><Copy muted>{new Date(detail.createdAt).toLocaleString()}</Copy><Copy selectable>{detail.contact}</Copy>
       <View style={s.wrap}>{inquiryContactLinks(detail.contactMethod,detail.contact).map(link=><Button key={link.label} secondary label={t(link.label)} onPress={()=>void action.run(()=>openLink(link.href))}/>)}</View>
       <Copy big>{t("Customer message")}</Copy><Copy selectable>{detail.note}</Copy>
       {detail.items.map((item,index)=><View key={index} style={{gap:6}}><Copy big>{item.name}</Copy><Copy>{t("Quantity:")} {item.quantity||t("Open for discussion")}</Copy>{Object.keys(item.options||{}).length>0&&<Copy>{Object.entries(item.options).map(([k,v])=>`${k}: ${v}`).join(" · ")}</Copy>}</View>)}

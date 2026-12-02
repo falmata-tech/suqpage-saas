@@ -1331,6 +1331,42 @@ async function runMigrations(
       await runner.query(DEMO_SIMULATOR_CATALOG_SCHEMA_SQL);
       await runner.query('INSERT INTO schema_migrations(version) VALUES(83)');applied.push(83);
     }
+    const migration84 = await runner.query('SELECT version FROM schema_migrations WHERE version=84');
+    if (!migration84.rows.length) {
+      await runner.query(`
+        ALTER TABLE user_access_profiles
+          ADD COLUMN staff_disabled_at BIGINT CHECK (staff_disabled_at > 0),
+          ADD COLUMN staff_disabled_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+          ADD CHECK (staff_disabled_at IS NULL OR access_role IN ('team_member','operations_manager'));
+        ALTER TABLE content_reports
+          ADD COLUMN escalated_at BIGINT CHECK (escalated_at > 0),
+          ADD COLUMN escalated_to BIGINT REFERENCES users(id) ON DELETE SET NULL;
+        CREATE INDEX content_reports_escalation ON content_reports(escalated_to, escalated_at)
+          WHERE status IN ('open','review');
+        CREATE INDEX content_reports_reference ON content_reports ((left(receipt,8)));
+        INSERT INTO staff_business_grants(user_id,enabled,version,updated_at)
+          SELECT user_id,0,1,0 FROM user_access_profiles
+          WHERE access_role IN ('team_member','operations_manager')
+          ON CONFLICT (user_id) DO NOTHING;
+      `);
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(84)');
+      applied.push(84);
+    }
+    const migration85 = await runner.query('SELECT version FROM schema_migrations WHERE version=85');
+    if (!migration85.rows.length) {
+      await runner.query(`
+        ALTER TABLE attention_notifications
+          ADD COLUMN listing_report_id BIGINT REFERENCES content_reports(id) ON DELETE CASCADE;
+        ALTER TABLE attention_notifications DROP CONSTRAINT attention_notifications_kind_check;
+        ALTER TABLE attention_notifications ADD CONSTRAINT attention_notifications_kind_check
+          CHECK(kind IN ('inquiry','waiting_chat','assigned','reassigned','joined','message','closed','reopened','reply_overdue','report_review'));
+        ALTER TABLE attention_notifications ADD CHECK (
+          (kind='report_review')=(listing_report_id IS NOT NULL)
+        );
+      `);
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(85)');
+      applied.push(85);
+    }
     return { applied };
   });
 }

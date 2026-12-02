@@ -144,7 +144,7 @@ export class PostgresCatalogRepository {
         p.access_role
       FROM users u JOIN user_access_profiles p ON p.user_id=u.id
       LEFT JOIN support_agent_settings agent ON agent.user_id=u.id
-      WHERE lower(u.email)=lower(?)
+      WHERE lower(u.email)=lower(?) AND p.staff_disabled_at IS NULL
     `, [email]);
     return found.rows[0];
   }
@@ -155,7 +155,7 @@ export class PostgresCatalogRepository {
         agent.queue_scope staff_queue_scope,
         p.access_role
       FROM users u JOIN user_access_profiles p ON p.user_id=u.id
-      LEFT JOIN support_agent_settings agent ON agent.user_id=u.id WHERE u.id=?
+      LEFT JOIN support_agent_settings agent ON agent.user_id=u.id WHERE u.id=? AND p.staff_disabled_at IS NULL
     `, [id]);
     return found.rows[0];
   }

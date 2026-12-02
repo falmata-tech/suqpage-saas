@@ -59,7 +59,7 @@ function CoverMedia({ image, video, name }: { image: string; video: string; name
 
 const contactIcons = { phone: Phone, email: Mail, website: Globe, whatsapp: MessageCircle, tiktok: Music2, instagram: Camera, telegram: Send, facebook: Globe } satisfies Record<PublicContactKind, typeof Phone>;
 
-export default function BusinessProfile(p: DesignProps & { profile: ShopPageContent; previewMode?: boolean; embedded?: boolean; productDetail?: ReactNode; selectedIds?: number[]; onBackToProducts?: () => void; onContact?: (event: MouseEvent<HTMLAnchorElement>, contact: PublicContactLink) => void }) {
+export default function BusinessProfile(p: DesignProps & { profile: ShopPageContent; previewMode?: boolean; embedded?: boolean; productDetail?: ReactNode; listingOptions?: ReactNode; selectedIds?: number[]; onBackToProducts?: () => void; onContact?: (event: MouseEvent<HTMLAnchorElement>, contact: PublicContactLink) => void }) {
   const t = useUiText();
   const { business } = p.catalog;
   const categories = showroomCategories(p.catalog);
@@ -80,6 +80,7 @@ export default function BusinessProfile(p: DesignProps & { profile: ShopPageCont
           {business.logo_path ? <img className={styles.logo} src={business.logo_path} alt="" /> : null}
           <div>{!business.is_demo ? <span className={styles.handle}>@{business.handle}</span> : null}<BusinessHeading className={styles.businessName}>{business.name}</BusinessHeading></div>
         </div>
+        {!p.productDetail && p.listingOptions}
         <ProfileDescription key={business.id} text={businessProfileDescription(profile)} />
       </div>
     </section>

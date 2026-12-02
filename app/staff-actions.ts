@@ -11,7 +11,7 @@ import {
   listFeaturedProgramEligibleBusinesses,
   saveFeaturedProgramDay,
 } from "@/lib/featured-program-settings";
-import { createStaffAccount, StaffOperationError } from "@/lib/staff-operations";
+import { createStaffAccount, offboardStaffAccount, StaffOperationError } from "@/lib/staff-operations";
 import { currentBusinessAuthority } from "@/lib/staff-business-authority";
 import { scheduleAttentionDelivery } from "@/lib/attention-after";
 import { audit, cleanText } from "@/lib/security";
@@ -32,6 +32,20 @@ export async function createStaffAccountAction(formData: FormData): Promise<impo
   revalidatePath("/dashboard/admin");
   revalidatePath("/dashboard/admin/staff");
   redirect(`/dashboard/admin/staff?saved=staff&q=${encodeURIComponent(String(formData.get("email") || "").trim().toLowerCase())}`);
+}
+
+export async function offboardStaffAccountAction(formData: FormData): Promise<import('@/lib/owner-edit-contract').OwnerEditResult> {
+  const actor = await requireUser();
+  const id = Number(formData.get('userId'));
+  if (formData.get('confirmOffboard') !== '1') return {error:'Confirm that sign-in should be disabled.'};
+  try {
+    await offboardStaffAccount(actor,id);
+  } catch (error) {
+    return {error:error instanceof StaffOperationError ? error.message : 'Could not offboard this staff account.'};
+  }
+  scheduleAttentionDelivery();
+  revalidatePath('/dashboard');
+  redirect(`/dashboard/admin/staff/${id}?saved=offboarded`);
 }
 
 export async function updateDiscoveryProfileAction(formData: FormData):Promise<import('@/lib/owner-edit-contract').OwnerEditResult> {

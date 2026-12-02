@@ -4,7 +4,7 @@ title: Private listing reports and discovery exclusions
 status: in_progress
 related: [FE-063, DEP-044, BE-044]
 owners: [backend, security, operations]
-last_updated: 2026-10-09
+last_updated: 2026-12-01
 change_level: L2
 ---
 
@@ -119,3 +119,7 @@ map/product exclusions pass; full staff/persistence workflows retain real local
 evidence above. No customer report/chat/notification was created by live checks.
 Details: docs/GOOGLE-PLAY-RELEASE.md and protected .local/play-s99/production/.
 Native binary/Play verification remains a separate DEP-044 gate.
+
+### Administrator handoff
+
+GIVEN an active report WHEN a manager or its assigned reviewer requests removal THEN they select a current administrator and the report stores that owner and request time without changing public content. Once escalated, only a platform administrator can change ownership or decide it. Status, selected admin and report reference are available in the role-scoped queue. Resolve still requires verified removal. An exact reference or report deep link works independent of pagination. New columns are additive and private.

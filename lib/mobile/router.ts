@@ -66,7 +66,7 @@ import { listInquiriesPage } from "../scalable-queries";
 import {updateInquiryStatus,markInquiryRead} from "../inquiry-status-runtime";
 import { createVideoRequest } from "../support-video-requests";
 import {scheduleAttentionDelivery} from '../attention-after';
-import {AttentionError,userAttentionFeed,readUserAttention,readAllUserAttention,userAttentionPreferences,subscribeUserAttention,revokeUserAttention,pushCapabilities} from '../attention-postgres';
+import {AttentionError,userAttentionFeed,readUserAttention,readAllUserAttention,userAttentionPreferences,subscribeUserAttention,revokeUserAttention,userAttentionDeviceEnabled,pushCapabilities} from '../attention-postgres';
 import {
   listSupportConversations,
   getSupportConversation,
@@ -507,13 +507,15 @@ async function dispatch(
   }
   if(route==='attention'){
     allowFields(b,['action','id','soundEnabled','language','device']);
-    if(b.action==='read')await readUserAttention(actor,b.id);
+    let deviceEnabled: boolean | undefined;
+    if(b.action==='device_status')deviceEnabled=await userAttentionDeviceEnabled(actor,b.device);
+    else if(b.action==='read')await readUserAttention(actor,b.id);
     else if(b.action==='read_all')await readAllUserAttention(actor,b.id);
     else if(b.action==='preferences')await userAttentionPreferences(actor,b);
     else if(b.action==='subscribe')await subscribeUserAttention(actor,b.device);
-    else if(b.action==='unsubscribe')await revokeUserAttention(actor);
+    else if(b.action==='unsubscribe')await revokeUserAttention(actor,b.device);
     else throw new MobileError('Choose an alert action.');
-    return {...await userAttentionFeed(actor),push:pushCapabilities()};
+    return {...await userAttentionFeed(actor),deviceEnabled,push:pushCapabilities()};
   }
   if (path[1] === "support" && path.length === 3) {
     allowFields(b, ["action", "message", "idempotencyKey", 'messageId', 'publicRef']);

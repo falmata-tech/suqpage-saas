@@ -4,7 +4,7 @@ title: Role-oriented workspace navigation
 status: in_progress
 related: [FE-065, BE-032, BE-033, FE-013, FE-017, FE-019, FE-025, FE-029, FE-031, FE-032, FE-033, FE-034, FE-035, FE-053, BE-018, BE-026, BE-028, BE-044, DEP-021, DEP-022, ADR-0013, FE-062, FE-056, FE-047, BE-054, FE-072, BE-060]
 owners: [product, frontend, operations, design]
-last_updated: 2026-11-30
+last_updated: 2026-12-01
 change_level: L2
 ---
 
@@ -600,3 +600,7 @@ assignment/return authority. Owner Dashboard is the overview entry; public
 Login/Dashboard labels resolve through existing authentication. Phone owner
 uses one shared bottom navigation, staff retains its focused work navigation.
 Focused tests/captures precede visual approval; no permission or billing changes.
+
+### Administration attention view
+
+GIVEN an administrator opens the platform overview WHEN there is actionable work THEN the view shows overdue business support replies, unassigned and escalated reports, pending owner invitations, and account-access issues with accountable person or role, age, and a link to the relevant case or existing workspace. The projection is administrator-only, intentionally bounded, and does not expose message contents or credentials.

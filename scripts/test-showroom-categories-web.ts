@@ -38,7 +38,7 @@ const bundled=build({stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`
    :args.path==='@/lib/showroom-chapters'?`export const canonicalizeShowroomChapters=value=>value;`
    :args.path==='@/lib/showroom-manifests'?`export const parsePublishedDesignManifest=()=>null;`
    :args.path==='@/lib/product-detail-patterns'?`export const normalizeProductDetailPattern=()=> 'editorial';`
-   :args.path==='../PublicBusinessSafety'?`export default function Safety({children}){return children;}`
+   :args.path==='../PublicBusinessSafety'?`export default function Safety({children}){return typeof children==="function"?children(null):children;}`
    :`export default ()=>null;`}));
 }}]});
 type Fixture={messages:UiMessages;profile:typeof categoryProfile;mount:(catalog:Catalog)=>void};

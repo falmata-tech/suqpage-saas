@@ -4,7 +4,7 @@ title: Listing reports and business blocking
 status: in_progress
 related: [BE-051, DEP-044, FE-049, FE-053]
 owners: [product, frontend, security]
-last_updated: 2026-10-10
+last_updated: 2026-12-01
 change_level: L2
 ---
 
@@ -228,3 +228,7 @@ phone-width Terms states and 12 read-only API/compatibility checks pass. No cust
 listing, chat, email or push is created; no DB/config/Android-build change occurs.
 Google saves/reloads completed IARC (25 answers, Teen/12+, PEGI parental guidance).
 Actual protected-phone, Google review and closed/public rollout remain separate.
+
+### Accessible reporting and handoff
+
+GIVEN a visitor opens a public business or product WHEN viewing the title area on web or in the app THEN they can reach Listing options and Report without scrolling the full listing. Successful submission shows a copyable reference shared with staff. GIVEN a named handoff in the responsive staff queue WHEN an administrator opens the report THEN they can reach the existing listing-management actions and return to the exact report. Show who has the next action and support search by reference.

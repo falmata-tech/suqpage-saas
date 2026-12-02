@@ -35,7 +35,7 @@ import {useBusinessInquiry} from './use-business-inquiry';
 import {canOpenPublicContact} from '../../../lib/demo-inquiry-policy';
 import {emptyShowroomBrowseState,showroomReturnMemory} from './showroom-return-state';
 import {CATALOG_CARD_GAP,catalogCardStyle} from './catalog-card-layout';
-export function ShowroomContent({ shop, preview = false, catalogReady = true }: { shop: Shop; preview?: boolean; catalogReady?:boolean }) {
+export function ShowroomContent({ shop, preview = false, catalogReady = true, listingOptions }: { shop: Shop; preview?: boolean; catalogReady?:boolean; listingOptions?:React.ReactNode }) {
   const { t } = useApp(), { fontScale } = useWindowDimensions();
   const inquiry=useBusinessInquiry(preview?null:shop);
   const accent = storefrontAccent(shop.accentColor);
@@ -145,6 +145,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
               {shop.logo ? <View style={{ width: 60, padding: 5, borderRadius: 12, borderWidth: 2, borderColor: accent?.edge || colors.line, backgroundColor: accent?.soft || "white" }}><Photo refPath={shop.logo} height={46} privateImage={preview} /></View> : null}
               {!shop.isDemo&&<Text style={v.handle}>@{shop.handle}</Text>}
               <Text style={v.title}>{shop.name}</Text>
+              {listingOptions}
               <LinkedText style={v.body}>{shop.about}</LinkedText>
             </View>
             <View style={v.section}>

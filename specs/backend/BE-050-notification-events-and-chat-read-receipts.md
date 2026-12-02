@@ -4,7 +4,7 @@ title: Scoped notification events and confirmed chat reads
 status: in_progress
 related: [BE-055, FE-062, DEP-043, ADR-0026, BE-001, BE-018, BE-044, FE-019, FE-053, BE-057, ADR-0031, FE-075, BE-062]
 owners: [backend, security]
-last_updated: 2026-10-17
+last_updated: 2026-12-01
 change_level: L3
 ---
 
@@ -279,3 +279,13 @@ Evidence: `.local/read-receipts-s119/owner-live/continuation-321/verified.json`;
 six continuation screenshots, zero runtime/API/unexpected-write errors. The
 original hidden-link harness failure remains retained; no new fixture was made
 for continuation. Guest, owner and staff UI evidence is local, not device/hosted.
+
+
+### Moderation review attention
+
+GIVEN a report is handed to a named administrator WHEN the assignment commits THEN
+one private in-app alert and eligible web push job are queued for that administrator.
+The generic push contains no reporter details or content. A new administrator
+handoff or report closure makes previous alerts ineligible. Changing the support
+assignee leaves the current administrator's alert usable. The event does not send email.
+Existing sign-in and assigned overdue support escalation retain their email rules.

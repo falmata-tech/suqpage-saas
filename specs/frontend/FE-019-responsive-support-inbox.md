@@ -4,7 +4,7 @@ title: Responsive client and staff support inbox
 status: in_progress
 related: [FE-060, BE-048, FE-049, FE-053, FE-056, ADR-0023, FE-024, FE-026, FE-036, BE-018, BE-024, DEP-015, DEP-026, ADR-0009, ADR-0012, BE-032, BE-040, BE-042, DEP-039, FE-057, FE-062, DEP-043, BE-050, FE-068]
 owners: [frontend, customer-support]
-last_updated: 2026-10-27
+last_updated: 2026-12-01
 change_level: L3
 ---
 
@@ -1383,3 +1383,7 @@ no duplicate test conversation or chat-state change is needed for this correctio
   Support at phone or desktop width, then existing conversations appear
   without scrolling past the entire new-message form. The owner can expand
   the form, and an empty inbox or a form error keeps it immediately available.
+
+### Claim an unassigned conversation
+
+GIVEN an eligible staff member views an unassigned thread on phone or desktop web WHEN the claim prompt appears THEN the Claim conversation action is beside the prompt and uses the existing permission-checked claim command. Assignment history remains in Details.

@@ -30,7 +30,7 @@ try {
   for(const capability of ['platform:admin','operations:manage','basic-product:maintain','design-bank:view','client:workspace'] as const) assert.equal(hasCapability(principal,capability),false);
   assert.equal(canViewBusiness(principal,1,true),true);
   assert.equal(canMaintainBasicProducts(principal,1,true),true);
-  assert.equal((await db.prepare('SELECT enabled FROM staff_business_grants WHERE user_id=?').get(staff.userId)).enabled,1);
+  assert.equal((await db.prepare('SELECT enabled FROM staff_business_grants WHERE user_id=?').get(staff.userId)).enabled,0);
   assert.ok(!(await listTeamMembers()).some(u=>u.id===staff.userId));
   assert.ok(!(await listTeamMemberChoices('',staff.userId)).some(u=>u.id===staff.userId));
   const page=await listStaffPage({role});assert.equal(page.items.length,1);assert.equal(page.items[0].id,staff.userId);
@@ -43,13 +43,16 @@ try {
  await db.prepare('INSERT INTO owner_page_drafts(business_id,version,content_json,assistance_enabled,updated_by,updated_at) VALUES(?,1,?,1,?,?)').run(business.insertedId,JSON.stringify(content),admin.id,Date.now());
  for(const staff of created){
   assert.equal(canEditOwnerPage(staff,business.insertedId,false,true),true);
+  assert.equal(await currentBusinessAuthority(staff,business.insertedId),null);
+  await assert.rejects(()=>readOwnerPage(ownerPagePort,staff,business.insertedId),/Page access/);
+  assert.equal((await setStaffBusinessGrant(admin,staff.id,true,1)).version,2);
   assert.equal(await currentBusinessAuthority(staff,business.insertedId),'staff');
   assert.ok(await readOwnerPage(ownerPagePort,staff,business.insertedId));
   const draft=(await ownerPagePort.read(business.insertedId))!;
   assert.ok(await ownerPagePort.commit(staff,draft,{kind:'content',content:{...content,about:staff.name}}));
  }
  const first=created[0];
- await setStaffBusinessGrant(admin,first.id,false,1);
+ await setStaffBusinessGrant(admin,first.id,false,2);
  assert.equal(await currentBusinessAuthority(first,business.insertedId),null);
  await assert.rejects(()=>readOwnerPage(ownerPagePort,first,business.insertedId),/Page access/);
  assert.equal(await ownerPagePort.commit(first,(await ownerPagePort.read(business.insertedId))!,{kind:'content',content}),null,'A revoked staff member cannot save using a stale page snapshot');
@@ -79,7 +82,7 @@ try {
  await db.prepare('DELETE FROM user_access_profiles WHERE user_id=?').run(owner);
  assert.equal(await runtimeUserById(owner),undefined,'A missing access profile must never inherit legacy administrator authority');
  assert.equal((await call()).status,401);
- console.log('PASS admin-created support/transport staff manage businesses until revoked; forged actor denial and all private mobile boundaries.');
+ console.log('PASS admin-created support/transport staff require explicit business access; forged actor denial and all private mobile boundaries.');
 } finally {await closeDbForTests();}
 
 }
