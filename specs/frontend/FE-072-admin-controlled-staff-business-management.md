@@ -2,7 +2,7 @@
 id: FE-072
 title: Admin-controlled staff business management
 status: in_progress
-related: [BE-060, BE-032, BE-033, FE-026, FE-056, FE-053, FE-042, BE-044, FE-038, BE-031, FE-073, BE-061, DEP-050, DEP-049, ADR-0030]
+related: [BE-060, BE-032, BE-033, FE-026, FE-056, FE-053, FE-042, BE-044, FE-038, BE-031, FE-073, BE-061, DEP-050, DEP-049, ADR-0030, FE-080]
 owners: [product, frontend, backend, security]
 last_updated: 2026-12-01
 change_level: L3

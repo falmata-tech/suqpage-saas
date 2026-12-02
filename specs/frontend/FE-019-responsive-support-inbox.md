@@ -2,7 +2,7 @@
 id: FE-019
 title: Responsive client and staff support inbox
 status: in_progress
-related: [FE-060, BE-048, FE-049, FE-053, FE-056, ADR-0023, FE-024, FE-026, FE-036, BE-018, BE-024, DEP-015, DEP-026, ADR-0009, ADR-0012, BE-032, BE-040, BE-042, DEP-039, FE-057, FE-062, DEP-043, BE-050, FE-068]
+related: [FE-060, BE-048, FE-049, FE-053, FE-056, ADR-0023, FE-024, FE-026, FE-036, BE-018, BE-024, DEP-015, DEP-026, ADR-0009, ADR-0012, BE-032, BE-040, BE-042, DEP-039, FE-057, FE-062, DEP-043, BE-050, FE-068, FE-080]
 owners: [frontend, customer-support]
 last_updated: 2026-12-01
 change_level: L3

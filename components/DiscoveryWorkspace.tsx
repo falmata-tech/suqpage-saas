@@ -1,4 +1,5 @@
 "use client";
+import {producerMapLabel} from '@/lib/producer-verification';
 import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
 import independentStyles from './IndependentMarket.module.css';
@@ -410,7 +411,7 @@ function MapPreviewDialog({ labelledBy, onClose, children, wide = false, restore
 function ShowroomPreview({ showroom, source, onClose, onOpen, label, presence }: { showroom: DiscoveryShowroom; source: "discovery" | "featured"; onClose: () => void; onOpen?: () => void; label?: string; presence?: ShowroomPresence }) {
   const t = useUiText();
   const status = presence?.label || label || (showroom.sponsored ? "Sponsored" : showroom.primaryIndustryShortLabel);
-  return <MapPreviewDialog labelledBy={`showroom-preview-${showroom.id}`} onClose={onClose} restoreShowroomId={showroom.id}><aside className="discovery-preview" data-hero-image={showroom.heroImagePath || undefined}><button className="discovery-preview-close" type="button" onClick={onClose} aria-label={t("Close page preview")}><X aria-hidden="true" /></button><article><ShowroomImage showroom={showroom} /><div className="discovery-preview-copy"><span className={presence?.kind ? `presence-${presence.kind}` : undefined}>{t(status)}</span><h3 id={`showroom-preview-${showroom.id}`}>{showroom.name}</h3><p>{showroom.tagline}</p><small>{discoveryLocationLabel([showroom.city, showroom.region])}</small><Link href={`/@${showroom.handle}?ref=${source}`} onClick={onOpen}>{t("Open page")}{" "}<b aria-hidden="true">→</b></Link></div></article></aside></MapPreviewDialog>;
+  return <MapPreviewDialog labelledBy={`showroom-preview-${showroom.id}`} onClose={onClose} restoreShowroomId={showroom.id}><aside className="discovery-preview" data-hero-image={showroom.heroImagePath || undefined}><button className="discovery-preview-close" type="button" onClick={onClose} aria-label={t("Close page preview")}><X aria-hidden="true" /></button><article><ShowroomImage showroom={showroom} /><div className="discovery-preview-copy"><span className={presence?.kind ? `presence-${presence.kind}` : undefined}>{t(status)}</span><h3 id={`showroom-preview-${showroom.id}`}>{showroom.name}</h3>{source==='discovery'&&<ProducerMapStatus showroom={showroom}/>}<p>{showroom.tagline}</p><small>{discoveryLocationLabel([showroom.city, showroom.region])}</small><Link href={`/@${showroom.handle}?ref=${source}`} onClick={onOpen}>{t("Open page")}{" "}<b aria-hidden="true">→</b></Link></div></article></aside></MapPreviewDialog>;
 }
 
 export function NearbyShowroomsViewer({group,showrooms:sourceShowrooms,featuredNowBusinessId,selectedShowroomId,onSelect,onBack,onClose,onOpen,viewport:providedViewport}: {
@@ -427,9 +428,17 @@ export function NearbyShowroomsViewer({group,showrooms:sourceShowrooms,featuredN
  return <MapPreviewDialog labelledBy="nearby-showroom-title" onClose={onClose} restoreGroupKey={group.key} wide><aside className={`nearby-showroom-viewer${selected?' detail-open':''}`} data-compact={layout.compact} data-scrollable={layout.needsScroll} data-paginated="false" data-capacity={viewport.capacity}>
   <header>{selected?<button ref={backRef} className="nearby-showroom-back" type="button" onClick={onBack}><ArrowLeft aria-hidden="true"/><span>{t('Back to businesses')}</span></button>:<div className="nearby-showroom-heading"><h2 id="nearby-showroom-title">{t('Choose a business')}</h2><p>{showrooms.length===1?t('1 business'):t('{count} businesses',{count:showrooms.length})}</p></div>}<button ref={closeRef} type="button" onClick={onClose} aria-label={t('Close business list')}><X aria-hidden="true"/></button></header>
   {selected?<NearbyShowroomDetail showroom={selected} presence={showroomPresence(selected,featuredNowBusinessId,t)} onOpen={onOpen}/>:<div ref={listRef} className="nearby-showroom-grid" role={layout.needsScroll?'region':undefined} aria-label={layout.needsScroll?t('Choose a business'):undefined} tabIndex={layout.needsScroll?0:undefined} style={{'--group-row-height':`${layout.rowHeight}px`,'--group-columns':viewport.width>=600?2:1,'--group-body-max-height':`${Math.max(0,viewport.height-layout.chromeHeight)}px`} as CSSProperties}>
-   {showrooms.map(showroom=>{const presence=showroomPresence(showroom,featuredNowBusinessId,t),location=showroom.city||showroom.zone||showroom.region||t(showroom.primaryIndustryShortLabel);return <button key={showroom.id} type="button" data-showroom-id={showroom.id} data-industry={showroom.primaryIndustryKey} data-presence={presence.kind||undefined} className={presence.kind||undefined} onClick={()=>onSelect(showroom.id)} aria-label={t('{value1}, {value2}, {value3}.{value4} View details.',{value1:showroom.name,value2:showroom.primaryIndustryLabel,value3:[location,presence.label].filter(Boolean).join('. '),value4:''})}><span className="nearby-showroom-media"><ShowroomImage showroom={showroom}/>{presence.kind?<i>{presence.shortLabel}</i>:null}</span><span className="nearby-showroom-copy"><small className="nearby-showroom-location">{location}</small><strong>{showroom.name}</strong><em>{t('View details')}</em></span></button>;})}
+   {showrooms.map(showroom=>{const presence=showroomPresence(showroom,featuredNowBusinessId,t),location=showroom.city||showroom.zone||showroom.region||t(showroom.primaryIndustryShortLabel);return <button key={showroom.id} type="button" data-showroom-id={showroom.id} data-industry={showroom.primaryIndustryKey} data-presence={presence.kind||undefined} className={presence.kind||undefined} onClick={()=>onSelect(showroom.id)} aria-label={t('{value1}, {value2}, {value3}.{value4} View details.',{value1:showroom.name,value2:showroom.primaryIndustryLabel,value3:[location,presence.label].filter(Boolean).join('. '),value4:' '+t(producerMapLabel(showroom))+'.'})}><span className="nearby-showroom-media"><ShowroomImage showroom={showroom}/>{presence.kind?<i>{presence.shortLabel}</i>:null}</span><span className="nearby-showroom-copy"><small className="nearby-showroom-location">{location}</small><strong>{showroom.name}</strong><ProducerMapStatus showroom={showroom}/></span></button>;})}
   </div>}
  </aside></MapPreviewDialog>;
+}
+
+function ProducerMapStatus({showroom}:{showroom: DiscoveryShowroom}) {
+  const t = useUiText();
+  const verified = showroom.producerVerified && !showroom.isDemo;
+  return <span className="producer-map-status" data-verified={verified || undefined}>
+    {verified && <span aria-hidden="true">✓ </span>}{t(producerMapLabel(showroom))}
+  </span>;
 }
 
 function NearbyShowroomDetail({ showroom, presence, onOpen }: { showroom: DiscoveryShowroom; presence: ShowroomPresence; onOpen: () => void }) {
@@ -440,6 +449,7 @@ function NearbyShowroomDetail({ showroom, presence, onOpen }: { showroom: Discov
     <div>
       <span className={presence.kind ? `presence-${presence.kind}` : undefined}>{t(status)}</span>
       <h2 id="nearby-showroom-title">{showroom.name}</h2>
+      <ProducerMapStatus showroom={showroom}/>
       <p>{showroom.tagline}</p>
       <small>{discoveryLocationLabel([showroom.city, showroom.region])}</small>
       <Link href={`/@${showroom.handle}?ref=discovery`} onClick={onOpen}>{t("Open page")}{" "}<b aria-hidden="true">→</b></Link>

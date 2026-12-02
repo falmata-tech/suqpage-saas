@@ -1,0 +1,38 @@
+.form {
+  display: grid;
+  gap: .9rem;
+  max-width: 42rem;
+}
+.form label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 650;
+}
+.form textarea, .form input:not([type=hidden]), .form select {
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+.form textarea { resize: vertical; }
+.form p { margin: 0; }
+.form + .form { margin-top: 1.2rem; }
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history li {
+  display: grid;
+  gap: .28rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.history li:last-child { border-bottom: 0; }
+.history p { margin: 0; }
+.history time { color: var(--muted); font-size: .8rem; }

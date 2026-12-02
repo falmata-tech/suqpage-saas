@@ -78,6 +78,7 @@ export function mapShopDto(s: DiscoveryShowroom): MapShop {
     locationMode: s.locationMode,
     isDemo: s.isDemo,
     isLive: s.isLive,
+    producerVerified: s.producerVerified,
   };
 }
 export function marketDto(v: MarketplaceDiscoveryView): Market {

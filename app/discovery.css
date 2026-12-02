@@ -1245,3 +1245,32 @@ body:has(.nearby-showroom-viewer) .public-support-launcher { visibility: hidden;
 /* Give the Daily Featured broadcast state enough room to read on phones. */
 @media (max-width: 640px) {
 }
+
+.mp-map-verification {
+  position: absolute;
+  top: 0;
+  right: calc(50% - 24px);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: #08634f;
+  color: white;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+.producer-map-status {
+  color: #495852;
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.producer-map-status[data-verified] { color: #08634f; }
+.nearby-showroom-copy .producer-map-status {
+  font-size: .68rem;
+  margin-top: .2rem;
+}

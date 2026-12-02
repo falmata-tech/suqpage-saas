@@ -16,6 +16,7 @@ import DashboardShell from "@/components/DashboardShell";
 import { requireUser } from "@/lib/auth";
 import { hasCapability } from "@/lib/capabilities";
 import { getDashboardAttention } from "@/lib/dashboard-attention";
+import { producerCasesRequiringDecision } from '@/lib/producer-verification-postgres';
 import { getPlatformCounts } from "@/lib/scalable-queries";
 
 export const dynamic = "force-dynamic";
@@ -38,8 +39,8 @@ export default async function AdminOverview({
     redirect(`${destination}${next.size ? `?${next}` : ""}`);
   }
 
-  const [counts,attention,work,locale] = await Promise.all([
-    getPlatformCounts(),getDashboardAttention(user),getPlatformAdminAttention(user),getLocale(),
+  const [counts,attention,work,locale,producerCases] = await Promise.all([
+    getPlatformCounts(),getDashboardAttention(user),getPlatformAdminAttention(user),getLocale(),producerCasesRequiringDecision(user),
   ]);
   const now = Date.now();
   const relative = new Intl.RelativeTimeFormat(locale,{numeric:'auto'});
@@ -50,6 +51,7 @@ export default async function AdminOverview({
   const tasks = [
     { title:t('Overdue support replies'), items:work.support, href:(id:number)=>'/dashboard/support/'+id, fallback:t('Unassigned') },
     { title:t('Reports needing attention'), items:work.reports, href:(id:number)=>'/dashboard/reports?report='+id, fallback:t('Unassigned') },
+    { title:t('Producer cases awaiting approval'), items:producerCases, href:(id:number)=>'/dashboard/verification?case='+id, fallback:t('Platform administrator') },
     { title:t('Pending owner invitations'), items:work.invitations, href:(id:number)=>'/dashboard/access?business='+id, fallback:t('Platform administrator') },
     { title:t('Owner account access issues'), items:work.accounts, href:(id:number)=>'/dashboard/access?business='+id, fallback:t('Platform administrator') },
   ].filter(task=>task.items.length > 0);

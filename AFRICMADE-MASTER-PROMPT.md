@@ -405,6 +405,11 @@ The city is shown in previews without inferring a street location.
 City-only businesses and their products remain searchable through country/city
 filters.
 
+Real producer listings show their verification status in the Market preview. A
+verified producer also has a check on the individual map pin. Other eligible
+producers remain discoverable and show verification in progress. Demo listings
+carry their example identity. See FE-080 and BE-068.
+
 Start with bounded default results. Products use 12-card server pages with incremental
 scroll loading only while open, single-flight requests, ID deduplication, retry and
 an accessible Load more fallback; native is virtualized. Map results are capped at
@@ -536,6 +541,8 @@ to its existing privacy and retention controls.
 
 Current persisted role, tenant, queue scope and any explicit capability decide
 access on every request/transaction, never a navigation hint or stale client role.
+The public producer status exposes only a current approval. Evidence, notes and
+actor history stay private to the authorized verification participants.
 
 ### Administrator
 
@@ -552,6 +559,8 @@ is explicit; it is not an accidental tenant-query bypass or an owner's Auth sess
 An owner manages only their business plus their own private Account settings.
 Account exposes Your page, Products, Inquiries, Business details, Account settings,
 Support and Transport through focused summaries/tasks rather than stacked edit forms.
+Producer verification accepts a description and public production links, shows
+review feedback and supports resubmission on web and native.
 Public contact/profile values and private account/notification values remain separate.
 Show canonical visit/offering metrics without reviving business subscriptions, plans,
 renewals, payment controls or incoming-inquiry counts. Visit attribution uses bounded
@@ -578,6 +587,10 @@ Managers with the business grant can open Business workspaces. A waiting
 conversation offers Claim where staff see the reply requirement. Operations
 and assigned reviewers can hand reports to a named administrator for removal
 review, and administrators can return to the precise report from its listing.
+Producer verification has a separate queue. Eligible Support staff can claim a
+case, read its private evidence and recommend approval or request corrections.
+Operations can assign cases. A platform administrator records final approval or
+revocation, and the overview links cases waiting for that decision.
 
 A separate administrator-controlled, versioned business-management grant authorizes
 eligible staff to manage business content, products/categories/media, public contacts,

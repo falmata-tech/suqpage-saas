@@ -1367,6 +1367,53 @@ async function runMigrations(
       await runner.query('INSERT INTO schema_migrations(version) VALUES(85)');
       applied.push(85);
     }
+    const migration86 = await runner.query('SELECT version FROM schema_migrations WHERE version=86');
+    if (!migration86.rows.length) {
+      await runner.query(`
+        CREATE TABLE producer_verifications (
+          business_id BIGINT PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE,
+          business_name TEXT NOT NULL,
+          owner_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+          assigned_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+          description TEXT NOT NULL CHECK (length(description) BETWEEN 20 AND 1500),
+          evidence_url TEXT NOT NULL CHECK (length(evidence_url) BETWEEN 9 AND 500),
+          additional_url TEXT NOT NULL DEFAULT '' CHECK (length(additional_url)<=500),
+          owner_note TEXT NOT NULL DEFAULT '' CHECK (length(owner_note)<=1000),
+          status TEXT NOT NULL CHECK (status IN ('submitted','in_review','recommended','needs_changes','verified','revoked')),
+          version INTEGER NOT NULL CHECK (version>0),
+          updated_at BIGINT NOT NULL CHECK (updated_at>0)
+        );
+        CREATE INDEX producer_verification_queue ON producer_verifications(status,updated_at,business_id);
+        CREATE TABLE producer_verification_events (
+          business_id BIGINT NOT NULL REFERENCES producer_verifications(business_id) ON DELETE CASCADE,
+          version INTEGER NOT NULL CHECK (version>0),
+          actor_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+          action TEXT NOT NULL CHECK (action IN ('submit','claim','assign','request_changes','recommend','approve','revoke')),
+          assigned_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+          note TEXT NOT NULL DEFAULT '' CHECK (length(note)<=1000),
+          submission JSONB,
+          created_at BIGINT NOT NULL CHECK (created_at>0),
+          PRIMARY KEY (business_id,version),
+          CHECK ((action='submit')=(submission IS NOT NULL))
+        );
+        ALTER TABLE producer_verifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE producer_verification_events ENABLE ROW LEVEL SECURITY;
+        REVOKE ALL ON producer_verifications,producer_verification_events FROM PUBLIC;
+      `);
+      const roles = await runner.query<{rolname:string}>("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role','suqpage_runtime','mirtpage_runtime')");
+      for (const {rolname} of roles.rows) {
+        const role = quotedRole(rolname);
+        await runner.query(`REVOKE ALL ON producer_verifications,producer_verification_events FROM ${role}`);
+        if (rolname === 'suqpage_runtime' || rolname === 'mirtpage_runtime') {
+          await runner.query(`GRANT SELECT,INSERT,UPDATE ON producer_verifications TO ${role}`);
+          await runner.query(`GRANT SELECT,INSERT ON producer_verification_events TO ${role}`);
+          await runner.query(`CREATE POLICY ${role} ON producer_verifications TO ${role} USING (true) WITH CHECK (true)`);
+          await runner.query(`CREATE POLICY ${role} ON producer_verification_events TO ${role} USING (true) WITH CHECK (true)`);
+        }
+      }
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(86)');
+      applied.push(86);
+    }
     return { applied };
   });
 }

@@ -2,7 +2,7 @@
 id: DEP-049
 title: AfricMade domain, managed services and app release cutover
 status: draft
-related: [FE-021, FE-070, FE-071, BE-059, DEP-029, DEP-051, ADR-0029, FE-072, BE-060, DEP-050, DEP-044, FE-075, BE-062, DEP-052, ADR-0032]
+related: [FE-021, FE-070, FE-071, BE-059, DEP-029, DEP-051, ADR-0029, FE-072, BE-060, DEP-050, DEP-044, FE-075, BE-062, DEP-052, ADR-0032, FE-080, BE-068]
 owners: [operations, security, mobile]
 last_updated: 2026-12-01
 change_level: L4
@@ -740,3 +740,11 @@ staff checks in session and sign-in lookups. Once a moderation alert exists, the
 rollback build must preserve its restricted destination or suppress dispatch for
 that event. Verify the staff dashboard, report handoff, and in-app Alerts from
 scoped fixtures before enabling external delivery on a new build.
+
+### Producer verification schema prerequisite
+
+Apply the additive BE-068 migration through the guarded PostgreSQL workflow
+before publishing FE-080. Verify the tables, privacy boundaries and the previous
+ledger. Older web or installed mobile builds can continue reading their existing
+Market fields. Code rollback retains the verification history. Public approval
+must always be derived from the current case and the current business name.

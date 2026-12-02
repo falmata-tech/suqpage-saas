@@ -69,6 +69,17 @@ export type MapShop = {
   isDemo?: boolean;
   isLive?: boolean;
   isFeatured?: boolean;
+  producerVerified?: boolean;
+};
+export type ProducerCaseStatus = 'submitted' | 'in_review' | 'recommended' | 'needs_changes' | 'verified' | 'revoked';
+export type OwnerProducerVerification = {
+  available: boolean;
+  status: ProducerCaseStatus | 'not_started' | 'name_changed';
+  version: number;
+  description: string;
+  evidenceUrl: string;
+  additionalUrl: string;
+  ownerNote: string;
 };
 export type NearbyGroup = { key: string; city: string; latitude: number; longitude: number; showroomIds: number[] };
 export type SearchItem = {

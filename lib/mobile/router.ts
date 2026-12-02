@@ -10,6 +10,8 @@ import {resolveProductVideoUrl} from '../tiktok-short-link';
 import {CatalogSafetyError,excludedBusinessIds} from '../catalog-safety';
 import {submitListingReport} from '../listing-reports';
 import {listingReportPort} from '../listing-reports-postgres';
+import {ProducerVerificationError} from '../producer-verification';
+import {readOwnerProducerVerification,submitProducerVerification,withProducerMapStatus} from '../producer-verification-postgres';
 import { reviewMode, reviewPassword } from '../reviewer-access-http';
 import { mobileOwnerEmailChange } from './owner-email';
 import { ReviewerAccessError } from '../reviewer-access';
@@ -129,8 +131,7 @@ async function dispatch(
     if ((q.get("q") || "").length > 120 || url.search.length > 2500)
       throw new MobileError("Search is too long.");
     if(!validMarketFilterParams(q)||q.has('scope')&&(!['businesses','products'].includes(q.get('scope')||'')||!validMarketLocationParams(q)))throw new MobileError('Check your search filters.');
-    return marketDto(
-      await marketPort({
+    const market = await marketPort({
         scope:q.get("scope")==="businesses"?"businesses":q.get("scope")==="products"?"products":undefined,
         country:q.getAll("country"),city:q.getAll("city"),offeringType:q.get("offeringType")||"",
         madeToOrder:q.get('madeToOrder')??undefined,
@@ -140,8 +141,8 @@ async function dispatch(
         page: q.get("page") || "1",
         type: "products", // Businesses are discovered on the map, not in result pages.
         excludedBusinessIds:excludedBusinessIds(q.get('exclude')),
-      }),
-    );
+    });
+    return marketDto(await withProducerMapStatus(market));
   }
   if (method === 'POST' && key === 'auth/mode') {
     const body = await jsonBody(request);
@@ -264,6 +265,14 @@ async function dispatch(
     bid = actor.business_id,
     route = path.slice(1).join("/");
   if (method === "GET" && route === "home") return ownerHome(actor);
+  if (route === 'producer-verification') {
+    if (method === 'GET') return readOwnerProducerVerification(actor);
+    if (method === 'POST') {
+      const body = await jsonBody(request);
+      allowFields(body,['version','description','evidenceUrl','additionalUrl']);
+      return submitProducerVerification(actor,body);
+    }
+  }
   if (method === "GET" && route === "business")
     return readOwnerBusiness(actor, bid);
   if (method === "GET" && route === "handle")
@@ -573,6 +582,7 @@ export async function handleMobileRequest(
       e instanceof ReviewerAccessError || e instanceof CatalogSafetyError || e instanceof MobileError ||
       e instanceof OwnerPageError ||
       e instanceof ProductUpkeepError ||
+      e instanceof ProducerVerificationError ||
       e instanceof InquiryError ||
       e instanceof SignupError;
     const status = known

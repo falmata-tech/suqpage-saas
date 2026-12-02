@@ -105,6 +105,7 @@ type SponsorPlacementRow = {
 };
 
 export type DiscoveryShowroom = {
+  producerVerified?: boolean;
   countryCode?:string;
   cityId?:string;
   isDemo?: boolean;
