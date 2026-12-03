@@ -2155,3 +2155,23 @@ Dozen	ደርዘን	Doziinii	Dosin	Dozen
 Case	ሳጥን	Saanduqa	Kartoon	Case
 Bag	ከረጢት	Korojoo	Jawaan	Bag
 Meter	ሜትር	Meetira	Mitir	Meter
+Verification	ማረጋገጫ	Mirkaneessa	Xaqiijin	ምርግጋጽ
+Business location	የንግድ ቦታ	Bakka daldalaa	Goobta ganacsiga	ቦታ ንግዲ
+Owner identity	የባለቤት ማንነት	Eenyummaa abbaa daldalaa	Aqoonsiga milkiilaha	መንነት ዋና ንግዲ
+Verified	ተረጋግጧል	Mirkanaaʼeera	Waa la xaqiijiyey	ተረጋጊጹ
+Not verified	አልተረጋገጠም	Hin mirkanoofne	Lama xaqiijin	ኣይተረጋገጸን
+Location verified	የንግድ ቦታው ተረጋግጧል	Bakki daldalaa mirkanaaʼeera	Goobta ganacsiga waa la xaqiijiyey	ቦታ ንግዲ ተረጋጊጹ
+Business license verified	የንግድ ፈቃዱ ተረጋግጧል	Hayyamni daldalaa mirkanaaʼeera	Ruqsadda ganacsiga waa la xaqiijiyey	ፍቓድ ንግዲ ተረጋጊጹ
+Owner identity verified	የባለቤቱ ማንነት ተረጋግጧል	Eenyummaan abbaa daldalaa mirkanaaʼeera	Aqoonsiga milkiilaha waa la xaqiijiyey	መንነት ዋና ንግዲ ተረጋጊጹ
+Private verification documents	የግል የማረጋገጫ ሰነዶች	Sanadoota dhuunfaa mirkaneessaaf	Dukumentiyada gaarka ah ee xaqiijinta	ብሕታዊ ሰነዳት ምርግጋጽ
+Verification documents stay private. Your showroom shows only the status of each check.	የማረጋገጫ ሰነዶች የግል ሆነው ይቆያሉ። በማሳያ ገጽዎ ላይ የእያንዳንዱ ማረጋገጫ ሁኔታ ብቻ ይታያል።	Sanadoonni mirkaneessaa dhuunfaa taʼanii hafu. Kutaan agarsiisaa keetii haala mirkaneessaa tokkoon tokkoo qofa agarsiisa.	Dukumentiyada xaqiijintu waa gaar. Qolkaaga bandhiggu wuxuu muujiyaa oo keliya xaaladda hubin kasta.	ሰነዳት ምርግጋጽ ብሕታዊ ኮይኖም ይጸንሑ። ክፍሊ ምርኢትካ ኩነታት ናይ ነፍሲ ወከፍ ምርግጋጽ ጥራይ የርኢ።
+Upload evidence	ማስረጃ ይጫኑ	Ragaa feʼi	Soo geli caddaynta	መርትዖ ጽዓን
+Verification evidence was added.	የማረጋገጫ ማስረጃው ተጨምሯል።	Ragaan mirkaneessaa dabalameera.	Caddaynta xaqiijinta waa lagu daray.	መርትዖ ምርግጋጽ ተወሲኹ።
+Download evidence	ማስረጃውን ያውርዱ	Ragaa buufadhu	Soo dejiso caddaynta	መርትዖ ኣውርድ
+Replace evidence	ማስረጃውን ይቀይሩ	Ragaa jijjiiri	Beddel caddaynta	መርትዖ ቀይር
+Choose a PDF, JPEG or PNG file up to 5 MB.	እስከ 5 MB የሆነ PDF፣ JPEG ወይም PNG ፋይል ይምረጡ።	Faayila PDF, JPEG ykn PNG hanga 5 MB taʼu filadhu.	Dooro fayl PDF, JPEG ama PNG ah oo ugu badnaan 5 MB ah.	ክሳብ 5 MB ዝኾነ ፋይል PDF፣ JPEG ወይ PNG ምረጽ።
+Location evidence	የንግድ ቦታ ማስረጃ	Ragaa bakka daldalaa	Caddaynta goobta ganacsiga	መርትዖ ቦታ ንግዲ
+Business license document	የንግድ ፈቃድ ሰነድ	Sanada hayyama daldalaa	Dukumentiga ruqsadda ganacsiga	ሰነድ ፍቓድ ንግዲ
+National ID document	ብሔራዊ መታወቂያ ሰነድ	Sanada waraqaa eenyummaa biyyaalessaa	Dukumentiga aqoonsiga qaranka	ሰነድ መንነት ሃገር
+Showroom sections	የማሳያ ገጽ ክፍሎች	Kutaalee fuula agarsiisaa	Qaybaha qolka bandhigga	ክፋላት ገጽ ምርኢት
+About the producer	ስለ አምራቹ	Waaʼee oomishtaa	Ku saabsan soo-saaraha	ብዛዕባ እቲ ኣፍራዪ
