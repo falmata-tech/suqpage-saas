@@ -184,10 +184,6 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
           <label htmlFor="shop-production-capacity">{t("Production capacity")}</label>
           <textarea id="shop-production-capacity" rows={3} maxLength={300} value={content.productionCapacity ?? ""}
             onChange={event => setContent({ ...content, productionCapacity: event.target.value })} />
-          <label htmlFor="shop-public-license">{t("Public business license reference")}</label>
-          <input id="shop-public-license" maxLength={100} value={content.publicLicense ?? ""}
-            onChange={event => setContent({ ...content, publicLicense: event.target.value })} />
-          <span className={styles.uploadStatus}>{t("Share a reference you are comfortable publishing. Leave it blank to hide it.")}</span>
           <label><input type="checkbox" checked={content.showEstimatedVisits === true}
             onChange={event => setContent({ ...content, showEstimatedVisits: event.target.checked })} /> {t("Show estimated visits publicly")}</label>
         </fieldset>}

@@ -36,3 +36,8 @@
 .history li:last-child { border-bottom: 0; }
 .history p { margin: 0; }
 .history time { color: var(--muted); font-size: .8rem; }
+.checks { display: grid; gap: 12px; }
+.check { display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--line, #d9dfdc); border-radius: 12px; min-width: 0; }
+.check :is(h3, p) { margin: 0; overflow-wrap: anywhere; }
+.check input[type='file'] { width: 100%; min-width: 0; }
+@media (min-width: 920px) { .checks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

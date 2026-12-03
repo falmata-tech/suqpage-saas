@@ -35,7 +35,6 @@ export function exampleShowroomFacts(handle: string) {
   if (!productionCapacity) throw new Error(`Unreviewed example showroom: ${handle}`);
   return {
     productionCapacity,
-    publicLicense: `AFRICMADE-EXAMPLE-${handle.replace(/^demo-/, '').toUpperCase()}`,
     showEstimatedVisits: true,
   };
 }

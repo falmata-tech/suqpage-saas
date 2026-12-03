@@ -57,18 +57,26 @@ test('FE-041 S129 native cards clamp merchant description and add separately wit
 });
 
 test('FE-081 native showroom distinguishes example verification and displays only shared business information',async()=>{
- const shop={...business(7,[product(1)]),isDemo:true,showroomFacts:{
-  producerStatus:'example_verified' as const,location:'Addis Ababa',publicLicense:'Public licence ID',
+ const shop:Shop={...business(7,[product(1)]),isDemo:true,showroomFacts:{
+  producerStatus:'example_verified',location:'Addis Ababa',
+  verification:{location:'example_verified',businessLicense:'example',ownerIdentity:'example'},
   productionCapacity:'Produces 200 woven pieces per week',estimatedVisits30Days:0,
  }};
  const f=await setup(shop);
  const textIn=(current:Shop)=>f.render(current).filter(n=>n.type==='Text').map(n=>renderedText(n.props.children));
- const example=textIn(shop);
- for(const value of ['Example business','Example verification','Addis Ababa','Public licence ID','Produces 200 woven pieces per week','Estimated visits','0 Last 30 days'])assert.ok(example.includes(value),value);
- assert.ok(!example.includes('Verified producer'));
- const real=textIn({...shop,isDemo:false,showroomFacts:{producerStatus:'pending'}});
- assert.ok(real.includes('Verification in progress'));
- for(const value of ['Example business','Example verification','Estimated visits','Business license','Production capacity'])assert.ok(!real.includes(value),value);
+ let tree=f.render(shop);
+ assert.ok(find(tree,'showroom-product-details-1'),'Catalog is the default panel.');
+ press(find(tree,'showroom-section-verification'));
+ const examples=textIn(shop);
+ for(const value of ['Example business','Example verification','Addis Ababa','Business location','Business license','Owner identity','Not verified'])assert.ok(examples.includes(value),value);
+ assert.ok(!examples.includes('Verified'));
+ const real:Shop={...shop,isDemo:false,showroomFacts:{verification:{location:'verified',businessLicense:'pending',ownerIdentity:'pending'}}};
+ assert.ok(textIn(real).includes('Verified'));
+ assert.equal(textIn(real).filter(value=>value==='Verification in progress').length,2);
+ tree=f.render(shop);press(find(tree,'showroom-section-story'));
+ const story=textIn(shop);
+ assert.ok(story.includes('Produces 200 woven pieces per week'));
+ assert.ok(story.some(value=>value.includes('Estimated visits')&&value.includes('Last 30 days')));
 });
 
 test('FE-041 S129 card additions retain per-business persistence and reject max20 even through a retained action',async()=>{

@@ -63,7 +63,7 @@ const contactIcons = { phone: Phone, email: Mail, website: Globe, whatsapp: Mess
 type SupportingSection = "story" | "verification" | "contact";
 type ShowroomSection = "products" | SupportingSection;
 
-export default function BusinessProfile(p: DesignProps & { profile: ShopPageContent; previewMode?: boolean; embedded?: boolean; productDetail?: ReactNode; listingOptions?: ReactNode; selectedIds?: number[]; showroomFacts?: ShowroomFacts; onBackToProducts?: () => void; onContact?: (event: MouseEvent<HTMLAnchorElement>, contact: PublicContactLink) => void }) {
+export default function BusinessProfile(p: DesignProps & { profile: ShopPageContent; previewMode?: boolean; embedded?: boolean; productDetail?: ReactNode; listingOptions?: ReactNode; selectedIds?: number[]; showroomFacts?: ShowroomFacts; onContact?: (event: MouseEvent<HTMLAnchorElement>, contact: PublicContactLink) => void }) {
   const t = useUiText();
   const { business } = p.catalog;
   const categories = showroomCategories(p.catalog);
@@ -107,7 +107,6 @@ export default function BusinessProfile(p: DesignProps & { profile: ShopPageCont
       {options.map(({ section, label, id }) => <button type="button" key={section} aria-controls={id} aria-pressed={selected === section}
         onClick={() => {
           if (surface === "phone") setPhone({ id: business.id, detailOpen, section });
-          if (section === "products" && detailOpen) p.onBackToProducts?.();
           if (section !== "products") setContext(section);
         }}>{label}</button>)}
     </div>;

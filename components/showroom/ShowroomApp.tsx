@@ -410,7 +410,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
       {catalog.business.is_demo && !businessProfile ? <p className="showroom-example-note" role="note">{t("Example business")}</p> : null}
       {!businessProfile && !selected && listingOptions}
       {businessProfile ? <BusinessProfile {...designProps} listingOptions={listingOptions} profile={businessProfile} previewMode={previewMode} embedded={embedded} showroomFacts={showroomFacts}
-        selectedIds={savedCart.map(line => line.product.id)} onBackToProducts={backToProducts} onContact={contactWithSelections}
+        selectedIds={savedCart.map(line => line.product.id)} onContact={contactWithSelections}
         productDetail={selected || routedProduct ? <ProductPage listingOptions={listingOptions} isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
           backHref={`/@${catalog.business.handle}`} onBack={backToProducts}
           onAdd={options => selected && add(selected, options)} onInquire={options => selected && inquireNow(selected, options)}

@@ -112,10 +112,9 @@ BEGIN
     IF (SELECT count(*) FROM products WHERE business_id=b.id AND is_published=1 AND offering_kind<>'service') <>
       jsonb_array_length(sample->'products') THEN RAISE EXCEPTION 'Example catalog size changed for %',b.handle; END IF;
 
-    profile := jsonb_build_object('publicLicense',sample->>'publicLicense',
-      'productionCapacity',sample->>'productionCapacity','showEstimatedVisits',true);
-    new_draft := d.content_json::jsonb || profile;
-    new_publication := publication.content_json::jsonb || profile;
+    profile := jsonb_build_object('productionCapacity',sample->>'productionCapacity','showEstimatedVisits',true);
+    new_draft := (d.content_json::jsonb - 'publicLicense') || profile;
+    new_publication := (publication.content_json::jsonb - 'publicLicense') || profile;
     public_change := publication.revision IS NOT NULL AND new_publication IS DISTINCT FROM publication.content_json::jsonb;
     changed := new_draft IS DISTINCT FROM d.content_json::jsonb OR public_change;
     product_change := false;

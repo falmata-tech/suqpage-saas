@@ -255,7 +255,7 @@ async function main(){
   await db.exec('UPDATE demo_simulator_control SET enabled=1,used_today=0,database_limit_bytes=536870912 WHERE id=1');
   assert.equal((await runDemoSimulatorTick(now+60000)).advanced,1,'The same enrolled showroom advances after a facts-only reseed.');
   assert.notEqual((await get(refreshed.businessId)).expected_hash,beforeRefresh.expected_hash);
-  assert.equal((await runtimePublishedPage(refreshed.businessId))?.publicLicense,profile.publicLicense);
+  assert.equal((await runtimePublishedPage(refreshed.businessId))?.productionCapacity,profile.productionCapacity);
   console.log('PASS BE-067 PostgreSQL: coherent normal writes/public reads, real/new/private exclusion, drift, overlap/retry/restart, atomic failure isolation, budgets and private state.');
  }finally{await closeDbForTests();}
 }

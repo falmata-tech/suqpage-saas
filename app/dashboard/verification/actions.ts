@@ -14,6 +14,7 @@ export async function reviewProducerCase(form: FormData) {
     await reviewProducerVerification(actor,{
       businessId, version:form.get('version'), action:form.get('action'),
       note:form.get('note'), assignedUserId:form.get('assignedUserId'),
+      check:form.get('check'),
     });
   } catch (cause) {
     error = cause instanceof ProducerVerificationError ? cause.message : 'Producer verification could not be saved.';

@@ -109,7 +109,9 @@ test('FE-041 native showroom removes only redundant inline list access and retai
   assert.ok(!tree.some(node=>String(node.props.label).startsWith('View inquiry list')));
   assert.ok(tree.some(node=>node.props.accessibilityLabel==='View details: Product 1'));
   assert.ok(tree.some(node=>node.props.accessibilityLabel==='Added to inquiry list: Product 1' && node.props.disabled===true));
-  assert.ok(tree.some(node=>node.props.label==='Contact this business'),'The showroom opens the shared inquiry chooser for configured messaging contacts');
-  assert.ok(!tree.some(node=>node.props.accessibilityLabel==='WhatsApp'),'Messaging contacts are not duplicated beside showroom social pages');
+  press(tree.find(node=>node.props.testID==='showroom-section-contact')!);
+  const contact=render({shop:business},'ShowroomContent');
+  assert.ok(contact.some(node=>node.props.label==='Contact this business'),'The showroom opens the shared inquiry chooser for configured messaging contacts');
+  assert.ok(!contact.some(node=>node.props.accessibilityLabel==='WhatsApp'),'Messaging contacts are not duplicated beside showroom social pages');
   const preview=render({shop:business,preview:true},'ShowroomContent');assert.ok(!preview.some(node=>node.props.testID==='public-action-dock'||String(node.props.label).startsWith('View inquiry list')));
 });

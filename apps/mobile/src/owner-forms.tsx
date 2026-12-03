@@ -277,7 +277,6 @@ export function PageEditor({
         products: home.shop.products.filter(visibleCatalogProduct),
         showroomFacts: {
           ...home.shop.showroomFacts,
-          publicLicense: content.publicLicense,
           productionCapacity: content.productionCapacity,
           estimatedVisits30Days: content.showEstimatedVisits ? home.shop.showroomFacts?.estimatedVisits30Days : undefined,
         },
@@ -285,8 +284,6 @@ export function PageEditor({
     </>:<>
       {task==='about'&&<Card><Field label={t('About the business')} hideLabel multiline value={content.about||content.introduction} maxLength={3000} editable={!action.busy} onChangeText={value=>{guard.changed();setContent(current=>({...current,introduction:'',about:value}));}}/><Copy muted>{t('Tell visitors what makes your shop and products worth exploring.')}</Copy>
         <Field label={t('Production capacity')} multiline maxLength={300} editable={!action.busy} value={content.productionCapacity ?? ''} onChangeText={value=>update('productionCapacity',value)}/>
-        <Field label={t('Public business license reference')} maxLength={100} editable={!action.busy} value={content.publicLicense ?? ''} onChangeText={value=>update('publicLicense',value)}/>
-        <Copy muted>{t('Share a reference you are comfortable publishing. Leave it blank to hide it.')}</Copy>
         <Pressable accessibilityRole="checkbox" accessibilityLabel={t('Show estimated visits publicly')} aria-checked={showEstimatedVisits}
           accessibilityState={{checked:showEstimatedVisits,disabled:action.busy}} disabled={action.busy}
           onPress={()=>update('showEstimatedVisits',!showEstimatedVisits)} style={[s.row,{minHeight:48,alignItems:'center'}]}>

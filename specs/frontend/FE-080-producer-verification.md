@@ -29,7 +29,8 @@ Scenario: A buyer checks a producer on the map
 Scenario: An owner submits their production evidence
   GIVEN the owner is signed in to their real business
   WHEN they open Producer verification from Account on web or mobile
-  THEN they can send a description of what they produce and corroborating HTTPS links
+  THEN they can send corroborating public links about production
+  AND they have a private path for location, business license and national ID evidence
   AND they can see the current status, any requested changes and how to resubmit
   AND their draft stays available on a corrected submission or transient error
 
@@ -38,7 +39,8 @@ Scenario: Staff and administrators review cases
   WHEN they open Producer verification in the web dashboard
   THEN they can find cases by business and state and see the assigned reviewer
   AND an eligible reviewer can claim, record needed changes or recommend approval
-  AND an administrator can assign, approve or revoke through explicit actions
+  AND an administrator can decide each verification check through explicit actions
+  AND only the decision status is exposed on the public showroom
   AND stale actions explain how to refresh the case without undoing another review
 ```
 

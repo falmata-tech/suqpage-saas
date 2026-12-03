@@ -87,7 +87,7 @@ test('FE-056 focused web tasks have one visible title, accessible fields and pub
 for(const platform of ['web','native'] as const)test(`FE-081 ${platform} About saves the owner-selected showroom facts as draft content`,async()=>{
  const f=await fixture(platform),tree=f.render();
  edit(input(tree,platform==='web'?'shop-production-capacity':'Production capacity'),'120 pieces per day');
- edit(input(f.render(),platform==='web'?'shop-public-license':'Public business license reference'),'Register 217');
+ assert.ok(!f.render().some(node=>node.props.id==='shop-public-license'||node.props.label==='Public business license reference'));
  if(platform==='web'){
   const box=f.render().find(node=>node.type==='input'&&node.props.type==='checkbox')!;
   assert.equal(box.props.checked,false);
@@ -99,7 +99,7 @@ for(const platform of ['web','native'] as const)test(`FE-081 ${platform} About s
  }
  assert.equal(f.fixture.writes.length,0);
  await press(named(f.render(),platform==='web'?'Save':'Save changes'));await flush();
- assert.deepEqual(JSON.parse(JSON.stringify(f.fixture.writes[0].content)),{...content,productionCapacity:'120 pieces per day',publicLicense:'Register 217',showEstimatedVisits:true});
+ assert.deepEqual(JSON.parse(JSON.stringify(f.fixture.writes[0].content)),{...content,productionCapacity:'120 pieces per day',showEstimatedVisits:true});
 });
 
 test('FE-056 focused native tasks hide duplicate visible field labels while retaining accessible names and Preview publication',async()=>{
@@ -120,7 +120,7 @@ for(const platform of ['web','native'] as const)test(`FE-056 ${platform} opens e
   const f=await fixture(platform,task),tree=f.render(),fields=tree.filter(node=>node.type==='Field'||['input','textarea'].includes(String(node.type)));
   assert.ok(!tree.some(node=>['details','summary','HandleEditor'].includes(String(node.type))));
   const about=task==='about'||task==='team';
-  assert.equal(fields.length,task==='contacts'?8:task==='color'?0:about?(platform==='web'?4:3):1,task);
+  assert.equal(fields.length,task==='contacts'?8:task==='color'?0:about?(platform==='web'?3:2):1,task);
   assert.equal(f.fixture.writes.length,0,'Opening a task cannot save anything');
   if(task==='color'){assert.ok(tree.some(node=>node.type==='StorefrontAccentPicker'));assert.ok(tree.some(node=>node.type===(platform==='web'?'ShowroomApp':'ShowroomContent')));}
  }

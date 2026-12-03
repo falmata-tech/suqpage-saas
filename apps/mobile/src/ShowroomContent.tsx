@@ -3,7 +3,7 @@ import {openCopiedBrowserLink} from "../../../lib/browser-clipboard";
 import {buildSocialInquiryMessage,inquiryHandoffs,MAX_INQUIRY_SELECTIONS,selectionKey} from "../../../lib/product-inquiry";
 import { storefrontAccent } from "../../../lib/storefront-accent";
 import { formatEtbOfferPrice, formatSupplyQuantity } from "../../../lib/offering-presentation";
-import { showroomBadges, showroomBusinessFacts, showroomStoryExcerpt } from "../../../lib/showroom-facts-presentation";
+import { showroomBusinessFacts, showroomVerificationRows } from "../../../lib/showroom-facts-presentation";
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -37,6 +37,9 @@ import {useBusinessInquiry} from './use-business-inquiry';
 import {canOpenPublicContact} from '../../../lib/demo-inquiry-policy';
 import {emptyShowroomBrowseState,showroomReturnMemory} from './showroom-return-state';
 import {CATALOG_CARD_GAP,catalogCardStyle} from './catalog-card-layout';
+
+const showroomSections = ['Products', 'Story', 'Verification', 'Contact'] as const;
+
 export function ShowroomContent({ shop, preview = false, catalogReady = true, listingOptions }: { shop: Shop; preview?: boolean; catalogReady?:boolean; listingOptions?:React.ReactNode }) {
   const { t } = useApp(), { fontScale, width } = useWindowDimensions();
   const inquiry=useBusinessInquiry(preview?null:shop);
@@ -57,7 +60,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
     if(!preview)showroomReturnMemory.remember(API,next);
   },[shop.id,query,activeCategory,preview]);
   const [selected, setSelected] = useState<Offering | null>(null);
-  const [expandedStory, setExpandedStory] = useState(false);
+  const [section, setSection] = useState<(typeof showroomSections)[number]>('Products');
   const [contactStatus,setContactStatus]=useState("");
   const [fallbackMessage,setFallbackMessage]=useState("");
   const [addingId,setAddingId]=useState<number|null>(null),[options,setOptions]=useState<Record<string,string>>({}),[notice,setNotice]=useState('');
@@ -114,12 +117,11 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
         (p.name + " " + p.description).toLocaleLowerCase().includes(w),
       ),
     ) || [];
-  const badges = showroomBadges(shop.isDemo, shop.showroomFacts?.producerStatus);
-  const { location, license, visits } = showroomBusinessFacts(shop.showroomFacts);
+  const { location, visits } = showroomBusinessFacts(shop.showroomFacts);
+  const verification = showroomVerificationRows(shop.showroomFacts, shop.isDemo);
   const productionCapacity = shop.showroomFacts?.productionCapacity?.trim();
   const coverHeight = Math.min(265, Math.max(175, Math.round(width * .5)));
   const about = shop.about.trim();
-  const storyExcerpt = showroomStoryExcerpt(about);
   return (
     <View style={v.showroom}>
       <View style={v.intro}>
@@ -146,35 +148,39 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
               {!shop.isDemo && <Text style={[v.handle, accent && {color: accent.ink}]}>@{shop.handle}</Text>}
             </View>
           </View>
-          {(badges.length > 0 || Boolean(listingOptions)) && <View style={v.badges}>{badges.map(label => {
-            const verified = label === "Verified producer";
-            const example = label === "Example business" || label === "Example verification";
-            const color = verified ? "#1f6046" : example ? "#51433d" : "#684a10";
-            return <View key={label} style={[v.badge, {backgroundColor: verified ? "#e7f3ed" : example ? "#f0eeeb" : "#f5efdd"}]}>
-              {(verified || label === "Example verification") && <Icon name="check" size={14} color={color}/>}
-              <Text style={[v.badgeText, {color}]}>{t(label)}</Text>
-            </View>;
-          })}{listingOptions}</View>}
-          {license || visits !== null ? <View style={v.facts}>
-            {license ? <View style={v.fact}><Text style={v.handle}>{t(shop.isDemo ? "Example license reference" : "Business license")}</Text><Text style={v.factValue} selectable>{license}</Text></View> : null}
-            {visits !== null ? <View style={v.fact}><Text style={v.handle}>{t("Estimated visits")}</Text><Text style={v.factValue}>{visits} <Text style={v.handle}>{t("Last 30 days")}</Text></Text></View> : null}
-          </View> : null}
+          {(shop.isDemo || Boolean(listingOptions)) && <View style={v.badges}>
+            {shop.isDemo && <Text style={[v.badgeText, v.demo]}>{t('Example business')}</Text>}
+            {listingOptions}
+          </View>}
         </View>
       </View>
-      {about || productionCapacity ? <View style={v.section}>
-        {Boolean(about) && <View style={v.story}>
-          <Text accessibilityRole="header" style={v.heading}>{t("Our story")}</Text>
-          <LinkedText style={v.body}>{storyExcerpt && !expandedStory ? t("{value1}…", {value1: storyExcerpt}) : about}</LinkedText>
-          {storyExcerpt !== null && <Pressable accessibilityRole="button" accessibilityState={{expanded: expandedStory}} onPress={() => setExpandedStory(current => !current)} style={v.readStory}>
-            <Text style={[v.readStoryLabel, accent && {color: accent.ink}]}>{t(expandedStory ? "Read less" : "Read more")}</Text>
-          </Pressable>}
-        </View>}
+      <View accessibilityRole="tablist" accessibilityLabel={t('Showroom sections')} style={v.sections}>
+        {showroomSections.map(item => <Pressable key={item} testID={`showroom-section-${item.toLowerCase()}`}
+          accessibilityRole="tab" accessibilityState={{selected: section === item}} onPress={() => setSection(item)}
+          style={[v.sectionControl, section === item && {backgroundColor:accent?.soft || colors.soft, borderColor:accent?.edge || colors.brand}]}>
+          <Text style={[v.sectionLabel, section === item && {color:accent?.ink || colors.brand}]}>{t(item)}</Text>
+        </Pressable>)}
+      </View>
+      {section === 'Story' && <View style={v.context} role="tabpanel">
+        <Text accessibilityRole="header" style={v.heading}>{t('About the producer')}</Text>
+        {about ? <LinkedText style={v.body}>{about}</LinkedText> : <Text style={v.body}>{t('No story has been shared yet.')}</Text>}
         {productionCapacity ? <View style={v.production}>
-          <Text accessibilityRole="header" style={v.productName}>{t("Production capacity")}</Text>
+          <Text accessibilityRole="header" style={v.productName}>{t('Production capacity')}</Text>
           <Text style={v.body}>{productionCapacity}</Text>
         </View> : null}
-      </View> : null}
-      <View style={v.section}>
+        {visits !== null && <Text style={v.body}>{t('Estimated visits')} · {visits} · {t('Last 30 days')}</Text>}
+      </View>}
+      {section === 'Verification' && <View style={v.context} role="tabpanel">
+        <Text accessibilityRole="header" style={v.heading}>{t('Verification')}</Text>
+        {verification.map(row => <View key={row.key} style={v.verificationRow}>
+          <Text style={v.productName}>{t(row.label)}</Text>
+          <View style={[v.verificationStatus, row.confirmed && v.verified, row.sample && v.demo]}>
+            {(row.confirmed || row.sample) && <Icon name="check" size={14} color={row.confirmed ? '#1f6046' : '#51433d'}/>}
+            <Text style={[v.badgeText, {color:row.confirmed ? '#1f6046' : row.sample ? '#51433d' : '#684a10'}]}>{t(row.statusLabel)}</Text>
+          </View>
+        </View>)}
+      </View>}
+      {section === 'Products' && <View style={v.section} role="tabpanel">
         <Text accessibilityRole="header" style={v.heading}>
           {t("Products")}{" "}
           <Text style={v.handle}>({visibleProducts.length})</Text>
@@ -266,13 +272,13 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
         {products.length === 0 && (
           <Text style={v.body}>{t("No matches found")}</Text>
         )}
-      </View>
+      </View>}
       <Sheet visible={addingId!==null} title={choiceProduct?.name||t('Products')} onClose={closeChoices}><View testID="showroom-product-options" style={{gap:14}}>
         {Boolean(notice)&&<Text accessibilityLiveRegion="polite" style={v.body}>{notice}</Text>}
         {choiceProduct&&<>{choiceProduct.options.map(group=><View key={group.name} style={{gap:8}}><Text style={v.productName}>{group.name}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{group.values.map(value=><Chip key={value} minHeight={48} label={value} selected={options[group.name]===value} onPress={()=>setOptions(current=>({...current,[group.name]:value}))}/>)}</View></View>)}
         <Button secondary label={t('Cancel')} onPress={closeChoices}/><View testID="showroom-product-options-add"><Button accentColor={shop.accentColor} wrapLabel label={t('Add to inquiry list')} disabled={preview||!catalogReady||!inquiry.ready||!inquiryCatalogProduct(choiceProduct)||!validOptions(choiceProduct,options)} onPress={()=>addProduct(choiceProduct.id,options)}/></View></>}
       </View></Sheet>
-      <View style={[v.contact, accent && { backgroundColor: accent.soft, borderTopWidth: 2, borderColor: accent.edge }]}>
+      {section === 'Contact' && <View role="tabpanel" style={[v.contact, accent && { backgroundColor: accent.soft, borderTopWidth: 2, borderColor: accent.edge }]}>
         <Text style={[v.title, { color: accent ? colors.ink : "white" }]}>
           {t("Stay in touch")}
         </Text>
@@ -298,7 +304,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
         {Boolean(contactStatus)&&<Text style={[v.body,{color:accent?.ink || "white"}]} accessibilityLiveRegion="polite">{contactStatus}</Text>}
         {Boolean(fallbackMessage)&&<Text selectable style={[v.body,{color:accent?.ink || "white"}]}>{fallbackMessage}</Text>}
         {!preview && <Button secondary label={t("Open website")} onPress={()=>void openLink(`${API}/@${shop.handle}`)}/> }
-      </View>
+      </View>}
     </View>
   );
 }
@@ -328,18 +334,19 @@ const v = StyleSheet.create({
   title: { fontSize: 25, lineHeight: 31, fontWeight: "800", color: colors.ink },
   handle: { fontSize: 12, color: colors.muted },
   badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
-  badge: { flexDirection: "row", maxWidth: "100%", alignItems: "center", gap: 5, paddingHorizontal: 7, paddingVertical: 5, borderRadius: 7 },
   badgeText: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: "700" },
-  facts: { flexDirection: "row", flexWrap: "wrap", gap: 9, paddingTop: 10, borderTopWidth: 1, borderColor: colors.line },
-  fact: { flexGrow: 1, flexBasis: 116, gap: 3 },
-  factValue: { fontSize: 14, fontWeight: "700", color: colors.ink },
+  demo: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: '#f0eeeb', color:'#51433d' },
+  sections: {flexDirection:'row', flexWrap:'wrap', gap:4, padding:4, backgroundColor:colors.white, borderRadius:14, borderWidth:1, borderColor:colors.line},
+  sectionControl: {minHeight:48, flexGrow:1, maxWidth:'100%', justifyContent:'center', paddingHorizontal:9, paddingVertical:6, borderWidth:1, borderColor:'transparent', borderRadius:10},
+  sectionLabel: {textAlign:'center', fontSize:13, lineHeight:18, color:colors.ink, fontWeight:'700'},
+  context: {padding:16, gap:14, borderWidth:1, borderColor:colors.line, borderRadius:15, backgroundColor:colors.white},
+  verificationRow: {gap:6, paddingTop:10, borderTopWidth:1, borderColor:colors.line},
+  verificationStatus: {alignSelf:'flex-start', maxWidth:'100%', flexDirection:'row', alignItems:'center', gap:5, paddingHorizontal:8, paddingVertical:5, borderRadius:7, backgroundColor:'#f5efdd'},
+  verified: {backgroundColor:'#e7f3ed'},
   section: { padding: 10, gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 15, backgroundColor: colors.white },
   body: { fontSize: 14, lineHeight: 22, color: colors.muted },
   heading: { fontSize: 19, fontWeight: "700", color: colors.ink },
-  story: { gap: 4 },
   production: { gap: 4, padding: 10, backgroundColor: "#f3f6f2", borderRadius: 9 },
-  readStory: { minHeight: 48, minWidth: 48, justifyContent: "center", alignSelf: "flex-start" },
-  readStoryLabel: { fontSize: 13, fontWeight: "700", color: colors.brand, textDecorationLine: "underline" },
   search: {
     flexDirection: "row",
     alignItems: "center",

@@ -114,7 +114,7 @@ try{
  await owner.getByRole('link',{name:'About the business',exact:true}).click();await expect(owner).toHaveURL(/task=about&returnTo=showroom$/);await expect(owner.locator('#public-phone,#shop-video')).toHaveCount(0);
  await owner.getByLabel('About the business',{exact:true}).fill('We make product browsing and asking questions simple.');
  await owner.getByLabel('Production capacity',{exact:true}).fill('Up to 250 sensors per month.');
- await owner.getByLabel('Public business license reference',{exact:true}).fill('SYNTHETIC-LICENSE-TEST');
+ await expect(owner.getByLabel('Public business license reference',{exact:true})).toHaveCount(0);
  await owner.getByLabel('Show estimated visits publicly',{exact:true}).check();
  await owner.getByRole('button',{name:'Save',exact:true}).click();await expect(owner).toHaveURL(/\/dashboard\/profile\/showroom\?saved=page$/);await expect(owner.getByText('Changes saved.',{exact:true})).toBeVisible();
  const savedPage=JSON.parse((await pool.query('SELECT content_json FROM owner_page_drafts WHERE business_id=$1',[businessId])).rows[0].content_json);assert.equal(savedPage.about,'We make product browsing and asking questions simple.');assert.equal(savedPage.contacts.whatsapp,'+251911234568');for(const key of ['phone','email','website','tiktok','instagram','telegram','facebook'])assert.equal(savedPage.contacts[key],'','Unrelated focused About save preserves every deliberately cleared public contact');
@@ -129,7 +129,6 @@ try{
  await owner.getByRole('button',{name:'Edit',exact:true}).click();await owner.getByLabel('About the business',{exact:true}).fill('Saved live by the business owner.');await owner.getByRole('button',{name:'Save',exact:true}).click();await expect(owner).toHaveURL(/\/dashboard\/profile\/showroom\?saved=page$/);await expect(owner.getByText('Changes saved.',{exact:true})).toBeVisible();
  const publicPage=await anonymous.newPage();await publicPage.goto(`${base}/@${record.handle}`);await expect(publicPage.getByText('Saved live by the business owner.',{exact:true}).filter({visible:true})).toBeVisible();
  await expect(publicPage.getByText('Up to 250 sensors per month.',{exact:true}).filter({visible:true})).toBeVisible();
- await expect(publicPage.getByText('SYNTHETIC-LICENSE-TEST',{exact:true}).filter({visible:true})).toBeVisible();
  await expect(publicPage.getByRole('term').filter({hasText:/^Estimated visits$/})).toBeVisible();
  await publicPage.close();
  assert.equal((await anonymous.request.get(`${base}${product.image_path}`)).status(),200);

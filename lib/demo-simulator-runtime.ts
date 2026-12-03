@@ -69,7 +69,8 @@ async function exampleRefreshPredecessor(state:SimulatorStatePayload, expected:s
     receipt.contentVersion!==catalog.business.content_version||receipt.draftVersion!==draft.version||
     receipt.pageRevision!==publication.revision)return false;
  const facts=exampleShowroomFacts(receipt.handle);
- if(Object.entries(facts).some(([key,value])=>draft.content[key as keyof ShopPageContent]!==value||
+ if(draft.content.publicLicense!==undefined||publication.content.publicLicense!==undefined||
+    Object.entries(facts).some(([key,value])=>draft.content[key as keyof ShopPageContent]!==value||
     publication.content[key as keyof ShopPageContent]!==value))return false;
  const products=catalog.products.map(product=>{
   const old=receipt.previousProducts[product.id];

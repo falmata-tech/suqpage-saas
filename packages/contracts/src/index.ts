@@ -41,10 +41,11 @@ export type Offering = {
   categoryName?: string;
 };
 export type PublicProducerStatus = 'verified' | 'pending' | 'example_verified' | 'example';
+export type ShowroomVerification = Record<'location' | 'businessLicense' | 'ownerIdentity', PublicProducerStatus>;
 export type ShowroomFacts = {
   location?: string;
   producerStatus?: PublicProducerStatus;
-  publicLicense?: string;
+  verification?: ShowroomVerification;
   productionCapacity?: string;
   estimatedVisits30Days?: number;
 };

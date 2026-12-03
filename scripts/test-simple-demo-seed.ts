@@ -59,7 +59,7 @@ async function main() {
       assert.equal(page.is_demo, 1);
       const profile = parseShopPageContent(JSON.parse(page.content_json));
       assert.equal(profile.about, demoShowroomAbout(page.handle));
-      assert.match(profile.publicLicense ?? '',/^AFRICMADE-EXAMPLE-/);
+      assert.equal(profile.publicLicense,undefined);
       assert.ok(profile.productionCapacity);
       assert.equal(profile.showEstimatedVisits,true);
       assert.equal(parseShopPageContent(JSON.parse(page.draft_json)).about, profile.about);

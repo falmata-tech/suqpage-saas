@@ -1,19 +1,30 @@
 import type { ShowroomFacts } from "@africmade/contracts";
 
-export function showroomBadges(isDemo: boolean, status?: ShowroomFacts["producerStatus"]) {
-  if (isDemo) return status === "example_verified" ? ["Example business", "Example verification"] : ["Example business"];
-  if (status === "verified") return ["Verified producer"];
-  return status === "pending" ? ["Verification in progress"] : [];
-}
-
 export function showroomBusinessFacts(facts?: ShowroomFacts) {
   const location = facts?.location?.trim();
-  const license = facts?.publicLicense?.trim();
   const count = facts?.estimatedVisits30Days;
   const visits = typeof count === "number" && Number.isSafeInteger(count) && count >= 0
     ? count.toLocaleString("en-ET")
     : null;
-  return { location, license, visits };
+  return { location, visits };
+}
+
+const verificationLabels = {
+  location: 'Business location', businessLicense: 'Business license', ownerIdentity: 'Owner identity',
+} as const;
+
+export function showroomVerificationRows(facts: ShowroomFacts | undefined, isDemo: boolean) {
+  const statuses = facts?.verification;
+  return (Object.keys(verificationLabels) as (keyof typeof verificationLabels)[]).map(key => {
+    const status = statuses?.[key] ?? (isDemo ? 'example' : 'pending');
+    return {
+      key,
+      label: verificationLabels[key],
+      confirmed: status === 'verified',
+      sample: status === 'example_verified',
+      statusLabel: { verified: 'Verified', example_verified: 'Example verification', pending: 'Verification in progress', example: 'Not verified' }[status],
+    };
+  });
 }
 
 export function showroomStoryExcerpt(text: string) {

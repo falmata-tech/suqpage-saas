@@ -16,6 +16,6 @@ export async function runtimePublicShowroom(handle:string){
   const profile=published.content||initialBusinessProfile(catalog);
   const showroomFacts=await readShowroomFacts(catalog.business,profile);
   return {catalog,profile,showroomFacts,pageRevision:published.revision,
-   revision:publicShopRevision(catalog.business.id,catalog.business.handle,catalog.business.content_version,published.revision,showroomFacts.producerStatus==='verified')};
+   revision:publicShopRevision(catalog.business.id,catalog.business.handle,catalog.business.content_version,published.revision,showroomFacts.verification)};
  });
 }

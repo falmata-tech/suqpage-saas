@@ -15,9 +15,11 @@ change_level: L3
 The homepage and search metadata lead with the buyer's task of exploring digital
 showrooms for Africa's producers. Producers have a visible path to create a
 showroom. About explains what each audience can do. Market still supports both
-showroom and product search. Public showrooms group the producer identity, story,
-workshop media, production and business details, and products in a clear mobile
-order. The layout retains each producer's artwork, media and accent.
+showroom and product search. Public showrooms lead with the producer's playable
+cover and identity, followed by the catalog. Desktop keeps the catalog beside
+one selected producer panel. Phones open on Products and make Story,
+Verification and Contact available in the same section switcher. The layout
+retains each producer's artwork, media and accent.
 
 ## Scenarios
 
@@ -27,14 +29,15 @@ Scenario: A buyer explores a showroom
   WHEN they browse its story, business details and products
   THEN the showroom shows available producer facts and product supply information
   AND each product card offers an explicit details action and an eligible quick inquiry action
-  AND product details keep the producer story and live showroom updates accessible
+  AND product details preserve access to Story, Verification and Contact
   AND returning from product details preserves the relevant showroom context
 
 Scenario: A buyer sees how verification appears on the map and showroom
   GIVEN the buyer sees a selected fictional example or a real producer
   WHEN they inspect the producer badges
   THEN an example badge explicitly identifies itself as an example
-  AND only a current real approval displays Verified producer
+  AND each public check shows its own state for business location, business license and owner identity
+  AND private documents and references never appear in the showroom
   AND real producers without current approval display Verification in progress
 
 Scenario: A producer controls public facts and their effect on filters
