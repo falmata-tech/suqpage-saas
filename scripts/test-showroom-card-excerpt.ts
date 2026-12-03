@@ -92,7 +92,7 @@ test('FE-081 example and verified showroom labels stay separate with optional fa
       ...fixture,catalog:{...fixture.catalog,business:{...fixture.catalog.business,is_demo:1}},
       showroomFacts:{location:'Addis Ababa',producerStatus:'example_verified',publicLicense:'Public licence ID',
         productionCapacity:'Produces 200 woven pieces per week',estimatedVisits30Days:0},
-    });
+    } satisfies CardFixture);
     await page.addScriptTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.js'))!.text});
     for(const name of ['Example business','Example verification','Addis Ababa','Public licence ID','Produces 200 woven pieces per week','Estimated visits','0 Last 30 days']){
       await expect(page.getByText(name,{exact:true})).toBeVisible();
