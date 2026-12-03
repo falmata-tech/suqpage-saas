@@ -2353,9 +2353,9 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 ## Showroom-first discovery and producer facts
 
 - [x] Confirm the live verification behavior and define the showroom-first work in [FE-081](../specs/frontend/FE-081-showroom-first-discovery.md) and [BE-069](../specs/backend/BE-069-published-producer-facts-and-visit-estimates.md). Master brief §§2, 5, 7, 10, 13 and 19 are affected.
-- [ ] Publish buyer-led homepage and SEO copy, a clear producer entry point, and dedicated About content for buyers and producers.
-- [ ] Restructure the responsive web and native showroom. Verify story, cover video, location, business facts, explicit product details, and direct inquiry selection.
-- [ ] Wire optional producer and per-item data, including disclosed price and supply details, with filters that exclude missing values only when a buyer applies those filters.
-- [ ] Show clearly labeled example badges, current real verification and opt-in estimated visits. Verify role scope, publication and privacy boundaries.
-- [ ] Integrate the three delegated changes with the verification and analytics work. Verify actual Chrome, Expo and a short focused Android session. Close the owned emulator.
+- [x] Implement buyer-led homepage and SEO copy, a clear producer entry point, and dedicated About content for buyers and producers. The active locales and phone layouts passed focused checks.
+- [x] Restructure the responsive web and native showroom. Chrome and Expo web passed story, cover player activation, explicit product details, inquiry selection and Back checks.
+- [x] Wire optional producer and per-item data, including disclosed price and supply details. PostgreSQL and browser fixtures verify that explicit filters match only qualifying disclosures.
+- [x] Implement labeled example badges, current real verification and public visit estimates. Isolated PostgreSQL verifies role scope, daily deduplication, retention and legacy-client safety.
+- [ ] Verify the integrated flow on Android using the exact-source native QA workflow or a focused local emulator session. Close any local emulator started for this check.
 - [ ] Pass protected checks, rehearse and verify the additive schema changes, then verify the live web rollout. Record native distribution status separately.

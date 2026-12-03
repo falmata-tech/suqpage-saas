@@ -18,21 +18,24 @@ test('FE-081 a buyer can explore the example showroom and inquire from its catal
   const product = sample.products.find(item => item.availability === 'available' && item.options.length === 0);
   expect(product).toBeDefined();
   expect(sample.showroomFacts?.producerStatus).toBe('example_verified');
-  expect(sample.showroomFacts?.estimatedVisits30Days).toBe(0);
+  const baseline = sample.showroomFacts?.estimatedVisits30Days;
+  expect(typeof baseline).toBe('number');
 
   await page.goto(`/@${handle}`);
   await expect(page.getByText('Example verification',{exact:true})).toBeVisible();
   await expect(page.getByText('Verified producer',{exact:true})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Our story',exact:true})).toBeVisible();
-  await expect.poll(async () => (await readShop()).showroomFacts?.estimatedVisits30Days).toBe(1);
+  await expect.poll(async () => (await readShop()).showroomFacts?.estimatedVisits30Days).toBe(baseline! + 1);
+  const dailyRepeat = page.waitForResponse(response => response.url().endsWith('/api/analytics/network-visit'));
   await page.reload();
-  await expect(page.getByText('Estimated visits',{exact:true})).toBeVisible();
-  await expect.poll(async () => (await readShop()).showroomFacts?.estimatedVisits30Days).toBe(1);
+  expect((await dailyRepeat).status()).toBe(204);
+  await expect(page.getByRole('term').filter({hasText:/^Estimated visits$/})).toBeVisible();
+  expect((await readShop()).showroomFacts?.estimatedVisits30Days).toBe(baseline! + 1);
   const distinct = await request.post('/api/analytics/network-visit',{
     headers:{'x-forwarded-for':'198.51.100.103'},form:{handle},
   });
   expect(distinct.status()).toBe(204);
-  expect((await readShop()).showroomFacts?.estimatedVisits30Days).toBe(2);
+  expect((await readShop()).showroomFacts?.estimatedVisits30Days).toBe(baseline! + 2);
 
   await page.getByRole('button',{name:`Add to inquiry list: ${product!.name}`,exact:true}).click();
   await expect(page.getByRole('button',{name:`Added to inquiry list: ${product!.name}`,exact:true})).toBeDisabled();

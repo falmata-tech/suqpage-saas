@@ -15,6 +15,7 @@ async function main() {
     await Promise.all([
       recordShowroomNetworkVisit('network-showroom', ip, now),
       recordShowroomNetworkVisit('network-showroom', ip, now),
+      recordShowroomNetworkVisit('network-showroom', `::ffff:${ip}`, now),
       recordShowroomNetworkVisit('network-showroom', '203.0.113.12', now),
     ]);
     await recordShowroomNetworkVisit('network-showroom', '2001:0db8:0:0:0:0:0:1', now);

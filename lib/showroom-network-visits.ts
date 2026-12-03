@@ -12,7 +12,13 @@ export function normalizeVisitAddress(input?: string | null) {
   const family = isIP(address);
   if (family === 4) return address;
   if (family !== 6 || address.includes('%')) return;
-  return new URL(`http://[${address}]/`).hostname.slice(1, -1);
+  const canonical = new URL(`http://[${address}]/`).hostname.slice(1, -1);
+  const mapped = /^::ffff:([a-f0-9]{1,4}):([a-f0-9]{1,4})$/.exec(canonical);
+  if (!mapped) return canonical;
+  return mapped.slice(1).flatMap(part => {
+    const value = Number.parseInt(part, 16);
+    return [value >> 8, value & 255];
+  }).join('.');
 }
 
 function utcDay(at: number) {
