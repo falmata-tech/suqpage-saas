@@ -45,23 +45,23 @@ async function bundle(native:boolean){
 
 async function mount(page:Page,kind:'about'|'market'){await page.evaluate(kind=>(window as unknown as{qa:QA}).qa.mount(kind),kind);}
 async function assertAbout(page:Page,fixture:Fixture,native:boolean){
- const t=createUiText(fixture.messages),[seller,buyer]=ABOUT_STOREFRONT_SECTIONS;
- const businesses=page.getByRole('tab',{name:t(seller.label),exact:true}),customers=page.getByRole('tab',{name:t(buyer.label),exact:true});
- await businesses.waitFor();assert.equal(await page.getByRole('tab').count(),2);
- assert.equal(await page.getByRole('tab').first().getAttribute('aria-selected'),'true');
- const customerTitle=page.getByRole('heading',{name:t(buyer.title),exact:true}),businessTitle=page.getByRole('heading',{name:t(seller.title),exact:true});
- assert.equal(await businessTitle.isVisible(),true);assert.equal(await customerTitle.isVisible(),false);
- const businessAction=page.getByRole(native?'button':'link',{name:t(seller.action),exact:native});
- await businessAction.click();assert.equal((await page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.routes)).at(-1),native?'/account':'/login');
- await businesses.focus();await businesses.press('ArrowRight');
- await page.getByRole('tab',{name:t(buyer.label),exact:true,selected:true}).waitFor();
- assert.equal(await customers.evaluate(element=>document.activeElement===element),true);
+ const t=createUiText(fixture.messages),[buyer,producer]=ABOUT_STOREFRONT_SECTIONS;
+ const businesses=page.getByRole('tab',{name:t(producer.label),exact:true}),customers=page.getByRole('tab',{name:t(buyer.label),exact:true});
+ await customers.waitFor();assert.equal(await page.getByRole('tab').count(),2);
+ assert.equal(await customers.getAttribute('aria-selected'),'true');
+ const customerTitle=page.getByRole('heading',{name:t(buyer.title),exact:true}),businessTitle=page.getByRole('heading',{name:t(producer.title),exact:true});
  assert.equal(await customerTitle.isVisible(),true);assert.equal(await businessTitle.isVisible(),false);
  const customerAction=page.getByRole(native?'button':'link',{name:t(buyer.action),exact:native});
- await customerAction.click();assert.match((await page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.routes)).at(-1)!,/^\/\?view=search(?:&|$)/);
- await customers.press('Home');await page.getByRole('tab',{name:t(seller.label),exact:true,selected:true}).waitFor();
- await businesses.press('End');await page.getByRole('tab',{name:t(buyer.label),exact:true,selected:true}).waitFor();
- await customers.press('ArrowRight');await page.getByRole('tab',{name:t(seller.label),exact:true,selected:true}).waitFor();
+ await customerAction.click();assert.match((await page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.routes)).at(-1)!,/^\/\?view=map(?:&|$)/);
+ await customers.focus();await customers.press('ArrowRight');
+ await page.getByRole('tab',{name:t(producer.label),exact:true,selected:true}).waitFor();
+ assert.equal(await businesses.evaluate(element=>document.activeElement===element),true);
+ assert.equal(await businessTitle.isVisible(),true);assert.equal(await customerTitle.isVisible(),false);
+ const businessAction=page.getByRole(native?'button':'link',{name:t(producer.action),exact:native});
+ await businessAction.click();assert.equal((await page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.routes)).at(-1),native?'/account':'/login');
+ await businesses.press('Home');await page.getByRole('tab',{name:t(buyer.label),exact:true,selected:true}).waitFor();
+ await customers.press('End');await page.getByRole('tab',{name:t(producer.label),exact:true,selected:true}).waitFor();
+ await businesses.press('ArrowRight');await page.getByRole('tab',{name:t(buyer.label),exact:true,selected:true}).waitFor();
  const geometry=await page.getByRole('tablist').evaluate(root=>{const r=root.getBoundingClientRect();return{left:r.left,right:r.right,controls:[...root.querySelectorAll('[role="tab"]')].map(element=>{const box=element.getBoundingClientRect();return{width:box.width,height:box.height,scroll:element.scrollWidth,client:element.clientWidth};})};});
  assert.ok(geometry.left>=0&&geometry.right<=fixture.dimensions.width+1,JSON.stringify(geometry));for(const control of geometry.controls)assert.ok(control.width>=48&&control.height>=48&&control.scroll<=control.client+1,JSON.stringify({fixture,geometry}));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'About has no horizontal overflow');

@@ -10,9 +10,26 @@ change_level: L2
 
 # FE-070 — AfricMade identity and digital showrooms
 
+## Showroom-first public copy (2026-12-02)
+
+Market and its metadata lead with what buyers can explore in the digital
+showrooms of Africa's producers. The desktop introduction names stories,
+products, how producers work and the capacity and supply details they choose
+to publish. A secondary showroom-creation action leads to the existing
+account flow. The compact phone and native Market headline gives the map
+priority, and the producer action remains available from About.
+
+About opens on For buyers and leads to the showroom map. For producers
+explains how to present production, choose which details to publish and
+handle inquiries. Web and Expo share the audience order and wording.
+Locations, prices, stock and quantities are only described as listed or
+discussed with the producer. Merchant copy and public visibility rules stay
+with their existing owners. Verify active-language copy, route metadata,
+the homepage producer link and both About paths.
+
 ## About and the former listing form (2026-11-20)
 
-The About page introduces the marketplace and opens on For sellers. For buyers
+At that launch, About introduced the marketplace and opened on For sellers. For buyers
 describes how to browse, check details and contact the seller about an order.
 Web and Expo share the copy and ordering. Remove the old logistics-company
 listing promotion from public navigation and sign-in. Its old page opens About.

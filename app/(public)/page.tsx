@@ -1,7 +1,7 @@
 import {readMarketSearch, MarketSearchError, type MarketSearch} from '@/lib/market-search';
 import Link from 'next/link';
 
-import { MARKET_COMPACT_COPY, MARKET_STOREFRONT_COPY } from "@/lib/storefront-copy";
+import { MARKET_COMPACT_COPY, MARKET_STOREFRONT_COPY, SHOWROOM_PRODUCER_ACTION } from "@/lib/storefront-copy";
 import { getUiText } from "@/lib/i18n/server";
 import { Suspense } from "react";
 import DiscoveryWorkspace from "@/components/DiscoveryWorkspace";
@@ -45,7 +45,7 @@ async function MarketWorkspace({ searchParams }: { searchParams: MarketSearchPar
   const [discovery,productDiscovery,initialExclusions]=await Promise.all([getIndependentPublicMarketplace('businesses',initialBusiness),getIndependentPublicMarketplace('products',initialProduct),readExcludedBusinesses()]);
 
   return <>
-    {query.showroom === "inactive" ? <div className="landing-account-notice" role="status">{t("That page is temporarily unavailable. Explore other local products in the Market.")}</div> : null}
+    {query.showroom === "inactive" ? <div className="landing-account-notice" role="status">{t("That showroom is temporarily unavailable. Explore other showrooms in Market.")}</div> : null}
     <DiscoveryWorkspace
       discovery={discovery}
       productDiscovery={productDiscovery}
@@ -68,8 +68,11 @@ export default async function MarketPage({ searchParams }: {
         url: publicSeoUrl("/"), description: t(MARKET_STOREFRONT_COPY.description),
       }) }} />
       <header className="market-landing-introduction">
-        <h1><span className="market-landing-full-title">{t(MARKET_STOREFRONT_COPY.title)}</span><span className="market-landing-compact-title">{t(MARKET_COMPACT_COPY.title)}</span></h1>
-        <p>{t(MARKET_STOREFRONT_COPY.description)}</p>
+        <div className="market-landing-copy">
+          <h1><span className="market-landing-full-title">{t(MARKET_STOREFRONT_COPY.title)}</span><span className="market-landing-compact-title">{t(MARKET_COMPACT_COPY.title)}</span></h1>
+          <p>{t(MARKET_STOREFRONT_COPY.description)}</p>
+        </div>
+        <Link className="market-landing-producer" href="/login">{t(SHOWROOM_PRODUCER_ACTION)}</Link>
       </header>
       <Suspense fallback={<MarketWorkspaceLoading />}><MarketWorkspace searchParams={searchParams} /></Suspense>
     </div>;

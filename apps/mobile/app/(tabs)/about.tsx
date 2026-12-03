@@ -2,7 +2,7 @@ import {usePublicScrollInset} from '../../src/public-scroll-inset';
 import React, { useRef,useState,type KeyboardEvent } from "react";
 import { View, Text, Pressable,ScrollView, StyleSheet,Platform } from "react-native";
 import { router } from "expo-router";
-import { ABOUT_INTRO, ABOUT_STOREFRONT_SECTIONS, CUSTOMER_MAP_COPY } from "../../../../lib/storefront-copy";
+import { ABOUT_INTRO, ABOUT_STOREFRONT_SECTIONS } from "../../../../lib/storefront-copy";
 import { Screen, Button, Icon, colors } from "../../src/ui";
 import { useApp } from "../../src/runtime";
 import { createMarketNavigationIntent } from "../../src/incoming-link";
@@ -23,12 +23,11 @@ export default function About() {
     <View key={section.id} nativeID={`about-panel-${section.id}`} testID={`about-${section.id}`} role="tabpanel" aria-labelledby={`about-tab-${section.id}`} style={[s.section, section.id === "businesses" && s.business]}>
       <Text accessibilityRole="header" style={s.title}>{t(section.title)}</Text>
       <Text style={s.intro}>{t(section.description)}</Text>
-      <Button label={t(section.action)} icon="arrow" onPress={() => router.navigate(section.id === "customers" ? `/?view=search&_intent=${createMarketNavigationIntent()}` : "/account")} />
+      <Button label={t(section.action)} icon={section.id === "customers" ? "map" : "arrow"} onPress={() => router.navigate(section.id === "customers" ? `/?view=map&_intent=${createMarketNavigationIntent()}` : "/account")} />
       <View style={s.benefits}>{section.benefits.map(benefit => <View key={benefit.title} style={s.benefit}>
         <View style={s.icon}><Icon name={benefit.icon} size={21} color={colors.brand}/></View>
         <View style={{flex:1,gap:6}}><Text accessibilityRole="header" style={s.benefitTitle}>{t(benefit.title)}</Text><Text style={s.body}>{t(benefit.description)}</Text></View>
       </View>)}</View>
-      {section.id === "customers" && <View style={s.mapNote}><Text style={s.benefitTitle}>{t(CUSTOMER_MAP_COPY.title)}</Text><Text style={s.body}>{t(CUSTOMER_MAP_COPY.description)}</Text><Button secondary icon="map" label={t("Explore the map")} onPress={() => router.navigate(`/?view=map&_intent=${createMarketNavigationIntent()}`)} /></View>}
     </View>
     <PublicSiteFooter/>
   </ScrollView></Screen>;
@@ -49,5 +48,4 @@ const s = StyleSheet.create({
   icon:{width:38,height:38,borderRadius:10,backgroundColor:"#fff4eb",borderWidth:1,borderColor:"#eeddd0",alignItems:"center",justifyContent:"center"},
   benefitTitle:{fontSize:16,lineHeight:22,fontWeight:"700",color:colors.ink},
   body:{fontSize:14,lineHeight:22,color:colors.muted},
-  mapNote:{gap:8,borderTopWidth:1,borderColor:colors.line,paddingTop:16},
 });

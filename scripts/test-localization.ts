@@ -213,9 +213,9 @@ test('FE-052: shared starter and publication-checklist messages reach every clie
 });
 
 test('FE-052: both storefront audiences and Market use complete client-safe catalogs', async () => {
-  const { MARKET_STOREFRONT_COPY, MARKET_COMPACT_COPY, ABOUT_INTRO, ABOUT_STOREFRONT_SECTIONS, CUSTOMER_MAP_COPY } = await import('../lib/storefront-copy');
+  const { MARKET_STOREFRONT_COPY, MARKET_COMPACT_COPY, ABOUT_INTRO, ABOUT_STOREFRONT_SECTIONS, SHOWROOM_PRODUCER_ACTION } = await import('../lib/storefront-copy');
   const { clientMessages } = await import('../lib/i18n/client-messages');
-  const values: string[] = [ABOUT_INTRO, ...Object.values(MARKET_STOREFRONT_COPY), ...Object.values(MARKET_COMPACT_COPY), ...Object.values(CUSTOMER_MAP_COPY)];
+  const values: string[] = [ABOUT_INTRO, SHOWROOM_PRODUCER_ACTION, ...Object.values(MARKET_STOREFRONT_COPY), ...Object.values(MARKET_COMPACT_COPY)];
   for (const section of ABOUT_STOREFRONT_SECTIONS) {
     values.push(section.label, section.title, section.description, section.action);
     for (const benefit of section.benefits) values.push(benefit.title, benefit.description);
@@ -226,15 +226,15 @@ test('FE-052: both storefront audiences and Market use complete client-safe cata
   }
   // FE-070 presents African suppliers to both individual and business buyers.
   // Coverage checks authored meaning and client delivery, not independent fluency.
-  assert.match(MARKET_STOREFRONT_COPY.title,/African farmers, manufacturers, and artisans in one place/i);
-  assert.match(MARKET_STOREFRONT_COPY.description,/production capacity for bulk purchase or small orders/i);
-  assert.match(MARKET_STOREFRONT_COPY.description,/without getting lost searching through their social media posts/i);
-  assert.equal(ABOUT_STOREFRONT_SECTIONS[0].id,"businesses");
+  assert.match(MARKET_STOREFRONT_COPY.title,/digital showrooms from Africa’s producers/i);
+  assert.match(MARKET_STOREFRONT_COPY.description,/see how they work/i);
+  assert.match(MARKET_STOREFRONT_COPY.description,/listed availability, production capacity and supply quantities/i);
+  assert.equal(ABOUT_STOREFRONT_SECTIONS[0].id,"customers");
   for (const locale of ['am','om'] as const) {
     const t=createUiText(catalogs[locale]), title=t(MARKET_STOREFRONT_COPY.title);
     assert.doesNotMatch(title,/ኢንተርኔት|intarneet|interneet/i);
-    assert.match(title,locale==='am'?/አፍሪካ.*ያግኙ/:/Afrikaa.*argadhaa/);
-    assert.match(t(MARKET_STOREFRONT_COPY.description),locale==='am'?/ጅምላ.*ማኅበራዊ ሚዲያ/:/gurguddaa.*miidiyaa hawaasaa/);
+    assert.match(title,locale==='am'?/አፍሪካ.*ማሳያ ገጾች/:/agarsiisaa dijitaalaa.*Afrikaa/);
+    assert.match(t(MARKET_STOREFRONT_COPY.description),locale==='am'?/የማምረት አቅምና የአቅርቦት መጠን/:/dandeettii oomishaa fi hamma dhiheessii/);
     assert.notEqual(t(MARKET_STOREFRONT_COPY.description),MARKET_STOREFRONT_COPY.description);
     for(const section of ABOUT_STOREFRONT_SECTIONS){
       assert.notEqual(t(section.description),section.description);
@@ -249,7 +249,7 @@ test('FE-052: both storefront audiences and Market use complete client-safe cata
 test('FE-065 S181: compact discovery and filter navigation have authored active-language client messages', async () => {
   const {MARKET_COMPACT_COPY} = await import('../lib/storefront-copy');
   const {clientMessages} = await import('../lib/i18n/client-messages');
-  assert.equal(MARKET_COMPACT_COPY.title, 'Discover African farmers, manufacturers, and artisans in one place.');
+  assert.equal(MARKET_COMPACT_COPY.title, 'Explore digital showrooms from Africa’s producers.');
   for (const locale of enabledLocales) {
     const t = createUiText(catalogs[locale]);
     const title = t(MARKET_COMPACT_COPY.title);
@@ -262,7 +262,7 @@ test('FE-065 S181: compact discovery and filter navigation have authored active-
         assert.ok(client[messageKey(message)], `${locale}: ${message} reaches the interactive client`);
         assert.notEqual(t(message), message, `${locale}: authored active-language discovery copy`);
       }
-      assert.match(title, locale === 'am' ? /አፍሪካ.*አርሶ አደሮችን.*አምራቾችን.*የእጅ ጥበበኞችን/ : locale === 'so' ? /beeraleyda.*warshadaha.*farsamayaqaannada Afrika/ : /Qonnaan bultoota.*oomishtoota.*ogeeyyii hojii harkaa Afrikaa/);
+      assert.match(title, locale === 'am' ? /አፍሪካ.*አምራቾችን.*ማሳያ ገጾች/ : locale === 'so' ? /bandhigyada dijitaalka ah.*wax-soo-saareyaasha Afrika/ : /agarsiisaa dijitaalaa.*oomishtoota Afrikaa/i);
     }
   }
 });
@@ -402,12 +402,12 @@ test('FE-049/FE-052 S132/S133: active copy explains products, social inquiry and
   const am=createUiText(catalogs.am),om=createUiText(catalogs.om);
   // Check the authored concepts independently of sentence order; these are
   // meaning/coverage regressions, not a claim of native-language human review.
-  assert.match(am(MARKET_STOREFRONT_COPY.title),/አፍሪካ.*ያግኙ/);
-  assert.match(om(MARKET_STOREFRONT_COPY.title),/Afrikaa.*argadhaa/);
-  for(const term of ['ጅምላ','አነስተኛ','ማቅረብ','ማኅበራዊ ሚዲያ'])assert.ok(am(MARKET_STOREFRONT_COPY.description).includes(term),`am: ${term}`);
-  for(const term of ['xixiqqaa','gurguddaa','dhiheessuu','miidiyaa hawaasaa'])assert.ok(om(MARKET_STOREFRONT_COPY.description).includes(term),`om: ${term}`);
-  assert.match(am(ABOUT_STOREFRONT_SECTIONS[0].description),/ምርቶችዎን/);
-  assert.match(om(ABOUT_STOREFRONT_SECTIONS[0].description),/Oomisha/);
+  assert.match(am(MARKET_STOREFRONT_COPY.title),/አፍሪካ.*ማሳያ ገጾች.*ይጎብኙ/);
+  assert.match(om(MARKET_STOREFRONT_COPY.title),/Afrikaa.*daawwadhaa/);
+  for(const term of ['የምርት መኖር','የማምረት አቅም','የአቅርቦት መጠን'])assert.ok(am(MARKET_STOREFRONT_COPY.description).includes(term),`am: ${term}`);
+  for(const term of ['oomisha jiru','dandeettii oomishaa','hamma dhiheessii'])assert.ok(om(MARKET_STOREFRONT_COPY.description).includes(term),`om: ${term}`);
+  assert.match(am(ABOUT_STOREFRONT_SECTIONS[1].description),/ምርቶችዎን/);
+  assert.match(om(ABOUT_STOREFRONT_SECTIONS[1].description),/oomisha/i);
   // About adds supplier context beyond the compact owner-approved Market sentence.
   const amAbout=ABOUT_STOREFRONT_SECTIONS.map(section=>[section.description,...section.benefits.map(benefit=>benefit.description)].map(text=>am(text)).join(' ')).join(' ');
   const omAbout=ABOUT_STOREFRONT_SECTIONS.map(section=>[section.description,...section.benefits.map(benefit=>benefit.description)].map(text=>om(text)).join(' ')).join(' ');
