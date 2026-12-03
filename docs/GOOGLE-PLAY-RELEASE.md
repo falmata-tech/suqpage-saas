@@ -3,6 +3,18 @@
 Current authority: [DEP-044 S180](../specs/deployment/DEP-044-google-play-testing-rollout.md#s180--standalone-africmade-firebase-project-in-progress)
 and the [active delivery checklist](AFRICMADE-TRANSITION-CHECKLIST.md).
 
+## Release destination
+
+Every Android release goes to the existing **Closed testing – Alpha** track
+until the owner explicitly requests public publication. A general request to
+publish or continue keeps this destination. Production eligibility does not
+authorize a public rollout.
+
+AfricMade version 6 is available to selected testers on Alpha at 100% rollout
+across its two selected countries. The exact release detail page confirms its
+publication. Verify the track's actual availability before announcing a newer
+version can be installed. Google review is part of closed testing publication.
+
 ## Required account selection
 
 For every Play Console session, first select the owner's **MarketVision Google

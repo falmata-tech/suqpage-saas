@@ -2373,10 +2373,12 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 
 ### Web and Android release
 
+- [x] Record the owner's standing release destination in AGENTS.md and DEP-044. Every Android version uses Closed testing – Alpha until an explicit request for public publication.
 - [x] Verify the deployed web source and the MarketVision app. Play production access requires the existing closed testing program.
-- [ ] Implement and verify FE-063's Android-only device block and unblock in the listing and About footers. Keep the web report-only and both platforms account-free for public browsing.
-- [ ] Pass browser and Android journeys, the local and protected gates, and live web readback. Qualify one signed version of the integrated source against DEP-044.
-- [ ] Upload the verified bundle to the existing closed track and confirm its review or publication status. Keep the production access check separate.
+- [x] Verify FE-063's Android device block and unblock in the listing and About footers, including saved inquiry recovery. The exact-source native QA and post-merge run passed for [PR #145](https://github.com/falmata-tech/suqpage-saas/pull/145).
+- [x] Pass browser and Android journeys, local checks with focused retries, protected gates, and live web readback. Qualify signed version 6. The signed APK installed and Android opened a verified live link. Local System UI interrupted later automation, and the full native workflow passed in CI.
+- [x] Upload version 6 to the existing Alpha track and confirm Google review after automated checks.
+- [x] Verify version 6 is Available to selected testers after Google completes review. The exact Alpha release detail page confirms 100% rollout across two selected countries.
 
 ## Example showroom colors
 

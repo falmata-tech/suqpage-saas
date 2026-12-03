@@ -17,6 +17,12 @@ silently change product behavior to match convenient code.
 
 ## Standing authorization and judgment
 
+Android publishing targets AfricMade's existing Google Play closed testing track
+until the owner explicitly requests public publication. This rule applies to
+every future version and persists across sessions. General instructions to
+publish, deploy, finish or continue authorize the closed testing release only.
+Production access eligibility does not authorize public rollout.
+
 The owner authorizes routine work within the requested task through completion
 without repeated approval prompts. This standing instruction persists across
 sessions. It includes investigation, reversible implementation, local setup and

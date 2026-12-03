@@ -186,6 +186,13 @@ admitted same-package version1 remains the canonical comparison artifact.
 
 ## S180 — standalone AfricMade Firebase project (in progress)
 
+GIVEN an Android release is requested WHEN choosing its distribution track THEN
+publish to AfricMade's existing Closed testing – Alpha until the owner explicitly
+requests public publication. This standing destination persists for future
+versions. General publish, deploy or continue instructions and production
+eligibility do not grant public rollout authority. Confirm Google approval and
+actual selected-tester availability independently of a successful submission.
+
 GIVEN any Play Console work begins WHEN selecting the signed-in account THEN
 switch to the owner-selected MarketVision Google account, independently verify
 its MarketVision developer-account label and immutable ID, and bind operations
