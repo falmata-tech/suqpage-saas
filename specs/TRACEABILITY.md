@@ -1930,7 +1930,7 @@ chronological transcript. `npm run validate:specs` validates the complete regist
 | Scope | Implementation | Evidence |
 | --- | --- | --- |
 | Staff default, missing grant and offboarding (FE-072, BE-060) | Staff directory, application identity, grant and queue updates | Business assistance and role-boundary PostgreSQL tests. Chrome desktop and phone directory, explicit access and offboarding readback. |
-| Reporting, admin view and claiming (FE-019, FE-026, FE-063, BE-051) | Adjacent report controls, shared receipts, guarded moderation, actionable overview and inline Claim | Catalog-safety regression, authenticated Chrome and public Expo journeys, persisted case and report transitions. |
+| Reporting, admin view and claiming (FE-019, FE-026, FE-063, BE-051) | Public reporting footers, Android device-only blocking, shared receipts, guarded moderation and inline Claim | Catalog-safety regressions, Chrome and Expo journeys, and Android QA for the block, unblock and inquiry recovery flow. |
 | Inquiry visibility and owner follow-up (FE-075, BE-062) | Web/Expo receipts and tenant inbox filtering | Isolated inquiry persistence, grouped browser regression, matched Chrome and Expo owner status readback. |
 | Notifications (FE-062, BE-050) | Scoped moderation alerts, current-device opt-in, existing inbox and support attention | Attention delivery and email regression fixtures, Chrome permission request, real provider registration/display and report deep link. Android QA verified owner sign-in and OS permission grant; signed Firebase delivery remains a release check. |
 

@@ -6,18 +6,19 @@ import {storefrontAccent} from '../../../lib/storefront-accent';
 import {overlayIsOpen} from './overlay-visibility';
 import {useApp} from './runtime';
 import {useQuoteInventory,useInquiryAccent} from './use-business-inquiry';
+import {useBlockedBusinesses} from './blocked-businesses';
 import {colors,Icon} from './ui';
 
 /** Public navigation only; the composer rehydrates selections before handoff. */
 export default function PublicActionDock({compact=false,hideInquiry=false,placement,horizontal=false}:{compact?:boolean;hideInquiry?:boolean;placement?:'market'|'shell';horizontal?:boolean}) {
-  const {t}=useApp(),path=usePathname(),{width}=useWindowDimensions();
+  const {t}=useApp(),path=usePathname(),{width}=useWindowDimensions(),blocked=useBlockedBusinesses();
   const currentPlacement=publicInquiryPlacement(path,'native');
   const inventory=useQuoteInventory();
-  const count=inventory.groups.reduce((n,g)=>n+g.lines.length,0);
+  const count=inventory.groups.filter(g=>!blocked.list.some(b=>b.id===g.id)).reduce((n,g)=>n+g.lines.length,0);
   const params=useGlobalSearchParams<{handle?:string}>();
   const handle=path.startsWith('/shop/')?path.slice('/shop/'.length):path==='/product'?params.handle:undefined;
   const accent=storefrontAccent(useInquiryAccent(handle));
-  if(!currentPlacement||(placement&&placement!==currentPlacement)||count===0||hideInquiry)return null;
+  if(!blocked.ready||!currentPlacement||(placement&&placement!==currentPlacement)||count===0||hideInquiry)return null;
   return <View testID="public-action-dock" style={{width:Math.min(horizontal?244:compact?168:200,width-24),gap:8,flexDirection:horizontal?'row':'column'}}>
     {count>0&&!hideInquiry&&<Pressable testID="public-inquiry-list" accessibilityRole="button" accessibilityLabel={`${t('View inquiry list')} (${count})`} onPress={()=>{if(!overlayIsOpen())router.push('/inquiry');}} style={[d.inquiry,accent&&{backgroundColor:accent.accent,borderColor:accent.edge},compact&&{padding:8},horizontal&&{width:68,padding:8,flexShrink:0}]}>
       <Icon name="package" size={18} color={accent?.on||colors.brand}/>

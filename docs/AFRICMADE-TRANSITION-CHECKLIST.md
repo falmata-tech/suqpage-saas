@@ -2369,11 +2369,18 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 
 - [x] Retire visitor blocking and move account-free reporting below the listing on web and in Android source. Chrome web and Expo verified footer placement and cancellation. Isolated PostgreSQL verified report validation, receipts and private staff access under FE-063 and BE-051.
 - [x] Verify guest reporting, old preferences and the retired route. The [protected change](https://github.com/falmata-tech/suqpage-saas/pull/143) passed web and Android QA. Chrome verified the live report actions and cancellation on [the deployed web build](https://app.netlify.com/projects/africmade/deploys/6b1101effb07f444118611e5).
-- [x] Lead the English AfricMade Play descriptions with account-free browsing. Play Console confirmed review of the two text changes. A future report-only Android artifact has a separate public-content moderation requirement.
+- [x] Lead the English AfricMade Play descriptions with account-free browsing. Play Console confirmed review of the two text changes.
+
+### Web and Android release
+
+- [x] Verify the deployed web source and the MarketVision app. Play production access requires the existing closed testing program.
+- [ ] Implement and verify FE-063's Android-only device block and unblock in the listing and About footers. Keep the web report-only and both platforms account-free for public browsing.
+- [ ] Pass browser and Android journeys, the local and protected gates, and live web readback. Qualify one signed version of the integrated source against DEP-044.
+- [ ] Upload the verified bundle to the existing closed track and confirm its review or publication status. Keep the production access check separate.
 
 ## Example showroom colors
 
 - [x] Audit the exact local and hosted example rosters under FE-054. Both have 66 chosen draft colors and 66 published colors. The hosted refresh added only the colors for Dara Clay Works and Wabi Bottled Water, using their existing logo and brief palettes.
 - [x] Persist missing sample colors and seed future examples with their brand palette. Chrome verified the derived card border and View details colors on desktop, phone web and Expo.
 - [x] Save a color from the owner Page color task on web and Expo. Both workflows reloaded the saved selection and updated the public API. The local test restored the example’s original color.
-- [ ] Deploy and verify the reviewed accent presentation against the production example showrooms.
+- [x] Verify the deployed accent presentation against four production example showrooms at desktop and phone widths on source `35f44b27`.

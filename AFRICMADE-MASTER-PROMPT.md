@@ -657,9 +657,10 @@ feedback; an inquiry alert remains informational and never grants a new permissi
 
 Visitors need no business account to browse or prepare/send product inquiries.
 Public listing reports open from a subdued action below the listing, accept canonical
-targets and bounded reasons, and require no account. Current visitor surfaces
-have no business-blocking preference. Older Android builds can still send
-explicit browsing exclusions. Staff report handling requires scoped
+targets and bounded reasons, and require no account. The Android app offers a
+device-only business block in the same footer for Play moderation, with unblocking
+from the direct link or About. Web visitors can report directly from the footer.
+Staff report handling requires scoped
 roles, version fences and actual removal/unpublication before “resolved”; dismissal
 records a no-violation decision. BE-051/FE-063 retain those boundaries.
 

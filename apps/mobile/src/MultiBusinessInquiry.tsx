@@ -22,6 +22,7 @@ import { inquiryHandoffs, selectionKey } from '../../../lib/product-inquiry';
 import { canOpenPublicContact } from '../../../lib/demo-inquiry-policy';
 import { API, request, secure, useApp } from './runtime';
 import { businessInquiries, useQuoteInventory } from './use-business-inquiry';
+import { useBlockedBusinesses } from './blocked-businesses';
 import { Button, Card, Copy, Field, Status, colors, openLink } from './ui';
 type Group = { id: number; lines: QuoteLine[] };
 const roundKey = (id: number) => 'africmade-quote-' + API.replace(/[^a-z0-9.-]/gi, '_') + '-' + id;
@@ -131,8 +132,11 @@ function ShopOptions({
 }
 export default function MultiBusinessInquiry() {
   const { t } = useApp(),
-    inventory = useQuoteInventory();
-  const groups = inventory.groups;
+    inventory = useQuoteInventory(),
+    blocked = useBlockedBusinesses();
+  const groups = blocked.ready
+    ? inventory.groups.filter((g) => !blocked.list.some((b) => b.id === g.id))
+    : [];
   const { shops, retry } = useQuoteCatalogs(
     groups.map((g) => String(g.id)),
     loadShop,
@@ -323,7 +327,7 @@ export default function MultiBusinessInquiry() {
         }}
         ListFooterComponent={
           <View style={{ gap: 12 }}>
-            {!inventory.ready ? null : !groups.length ? (
+            {!inventory.ready || !blocked.ready ? null : !groups.length ? (
               <>
                 {!sent.length && <Copy>{t('Your inquiry list is empty.')}</Copy>}
                 <Button
