@@ -42,7 +42,9 @@ Scenario: Visit analytics protect transport and publication boundaries
 ```
 
 Use server-derived daily, tenant-bound hashes for approximate network visits.
-Mobile records a visit when a showroom is viewed. Existing private attribution
+Real owners decide whether to publish their aggregate. The platform-managed
+verification examples show their measured estimates by default. Mobile records
+a visit when a showroom is viewed. Existing private attribution
 stays intact. New network records age out under existing maintenance, and public
 output never carries a network hash.
 

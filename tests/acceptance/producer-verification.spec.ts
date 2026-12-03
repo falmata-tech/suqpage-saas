@@ -1,4 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
+import type {Shop} from '@africmade/contracts';
 import {randomUUID} from 'node:crypto';
 import type {Page} from '@playwright/test';
 import pg from 'pg';
@@ -6,6 +7,43 @@ import {expect, test} from './fixtures';
 import {disposableBrowserTarget} from './disposable-target';
 
 test.use({channel:process.env.SUQPAGE_QA_GOOGLE_CHROME==='1'?'chrome':undefined});
+
+test('FE-081 a buyer can explore the example showroom and inquire from its catalog', async ({page,baseURL,request},testInfo) => {
+  disposableBrowserTarget(baseURL);
+  await page.setViewportSize({width:390,height:844});
+  await page.context().setExtraHTTPHeaders({'x-forwarded-for':'198.51.100.102'});
+  const handle = 'blue-nile-apiary';
+  const readShop = async () => await (await request.get(`/api/mobile/v1/shops/${handle}`)).json() as Shop;
+  const sample = await readShop();
+  const product = sample.products.find(item => item.availability === 'available' && item.options.length === 0);
+  expect(product).toBeDefined();
+  expect(sample.showroomFacts?.producerStatus).toBe('example_verified');
+  expect(sample.showroomFacts?.estimatedVisits30Days).toBe(0);
+
+  await page.goto(`/@${handle}`);
+  await expect(page.getByText('Example verification',{exact:true})).toBeVisible();
+  await expect(page.getByText('Verified producer',{exact:true})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Our story',exact:true})).toBeVisible();
+  await expect.poll(async () => (await readShop()).showroomFacts?.estimatedVisits30Days).toBe(1);
+  await page.reload();
+  await expect(page.getByText('Estimated visits',{exact:true})).toBeVisible();
+  await expect.poll(async () => (await readShop()).showroomFacts?.estimatedVisits30Days).toBe(1);
+  const distinct = await request.post('/api/analytics/network-visit',{
+    headers:{'x-forwarded-for':'198.51.100.103'},form:{handle},
+  });
+  expect(distinct.status()).toBe(204);
+  expect((await readShop()).showroomFacts?.estimatedVisits30Days).toBe(2);
+
+  await page.getByRole('button',{name:`Add to inquiry list: ${product!.name}`,exact:true}).click();
+  await expect(page.getByRole('button',{name:`Added to inquiry list: ${product!.name}`,exact:true})).toBeDisabled();
+  await expect(page).toHaveURL(new RegExp(`/@${handle}$`));
+  await page.getByRole('link',{name:`View details: ${product!.name}`,exact:true}).click();
+  await expect(page).toHaveURL(new RegExp(`product=${product!.id}$`));
+  await expect(page.getByRole('heading',{name:product!.name,exact:true})).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('button',{name:`Added to inquiry list: ${product!.name}`,exact:true})).toBeDisabled();
+  await testInfo.attach('example-showroom-phone',{body:await page.screenshot(),contentType:'image/png'});
+});
 
 async function signIn(page: Page, email: string, testAddress: string, dashboard: RegExp) {
   await page.context().clearCookies();

@@ -76,7 +76,9 @@ async function main() {
     await act(replacement,6,'recommend');
     assert.equal((await producerCasesRequiringDecision(admin))[0]?.target_id,producer.id);
     const pendingRevision = await readPublicShopRevision(producer.handle);
-    assert.equal((await runtimePublicShowroom(producer.handle))?.showroomFacts.producerStatus,'pending');
+    const pendingShowroom = await runtimePublicShowroom(producer.handle);
+    assert.equal(pendingShowroom?.showroomFacts.producerStatus,'pending');
+    assert.equal(pendingShowroom?.showroomFacts.estimatedVisits30Days,undefined);
     await assert.rejects(act(admin,6,'approve','Stale approval.'),isStatus(409));
     await act(admin,7,'approve','Reviewed public workshop evidence.');
     const showroom = await runtimePublicShowroom(producer.handle);
@@ -88,7 +90,9 @@ async function main() {
     assert.deepEqual(map.showrooms.map(shop=>shop.producerVerified),[true,false,false]);
     const sample = await db.prepare("SELECT id,handle FROM businesses WHERE handle IN ('selam-weave','blue-nile-apiary') AND is_demo=1 ORDER BY id LIMIT 1").get();
     assert.ok(sample);
-    assert.equal((await runtimePublicShowroom(sample.handle))?.showroomFacts.producerStatus,'example_verified');
+    const sampleShowroom = await runtimePublicShowroom(sample.handle);
+    assert.equal(sampleShowroom?.showroomFacts.producerStatus,'example_verified');
+    assert.equal(sampleShowroom?.showroomFacts.estimatedVisits30Days,0);
     const demoMap = await withProducerMapStatus({showrooms:[{...sample,isDemo:true}]});
     assert.equal(demoMap.showrooms[0].producerVerified,false);
     assert.equal(demoMap.showrooms[0].exampleVerification,true);

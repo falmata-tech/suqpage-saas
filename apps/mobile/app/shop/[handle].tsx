@@ -1,8 +1,7 @@
 import {usePublicScrollInset} from '../../src/public-scroll-inset';
 import React, { useEffect } from "react";
 import { ScrollView } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { PUBLIC_ORIGIN } from '../../src/public-origin';
 import { Screen } from "../../src/ui";
 import { ShowroomContent } from "../../src/ShowroomContent";
@@ -14,7 +13,7 @@ export default function Showroom() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const load = usePublicShop(handle);
   const focused = useIsFocused();
-  const visibleHandle = !load.loading && !load.error && load.data?.handle === handle ? handle : undefined;
+  const visibleHandle = !load.loading && !load.error && load.data?.handle === handle?.replace(/^@/, '') ? load.data?.handle : undefined;
   useEffect(() => {
     if (!focused || !visibleHandle) return;
     void fetch(`${PUBLIC_ORIGIN}/api/analytics/network-visit`, {

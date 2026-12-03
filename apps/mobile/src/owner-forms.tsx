@@ -267,7 +267,21 @@ export function PageEditor({
       <View style={s.row}><View style={{flex:1}}><Button secondary label={t('Edit')} disabled={action.busy} onPress={()=>{setPreview(false);if(task==='color')switchTask('about');}}/></View>{task!=='color'&&home.shop.status==='draft'&&<View style={{flex:1}}><Button label={t('Publish')} disabled={action.busy} onPress={()=>run(reviewPublication,'')}/></View>}</View>
       {task==='color'&&<Button secondary label={t('Page color')} disabled={action.busy} onPress={()=>setColorOpen(true)}/>}
       {colorOpen&&<StorefrontAccentPicker value={content.accentColor||''} onChange={value=>update('accentColor',value)} disabled={action.busy} onClose={()=>setColorOpen(false)}/>}
-      <ShowroomContent preview shop={{...home.shop,about:content.about||content.introduction,cover:content.heroImage,videoUrl:content.videoUrl,accentColor:content.accentColor,contacts:content.contacts||home.shop.contacts,products:home.shop.products.filter(visibleCatalogProduct)}}/>
+      <ShowroomContent preview shop={{
+        ...home.shop,
+        about: content.about || content.introduction,
+        cover: content.heroImage,
+        videoUrl: content.videoUrl,
+        accentColor: content.accentColor,
+        contacts: content.contacts || home.shop.contacts,
+        products: home.shop.products.filter(visibleCatalogProduct),
+        showroomFacts: {
+          ...home.shop.showroomFacts,
+          publicLicense: content.publicLicense,
+          productionCapacity: content.productionCapacity,
+          estimatedVisits30Days: content.showEstimatedVisits ? home.shop.showroomFacts?.estimatedVisits30Days : undefined,
+        },
+      }}/>
     </>:<>
       {task==='about'&&<Card><Field label={t('About the business')} hideLabel multiline value={content.about||content.introduction} maxLength={3000} editable={!action.busy} onChangeText={value=>{guard.changed();setContent(current=>({...current,introduction:'',about:value}));}}/><Copy muted>{t('Tell visitors what makes your shop and products worth exploring.')}</Copy>
         <Field label={t('Production capacity')} multiline maxLength={300} editable={!action.busy} value={content.productionCapacity ?? ''} onChangeText={value=>update('productionCapacity',value)}/>

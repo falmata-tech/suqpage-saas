@@ -45,6 +45,13 @@ async function main() {
       method: 'POST', headers: { Origin: 'https://example.test' }, body: 'handle=other-showroom',
     }), ip)).status, 403);
     assert.equal((await handleShowroomNetworkVisit(new Request(url, { method: 'POST', body: 'x'.repeat(257) }), ip)).status, 413);
+    for (const forwarded of ['203.0.113.31','203.0.113.32']) {
+      const counted = await handleShowroomNetworkVisit(new Request(url, {
+        method: 'POST', headers: { Origin: 'https://africmade.com', 'x-forwarded-for': forwarded }, body: 'handle=other-showroom',
+      }), '203.0.113.33');
+      assert.equal(counted.status, 204);
+    }
+    assert.equal(Number((await db.prepare('SELECT COUNT(*) AS total FROM showroom_network_visits').get()).total), 6);
     for (const {rolname} of await db.prepare("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')").all()) {
       assert.equal((await db.prepare("SELECT NOT has_table_privilege(?, current_schema()||'.showroom_network_visits', 'SELECT,INSERT,DELETE') value").get(rolname)).value, true);
     }
