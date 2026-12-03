@@ -1,5 +1,5 @@
 "use client";
-import {producerMapLabel} from '@/lib/producer-verification';
+import {hasProducerMapBadge, producerMapLabel} from '@/lib/producer-verification';
 import {wrappedMapLongitude} from '@/lib/map-display-location';
 import { useUiText } from "@/lib/i18n/ui";
 
@@ -332,8 +332,8 @@ const MarketplaceMap = forwardRef<MarketplaceMapController, MarketplaceMapProps>
           const presence=presenceFor(showroom,data.featuredNowBusinessId);
           const lines=markerLabelLines(showroom.name).map(line=>`<span>${escapeHtml(line)}</span>`).join('');
           const status=presence.kind?`<em class="mp-map-status mp-map-status-${presence.kind}">${escapeHtml(t(presence.kind==='featured'?'Featured':'Live'))}</em>`:'';
-          const verified=showroom.producerVerified && !showroom.isDemo;
-          const check=verified ? '<i class="mp-map-verification" aria-hidden="true">✓</i>' : '';
+          const check=hasProducerMapBadge(showroom)
+            ? `<i class="mp-map-verification${showroom.isDemo?' is-example':''}" aria-hidden="true">✓</i>` : '';
           const icon=L.divIcon({className:'mp-map-div-icon',
             html:`<span class="mp-map-showroom${data.selectedShowroomId===showroom.id?' is-selected':''}${presence.kind?` is-${presence.kind}`:''}" data-showroom-id="${showroom.id}" data-location-mode="${showroom.locationMode}" data-latitude="${showroom.latitude}" data-longitude="${showroom.longitude}"${presence.kind?` data-presence="${presence.kind}"`:''}>${STOREFRONT_GLYPH}${check}<b>${lines}</b>${status}</span>`,iconSize:[44,44],iconAnchor:[22,25]});
           const markerLabel=`${showroom.name}, ${t(showroom.primaryIndustryLabel)}, ${showroom.city}. ${t(producerMapLabel(showroom))}. ${t('Open page preview')}.`;

@@ -1,3 +1,4 @@
+import { hasOrderTerms, persistedOrderTerms, storedOrderTerms } from "./offering-terms";
 import { productMedia, updateLegacyMedia } from "./product-media";
 import {runtimeCategoryExampleVideo} from "./category-starter-runtime";
 import { canMaintainBasicProducts } from "./capabilities";
@@ -84,6 +85,7 @@ async function validateProspectiveSnapshot(command: BasicProductCommand, imageRe
       offeringKind: command.offeringKind,
       quantityMode: command.quantityMode,
       orderScope: command.orderScope,
+      ...(command.orderTerms && hasOrderTerms(command.orderTerms) ? { orderTerms: command.orderTerms } : {}),
       capacitySummary: command.capacitySummary,
       minimumOrderSummary: command.minimumOrderSummary,
       leadTimeSummary: command.leadTimeSummary,
@@ -112,6 +114,7 @@ async function validateProspectiveSnapshot(command: BasicProductCommand, imageRe
       offeringKind: command.offeringKind,
       quantityMode: command.quantityMode,
       orderScope: command.orderScope,
+      orderTerms: command.orderTerms && hasOrderTerms(command.orderTerms) ? command.orderTerms : undefined,
       capacitySummary: command.capacitySummary,
       minimumOrderSummary: command.minimumOrderSummary,
       leadTimeSummary: command.leadTimeSummary,
@@ -164,6 +167,11 @@ async function publishOne(user: SessionUser, command: BasicProductCommand, stage
           leadTimeSummary: command.updateSellingFacts ? command.leadTimeSummary : existing?.lead_time_summary ?? "",
         };
       }
+      const orderTerms = { ...(command.orderTerms ?? storedOrderTerms(existing)) };
+      // Older clients can clear a price without sending the new price basis.
+      if (command.priceMinor === null) orderTerms.priceQuantity = null;
+      command = { ...command, orderTerms };
+      const orderTermValues = persistedOrderTerms(orderTerms);
       await validateStructure(command);
       let imageRef = command.imageAction === "replace"
         ? stagedImage!.imageRef
@@ -208,12 +216,13 @@ async function publishOne(user: SessionUser, command: BasicProductCommand, stage
           `INSERT INTO products(
             business_id,collection_id,category_id,name,slug,eyebrow,description,image_path,
             availability,offering_kind,quantity_mode,capacity_summary,minimum_order_summary,
-            lead_time_summary,video_ref,price_minor,currency,quantity_unit,highlights_json,order_scope,is_published,sort_order
-          ) VALUES(?,NULL,?,?,?,'',?,?,?,?,?,?,?,?,?,?,'ETB',?,?,?,1,?) RETURNING id`,
+            lead_time_summary,video_ref,price_minor,currency,quantity_unit,highlights_json,order_scope,is_published,sort_order,
+            supply_unit,minimum_order_quantity,maximum_order_quantity,price_quantity
+          ) VALUES(?,NULL,?,?,?,'',?,?,?,?,?,?,?,?,?,?,'ETB',?,?,?,1,?,?,?,?,?) RETURNING id`,
           [command.businessId, command.categoryId, command.name, slug!, command.description, imageRef,
             command.availability, command.offeringKind, command.quantityMode, command.capacitySummary,
             command.minimumOrderSummary, command.leadTimeSummary, command.videoRef, command.priceMinor,
-            command.quantityUnit, JSON.stringify(command.highlights), command.orderScope, Number(order?.next_order || 0)],
+            command.quantityUnit, JSON.stringify(command.highlights), command.orderScope, Number(order?.next_order || 0), ...orderTermValues],
         );
         productId = inserted!.id;
       } else {
@@ -221,12 +230,13 @@ async function publishOne(user: SessionUser, command: BasicProductCommand, stage
         const changed = await runtimeRun(
           `UPDATE products SET collection_id=CASE WHEN ?=1 THEN collection_id ELSE NULL END,category_id=?,name=?,description=?,image_path=?,
             availability=?,offering_kind=?,quantity_mode=?,capacity_summary=?,minimum_order_summary=?,
-            lead_time_summary=?,video_ref=?,price_minor=?,currency='ETB',quantity_unit=?,highlights_json=?,order_scope=?
+            lead_time_summary=?,video_ref=?,price_minor=?,currency='ETB',quantity_unit=?,highlights_json=?,order_scope=?,
+            supply_unit=?,minimum_order_quantity=?,maximum_order_quantity=?,price_quantity=?
            WHERE id=? AND business_id=?`,
           [Number(Boolean(command.preserveMetadata)), command.categoryId, command.name, command.description, imageRef, command.availability,
             command.offeringKind, command.quantityMode, command.capacitySummary, command.minimumOrderSummary,
             command.leadTimeSummary, command.videoRef, command.priceMinor, command.quantityUnit,
-            JSON.stringify(command.highlights), command.orderScope, productId, command.businessId],
+            JSON.stringify(command.highlights), command.orderScope, ...orderTermValues, productId, command.businessId],
         );
         if (changed.changes !== 1) throw new ProductUpkeepError("The product changed while saving.", 409, "write_conflict");
       }

@@ -14,6 +14,7 @@ import {runtimePublicShowroom} from '../lib/public-showroom-runtime';
 import {demoScenarioStage} from '../lib/demo-scenarios';
 import {productMedia} from '../lib/product-media';
 import {DEMO_SIMULATOR_TABLES} from '../lib/demo-simulator-schema';
+import {exampleOrderFacts,exampleShowroomFacts} from '../lib/demo-showroom-facts-fixture';
 
 async function main(){
  assert.equal(canStartDemoStage(0,null),true);
@@ -224,6 +225,37 @@ async function main(){
   assert.equal((await runDemoSimulatorTick(now)).enrollmentRejected,1);assert.equal(await snapshot(duplicate.businessId),duplicateBefore);
   const malformed=await make('malformed-request');await db.prepare('INSERT INTO demo_simulator_requests(business_id,input_json,requested_at) VALUES(?,?,?)').run(malformed.businessId,'{"businessId":0,"unknown":true}',now);
   assert.equal((await runDemoSimulatorTick(now)).enrollmentRejected,1);assert.equal(await get(malformed.businessId),undefined);
+  await db.exec("UPDATE demo_simulator_enrollments SET status='paused' WHERE status='active'");
+  const refreshed=await make('green-terrace-farm');
+  await enrollDemoScenario(refreshed,now);
+  const beforeRefresh=await get(refreshed.businessId);
+  const profile=exampleShowroomFacts(refreshed.handle);
+  const products=(await runtimeCatalogByHandle(refreshed.handle))!.products;
+  const oldProducts=Object.fromEntries(products.map(item=>[item.id,{
+   capacity_summary:item.capacity_summary,supply_unit:item.supply_unit,minimum_order_quantity:item.minimum_order_quantity,
+   maximum_order_quantity:item.maximum_order_quantity,price_quantity:item.price_quantity,
+  }]));
+  for(const item of products){
+   const terms=exampleOrderFacts(refreshed.handle,{name:item.name,kind:item.offering_kind,quantityUnit:item.quantity_unit,
+    priceMinor:item.price_minor,capacitySummary:item.capacity_summary});
+   await db.prepare('UPDATE products SET supply_unit=?,minimum_order_quantity=?,maximum_order_quantity=?,price_quantity=?,capacity_summary=? WHERE id=?')
+    .run(terms.supplyUnit,terms.minimumOrderQuantity,terms.maximumOrderQuantity,terms.priceQuantity,terms.capacitySummary,item.id);
+  }
+  await db.prepare('UPDATE businesses SET content_version=2 WHERE id=?').run(refreshed.businessId);
+  const draftBefore=(await ownerPagePort.read(refreshed.businessId))!;
+  const refreshedContent=JSON.stringify({...draftBefore.content,...profile});
+  await db.prepare('UPDATE owner_page_drafts SET content_json=?,version=2,updated_at=2 WHERE business_id=?').run(refreshedContent,refreshed.businessId);
+  await db.prepare(`INSERT INTO owner_page_publications(business_id,revision,draft_version,content_json,action,published_by,published_at)
+   VALUES(?,2,2,?,'publish',?,2)`).run(refreshed.businessId,refreshedContent,refreshed.ownerUserId);
+  const receipt={handle:refreshed.handle,expectedHash:beforeRefresh.expected_hash,contentVersion:2,draftVersion:2,pageRevision:2,
+   previousContentVersion:1,previousDraftVersion:1,previousDraftUpdatedAt:1,previousPageRevision:1,
+   previousProducts:oldProducts,previousDraftFacts:{}};
+  await db.prepare("INSERT INTO audit_logs(user_id,business_id,action,detail,ip_hash) VALUES(NULL,?,'demo.showroom_facts_refreshed',?,'')")
+   .run(refreshed.businessId,JSON.stringify(receipt));
+  await db.exec('UPDATE demo_simulator_control SET enabled=1,used_today=0,database_limit_bytes=536870912 WHERE id=1');
+  assert.equal((await runDemoSimulatorTick(now+60000)).advanced,1,'The same enrolled showroom advances after a facts-only reseed.');
+  assert.notEqual((await get(refreshed.businessId)).expected_hash,beforeRefresh.expected_hash);
+  assert.equal((await runtimePublishedPage(refreshed.businessId))?.productionCapacity,profile.productionCapacity);
   console.log('PASS BE-067 PostgreSQL: coherent normal writes/public reads, real/new/private exclusion, drift, overlap/retry/restart, atomic failure isolation, budgets and private state.');
  }finally{await closeDbForTests();}
 }

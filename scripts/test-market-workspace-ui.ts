@@ -138,13 +138,38 @@ for(const width of[1440,390])test(`FE-042 S25 / FE-065 server controls wait for 
  assert.deepEqual(errors,[]);
 });
 
+test('FE-081 the phone supply filters apply together, preserve criteria across views, and clear explicitly',async t=>{
+ const {page,errors}=await boot(t,{url:'/?view=search',realStyles:true,width:390});
+ const dialog=page.getByRole('dialog'),trigger=page.locator('[data-search-scope="products"]').getByRole('button',{name:/Filters, /});
+ await trigger.click();await dialog.getByRole('button',{name:'Supply details',exact:true}).click();
+ await dialog.getByLabel('Availability',{exact:true}).selectOption('limited');
+ await dialog.getByRole('checkbox',{name:'Price listed',exact:true}).check();
+ await dialog.getByRole('checkbox',{name:'Supply capacity listed',exact:true}).check();
+ await dialog.getByLabel('Order quantity',{exact:true}).fill('20');
+ await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
+ await expect(dialog.getByRole('alert')).toBeVisible();
+ await expect(page).not.toHaveURL(/orderQuantity/);
+ await dialog.getByLabel('Supply unit',{exact:true}).selectOption('kg');
+ await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
+ await expect(dialog).toHaveCount(0);await expect(trigger).toBeFocused();
+ await expect(page).toHaveURL(url=>url.searchParams.get('p.availability')==='limited'&&url.searchParams.get('p.capacityListed')==='true'&&url.searchParams.get('p.orderQuantity')==='20');
+ await page.getByRole('button',{name:'Business locations',exact:true}).click();
+ await expect(page).toHaveURL(url=>url.searchParams.get('b.priceListed')==='true'&&url.searchParams.get('b.supplyUnit')==='kg');
+ await page.locator('[data-search-scope="businesses"]').getByRole('button',{name:/Filters, 4 selected/}).click();
+ await dialog.getByRole('button',{name:/Supply details/}).click();
+ await dialog.getByRole('button',{name:'Clear',exact:true}).click();
+ await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
+ await expect(page).toHaveURL(url=>!url.searchParams.has('b.orderQuantity')&&!url.searchParams.has('b.priceListed')&&url.searchParams.get('p.orderQuantity')==='20');
+ assert.deepEqual(errors,[]);
+});
+
 for(const locale of['en','am','om'] as const)for(const width of[320,390])test(`FE-065 S180 selected phone filter words and counts fit ${locale} at ${width}px`,async t=>{
  const {page,errors}=await boot(t,{url:'/?view=search&p.category=beauty-wellness',realStyles:true,width,locale});
  const text=createUiText(locale==='en'?{}:JSON.parse(fs.readFileSync(`lib/i18n/messages/${locale}.json`,'utf8')));
  await page.getByRole('button',{name:text('Filters, {count} selected',{count:1}),exact:true}).click();
  const filters=page.locator('[data-filter-menu]'),buttons=filters.locator(':scope>button');
- await expect(buttons).toHaveCount(4);
- for(const [index,label] of['Category','Country','City','Made to order'].entries())await expect(buttons.nth(index).locator('span')).toHaveText(text(label));
+ await expect(buttons).toHaveCount(5);
+ for(const [index,label] of['Category','Country','City','Supply details','Made to order'].entries())await expect(buttons.nth(index).locator('span')).toHaveText(text(label));
  await expect(buttons.first().locator('b')).toHaveText('1');
  const geometry=await buttons.evaluateAll(elements=>elements.map(element=>{
   const span=element.querySelector('span')!,node=span.firstChild!,label=span.textContent!,rect=element.getBoundingClientRect(),labelRect=span.getBoundingClientRect(),badge=element.querySelector('b')?.getBoundingClientRect();

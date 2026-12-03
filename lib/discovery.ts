@@ -1,5 +1,6 @@
 import { MARKET_SUBCATEGORY_SQL, MARKET_TAXONOMY_JOIN, PRIMARY_INDUSTRY_SQL } from './marketplace-product-taxonomy';
-import {normalizeMarketSearch,cityLocation,MARKET_MAP_LIMIT,MARKET_PRODUCT_BATCH_SIZE,type MarketScope,type MarketSearch} from './market-search';
+import {normalizeMarketSearch,cityLocation,MARKET_MAP_LIMIT,MARKET_PRODUCT_BATCH_SIZE,type MarketScope,type MarketSearch, marketOfferingFilterCount, marketOfferingFilters, type MarketOfferingFilterInput} from './market-search';
+import {marketOfferingPredicate} from './market-offering-sql';
 import { findSpellingMatches, type SpellingMatch } from './spelling-search';
 import {excludedBusinessIds} from './catalog-safety';
 import { platformEnvironment } from "./platform-environment.mjs";
@@ -106,6 +107,7 @@ type SponsorPlacementRow = {
 
 export type DiscoveryShowroom = {
   producerVerified?: boolean;
+  exampleVerification?: boolean;
   countryCode?:string;
   cityId?:string;
   isDemo?: boolean;
@@ -735,7 +737,7 @@ export function groupNearbyShowrooms(showrooms: DiscoveryShowroom[]): DiscoveryN
   return groups.sort((left, right) => left.city.localeCompare(right.city) || left.key.localeCompare(right.key));
 }
 
-type DiscoveryOptions = {
+type DiscoveryOptions = MarketOfferingFilterInput & {
   scope?:MarketScope;
   subcategory?:string;
   country?:string|readonly string[];
@@ -769,9 +771,11 @@ type MarketplaceBase = Omit<MarketplaceDiscoveryView, "featuredNowBusinessId">;
 async function independentFacets(port:DiscoveryReadPort, scope:MarketScope, search:MarketSearch,
   eligibility:string, eligibilityParams:(string|number)[], excluded:number[], spelling?:SpellingMatch[]) {
   const map=scope==='businesses';
+  const activeOfferingFilters=marketOfferingFilterCount(search)>0;
+  const offeringFilters=marketOfferingFilters(search);
   const fuzzy=spelling??(search.query ? await findSpellingMatches({query:search.query,industry:'all',city:'',region:'',scale:'',
-    excludedBusinessIds:excluded,exactBusinessIds:[],discovery:{scope,countries:[],cities:[],madeToOrder:false,publicMapLocations:map}},port) : []);
-  const criteria={categories:search.categories,countries:search.countries,cities:search.cities,sub:search.subcategory||'',custom:search.madeToOrder};
+    excludedBusinessIds:excluded,exactBusinessIds:[],discovery:{scope,countries:[],cities:[],madeToOrder:false,publicMapLocations:map,...offeringFilters}},port) : []);
+  const criteria={categories:search.categories,countries:search.countries,cities:search.cities,sub:search.subcategory||'',custom:search.madeToOrder,...offeringFilters};
   const id=map?'b.id':'product.id';
   const fuzzyIds=fuzzy.filter(m=>m.kind===(map?'business':'product')).map(m=>m.id);
   const queryFilter=search.query?` AND (${wordMatch(map?BUSINESS_SEARCH_TEXT:OFFERING_SEARCH_TEXT)}
@@ -788,21 +792,22 @@ async function independentFacets(port:DiscoveryReadPort, scope:MarketScope, sear
       ${map?'LEFT JOIN owner_location_proposals location ON location.business_id=b.id':''}
       ${search.query?'LEFT JOIN LATERAL (SELECT content_json FROM owner_page_publications WHERE business_id=b.id ORDER BY revision DESC LIMIT 1) publication ON TRUE':''}
       ${MARKET_TAXONOMY_JOIN}
-      WHERE ${visibleDiscoveryProfile}${eligibility}${queryFilter}
+      ${activeOfferingFilters?'CROSS JOIN criteria':''}
+      WHERE ${visibleDiscoveryProfile}${eligibility}${queryFilter}${activeOfferingFilters?` AND ${marketOfferingPredicate('criteria.f')}`:''}
     ), filtered AS (
       SELECT o.*, f, (f->'countries'='[]'::jsonb OR jsonb_exists(f->'countries',country)) AS country_ok,
         (f->'cities'='[]'::jsonb OR jsonb_exists(f->'cities',(country||':'||city_key)) OR jsonb_exists(f->'cities',(country||':'||city))) AS city_ok,
         (f->>'sub'='' OR f->>'sub'=sub) AS sub_ok,
         (NOT (f->>'custom')::boolean OR custom) AS custom_ok,
         (f->'categories'='[]'::jsonb OR jsonb_exists(f->'categories',industry)) AS product_category_ok,
-        CASE WHEN (f->>'custom')::boolean OR f->>'sub'<>'' THEN ARRAY[industry] ELSE business_categories END AS categories
+        CASE WHEN (f->>'custom')::boolean OR f->>'sub'<>'' OR ${activeOfferingFilters?'TRUE':'FALSE'} THEN ARRAY[industry] ELSE business_categories END AS categories
       FROM offerings o CROSS JOIN criteria
     ), scoped AS (
       SELECT *, (f->'categories'='[]'::jsonb OR categories && ARRAY(SELECT jsonb_array_elements_text(f->'categories'))) AS category_ok FROM filtered
     )
     SELECT 'country' AS facet,country AS key,country AS label,country,count(DISTINCT id) AS n FROM scoped WHERE country<>'' AND category_ok AND sub_ok AND custom_ok GROUP BY country
     UNION ALL SELECT 'city',country||':'||city_key,min(city),country,count(DISTINCT id) FROM scoped WHERE country<>'' AND city_key<>'' AND country_ok AND category_ok AND sub_ok AND custom_ok GROUP BY country,city_key
-    UNION ALL SELECT 'category',k,k,'',count(DISTINCT id) FROM scoped CROSS JOIN LATERAL unnest(CASE WHEN (f->>'custom')::boolean THEN ARRAY[industry] ELSE business_categories END) k WHERE country_ok AND city_ok AND custom_ok GROUP BY k
+    UNION ALL SELECT 'category',k,k,'',count(DISTINCT id) FROM scoped CROSS JOIN LATERAL unnest(CASE WHEN (f->>'custom')::boolean OR ${activeOfferingFilters?'TRUE':'FALSE'} THEN ARRAY[industry] ELSE business_categories END) k WHERE country_ok AND city_ok AND custom_ok GROUP BY k
     UNION ALL SELECT 'subcategory',sub,sub,'',count(DISTINCT id) FROM scoped WHERE country_ok AND city_ok AND product_category_ok AND custom_ok AND sub IS NOT NULL GROUP BY sub
     UNION ALL SELECT 'custom','custom','custom','',count(DISTINCT id) FROM scoped WHERE country_ok AND city_ok AND product_category_ok AND sub_ok AND custom HAVING count(*)>0
     ORDER BY label,key`, [JSON.stringify(criteria),...eligibilityParams,...(search.query?[searchTerms(search.query),JSON.stringify(fuzzyIds)]:[])]);
@@ -814,7 +819,7 @@ async function independentFacets(port:DiscoveryReadPort, scope:MarketScope, sear
     places:rows.filter(r=>r.facet==='city').map((r):DiscoveryPlaceOption=>({key:r.key,label:r.label,kind:'city',countryCode:r.country,city:r.label,region:'',count:Number(r.n)}))};
 }
 async function buildIndependentMarketplace(options:DiscoveryOptions,port:DiscoveryReadPort):Promise<MarketplaceBase> {
- const search=normalizeMarketSearch({q:options.q,category:options.industry,subcategory:options.subcategory,country:options.country,city:options.city,place:options.place,offeringType:options.offeringType,madeToOrder:options.madeToOrder,page:options.page});
+ const search=normalizeMarketSearch({...options,category:options.industry});
  const industry=normalizeIndustrySelection(search.categories),query=search.query;
  const excluded=excludedBusinessIds(options.excludedBusinessIds);
  const excludeWhere=excluded.length?' AND NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint))':'';
@@ -832,15 +837,18 @@ async function buildIndependentMarketplace(options:DiscoveryOptions,port:Discove
  const kindWhere=search.madeToOrder?" AND product.offering_kind='made_to_order'":'';
  const legacyLocations=(search.legacyPlaces||[]).map(key=>{const [kind,region,...city]=key.split(':');return {region,city:kind==='city'?city.join(':'):''};});
  const legacyWhere=legacyLocations.length?` AND p.country_code='ET' AND EXISTS(SELECT 1 FROM jsonb_to_recordset(?::jsonb) loc(region text,city text) WHERE lower(p.region)=lower(loc.region) AND (loc.city='' OR lower(p.city)=lower(loc.city)))`:'';
- const mapOfferingFilter=options.scope==='businesses'&&(search.subcategory||search.madeToOrder);
+ const offeringFilters=marketOfferingFilters(search);
+ const activeOfferingFilters=marketOfferingFilterCount(search)>0;
+ const offeringWhere=activeOfferingFilters?` AND EXISTS (SELECT 1 FROM (SELECT ?::jsonb AS f) facts WHERE ${marketOfferingPredicate('facts.f')})`:'';
+ const mapOfferingFilter=options.scope==='businesses'&&(search.subcategory||search.madeToOrder||activeOfferingFilters);
  const subcategoryWhere=search.subcategory?` AND ${MARKET_SUBCATEGORY_SQL}=?`:'';
  const groupWhere=mapOfferingFilter?` AND EXISTS(SELECT 1 FROM products product ${MARKET_TAXONOMY_JOIN}
       WHERE product.business_id=b.id AND product.is_published=1 AND product.offering_kind<>'service'
-      AND (?='all' OR department.industry=ANY(string_to_array(?,',')))${subcategoryWhere}${kindWhere})`:subcategoryWhere;
+      AND (?='all' OR department.industry=ANY(string_to_array(?,',')))${subcategoryWhere}${kindWhere}${offeringWhere})`:subcategoryWhere+offeringWhere;
  const mapIndustry=mapOfferingFilter?'all':industry.key;
  const scopeWhere=geography+legacyWhere+excludeWhere+mapPinWhere+groupWhere;
  const scopeParams=[...geoParams,...(legacyLocations.length?[JSON.stringify(legacyLocations)]:[]),...excludeParams,
-  ...(mapOfferingFilter?[industry.key,industry.key]:[]),...(search.subcategory?[search.subcategory]:[])];
+  ...(mapOfferingFilter?[industry.key,industry.key]:[]),...(search.subcategory?[search.subcategory]:[]),...(activeOfferingFilters?[JSON.stringify(offeringFilters)]:[])];
  let unrestrictedSpelling:SpellingMatch[]|undefined;
  let rows:DiscoveryRow[]=[],products:DiscoveryProductResultRow[]=[];
  let total=0,searchOrder:{kind:'product'|'business';id:number}[]=[];
@@ -853,7 +861,7 @@ async function buildIndependentMarketplace(options:DiscoveryOptions,port:Discove
   const productParams=[industry.key,industry.key,searchTerms(query),...scopeParams];
   const normalCount=options.scope==='businesses'?Number((await port.get<{total:number}>(`SELECT count(*) total FROM (${selectSql(queryWhere+scopeWhere)}) matches`,businessParams))?.total||0):Number((await port.get<{total:number}>(productSearchResultSql(productWhere,'',true,false,true),productParams))?.total||0);
   const spelling=options.scope==='businesses'&&normalCount>=MARKET_MAP_LIMIT?[]:await findSpellingMatches({query,industry:industry.key,city:'',region:'',locations:legacyLocations,scale:'',exactBusinessIds:rows.map(r=>r.id),excludedBusinessIds:excluded,
-   discovery:{scope:options.scope!,subcategory:search.subcategory,countries:search.countries,cities:locationsFilter.filter((l):l is {country:string;city:string}=>Boolean(l)),madeToOrder:search.madeToOrder,...(options.scope==='businesses'?{publicMapLocations:true}:{}),...(legacyLocations.length?{legacyCountry:'ET' as const}:{})}},port);
+   discovery:{scope:options.scope!,subcategory:search.subcategory,countries:search.countries,cities:locationsFilter.filter((l):l is {country:string;city:string}=>Boolean(l)),madeToOrder:search.madeToOrder,...offeringFilters,...(options.scope==='businesses'?{publicMapLocations:true}:{}),...(legacyLocations.length?{legacyCountry:'ET' as const}:{})}},port);
   if(!search.categories.length&&!search.countries.length&&!search.cities.length&&!search.madeToOrder&&!legacyLocations.length&&!(options.scope==='businesses'&&normalCount>=MARKET_MAP_LIMIT))unrestrictedSpelling=spelling;
   const approximate=spelling.filter(m=>m.kind===(options.scope==='businesses'?'business':'product'));
   total=normalCount+approximate.length;
@@ -1074,7 +1082,7 @@ async function buildFeaturedProjection(options: DiscoveryOptions, port: Discover
 }
 
 export async function getMarketplaceDiscoveryView(options: DiscoveryOptions = {}): Promise<MarketplaceDiscoveryView> {
-  normalizeMarketSearch({offeringType:options.offeringType,madeToOrder:options.madeToOrder});
+  normalizeMarketSearch({...options,category:options.scope?options.industry:undefined});
   const port = discoveryReadPort(options.readPort);
   // Product batches do not render map/Featured presence. Avoid unrelated program reads.
   if(options.scope==='products')return {...await buildMarketplaceBase(options,port),featuredNowBusinessId:null};

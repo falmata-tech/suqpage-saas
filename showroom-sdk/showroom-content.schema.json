@@ -164,7 +164,7 @@
           "items": { "type": "string", "minLength": 1, "maxLength": 80 }
         },
         "availability": {
-          "enum": ["available", "limited", "unavailable", "coming_soon"]
+          "enum": ["available", "limited", "unavailable", "coming_soon", "not_listed"]
         },
         "offeringKind": {
           "description": "What is being offered; choose from the business facts, not an industry stereotype.",
@@ -178,6 +178,17 @@
           "description": "Optional factual production or supply capacity, including its period or basis.",
           "type": "string",
           "maxLength": 180
+        },
+        "orderTerms": {
+          "description": "Optional producer-disclosed per-order quantities. Use a declared unit when giving a quantity and set priceQuantity only when priceMinor is present.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "supplyUnit": { "enum": [null, "piece", "kg", "g", "l", "ml", "dozen", "case", "bag", "meter"] },
+            "minimumOrderQuantity": { "type": ["integer", "null"], "minimum": 1, "maximum": 999999999 },
+            "maximumOrderQuantity": { "type": ["integer", "null"], "minimum": 1, "maximum": 999999999 },
+            "priceQuantity": { "type": ["integer", "null"], "minimum": 1, "maximum": 999999999 }
+          }
         },
         "minimumOrderSummary": {
           "description": "Optional factual minimum order or batch condition.",

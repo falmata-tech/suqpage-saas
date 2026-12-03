@@ -53,5 +53,5 @@ export default async function ShowroomPage({ params, searchParams }: {
   return <><ShowroomVisitBeacon handle={catalog.business.handle} source={source} />
     <PublicShowroomRefresh handle={catalog.business.handle} revision={snapshot.revision}/>
     {indexable && (!productRequested || product) ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(showroomJsonLd({ business: catalog.business, profile, product })) }} /> : null}
-    <ShowroomApp catalog={publicBusinessCatalog(catalog, profile.contacts, process.env.SUQPAGE_DEMO_INQUIRY_PHONE)} businessProfile={profile} withinPublicApp /></>;
+    <ShowroomApp catalog={publicBusinessCatalog(catalog, profile.contacts, process.env.SUQPAGE_DEMO_INQUIRY_PHONE)} businessProfile={profile} showroomFacts={snapshot.showroomFacts} withinPublicApp /></>;
 }

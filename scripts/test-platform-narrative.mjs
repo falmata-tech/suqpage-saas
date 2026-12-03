@@ -61,8 +61,9 @@ assert.doesNotMatch(discovery, retiredGeneratedUrl);
 
 assert.match(home, /t\(MARKET_STOREFRONT_COPY.title\)/);
 assert.match(home, /t\(MARKET_STOREFRONT_COPY.description\)/);
-assert.equal(MARKET_STOREFRONT_COPY.title, 'Discover African farmers, manufacturers, and artisans in one place.');
-assert.equal(MARKET_STOREFRONT_COPY.description, 'Learn about their story, product lineup, and their production capacity for bulk purchase or small orders, without getting lost searching through their social media posts.');
+assert.equal(MARKET_STOREFRONT_COPY.title, 'Explore digital showrooms from Africa’s producers.');
+assert.match(MARKET_STOREFRONT_COPY.description, /see how they work[\s\S]*listed availability, production capacity and supply quantities/);
+assert.match(home, /href="\/login">\{t\(SHOWROOM_PRODUCER_ACTION\)\}/, 'The web homepage gives producers a showroom setup path');
 // Keep the supplier-focused hero readable while welcoming individual and business buyers.
 const heroWords=MARKET_STOREFRONT_COPY.description.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)||[];
 assert.ok(heroWords.length<=30, 'The landing introduction stays short enough to preserve discovery room');
@@ -89,11 +90,11 @@ for(const surface of [about,nativeAbout]){
   assert.doesNotMatch(surface,/©\s*\{new Date\(\)\.getFullYear\(\)\}\s*AfricMade/,'The holding company owns the footer copyright');
 }
 assert.match(storefrontCopy, /For buyers/);
-assert.match(storefrontCopy, /For sellers/);
-const [businessCopy, customerCopy] = ABOUT_STOREFRONT_SECTIONS;
-assert.equal(businessCopy.id,'businesses','About explains the seller use case first');
-assert.equal(customerCopy.id,'customers');
-assert.match(customerCopy.description,/ask the seller about price, quantity and delivery/);
+assert.match(storefrontCopy, /For producers/);
+const [customerCopy, businessCopy] = ABOUT_STOREFRONT_SECTIONS;
+assert.equal(customerCopy.id,'customers','About starts with the buyer’s showroom journey');
+assert.equal(businessCopy.id,'businesses');
+assert.match(customerCopy.description,/ask the producer about price, quantity or delivery/);
 assert.match(customerCopy.benefits[2].description,/one product or several items from the same seller/);
 assert.match(businessCopy.benefits[2].description,/AfricMade inbox or through the contact details/);
 assert.match(businessCopy.description,/farm, workshop, factory or shop/);
@@ -129,9 +130,9 @@ assert.match(metadata, /t\(MARKET_STOREFRONT_COPY.title\)/);
 assert.match(metadata, /t\(MARKET_STOREFRONT_COPY.description\)/);
 assert.doesNotMatch([publicFrame, home, discovery, support].join('\n'), /<PublicSupportChat|<TransportIntake|Talk to a live transport agent|Need Transport\?/);
 const directory=read('app/(public)/showrooms/page.tsx');
-assert.match(directory,/No business pages are listed yet\./);
-assert.match(directory,/Browse product listings/);
-assert.match(directory,/href="\/\?view=search"/);
+assert.match(directory,/No public showrooms are listed yet\./);
+assert.match(directory,/Explore the map/);
+assert.match(directory,/href="\/\?view=map"/);
 assert.doesNotMatch(directory,/Explore example showrooms in the Market/);
 assert.doesNotMatch(discovery,/Example product|Example page/);
 assert.doesNotMatch(read('components/FeaturedShowroomsWorkspace.tsx'),/Example page/);

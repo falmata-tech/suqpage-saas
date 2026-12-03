@@ -48,12 +48,35 @@ test('FE-041 S129 native cards clamp merchant description and add separately wit
  const p=product(1),shop=business(7,[p]),f=await setup(shop);let tree=f.render();
  const card=find(tree,'showroom-product-1');assert.equal(card.type,'View','Card cannot nest Add inside a navigation button');
  const description=find(tree,'showroom-product-description-1');assert.equal(description.props.numberOfLines,2);assert.equal(description.props.children,p.description);
- const details=tree.find(n=>n.props.accessibilityLabel===p.name)!;assert.equal(details.type,'Pressable');assert.ok(Number(style(details).minHeight)>=48);
- const add=find(tree,'showroom-product-add-1');assert.ok(Number(style(add).minHeight)>=48);assert.equal(add.props.disabled,false);
+ const details=find(tree,'showroom-product-details-'+p.id);assert.equal(details.type,'Pressable');assert.equal(details.props.accessibilityLabel,'View details: '+p.name);assert.ok(Number(style(details).minHeight)>=48);
+ const add=find(tree,'showroom-product-add-1');assert.equal(nodes(details).includes(add),false);assert.ok(Number(style(add).minHeight)>=48);assert.equal(add.props.disabled,false);
  press(add);assert.deepEqual(f.fixture.routes,[]);assert.deepEqual(f.store.read(shop).items.map(i=>i.product.id),[1]);
  tree=f.render();const added=find(tree,'showroom-product-add-1');assert.equal(added.props.disabled,true);assert.ok(nodes(added).some(n=>n.type==='Text'&&n.props.children==='Added to inquiry list'));
  press(add);assert.equal(f.store.read(shop).items.length,1,'Retained activation deduplicates inside the current-store update');
- press(tree.find(n=>n.props.accessibilityLabel===p.name)!);assert.deepEqual(plain(f.fixture.routes),[{pathname:'/product',params:{handle:shop.handle,id:p.id}}]);
+ press(find(tree,'showroom-product-details-'+p.id));assert.deepEqual(plain(f.fixture.routes),[{pathname:'/product',params:{handle:shop.handle,id:p.id}}]);
+});
+
+test('FE-081 native showroom distinguishes example verification and displays only shared business information',async()=>{
+ const shop:Shop={...business(7,[product(1)]),isDemo:true,showroomFacts:{
+  producerStatus:'example_verified',location:'Addis Ababa',
+  verification:{location:'example_verified',businessLicense:'example',ownerIdentity:'example'},
+  productionCapacity:'Produces 200 woven pieces per week',estimatedVisits30Days:0,
+ }};
+ const f=await setup(shop);
+ const textIn=(current:Shop)=>f.render(current).filter(n=>n.type==='Text').map(n=>renderedText(n.props.children));
+ let tree=f.render(shop);
+ assert.ok(find(tree,'showroom-product-details-1'),'Catalog is the default panel.');
+ press(find(tree,'showroom-section-verification'));
+ const examples=textIn(shop);
+ for(const value of ['Example business','Example verification','Addis Ababa','Business location','Business license','Owner identity','Not verified'])assert.ok(examples.includes(value),value);
+ assert.ok(!examples.includes('Verified'));
+ const real:Shop={...shop,isDemo:false,showroomFacts:{verification:{location:'verified',businessLicense:'pending',ownerIdentity:'pending'}}};
+ assert.ok(textIn(real).includes('Verified'));
+ assert.equal(textIn(real).filter(value=>value==='Verification in progress').length,2);
+ tree=f.render(shop);press(find(tree,'showroom-section-story'));
+ const story=textIn(shop);
+ assert.ok(story.includes('Produces 200 woven pieces per week'));
+ assert.ok(story.some(value=>value.includes('Estimated visits')&&value.includes('Last 30 days')));
 });
 
 test('FE-041 S129 card additions retain per-business persistence and reject max20 even through a retained action',async()=>{
@@ -82,7 +105,7 @@ test('FE-041 S129 current stock/options, malformed options, preview and loading 
  const shop=business(7,[available,unavailable,coming,empty,retired,draft]),f=await setup(shop,false);let tree=f.render();
  assert.equal(find(tree,'showroom-product-add-1').props.disabled,true);press(find(tree,'showroom-product-add-1'));assert.equal(f.store.read(shop).items.length,0);
  await f.store.load(shop.id);tree=f.render();for(const id of [2,3,4]){assert.equal(find(tree,'showroom-product-add-'+id).props.disabled,true);press(find(tree,'showroom-product-add-'+id));}assert.ok(!tree.some(n=>n.props.testID==='showroom-product-5'||n.props.testID==='showroom-product-6'));
- tree=f.render(shop,true);press(find(tree,'showroom-product-add-1'));assert.equal(f.store.read(shop).items.length,0);press(tree.find(n=>n.props.accessibilityLabel===available.name)!);assert.ok(f.render(shop,true).some(n=>n.type==='Gallery'));assert.deepEqual(f.fixture.routes,[]);
+ tree=f.render(shop,true);press(find(tree,'showroom-product-add-1'));assert.equal(f.store.read(shop).items.length,0);press(find(tree,'showroom-product-details-'+available.id));assert.ok(f.render(shop,true).some(n=>n.type==='Gallery'));assert.deepEqual(f.fixture.routes,[]);
  const p=product(7,{options:[{name:'Color',values:['Red','Blue']}]}),current=business(8,[p]),fresh=await setup(current);tree=fresh.render();press(find(tree,'showroom-product-add-7'));tree=fresh.render();press(nodes(find(tree,'showroom-product-options')).find(n=>n.type==='Chip'&&n.props.label==='Blue')!);
  const changed={...current,products:[{...p,options:[{name:'Color',values:['Red']}]}]};tree=fresh.render(changed);assert.equal(find(tree,'showroom-product-options-add').props.disabled,true,'An old selected variant cannot survive current catalog validation');press(find(tree,'showroom-product-options-add'));assert.equal(fresh.store.read(changed).items.length,0);
  const outOfStock={...current,products:[{...p,availability:'unavailable'}]};tree=fresh.render(outOfStock);assert.equal(find(tree,'showroom-product-options-add').props.disabled,true);press(find(tree,'showroom-product-options-add'));assert.equal(fresh.store.read(outOfStock).items.length,0);
@@ -113,7 +136,7 @@ test('FE-041 S131 native canonical category chips wrap, count visible members an
  assert.equal(find(tree,'showroom-product-category-1').props.children,'የእጅ ሥራ · Handwoven');assert.ok(!tree.some(n=>n.props.testID==='showroom-product-category-4'));
  press(find(tree,'showroom-category-10'));tree=f.render();assert.equal((find(tree,'showroom-category-10').props.accessibilityState as{selected:boolean}).selected,true);assert.equal(find(tree,'showroom-category-10').props['aria-pressed'],true);assert.ok(tree.some(n=>n.props.testID==='showroom-product-1'));assert.ok(tree.some(n=>n.props.testID==='showroom-product-2'));assert.ok(!tree.some(n=>n.props.testID==='showroom-product-3'));
  const search=tree.find(n=>n.type==='TextInput'&&n.props.accessibilityLabel==='Search this business')!;(search.props.onChangeText as(value:string)=>void)('Red');tree=f.render();assert.ok(tree.some(n=>n.props.testID==='showroom-product-1'));assert.ok(!tree.some(n=>n.props.testID==='showroom-product-2'));assert.ok(renderedText(find(tree,'showroom-category-10'))==='የእጅ ሥራ · Handwoven (2)','Counts are catalog members, not current search results');
- press(find(tree,'showroom-product-add-1'));tree=f.render();assert.equal(f.store.read(shop).items.length,1);assert.equal(find(tree,'showroom-category-10').props['aria-pressed'],true);press(tree.find(n=>n.props.accessibilityLabel===p.name)!);assert.equal(f.fixture.routes.length,1);tree=f.render();assert.equal(find(tree,'showroom-category-10').props['aria-pressed'],true);
+ press(find(tree,'showroom-product-add-1'));tree=f.render();assert.equal(f.store.read(shop).items.length,1);assert.equal(find(tree,'showroom-category-10').props['aria-pressed'],true);press(find(tree,'showroom-product-details-'+p.id));assert.equal(f.fixture.routes.length,1);tree=f.render();assert.equal(find(tree,'showroom-category-10').props['aria-pressed'],true);
  press(find(tree,'showroom-category-all'));tree=f.render();assert.equal(tree.find(n=>n.type==='TextInput')!.props.value,'Red');assert.ok(tree.some(n=>n.props.testID==='showroom-product-3'));press(find(tree,'showroom-category-20'));tree=f.render();press(tree.find(n=>n.props.accessibilityLabel==='Clear')!);tree=f.render();assert.equal(find(tree,'showroom-category-20').props['aria-pressed'],true);assert.ok(tree.some(n=>n.props.testID==='showroom-product-3'));
 });
 
@@ -128,7 +151,7 @@ test('FE-041 S131 removed categories fall back to All permanently and absent can
 test('FE-041 S131 ordinary product Back/remount restores scoped public category/query and never preview filters',async()=>{
  const p=product(1,{name:'Red chair',categoryId:10}),q=product(2,{name:'Blue chair',categoryId:20}),shop={...business(7,[p,q]),categories:[{id:10,name:'Woven collection'},{id:20,name:'Wood collection'}]},f=await setup(shop);
  const remount=()=>{f.fixture.states=[];f.fixture.effects=[];f.fixture.pending=[];f.fixture.cursor=f.fixture.effectCursor=0;};
- let tree=f.render();press(find(tree,'showroom-category-10'));tree=f.render();(tree.find(n=>n.type==='TextInput')!.props.onChangeText as(value:string)=>void)('Red');tree=f.render();press(tree.find(n=>n.props.accessibilityLabel===p.name)!);assert.equal(f.fixture.routes.length,1);
+ let tree=f.render();press(find(tree,'showroom-category-10'));tree=f.render();(tree.find(n=>n.type==='TextInput')!.props.onChangeText as(value:string)=>void)('Red');tree=f.render();press(find(tree,'showroom-product-details-'+p.id));assert.equal(f.fixture.routes.length,1);
  remount();tree=f.render();tree=f.render();assert.equal(find(tree,'showroom-category-10').props['aria-pressed'],true,'Public product Back can remount the showroom');assert.equal(tree.find(n=>n.type==='TextInput')!.props.value,'Red');assert.equal(tree.find(n=>n.type==='TextInput')!.props.maxLength,80);assert.ok(!tree.some(n=>n.props.testID==='showroom-product-2'));
  remount();tree=f.render(shop,true);tree=f.render(shop,true);assert.equal(find(tree,'showroom-category-all').props['aria-pressed'],true);assert.equal(tree.find(n=>n.type==='TextInput')!.props.value,'');press(find(tree,'showroom-category-20'));tree=f.render(shop,true);(tree.find(n=>n.type==='TextInput')!.props.onChangeText as(value:string)=>void)('Private preview draft');tree=f.render(shop,true);
  remount();tree=f.render(shop);tree=f.render(shop);assert.equal(find(tree,'showroom-category-10').props['aria-pressed'],true);assert.equal(tree.find(n=>n.type==='TextInput')!.props.value,'Red','Preview never reads or overwrites public filter return state');
@@ -169,6 +192,6 @@ test('FE-041 S151 measured public/private grids delegate two-column sizing to Yo
 test('FE-074 retained showroom remains readable while canonical Add waits for refreshed catalog authority',async()=>{
  const shop=business(7,[product(1)]),f=await setup(shop);let tree=f.render(shop,false,false);
  assert.ok(tree.some(node=>node.props.testID==='showroom-product-1'));assert.equal(find(tree,'showroom-product-add-1').props.disabled,true);press(find(tree,'showroom-product-add-1'));assert.equal(f.store.read(shop).items.length,0);
- press(tree.find(node=>node.props.accessibilityLabel===shop.products[0].name)!);assert.equal(f.fixture.routes.length,1,'Canonical details navigation can requalify its own resource');
+ press(find(tree,'showroom-product-details-'+shop.products[0].id));assert.equal(f.fixture.routes.length,1,'Canonical details navigation can requalify its own resource');
  tree=f.render(shop,false,true);assert.equal(find(tree,'showroom-product-add-1').props.disabled,false);press(find(tree,'showroom-product-add-1'));assert.equal(f.store.read(shop).items.length,1);
 });

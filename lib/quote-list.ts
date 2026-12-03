@@ -1,3 +1,4 @@
+import { canInquireForAvailability } from "./offerings";
 import type { Shop } from '../packages/contracts/src';
 import { buildSocialInquiryMessage, MAX_INQUIRY_SELECTIONS, selectionKey } from './product-inquiry';
 import type { UiText } from './i18n/core';
@@ -32,7 +33,7 @@ export function resolveQuoteLine(shop: Shop, line: QuoteLine) {
       p.id === line.productId &&
       p.published &&
       p.kind !== 'service' &&
-      ['available', 'limited'].includes(p.availability) &&
+      canInquireForAvailability(p.availability) &&
       p.options.length === Object.keys(line.options).length &&
       p.options.every((o) => Object.hasOwn(line.options, o.name) && o.values.includes(line.options[o.name])),
   );

@@ -3,7 +3,9 @@ import {
   browseProducerVerifications, producerCasesRequiringDecision, readOwnerProducerVerification,
   reviewProducerVerification, submitProducerVerification, withProducerMapStatus,
 } from '../lib/producer-verification-postgres';
-import { ProducerVerificationError, producerSubmission } from '../lib/producer-verification';
+import { ProducerVerificationError, producerMapLabel, producerSubmission } from '../lib/producer-verification';
+import { readPublicShopRevision } from '../lib/public-shop-revision';
+import { runtimePublicShowroom } from '../lib/public-showroom-runtime';
 import { getDb, seedFixture, closeDbForTests } from './testing/postgres-fixture';
 import { GET as mobileRoute } from '../app/api/mobile/v1/[...path]/route';
 import type { SessionUser } from '../lib/types';
@@ -23,6 +25,8 @@ async function main() {
     assert.equal(shops.length,3);
     const [producer,other,demo] = shops;
     await db.prepare('UPDATE businesses SET is_demo=0 WHERE id IN (?,?)').run(producer.id,other.id);
+    await db.prepare(`UPDATE owner_page_publications SET content_json=(content_json::jsonb - 'showEstimatedVisits')::text
+      WHERE business_id IN (?,?)`).run(producer.id,other.id);
 
     async function actor(name: string, access_role: SessionUser['access_role'], business_id: number | null = null,
       staff_queue_scope: SessionUser['staff_queue_scope'] = null): Promise<SessionUser> {
@@ -73,23 +77,42 @@ async function main() {
     await act(admin,5,'assign','',replacement.id);
     await act(replacement,6,'recommend');
     assert.equal((await producerCasesRequiringDecision(admin))[0]?.target_id,producer.id);
+    const pendingRevision = await readPublicShopRevision(producer.handle);
+    const pendingShowroom = await runtimePublicShowroom(producer.handle);
+    assert.equal(pendingShowroom?.showroomFacts.producerStatus,'pending');
+    assert.equal(pendingShowroom?.showroomFacts.estimatedVisits30Days,undefined);
     await assert.rejects(act(admin,6,'approve','Stale approval.'),isStatus(409));
     await act(admin,7,'approve','Reviewed public workshop evidence.');
+    const showroom = await runtimePublicShowroom(producer.handle);
+    assert.equal(showroom?.showroomFacts.producerStatus,'pending','Historical production approval cannot verify the three independent checks.');
+    assert.equal(showroom?.revision,await readPublicShopRevision(producer.handle));
+    assert.equal(showroom?.revision,pendingRevision);
 
-    const map = await withProducerMapStatus({showrooms:[{id:producer.id},{id:other.id},{id:demo.id,isDemo:true}]});
-    assert.deepEqual(map.showrooms.map(shop=>(shop as {producerVerified?:boolean}).producerVerified),[true,false,false]);
+    const map = await withProducerMapStatus({showrooms:[producer,other,{...demo,isDemo:true}]});
+    assert.deepEqual(map.showrooms.map(shop=>shop.producerVerified),[false,false,false]);
+    const sample = await db.prepare("SELECT id,handle FROM businesses WHERE handle IN ('selam-weave','blue-nile-apiary') AND is_demo=1 ORDER BY id LIMIT 1").get();
+    assert.ok(sample);
+    const sampleShowroom = await runtimePublicShowroom(sample.handle);
+    assert.equal(sampleShowroom?.showroomFacts.producerStatus,'example_verified');
+    assert.equal(sampleShowroom?.showroomFacts.estimatedVisits30Days,0);
+    const demoMap = await withProducerMapStatus({showrooms:[{...sample,isDemo:true}]});
+    assert.equal(demoMap.showrooms[0].producerVerified,false);
+    assert.equal(demoMap.showrooms[0].exampleVerification,true);
+    assert.equal(producerMapLabel(demoMap.showrooms[0]),'Example verification');
+    assert.equal(producerMapLabel({...demoMap.showrooms[0],isDemo:false}),'Verification in progress');
     assert.doesNotMatch(JSON.stringify(map),/evidence|actor|ownerNote/);
     const marketUrl = new URL('http://127.0.0.1/api/mobile/v1/market?scope=businesses');
     marketUrl.searchParams.set('q',producer.handle.split('-')[0]);
     const native = await mobileRoute(new Request(marketUrl),{params:Promise.resolve({path:['market']})});
     assert.equal(native.status,200);
     const market = await native.json();
-    assert.equal(market.showrooms.find((shop:{id:number})=>shop.id===producer.id)?.producerVerified,true);
+    assert.equal(market.showrooms.find((shop:{id:number})=>shop.id===producer.id)?.producerVerified,false);
     assert.doesNotMatch(JSON.stringify(market),/second-workshop-evidence/);
 
     await db.prepare('UPDATE businesses SET name=? WHERE id=?').run('New Producer Business Name',producer.id);
     assert.equal((await readOwnerProducerVerification(owner)).status,'name_changed');
-    assert.equal((await withProducerMapStatus({showrooms:[{id:producer.id}]})).showrooms[0]?.producerVerified,false);
+    assert.equal((await withProducerMapStatus({showrooms:[producer]})).showrooms[0]?.producerVerified,false);
+    assert.equal(await readPublicShopRevision(producer.handle),showroom?.revision);
     await act(admin,8,'revoke','Business identity was updated.');
 
     const history = await db.prepare(`SELECT action,submission->>'evidenceUrl' evidence

@@ -1,5 +1,6 @@
 /** Platform-neutral mobile wire contracts. No application or vendor imports. */
 export const MOBILE_API_VERSION = 1 as const;
+export const MOBILE_SHOWROOM_MEDIA_TYPE = 'application/json; profile=africmade-showroom';
 export type Locale = "en" | "am" | "om" | "so" | "ti";
 export type Media = { kind: "image" | "video"; ref: string };
 export type Contacts = Partial<
@@ -31,9 +32,22 @@ export type Offering = {
   minimumOrderSummary?: string;
   leadTimeSummary?: string;
   capacitySummary?: string;
+  supplyUnit?: "piece" | "kg" | "g" | "l" | "ml" | "dozen" | "case" | "bag" | "meter" | null;
+  minimumOrderQuantity?: number | null;
+  maximumOrderQuantity?: number | null;
+  priceQuantity?: number | null;
   options: Array<{ name: string; values: string[] }>;
   categoryId?: number | null;
   categoryName?: string;
+};
+export type PublicProducerStatus = 'verified' | 'pending' | 'example_verified' | 'example';
+export type ShowroomVerification = Record<'location' | 'businessLicense' | 'ownerIdentity', PublicProducerStatus>;
+export type ShowroomFacts = {
+  location?: string;
+  producerStatus?: PublicProducerStatus;
+  verification?: ShowroomVerification;
+  productionCapacity?: string;
+  estimatedVisits30Days?: number;
 };
 export type Shop = {
   id: number;
@@ -51,6 +65,7 @@ export type Shop = {
   publicRevision?: string;
   status: string;
   isDemo: boolean;
+  showroomFacts?: ShowroomFacts;
   approvedDemoContactMethods?: Array<"phone" | "whatsapp" | "telegram" | "website" | "tiktok" | "instagram" | "facebook">;
 };
 export type MapShop = {
@@ -70,8 +85,14 @@ export type MapShop = {
   isLive?: boolean;
   isFeatured?: boolean;
   producerVerified?: boolean;
+  exampleVerification?: boolean;
 };
 export type ProducerCaseStatus = 'submitted' | 'in_review' | 'recommended' | 'needs_changes' | 'verified' | 'revoked';
+export type ProducerVerificationCheck = 'location' | 'businessLicense' | 'ownerIdentity';
+export type ProducerVerificationChecks = Record<ProducerVerificationCheck, boolean>;
+export type ProducerCheckStatus = 'not_started' | 'submitted' | 'recommended' | 'changes_requested' | 'verified' | 'revoked';
+export type ProducerCheckReview = { status: ProducerCheckStatus; hasEvidence: boolean; ownerNote: string };
+export type ProducerCheckReviews = Record<ProducerVerificationCheck, ProducerCheckReview>;
 export type OwnerProducerVerification = {
   available: boolean;
   status: ProducerCaseStatus | 'not_started' | 'name_changed';
@@ -80,6 +101,7 @@ export type OwnerProducerVerification = {
   evidenceUrl: string;
   additionalUrl: string;
   ownerNote: string;
+  checks?: ProducerCheckReviews;
 };
 export type NearbyGroup = { key: string; city: string; latitude: number; longitude: number; showroomIds: number[] };
 export type SearchItem = {
@@ -151,6 +173,9 @@ export type Profile = {
   videoUrl: string;
   accentColor?: string;
   contacts?: Contacts;
+  publicLicense?: string;
+  productionCapacity?: string;
+  showEstimatedVisits?: boolean;
 };
 export type OwnerHome = {
   exampleVideoRef?: string;

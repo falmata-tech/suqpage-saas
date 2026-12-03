@@ -2,7 +2,7 @@
 id: FE-018
 title: Showroom insights and retired renewal screens
 status: in_progress
-related: [FE-021, FE-032, BE-017, BE-015, DEP-015, ADR-0010, ADR-0011]
+related: [FE-021, FE-032, BE-017, BE-015, DEP-015, ADR-0010, ADR-0011, FE-081]
 owners: [frontend, operations]
 last_updated: 2026-10-07
 change_level: L3

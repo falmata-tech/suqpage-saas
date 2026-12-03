@@ -1,11 +1,57 @@
 import {createClient} from '@supabase/supabase-js';
+import type {Shop} from '@africmade/contracts';
 import {randomUUID} from 'node:crypto';
 import type {Page} from '@playwright/test';
 import pg from 'pg';
+import sharp from 'sharp';
 import {expect, test} from './fixtures';
 import {disposableBrowserTarget} from './disposable-target';
 
 test.use({channel:process.env.SUQPAGE_QA_GOOGLE_CHROME==='1'?'chrome':undefined});
+
+test('FE-081 a buyer can explore the example showroom and inquire from its catalog', async ({page,baseURL,request},testInfo) => {
+  disposableBrowserTarget(baseURL);
+  await page.setViewportSize({width:390,height:844});
+  await page.context().setExtraHTTPHeaders({'x-forwarded-for':'198.51.100.102'});
+  const handle = 'blue-nile-apiary';
+  const readShop = async () => await (await request.get(`/api/mobile/v1/shops/${handle}`)).json() as Shop;
+  const sample = await readShop();
+  const product = sample.products.find(item => item.availability === 'available' && item.options.length === 0);
+  expect(product).toBeDefined();
+  expect(sample.showroomFacts?.producerStatus).toBe('example_verified');
+  const baseline = sample.showroomFacts?.estimatedVisits30Days;
+  expect(typeof baseline).toBe('number');
+
+  await page.goto(`/@${handle}`);
+  await expect(page.getByRole('link',{name:`View details: ${product!.name}`,exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Verification',exact:true}).click();
+  await expect(page.getByText('Example verification',{exact:true}).filter({visible:true})).toHaveCount(1);
+  await expect(page.getByText('Verified producer',{exact:true}).filter({visible:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Our story',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Our story',exact:true})).toBeVisible();
+  await expect.poll(async () => (await readShop()).showroomFacts?.estimatedVisits30Days).toBe(baseline! + 1);
+  const dailyRepeat = page.waitForResponse(response => response.url().endsWith('/api/analytics/network-visit'));
+  await page.reload();
+  expect((await dailyRepeat).status()).toBe(204);
+  await expect(page.getByRole('term').filter({hasText:/^Estimated visits$/})).toBeVisible();
+  expect((await readShop()).showroomFacts?.estimatedVisits30Days).toBe(baseline! + 1);
+  const distinct = await request.post('/api/analytics/network-visit',{
+    headers:{'x-forwarded-for':'198.51.100.103'},form:{handle},
+  });
+  expect(distinct.status()).toBe(204);
+  expect((await readShop()).showroomFacts?.estimatedVisits30Days).toBe(baseline! + 2);
+
+  await page.getByRole('button',{name:'Products',exact:true}).click();
+  await page.getByRole('button',{name:`Add to inquiry list: ${product!.name}`,exact:true}).click();
+  await expect(page.getByRole('button',{name:`Added to inquiry list: ${product!.name}`,exact:true})).toBeDisabled();
+  await expect(page).toHaveURL(new RegExp(`/@${handle}$`));
+  await page.getByRole('link',{name:`View details: ${product!.name}`,exact:true}).click();
+  await expect(page).toHaveURL(new RegExp(`product=${product!.id}$`));
+  await expect(page.getByRole('heading',{name:product!.name,exact:true})).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('button',{name:`Added to inquiry list: ${product!.name}`,exact:true})).toBeDisabled();
+  await testInfo.attach('example-showroom-phone',{body:await page.screenshot(),contentType:'image/png'});
+});
 
 async function signIn(page: Page, email: string, testAddress: string, dashboard: RegExp) {
   await page.context().clearCookies();
@@ -31,7 +77,7 @@ async function signIn(page: Page, email: string, testAddress: string, dashboard:
   ]);
 }
 
-test('FE-080 owner evidence, staff recommendation and admin approval reach the buyer map',async({page,baseURL,request},testInfo)=>{
+test('FE-080 private owner documents, staff recommendation and independent admin checks reach the buyer map',async({page,baseURL,request},testInfo)=>{
   test.setTimeout(180_000);
   const {connectionString} = disposableBrowserTarget(baseURL);
   const db = new pg.Client({connectionString,connectionTimeoutMillis:5000,statement_timeout:5000});
@@ -66,35 +112,57 @@ test('FE-080 owner evidence, staff recommendation and admin approval reach the b
     await signIn(page,shops.rows[0].owner_email,'198.51.100.79',/\/dashboard\/profile$/);
     await page.getByRole('main').getByRole('link',{name:/Producer verification/}).first().click();
     await expect(ownerHeading).toBeVisible();
-    const note = 'Our synthetic workshop weaves, finishes and packs its own cotton textiles.';
-    await page.getByLabel('What do you produce?').fill(note);
-    await page.getByLabel('Public evidence link',{exact:true}).fill('https://example.com/local-production-evidence');
-    await page.getByRole('button',{name:'Submit for verification',exact:true}).click();
-    await expect(page.getByText('Submitted for review',{exact:true})).toBeVisible();
-    await testInfo.attach('owner-submitted-phone',{body:await page.screenshot(),contentType:'image/png'});
+    const png = await sharp({create:{width:96,height:96,channels:3,background:'#75918a'}}).png().toBuffer();
+    const documents = [
+      ['Business location','Location evidence'],
+      ['Business license','Business license document'],
+      ['Owner identity','National ID document'],
+    ] as const;
+    const section = (name: string) => page.getByRole('heading',{name,exact:true}).locator('..');
+    for (const [label,fileLabel] of documents) {
+      const row = section(label);
+      await row.getByLabel(fileLabel,{exact:true}).setInputFiles({name:'synthetic-verification-test.png',mimeType:'image/png',buffer:png});
+      await row.getByRole('button',{name:'Upload evidence',exact:true}).click();
+      await expect(row.getByText('Submitted for review',{exact:true})).toBeVisible();
+    }
+    await testInfo.attach('owner-private-checks-phone',{body:await page.screenshot(),contentType:'image/png'});
 
     await signIn(page,reviewerEmail,'198.51.100.80',/\/dashboard\/support\?queue=support$/);
     await page.goto('/dashboard/verification');
     await expect(ownerHeading).toBeVisible();
     await page.locator(`main a[href*="case=${fixtureBusinessId}"]`).click();
-    await expect(page.getByText(note)).toHaveCount(0);
+    await expect(page.getByRole('link',{name:'Download evidence',exact:true})).toHaveCount(0);
     await page.getByRole('button',{name:'Claim for review',exact:true}).click();
-    await expect(page.getByText(note)).toBeVisible();
+    await expect(page.getByRole('link',{name:'Download evidence',exact:true})).toHaveCount(3);
+    const evidencePath = await section('Owner identity').getByRole('link',{name:'Download evidence',exact:true}).getAttribute('href');
+    expect(evidencePath).toBeTruthy();
+    expect((await request.get(evidencePath!)).ok()).toBe(false);
+    const privateFile = await page.request.get(evidencePath!);
+    expect(privateFile.ok()).toBe(true);
+    expect(privateFile.headers()['cache-control']).toContain('no-store');
+    expect(privateFile.headers()['content-disposition']).toContain('attachment');
     await expect(page.getByRole('button',{name:'Approve verification',exact:true})).toHaveCount(0);
-    await page.getByRole('button',{name:'Recommend approval',exact:true}).click();
-    await expect(page.getByText(/Waiting for administrator approval/)).toBeVisible();
+    for (const [label] of documents) {
+      const row = section(label);
+      await row.getByRole('button',{name:'Recommend approval',exact:true}).click();
+      await expect(row.getByText('Waiting for administrator approval',{exact:true})).toBeVisible();
+    }
     await testInfo.attach('reviewer-recommendation-phone',{body:await page.screenshot(),contentType:'image/png'});
 
     await page.setViewportSize({width:1440,height:960});
     await signIn(page,'admin@mirtpage.local','198.51.100.81',/\/dashboard$/);
-    await page.goto('/dashboard/admin');
-    const decisions = page.getByRole('heading',{name:'Producer cases awaiting approval',exact:true});
-    await expect(decisions).toBeVisible();
-    await decisions.locator('..').locator(`a[href*="case=${fixtureBusinessId}"]`).click();
-    await expect(page.getByText(note)).toBeVisible();
-    await page.getByLabel('Decision reason').fill('Production evidence matches the synthetic workshop.');
-    await page.getByRole('button',{name:'Approve verification',exact:true}).click();
-    await expect(page.getByText(/Verified producer ·/)).toBeVisible();
+    await page.goto(`/dashboard/verification?case=${fixtureBusinessId}`);
+    for (const [index,[label]] of documents.entries()) {
+      const row = section(label);
+      await row.getByLabel('Decision reason').fill('Verified against the independent synthetic evidence.');
+      await row.getByRole('button',{name:'Approve verification',exact:true}).click();
+      await expect(row.getByText('Verified',{exact:true})).toBeVisible();
+      const publicShop:Shop = await (await request.get('/api/mobile/v1/shops/selam-weave')).json();
+      const fields = ['location','businessLicense','ownerIdentity'] as const;
+      expect(fields.map(key=>publicShop.showroomFacts?.verification?.[key]))
+        .toEqual(fields.map((_,position)=>position<=index?'verified':'pending'));
+      expect(JSON.stringify(publicShop)).not.toContain('synthetic-verification-test');
+    }
     await testInfo.attach('admin-approval-desktop',{body:await page.screenshot(),contentType:'image/png'});
 
     await page.context().clearCookies();
@@ -110,9 +178,9 @@ test('FE-080 owner evidence, staff recommendation and admin approval reach the b
     expect(response.ok()).toBe(true);
     const payload = await response.json();
     expect(payload.showrooms.find((shop:{id:number})=>shop.id===fixtureBusinessId)?.producerVerified).toBe(true);
-    expect(JSON.stringify(payload)).not.toContain('local-production-evidence');
+    expect(JSON.stringify(payload)).not.toContain('synthetic-verification-test');
     const audit = await db.query('SELECT action FROM producer_verification_events WHERE business_id=$1 ORDER BY version',[fixtureBusinessId]);
-    expect(audit.rows.map(event=>event.action)).toEqual(['submit','claim','recommend','approve']);
+    expect(audit.rows.map(event=>event.action)).toEqual(['submit_check','submit_check','submit_check','claim','recommend_check','recommend_check','recommend_check','approve_check','approve_check','approve_check']);
   } finally {
     try {
       if (fixtureBusinessId) {

@@ -1,5 +1,6 @@
 "use client";
-import {producerMapLabel} from '@/lib/producer-verification';
+import { canInquireForAvailability } from "@/lib/offerings";
+import {hasProducerMapBadge, producerMapLabel} from '@/lib/producer-verification';
 import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
 import independentStyles from './IndependentMarket.module.css';
@@ -163,7 +164,7 @@ function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,m
     </Link>
     <Link className="discovery-product-business" href={`/@${encodeURIComponent(product.businessHandle)}?ref=discovery`} onClick={rememberCurrentPublicWorkspace}>{t("From {business}", { business: product.businessName })}</Link>
     {product.isDemo && <small className="discovery-product-example">{t("Example business")}</small>}
-    {['limited','available'].includes(product.availability)&&<MarketAddToInquiry id={product.id} handle={product.businessHandle} remember={rememberCurrentPublicWorkspace}/>}
+    {canInquireForAvailability(product.availability)&&<MarketAddToInquiry id={product.id} handle={product.businessHandle} remember={rememberCurrentPublicWorkspace}/>}
   </article>;
 
   return <section className="discovery-search-workspace" aria-labelledby="discovery-search-results-title" aria-busy={loading} data-snapshot-current={snapshotCurrent}>
@@ -435,9 +436,9 @@ export function NearbyShowroomsViewer({group,showrooms:sourceShowrooms,featuredN
 
 function ProducerMapStatus({showroom}:{showroom: DiscoveryShowroom}) {
   const t = useUiText();
-  const verified = showroom.producerVerified && !showroom.isDemo;
-  return <span className="producer-map-status" data-verified={verified || undefined}>
-    {verified && <span aria-hidden="true">✓ </span>}{t(producerMapLabel(showroom))}
+  const hasBadge = hasProducerMapBadge(showroom);
+  return <span className="producer-map-status" data-verified={hasBadge && !showroom.isDemo || undefined} data-example={hasBadge && showroom.isDemo || undefined}>
+    {hasBadge && <span aria-hidden="true">✓ </span>}{t(producerMapLabel(showroom))}
   </span>;
 }
 

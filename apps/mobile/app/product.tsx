@@ -1,3 +1,6 @@
+import { formatEtbOfferPrice, formatSupplyQuantity } from "../../../lib/offering-presentation";
+import { supplyUnitLabel } from "../../../lib/offering-terms";
+import { canInquireForAvailability } from "../../../lib/offerings";
 import {
   selectionKey,
   MAX_INQUIRY_SELECTIONS,
@@ -30,9 +33,13 @@ export default function Product() {
   const setNotice=(value:string)=>setSelection(current=>current.identity===identity?{...current,notice:value}:current);
   const shop = load.data,
     product = shop?.products.find((p) => p.id === Number(id)&&visibleCatalogProduct(p));
+  const supplyUnit = product?.supplyUnit;
+  const unit = product?.quantityUnit || (supplyUnit ? t(supplyUnitLabel(supplyUnit)) : "");
+  const minimumOrder = supplyUnit && product?.minimumOrderQuantity ? formatSupplyQuantity(product.minimumOrderQuantity, supplyUnit, t) : product?.minimumOrderSummary;
+  const maximumOrder = supplyUnit && product?.maximumOrderQuantity ? formatSupplyQuantity(product.maximumOrderQuantity, supplyUnit, t) : "";
   const ready =
     !load.loading&&!load.error&&product &&
-    ["available", "limited"].includes(product.availability) &&
+    canInquireForAvailability(product.availability) &&
     product.options.every((o) => o.values.includes(options[o.name]));
   const authority=useRef({identity,shop,product,options,ready});
   authority.current={identity,shop,product,options,ready};
@@ -99,15 +106,18 @@ export default function Product() {
             {shop.isDemo && <Copy muted>{t("Example business")}</Copy>}
             <ProductSupply kind={product.kind} availability={product.availability}/>
             {product.priceMinor !== null ? (
-              <Copy big>{(product.priceMinor / 100).toLocaleString()} ETB</Copy>
+              <Copy big>{formatEtbOfferPrice(product.priceMinor, product.priceQuantity, supplyUnit, t)}</Copy>
             ) : <Copy>{t("Ask for price")}</Copy>}
           </View>
+          <Button secondary wrapLabel label={t('View showroom')}
+            onPress={() => router.navigate({pathname:'/shop/[handle]', params:{handle:shop.handle}})}/>
           {product.options.length === 0 && inquiryActions}
           <Gallery media={product.media} />
           {orderScopeLabels(product.orderScope).length ? <View style={s.wrap}>{orderScopeLabels(product.orderScope).map(label=><View key={label} style={{backgroundColor:'#fff1e9',borderColor:'#d7b4a3',borderWidth:1,borderRadius:20,paddingHorizontal:12,paddingVertical:8}}><Text style={{color:'#8f340f',fontWeight:'600'}}>{t(label)}</Text></View>)}</View> : null}
-          {(product.quantityUnit || product.minimumOrderSummary || product.leadTimeSummary || product.capacitySummary) ? <Card>
-            {product.quantityUnit ? <Copy>{t("Offered by")}: {product.quantityUnit}</Copy> : null}
-            {product.minimumOrderSummary ? <Copy>{t("Minimum order")}: {product.minimumOrderSummary}</Copy> : null}
+          {(unit || minimumOrder || maximumOrder || product.leadTimeSummary || product.capacitySummary) ? <Card>
+            {unit ? <Copy>{t("Offered by")}: {unit}</Copy> : null}
+            {minimumOrder ? <Copy>{t("Minimum order")}: {minimumOrder}</Copy> : null}
+            {maximumOrder ? <Copy>{t("Maximum order")}: {maximumOrder}</Copy> : null}
             {product.leadTimeSummary ? <Copy>{t("Typical lead time")}: {product.leadTimeSummary}</Copy> : null}
             {product.capacitySummary ? <Copy>{t("Supply capacity")}: {product.capacitySummary}</Copy> : null}
           </Card> : null}

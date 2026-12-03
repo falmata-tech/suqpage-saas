@@ -71,7 +71,7 @@ test('FE-041 S131 actual web chips intersect search, preserve counts/Add/details
     await cards(page).first().getByRole('button',{name:'Add to inquiry list: Oak table',exact:true}).click();
     await expect(cards(page).first().getByRole('button',{name:'Added to inquiry list: Oak table',exact:true})).toBeDisabled();
     assert.deepEqual((await saved(page)).map(item=>item.productId),[101]);
-    await cards(page).first().getByRole('heading',{name:'Oak table',exact:true}).getByRole('link').click();
+    await cards(page).first().getByRole('link',{name:'View details: Oak table',exact:true}).click();
     await page.locator('[data-product-page]').waitFor();await expect(page.getByRole('heading',{name:'Oak table',exact:true})).toBeVisible();
     await page.getByRole('link',{name:'Back to products',exact:true}).click();await expect(first).toHaveAttribute('aria-pressed','true');assert.equal(await cards(page).count(),2);
     assert.deepEqual((await saved(page)).map(item=>item.productId),[101],'Details and Back preserve the per-business inquiry list');
@@ -89,7 +89,7 @@ test('FE-041 S131 authoritative category removal resets only selection and inact
     assert.equal(await page.locator('[data-product-category]').count(),0,'Removed affiliation disappears immediately');
     await page.getByRole('button',{name:'Clear product search',exact:true}).click();
     for(const name of['Inactive-category box','Foreign-category bowl']){
-      await page.getByRole('heading',{name,exact:true}).getByRole('link').click();
+      await page.getByRole('link',{name:'View details: '+name,exact:true}).click();
       assert.ok(!(await page.locator('[data-product-page]').textContent())?.includes('FORGED'),'Details do not revive raw hydrated affiliation');
       await page.getByRole('link',{name:'Back to products',exact:true}).click();
     }

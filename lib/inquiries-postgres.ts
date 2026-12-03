@@ -1,3 +1,4 @@
+import { canInquireForAvailability } from "./offerings";
 import {createHash} from "node:crypto";
 import {InquiryError,type InquiryInput} from "./inquiries";
 import {normalizeInquiry,normalizedInquiryAction} from "./inquiry-contract";
@@ -29,7 +30,7 @@ export async function createPostgresPublicInquiry(runner:PostgresTransactionRunn
   const validated=[] as Array<{productId:number;quantityIntent:string;name:string;offeringKind:string;quantityMode:string;options:Record<string,string>}>;
   for(const item of value.items){
    const product=(await runner.query<{name:string;availability:string;offering_kind:string;quantity_mode:string}>("SELECT name,availability,offering_kind,quantity_mode FROM products WHERE id=? AND business_id=? AND is_published=1 AND offering_kind<>'service' FOR SHARE",[item.productId,value.businessId])).rows[0];
-   if(!product||!["available","limited"].includes(product.availability))throw new InquiryError("A selected product is not available.");
+   if(!product||!canInquireForAvailability(product.availability))throw new InquiryError("A selected product is not available.");
    const groups=(await runner.query<{id:number;name:string}>("SELECT id,name FROM option_groups WHERE product_id=? ORDER BY position,id",[item.productId])).rows;
    const names=new Set(groups.map(g=>g.name));
    if(Object.keys(item.options).some(k=>!names.has(k)))throw new InquiryError("A selected product option is not available.");

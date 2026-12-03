@@ -53,7 +53,7 @@ const bundled = build({ entryPoints: ["apps/mobile/app/(tabs)/index.tsx", "apps/
         : args.path === "use-business-inquiry" ? "export const businessInquiries={};"
         : args.path === "PublicActionDock" ? `export default 'PublicActionDock';`
         : args.path === "chrome" ? `export const BuyingLauncher='BuyingLauncher',IconButton='IconButton',Sheet='Sheet',CategoryArt='CategoryArt';`
-        : `export const Screen='Screen',Copy='Copy',Photo='Photo',Status='Status',Icon='Icon',Button='Button',Field='Field',colors={ink:'#222',line:'#ddd',brand:'#c43a00',soft:'#fff1e9'},useOpenLink=()=>async url=>{fixture.openedLinks.push(url);};`,
+        : `export const Screen='Screen',Copy='Copy',Photo='Photo',Status='Status',Icon='Icon',Button='Button',Field='Field',Chip='Chip',colors={ink:'#222',line:'#ddd',brand:'#c43a00',soft:'#fff1e9'},useOpenLink=()=>async url=>{fixture.openedLinks.push(url);};`,
     }));
   },
 }] });
@@ -266,7 +266,7 @@ test('FE-065 S181 compact native filters use one sheet and preserve selection, c
  assert.equal(sheet().props.title,'Filters');assert.equal(tree.filter(node=>node.type==='Sheet'&&node.props.visible===true).length,1);
  const overview=tree.find(node=>node.props.testID==='products-filters')!;
  assert.equal(style(overview).flexDirection,'column','A phone sheet gives each meaningful filter a full row');
- assert.equal(nodes(overview).filter(node=>node.type==='Pressable').length,4);
+ assert.equal(nodes(overview).filter(node=>node.type==='Pressable').length,5);
  assert.ok(nodes(overview).filter(node=>node.type==='Pressable').every(node=>Number(style(node).minHeight)>=48));
  assert.equal(button('City')!.props.disabled,true,'Country is still required before selecting a city');
  press(button('Country'));redraw();assert.equal(sheet().props.title,'Country');
@@ -287,6 +287,23 @@ test('FE-065 S181 compact native filters use one sheet and preserve selection, c
  assert.deepEqual(JSON.parse(JSON.stringify(value)),emptyMarketSearch(),'Clear all resets only the search scope owned by this component');
  (sheet().props.onClose as()=>void)();redraw();assert.equal(focused,2,'Close/Escape/native dismissal share trigger restoration');
  assert.ok(changes.length>8&&changes.every(change=>change.page===1),'Each admitted criteria change resets pagination');
+});
+
+test('FE-081 native supply filters keep incomplete quantities out of requests until Apply',async()=>{
+ const state=fixture(),render=await component('MarketSearchControls',state);
+ let value=emptyMarketSearch(),tree:Element[]=[],changes=0;
+ const draw=()=>tree=render({scope:'products',value,onChange:(next:MarketSearch)=>{value=next;changes++;},metadata:{categories:[],countries:[],places:[]}});
+ const press=(label:string)=>{
+  const item=tree.find(n=>n.props.accessibilityLabel===label||n.props.label===label||n.props.accessibilityRole==='checkbox'&&nodes(n).some(c=>c.props.children===label));
+  assert.ok(item,label);(item.props.onPress as()=>void)();draw();
+ };
+ draw();press('Filters');press('Supply details');press('Limited availability');press('Price listed');
+ const quantity=tree.find(n=>n.type==='Field'&&n.props.label==='Order quantity')!;
+ (quantity.props.onChangeText as(value:string)=>void)('20');draw();press('Apply filters');
+ assert.equal(changes,0);assert.ok(tree.some(n=>n.type==='Status'&&n.props.error==='Choose a unit and enter a positive whole quantity.'));
+ press('Kilograms');press('Apply filters');assert.equal(changes,1);
+ assert.equal(value.availability,'limited');assert.equal(value.priceListed,true);assert.equal(value.orderQuantity,20);assert.equal(value.supplyUnit,'kg');
+ assert.ok(!tree.some(n=>n.type==='Sheet'&&n.props.visible===true));
 });
 
 test('FE-065 S181 native filter readiness distinguishes an initial read from loaded empty facets',async()=>{
@@ -426,7 +443,7 @@ test('FE-065 S117 each explicit About map action overrides Products while return
     assert.equal(marketControls(tree).props.scope,'products','Detail Back with unchanged explicit parameters preserves the later manual choice');
     state.focused=false;tree=render();
     const defaultAbout=renderAbout();
-    const buyerTab=defaultAbout.filter(node=>node.props.accessibilityRole==='tab')[1];
+    const buyerTab=defaultAbout.filter(node=>node.props.accessibilityRole==='tab')[0];
     (buyerTab.props.onPress as ()=>void)();
     const about=renderAbout();
     (about.find(node=>node.type==='Button'&&node.props.label==='Explore the map')!.props.onPress as ()=>void)();
@@ -620,17 +637,14 @@ test('FE-052 S143 native About selects one audience and preserves its deliberate
  const state=fixture(),render=await component('about',state);let tree=render();
  const tabs=()=>tree.filter(node=>node.props.accessibilityRole==='tab');
  assert.equal(tabs().length,2);assert.deepEqual(tabs().map(node=>(node.props.accessibilityState as {selected:boolean}).selected),[true,false]);assert.ok(tabs().every(node=>Number(style(node).minHeight)>=48));
- assert.ok(tree.some(node=>node.props.testID==='about-businesses'));assert.ok(!tree.some(node=>node.props.testID==='about-customers'));
+ assert.ok(tree.some(node=>node.props.testID==='about-customers'));assert.ok(!tree.some(node=>node.props.testID==='about-businesses'));
  (tree.find(node=>node.type==='Button'&&node.props.label===ABOUT_STOREFRONT_SECTIONS[0].action)!.props.onPress as()=>void)();
- assert.equal(state.routes.at(-1),'/account');
+ assert.match(String(state.routes.at(-1)),/^\/\?view=map&_intent=\d+$/);
  (tabs()[1].props.onPress as()=>void)();tree=render();
  assert.deepEqual(tabs().map(node=>(node.props.accessibilityState as {selected:boolean}).selected),[false,true]);
- assert.ok(tree.some(node=>node.props.testID==='about-customers'));assert.ok(!tree.some(node=>node.props.testID==='about-businesses'));
+ assert.ok(tree.some(node=>node.props.testID==='about-businesses'));assert.ok(!tree.some(node=>node.props.testID==='about-customers'));
  (tree.find(node=>node.type==='Button'&&node.props.label===ABOUT_STOREFRONT_SECTIONS[1].action)!.props.onPress as()=>void)();
- const route=state.routes.at(-1);
- assert.equal(typeof route,'string');
- assert.match(String(route),/^\/\?view=search&_intent=\d+$/);
- assert.ok(tree.some(node=>node.type==='Button'&&node.props.label==='Explore the map'));
+ assert.equal(state.routes.at(-1),'/account');
 });
 
 test('FE-065 S181 native controls retain direct wide filters and a single labelled compact row at phone or enlarged sizes',async()=>{
@@ -652,8 +666,8 @@ test('FE-065 S181 native controls retain direct wide filters and a single labell
       const filters=tree.find(n=>n.props.testID===scope+'-filters')!;
       assert.equal(style(filters).minWidth,wide?398:undefined);
       assert.equal(style(filters).flexDirection,wide?'row':'column');
-      const choices=nodes(filters).filter(n=>n.type==='Pressable');assert.equal(choices.length,4);
-      for(const label of ['Category (1)','Country (1)','City (1)','Made to order'])assert.ok(choices.some(n=>n.props.accessibilityLabel===label),'Every labelled choice remains reachable: '+label);
+      const choices=nodes(filters).filter(n=>n.type==='Pressable');assert.equal(choices.length,5);
+      for(const label of ['Category (1)','Country (1)','City (1)','Supply details','Made to order'])assert.ok(choices.some(n=>n.props.accessibilityLabel===label),'Every labelled choice remains reachable: '+label);
       assert.ok(choices.every(n=>Number(style(n).minHeight)>=44&&Number(style(n).minWidth)>=44));assert.ok(!tree.some(n=>n.type==='ScrollView'),'The toolbar adds no horizontal scroller; its existing Sheet owns option scrolling');
       if(dimensions.fontScale>1.3)assert.ok(choices.every(n=>style(n).flexBasis==='auto'&&style(n).flexShrink===0&&nodes(n).filter(c=>c.type==='Text').every(c=>c.props.numberOfLines===undefined)),'Enlarged text keeps intrinsic wrapping rows in the existing vertical sheet');
       if(wide){
@@ -725,7 +739,7 @@ test('FE-065 S181 installed RNWeb filter overview keeps intrinsic rows above act
    :args.path==='react-native-safe-area-context'?`export const useSafeAreaInsets=()=>({top:0,bottom:0,left:0,right:0});`
    :args.path==='./runtime'?`import{createUiText}from'./lib/i18n/core';export const useApp=()=>({t:createUiText(window.filterFixture.messages),locale:window.filterFixture.locale});`
    :args.path==='./chrome'?`import React,{useEffect}from'react';import{View,Text,Pressable,Modal,ScrollView,StyleSheet}from'react-native';import{useSafeAreaInsets}from'react-native-safe-area-context';import{useApp}from'./runtime';import{Icon,colors}from'./ui';const registerOverlay=()=>()=>{};export const CategoryArt=({size})=><View style={{width:size,height:size,flexShrink:0}}/>;${actualSheet}`
-   :`import React from'react';import{View,Text,Pressable,StyleSheet}from'react-native';import{storefrontAccent}from'./lib/storefront-accent';export const Icon=({size=22})=><View style={{width:size,height:size,flexShrink:0}}/>;export const Field=()=>null;${actualButton}`
+   :`import React from'react';import{View,Text,Pressable,StyleSheet}from'react-native';import{storefrontAccent}from'./lib/storefront-accent';export const Icon=({size=22})=><View style={{width:size,height:size,flexShrink:0}}/>;export const Field=()=>null,Chip=()=>null,Status=()=>null;${actualButton}`
   }));
  }}]})).outputFiles[0].text;
  const browser=await chromium.launch({headless:true});
@@ -735,7 +749,7 @@ test('FE-065 S181 installed RNWeb filter overview keeps intrinsic rows above act
   await page.setContent('<style>html,body,#root{margin:0;width:100%;height:100%}</style><div id="root"></div>');await page.evaluate(value=>{(window as unknown as{filterFixture:unknown}).filterFixture=value;},{locale,messages,scope,dimensions:{width,height:width===320?568:844,fontScale}});await page.addScriptTag({content:code});
   await page.getByTestId(scope+'-filter-trigger').click();const sheet=page.getByRole('dialog');await sheet.waitFor();const overview=sheet.getByTestId(scope+'-filters');
   const geometry=await overview.evaluate(element=>{const box=element.getBoundingClientRect(),rows=[...element.querySelectorAll('[role="button"],[role="checkbox"]')].map(row=>{const r=row.getBoundingClientRect();return{top:r.top,bottom:r.bottom,height:r.height};}),actions=element.nextElementSibling!.getBoundingClientRect();return{top:box.top,bottom:box.bottom,height:box.height,rows,actions:{top:actions.top,bottom:actions.bottom,height:actions.height}};});
-  const details=JSON.stringify({locale,width,fontScale,scope,geometry});assert.equal(geometry.rows.length,4,details);assert.ok(geometry.height>=geometry.rows.reduce((sum,row)=>sum+row.height,0)+(geometry.rows.length-1)*8-1,'Overview reserves intrinsic height for every complete row '+details);assert.ok(geometry.rows.every(row=>row.height>=48&&row.top>=geometry.top-.5&&row.bottom<=geometry.bottom+.5),'Rows stay inside the intrinsic overview '+details);assert.ok(geometry.actions.top>=geometry.rows.at(-1)!.bottom+7,'Actions cannot overlay any filter choice '+details);
+  const details=JSON.stringify({locale,width,fontScale,scope,geometry});assert.equal(geometry.rows.length,5,details);assert.ok(geometry.height>=geometry.rows.reduce((sum,row)=>sum+row.height,0)+(geometry.rows.length-1)*8-1,'Overview reserves intrinsic height for every complete row '+details);assert.ok(geometry.rows.every(row=>row.height>=48&&row.top>=geometry.top-.5&&row.bottom<=geometry.bottom+.5),'Rows stay inside the intrinsic overview '+details);assert.ok(geometry.actions.top>=geometry.rows.at(-1)!.bottom+7,'Actions cannot overlay any filter choice '+details);
   await sheet.getByRole('button',{name:t('Category'),exact:true}).click();await sheet.getByText(t('Categories'),{exact:true}).waitFor();await sheet.getByRole('button',{name:t('Back to filters'),exact:true}).click();await sheet.getByRole('button',{name:t('Done'),exact:true}).click();await page.getByTestId(scope+'-filter-trigger').waitFor();assert.equal(await sheet.count(),0);assert.deepEqual(errors,[]);await page.close();
  }}finally{await browser.close();}
 });

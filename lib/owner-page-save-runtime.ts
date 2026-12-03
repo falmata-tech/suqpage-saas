@@ -1,6 +1,6 @@
 import {resolveProductVideoUrl} from './tiktok-short-link';
 import {productVideoWatchUrl} from './video/product-video';
-import {OwnerPageError,ownerPageRecord} from './owner-page-domain';
+import {OwnerPageError,ownerPageRecord,SHOP_PAGE_CONTENT_FIELDS} from './owner-page-domain';
 import {readOwnerPage} from './owner-page-service';
 import { type OwnerPageDraft } from './owner-page-domain';
 import { ownerPagePort } from './owner-page-runtime';
@@ -18,7 +18,7 @@ export async function saveOwnerPageAndPublication(actor: SessionUser, businessId
   input: { action: 'start' | 'save'; version?: unknown; content: unknown },
 ): Promise<OwnerPageDraft & { publication: PagePublication | null }> {
   await readOwnerPage(ownerPagePort,actor,businessId);
-  const content=ownerPageRecord(input.content,['template','coverStyle','introduction','about','heroImage','videoUrl','contacts','accentColor']);
+  const content=ownerPageRecord(input.content,SHOP_PAGE_CONTENT_FIELDS);
   let demoVideo = false;
   let demoVideoRef = '';
   if(content.videoUrl){try{

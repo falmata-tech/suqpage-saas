@@ -10,13 +10,15 @@ import { getUiText } from '@/lib/i18n/server';
 import styles from '@/components/ProducerVerification.module.css';
 import { activeProducerCases, canReviewProducers, producerStatusLabel } from '@/lib/producer-verification';
 import { browseProducerVerifications } from '@/lib/producer-verification-postgres';
+import { privateProducerCheckLabel, privateProducerChecks } from '@/lib/producer-verification-presentation';
 import { reviewProducerCase } from './actions';
 
 const path = '/dashboard/verification';
 const filters = [['active','Active'],['recommended','Waiting for administrator approval'],
   ['needs_changes','Changes requested'],['verified','Verified producer'],['revoked','Verification revoked'],['all','All']] as const;
 const eventLabels = {submit:'Submitted for review',claim:'Claimed for review',assign:'Assigned',request_changes:'Changes requested',
-  recommend:'Recommended for approval',approve:'Approved',revoke:'Verification revoked'} as const;
+  recommend:'Recommended for approval',approve:'Approved',revoke:'Verification revoked',submit_check:'Submitted for review',
+  recommend_check:'Recommended for approval',request_check_changes:'Changes requested',approve_check:'Approved',revoke_check:'Verification revoked'} as const;
 type Queue = Awaited<ReturnType<typeof browseProducerVerifications>>;
 type Filters = {status?: string; q?: string; page?: string};
 
@@ -35,6 +37,8 @@ function ReviewDetail({ item, queue, filters, t, locale }: {item: NonNullable<Qu
     <input name="version" type="hidden" value={item.version}/>
     {Object.entries(filters).filter(([,value])=>value).map(([name,value])=><input key={name} name={name} type="hidden" value={value}/>)}</>;
   const canReview = active && (manager || item.ownsReview && item.status === 'in_review');
+  const canReadDocuments = manager || item.ownsReview;
+  const checkWork = item.checks && Object.values(item.checks).some(check => check.status === 'submitted' || check.status === 'recommended');
   return <>
     <section className="panel">
       <h2>{item.businessName}</h2>
@@ -45,19 +49,19 @@ function ReviewDetail({ item, queue, filters, t, locale }: {item: NonNullable<Qu
         <ul>{[item.evidence.evidenceUrl,item.evidence.additionalUrl].filter(Boolean).map((url,index)=>
           <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" style={{overflowWrap:'anywhere'}}>{t(index===0?'Public evidence link':'Second public link (optional)')} · {new URL(url).hostname}</a></li>)}</ul>
       </> : null}
-      {active && !manager && !item.assignedUserId && item.status !== 'recommended' && <form action={reviewProducerCase}>
+      {(active || checkWork) && !manager && !item.assignedUserId && item.status !== 'recommended' && <form action={reviewProducerCase}>
         {common}<button className="btn brand" name="action" value="claim">{t('Claim for review')}</button>
       </form>}
-      {active && manager && queue.reviewers.length>0 && <form action={reviewProducerCase} className={styles.form}>
+      {(active || checkWork) && manager && queue.reviewers.length>0 && <form action={reviewProducerCase} className={styles.form}>
         {common}<label>{t('Assign to')}<select name="assignedUserId" required defaultValue={item.assignedUserId ?? ''}>
           <option value="">{t('Choose an eligible support reviewer.')}</option>
           {queue.reviewers.map(reviewer=><option key={reviewer.id} value={reviewer.id}>{reviewer.name}</option>)}
         </select></label><div><button className="small-btn" name="action" value="assign">{t('Assign')}</button></div>
       </form>}
-      {canReview && item.status !== 'recommended' && <form action={reviewProducerCase}>
+      {item.evidence?.evidenceUrl && canReview && item.status !== 'recommended' && <form action={reviewProducerCase}>
         {common}<button className="small-btn" name="action" value="recommend">{t('Recommend approval')}</button>
       </form>}
-      {(canReview || (admin && item.status==='verified')) && <form action={reviewProducerCase} className={styles.form}>
+      {item.evidence?.evidenceUrl && (canReview || (admin && item.status==='verified')) && <form action={reviewProducerCase} className={styles.form}>
         {common}<label>{t('Decision reason')}<textarea name="note" rows={3} required minLength={5} maxLength={1000}/></label>
         <div className="toolbar">
           {canReview && <button className="small-btn" name="action" value="request_changes">{t('Request changes')}</button>}
@@ -66,10 +70,42 @@ function ReviewDetail({ item, queue, filters, t, locale }: {item: NonNullable<Qu
         </div>
       </form>}
     </section>
+    {item.privateChecks && <section className="panel">
+      <h2>{t('Private verification documents')}</h2>
+      <div className={styles.checks}>
+        {privateProducerChecks.map(({key,label}) => {
+          const check = item.checks?.[key];
+          const status = check?.status ?? 'not_started';
+          const reviewable = canReadDocuments && check?.hasEvidence && (status === 'submitted' || status === 'recommended');
+          return <section className={styles.check} key={key}>
+            <h3>{t(label)}</h3>
+            <p>{t(privateProducerCheckLabel(status))}</p>
+            {check?.ownerNote && <p>{check.ownerNote}</p>}
+            {canReadDocuments && check?.hasEvidence && <p><a className="small-btn" href={`/api/producer-verification/evidence/${item.businessId}/${key}?version=${item.version}`}>{t('Download evidence')}</a></p>}
+            {reviewable && status === 'submitted' && <form action={reviewProducerCase}>
+              {common}<input name="check" type="hidden" value={key}/>
+              <button className="small-btn" name="action" value="recommend_check">{t('Recommend approval')}</button>
+            </form>}
+            {(reviewable || admin && status === 'verified') && <form action={reviewProducerCase} className={styles.form}>
+              {common}<input name="check" type="hidden" value={key}/>
+              <label>{t('Decision reason')}<textarea name="note" rows={3} required minLength={5} maxLength={1000}/></label>
+              <div className="toolbar">
+                {reviewable && <button className="small-btn" name="action" value="request_check_changes">{t('Request changes')}</button>}
+                {reviewable && admin && <button className="btn brand" name="action" value="approve_check">{t('Approve verification')}</button>}
+                {admin && status === 'verified' && <button className="small-btn" name="action" value="revoke_check">{t('Revoke verification')}</button>}
+              </div>
+            </form>}
+          </section>;
+        })}
+      </div>
+    </section>}
     {queue.history.length>0 && <section className="panel">
       <h2>{t('Verification history')}</h2>
       <ul className={styles.history}>{queue.history.map(event=><li key={event.version}>
-        <strong>{t(eventLabels[event.action])}{event.actor_name && <> · {event.actor_name}</>}</strong>
+        <strong>
+          {event.check_kind && <>{t(privateProducerChecks.find(check => check.key === event.check_kind)!.label)} · </>}
+          {t(eventLabels[event.action])}{event.actor_name && <> · {event.actor_name}</>}
+        </strong>
         <time dateTime={new Date(Number(event.created_at)).toISOString()}>{format.format(Number(event.created_at))}</time>
         {event.note && <p style={{overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{event.note}</p>}
       </li>)}</ul>

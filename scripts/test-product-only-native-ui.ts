@@ -169,7 +169,7 @@ test('FE-067 native public projections and preview retain goods while excluding 
   assert.deepEqual(shop.products.filter(visibleCatalogProduct).map(product=>product.id),[1,3]);
   const showroom=await fixture('ShowroomContent');let tree=showroom.render('ShowroomContent',{shop,preview:true}),visible=tree.map(node=>text(node.props.children)).join('\n');
   assert.ok(visible.includes('Product 1')&&visible.includes('Product 3'));assert.ok(!visible.includes('Retired service')&&!visible.includes('Private draft'));
-  press(tree.find(node=>node.props.accessibilityLabel==='Product 1')!);tree=showroom.render('ShowroomContent',{shop,preview:true});assert.ok(tree.some(node=>name(node)==='Gallery'));
+  press(tree.find(node=>node.props.testID==='showroom-product-details-1')!);tree=showroom.render('ShowroomContent',{shop,preview:true});assert.ok(tree.some(node=>name(node)==='Gallery'));
   tree=showroom.render('ShowroomContent',{shop:{...shop,products:shop.products.map(product=>product.id===1?{...product,kind:'service'}:product)},preview:true});assert.ok(!tree.some(node=>name(node)==='Gallery'),'Selected preview detail must use the current eligible product, not its old selection snapshot');
   const editor=await fixture('owner-forms');tree=editor.render('PageEditor',{home:{shop,draft:null},initialPreview:true,reload(){}});
   const preview=tree.find(node=>name(node)==='ShowroomContent')!;assert.deepEqual(Array.from((preview.props.shop as Shop).products,product=>product.id),[1,3],'Private page preview passes only public-eligible products into its renderer');

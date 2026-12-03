@@ -1,3 +1,4 @@
+import { storedOrderTerms } from "../offering-terms";
 import type { Catalog, Product } from "../types";
 import type {
   Shop,
@@ -14,7 +15,7 @@ import {isPublicProduct} from '../offerings';
 import {readOrderScope} from '../order-scope';
 import {approvedDemoContactMethods} from '../demo-inquiry-policy';
 import {showroomCategories,showroomProductCategory} from '../showroom-categories';
-import {publicShopRevision} from '../public-shop-revision';
+import type {runtimePublicShowroom} from '../public-showroom-runtime';
 export function offeringDto(p: Product): Offering {
   return {
     id: p.id,
@@ -22,6 +23,7 @@ export function offeringDto(p: Product): Offering {
     description: p.description,
     kind: p.offering_kind || "standard_product",
     priceMinor: p.price_minor,
+    ...(p.supply_unit ? storedOrderTerms(p) : {}),
     media: productMedia(p),
     published: Boolean(p.is_published),
     availability: p.availability,
@@ -38,7 +40,7 @@ export function offeringDto(p: Product): Offering {
     })),
   };
 }
-export function shopDto(c: Catalog, p: ShopPageContent, includeRetired = false,pageRevision?:number): Shop {
+export function shopDto(c: Catalog, p: ShopPageContent, includeRetired = false): Shop {
   const b = c.business;
   const categories = showroomCategories(c);
   return {
@@ -46,7 +48,6 @@ export function shopDto(c: Catalog, p: ShopPageContent, includeRetired = false,p
     handle: b.handle,
     name: b.name,
     about: p.about || p.introduction,
-    ...(pageRevision!==undefined?{publicRevision:publicShopRevision(b.id,b.handle,b.content_version,pageRevision)}:{}),
     cover: p.heroImage,
     logo: b.logo_path,
     videoUrl: p.videoUrl,
@@ -61,6 +62,24 @@ export function shopDto(c: Catalog, p: ShopPageContent, includeRetired = false,p
     status: b.status,
     isDemo: Boolean(b.is_demo),
     approvedDemoContactMethods: approvedDemoContactMethods(b.is_demo, p.contacts ?? legacyPublicContacts(b), process.env.SUQPAGE_DEMO_INQUIRY_PHONE),
+  };
+}
+
+function publicAvailability(availability: string | undefined, showroomPresentation: boolean) {
+  return !showroomPresentation && availability === 'not_listed' ? '' : availability;
+}
+
+export function publicShopDto(snapshot: NonNullable<Awaited<ReturnType<typeof runtimePublicShowroom>>>, showroomPresentation: boolean): Shop {
+  const shop = shopDto(snapshot.catalog, snapshot.profile);
+  return {
+    ...shop,
+    publicRevision: snapshot.revision,
+    showroomFacts: snapshot.showroomFacts,
+    products: showroomPresentation ? shop.products : shop.products.map(product => ({
+      ...product,
+      availability: publicAvailability(product.availability, false) ?? '',
+      priceMinor: (product.priceQuantity ?? 1) > 1 ? null : product.priceMinor,
+    })),
   };
 }
 export function mapShopDto(s: DiscoveryShowroom): MapShop {
@@ -79,9 +98,10 @@ export function mapShopDto(s: DiscoveryShowroom): MapShop {
     isDemo: s.isDemo,
     isLive: s.isLive,
     producerVerified: s.producerVerified,
+    exampleVerification: s.exampleVerification,
   };
 }
-export function marketDto(v: MarketplaceDiscoveryView): Market {
+export function marketDto(v: MarketplaceDiscoveryView, showroomPresentation = false): Market {
   const products = v.searchProducts.map((p) => ({
     kind: "product" as const,
     id: p.id,
@@ -94,7 +114,7 @@ export function marketDto(v: MarketplaceDiscoveryView): Market {
     city: p.city,
     region: p.region,
     offeringKind:p.offeringKind,
-    availability:p.availability,
+    availability:publicAvailability(p.availability, showroomPresentation),
   }));
   const businesses = v.searchBusinesses.map((b) => ({
     kind: "business" as const,

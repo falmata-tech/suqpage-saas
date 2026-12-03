@@ -68,15 +68,13 @@ a generic website builder, checkout marketplace or unrelated architecture rewrit
 
 Use **AfricMade**, the owner-supplied minimal orange showroom artwork and the canonical
 values/assets in `lib/brand.ts` consistently across web, mobile, mail and store
-media. The desktop Market introduction is “Discover African farmers,
-manufacturers, and artisans in one place.” It explains that visitors can learn
-about their story, product lineup and production capacity for bulk purchase or
-small orders without getting lost in social media posts. Individual and business
-buyers use the same
-product and inquiry flows, with order options explained on the product page.
-Phone web and native Market show the same approved headline without the
-supporting paragraph to prioritize the map; About and desktop retain the fuller
-narrative.
+media. The Market introduction and search presentation lead with digital
+showroom discovery for Africa's producers. Buyers can explore producer stories,
+products and production details before starting an inquiry. The public entry
+points also give producers a visible path to create a showroom. About explains
+how each audience uses AfricMade. Individual and business buyers share the
+product and inquiry workflows, with order options on the product page. The
+phone Market introduction stays compact. See FE-081.
 Logos and merchant pictures are not recolored by a showroom accent or locale.
 Launcher and installed-web icons use the approved orange symbol on white with
 mask-safe padding. Android's system splash uses a dedicated padded symbol,
@@ -92,9 +90,10 @@ release path until separately specified and qualified.
 
 ### Current experience (FE-040–FE-042, BE-032/BE-033, DEP-030)
 
-A permanent `/@handle` showroom combines the business identity/story, media,
-physical products and optional product categories, then its configured public
-contacts. Products have shareable detail URLs within the same page. Market,
+A permanent `/@handle` showroom groups the producer's identity, story, media,
+published business details and physical products into distinct sections. Product
+cards offer a labeled details action and a quick inquiry action when eligible.
+Products have shareable detail URLs within the same page. Market,
 Featured, About, legal pages and account entry use a consistent public shell.
 Owners manage their private account and business through Account task screens;
 authorized staff use business-centered workspaces. There is no active custom-page

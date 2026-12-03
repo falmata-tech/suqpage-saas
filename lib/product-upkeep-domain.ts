@@ -1,3 +1,4 @@
+import { parseOrderTerms, type OrderTerms } from "./offering-terms";
 import { productVideo } from './video/product-video';
 import { parseProductMedia, type ProductMedia } from "./product-media";
 import type { Product } from "./types";
@@ -43,6 +44,7 @@ export type BasicProductCommand = {
   minimumOrderSummary: string;
   leadTimeSummary: string;
   priceMinor: number | null;
+  orderTerms?: OrderTerms;
   quantityUnit: string;
   highlights: string[];
   videoRef: string;
@@ -83,6 +85,7 @@ const commandKeys = new Set([
   "minimumOrderSummary",
   "leadTimeSummary",
   "priceMinor",
+  "orderTerms",
   "quantityUnit",
   "highlights",
   "videoRef",
@@ -95,6 +98,7 @@ const availabilityValues = new Set<Product["availability"]>([
   "limited",
   "unavailable",
   "coming_soon",
+  "not_listed",
 ]);
 const imageActions = new Set<ProductImageAction>(["keep", "remove", "replace"]);
 const controlPattern = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
@@ -196,10 +200,13 @@ export function parseBasicProductCommand(
     );
   }
   let priceMinor: number | null;
+  let orderTerms: OrderTerms | undefined;
   let quantityUnit: string;
   let highlights: string[];
   try {
     priceMinor = normalizeOfferingPriceMinor(raw.priceMinor);
+    orderTerms = raw.orderTerms === undefined ? undefined : parseOrderTerms(raw.orderTerms);
+    if (orderTerms?.priceQuantity && priceMinor === null) throw new Error('Enter a price or clear its quantity.');
     quantityUnit = normalizeOfferingUnit(raw.quantityUnit);
     highlights = normalizeOfferingHighlights(raw.highlights);
   } catch (error) {
@@ -235,6 +242,7 @@ export function parseBasicProductCommand(
     minimumOrderSummary: boundedText(raw.minimumOrderSummary, 140, "Minimum order"),
     leadTimeSummary: boundedText(raw.leadTimeSummary, 140, "Lead time"),
     priceMinor,
+    ...(orderTerms ? { orderTerms } : {}),
     quantityUnit,
     highlights,
     videoRef: (() => {

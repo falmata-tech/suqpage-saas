@@ -5,13 +5,14 @@ import {runtimePublicShowroom} from '../public-showroom-runtime';
 import type {TrackingHttpPorts} from '../tracking-http';
 import {isCountryCode} from '../countries';
 import type {TransportPlanHttpPorts} from '../transport-plan-http';
-import {validMarketLocationParams,validMarketFilterParams} from '../market-search';
+import {validMarketLocationParams,validMarketFilterParams,readMarketOfferingFilterInput,MARKET_OFFERING_FILTER_KEYS} from '../market-search';
 import {resolveProductVideoUrl} from '../tiktok-short-link';
 import {CatalogSafetyError,excludedBusinessIds} from '../catalog-safety';
 import {submitListingReport} from '../listing-reports';
 import {listingReportPort} from '../listing-reports-postgres';
 import {ProducerVerificationError} from '../producer-verification';
-import {readOwnerProducerVerification,submitProducerVerification,withProducerMapStatus} from '../producer-verification-postgres';
+import {readProducerEvidenceUpload} from '../producer-verification-evidence';
+import {readOwnerProducerVerification,submitProducerCheck,submitProducerVerification,withProducerMapStatus} from '../producer-verification-postgres';
 import { reviewMode, reviewPassword } from '../reviewer-access-http';
 import { mobileOwnerEmailChange } from './owner-email';
 import { ReviewerAccessError } from '../reviewer-access';
@@ -27,7 +28,8 @@ import {
   numericId,
   type NativeIdentityPort,
 } from "./http";
-import { marketDto, mapShopDto, shopDto } from "./projections";
+import { marketDto, mapShopDto, publicShopDto } from "./projections";
+import { MOBILE_SHOWROOM_MEDIA_TYPE } from '@africmade/contracts';
 import { ownerHome, allowFields, saveNativeProduct } from "./owner";
 import {
   getMarketplaceDiscoveryView,
@@ -115,6 +117,7 @@ async function dispatch(
     url = new URL(request.url),
     key = path.join("/"),
     q = url.searchParams;
+  const showroomPresentation = request.headers.get('Accept') === MOBILE_SHOWROOM_MEDIA_TYPE;
   const ip = hashPrivateValue(requestIpFromHeaders(request.headers));
   const rate = await consumeRuntimeRateLimit(
     `mobile:${method === "GET" ? "read" : "write"}:${ip}`,
@@ -131,7 +134,9 @@ async function dispatch(
     if ((q.get("q") || "").length > 120 || url.search.length > 2500)
       throw new MobileError("Search is too long.");
     if(!validMarketFilterParams(q)||q.has('scope')&&(!['businesses','products'].includes(q.get('scope')||'')||!validMarketLocationParams(q)))throw new MobileError('Check your search filters.');
+    if(!q.has('scope')&&MARKET_OFFERING_FILTER_KEYS.some(key=>q.has(key)))throw new MobileError('Check your search filters.');
     const market = await marketPort({
+        ...readMarketOfferingFilterInput(q),
         scope:q.get("scope")==="businesses"?"businesses":q.get("scope")==="products"?"products":undefined,
         country:q.getAll("country"),city:q.getAll("city"),offeringType:q.get("offeringType")||"",
         madeToOrder:q.get('madeToOrder')??undefined,
@@ -142,7 +147,7 @@ async function dispatch(
         type: "products", // Businesses are discovered on the map, not in result pages.
         excludedBusinessIds:excludedBusinessIds(q.get('exclude')),
     });
-    return marketDto(await withProducerMapStatus(market));
+    return marketDto(await withProducerMapStatus(market), showroomPresentation);
   }
   if (method === 'POST' && key === 'auth/mode') {
     const body = await jsonBody(request);
@@ -196,7 +201,7 @@ async function dispatch(
     const entry=await runtimeBusinessById(Number(path[2]));
     const snapshot=entry?.status==='active'&&await runtimePublicShowroom(entry.handle);
     if(!snapshot||snapshot.catalog.business.id!==Number(path[2]))throw new MobileError('Business not found.',404);
-    return shopDto(snapshot.catalog,snapshot.profile,false,snapshot.pageRevision);
+    return publicShopDto(snapshot, showroomPresentation);
   }
   if (method === "GET" && path[0] === "shops" && path.length === 2) {
     if (!/^@?[a-z0-9-]{3,80}$/.test(path[1]))
@@ -204,7 +209,7 @@ async function dispatch(
     const snapshot=await runtimePublicShowroom(path[1].replace(/^@/, ""));
     if (!snapshot)
       throw new MobileError("Business not found.", 404);
-    return shopDto(snapshot.catalog,snapshot.profile,false,snapshot.pageRevision);
+    return publicShopDto(snapshot, showroomPresentation);
   }
   if (method === "GET" && key === "places") {
     const query = q.get("q") || "";
@@ -265,6 +270,11 @@ async function dispatch(
     bid = actor.business_id,
     route = path.slice(1).join("/");
   if (method === "GET" && route === "home") return ownerHome(actor);
+  if (method === 'POST' && route === 'producer-verification/evidence') {
+    const limit = await consumeRuntimeRateLimit(`producer-check-upload:${actor.id}`,12,60*60*1000);
+    if (!limit.allowed) throw new MobileError('Please wait a moment and try again.',429,'rate_limited');
+    return submitProducerCheck(actor,await readProducerEvidenceUpload(request));
+  }
   if (route === 'producer-verification') {
     if (method === 'GET') return readOwnerProducerVerification(actor);
     if (method === 'POST') {

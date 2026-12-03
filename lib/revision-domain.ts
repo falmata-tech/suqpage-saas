@@ -1,3 +1,4 @@
+import { hasOrderTerms, parseOrderTerms, storedOrderTerms, type OrderTerms } from "./offering-terms";
 import { productVideo } from './video/product-video';
 import {approvedDemoVideo} from './video/demo-video-catalog';
 import {approvedDemoSocialVideo} from './demo-social-videos';
@@ -33,6 +34,7 @@ const availability = new Set([
   "limited",
   "unavailable",
   "coming_soon",
+  "not_listed",
 ]);
 const keyPattern = /^[A-Za-z0-9_-]{1,80}$/;
 const imagePattern =
@@ -126,6 +128,7 @@ export type RevisionProduct = {
   offeringKind: OfferingKind;
   quantityMode: QuantityMode;
   orderScope?: OrderScope;
+  orderTerms?: OrderTerms;
   capacitySummary: string;
   minimumOrderSummary: string;
   leadTimeSummary: string;
@@ -403,6 +406,7 @@ export function parseRevisionContent(
         "offeringKind",
         "quantityMode",
         "orderScope",
+        "orderTerms",
         "capacitySummary",
         "minimumOrderSummary",
         "leadTimeSummary",
@@ -475,8 +479,11 @@ export function parseRevisionContent(
     let priceMinor: number | null;
     let quantityUnit: string;
     let highlights: string[];
+    let orderTerms: OrderTerms | undefined;
     try {
       priceMinor = normalizeOfferingPriceMinor(value.priceMinor);
+      orderTerms = value.orderTerms === undefined ? undefined : parseOrderTerms(value.orderTerms);
+      if (orderTerms?.priceQuantity && priceMinor === null) throw new Error('Enter a price or clear its quantity.');
       quantityUnit = normalizeOfferingUnit(value.quantityUnit);
       highlights = normalizeOfferingHighlights(value.highlights);
     } catch (error) {
@@ -504,6 +511,7 @@ export function parseRevisionContent(
       offeringKind,
       quantityMode,
       orderScope: readOrderScope(value.orderScope),
+      ...(orderTerms && hasOrderTerms(orderTerms) ? { orderTerms } : {}),
       capacitySummary: clean(value.capacitySummary, 180),
       minimumOrderSummary: clean(value.minimumOrderSummary, 140),
       leadTimeSummary: clean(value.leadTimeSummary, 140),
@@ -715,6 +723,7 @@ export function catalogToRevisionSnapshot(catalog: Catalog): RevisionSnapshotV3 
       quantityMode: normalizeQuantityMode(item.quantity_mode),
       orderScope: readOrderScope(item.order_scope),
       capacitySummary: item.capacity_summary || "",
+      ...(item.supply_unit ? { orderTerms: storedOrderTerms(item) } : {}),
       minimumOrderSummary: item.minimum_order_summary || "",
       leadTimeSummary: item.lead_time_summary || "",
       published: Boolean(item.is_published),
@@ -796,6 +805,8 @@ export function snapshotToCatalog(
     quantity_mode: normalizeQuantityMode(item.quantityMode),
     order_scope: readOrderScope(item.orderScope),
     capacity_summary: item.capacitySummary || "",
+    ...(item.orderTerms ? { supply_unit: item.orderTerms.supplyUnit, minimum_order_quantity: item.orderTerms.minimumOrderQuantity,
+      maximum_order_quantity: item.orderTerms.maximumOrderQuantity, price_quantity: item.orderTerms.priceQuantity } : {}),
     minimum_order_summary: item.minimumOrderSummary || "",
     lead_time_summary: item.leadTimeSummary || "",
     is_published: item.published ? 1 : 0,

@@ -1,4 +1,4 @@
-import {producerMapLabel} from '../../../lib/producer-verification';
+import {hasProducerMapBadge, producerMapLabel} from '../../../lib/producer-verification';
 import React,{useEffect,useRef} from 'react';
 import {Modal,Pressable,ScrollView,Text,View,StyleSheet,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -28,7 +28,7 @@ export default function MapGroupPicker({visible,shops,onSelect,onClose,initialAn
  const nameLines=compact?1:2,textHeight=rowHeight-2*(rowHeight<MAP_GROUP_ROW_HEIGHT?8:10)-2;
  if(!open)return null;
  const renderRows=()=><View testID="map-group-rows" style={s.rows}>{shops.map(shop=>{const location=shop.city.trim()||shop.region.trim(),description=shop.description.trim(),status=t(producerMapLabel(shop)),showDescription=Boolean(description)&&nameLines*19*scale+(location?17*scale+4:0)+16*scale+4<=textHeight;return <Pressable key={shop.id} testID={`map-group-business-${shop.id}`} ref={value=>{if(value)rows.current.set(shop.id,value);else rows.current.delete(shop.id);}} accessibilityRole="button" accessibilityLabel={[shop.name,status,description,location].filter(Boolean).join('. ')} onPress={()=>{lastSelected.current=shop.id;positionChange.current?.({page:0,anchor:shop.id});onSelect(shop);}} style={[s.card,rowHeight<MAP_GROUP_ROW_HEIGHT&&{padding:8},{height:rowHeight,width:columns===2?'48.5%':'100%'}]}>
-   <View style={[s.image,rowHeight<MAP_GROUP_ROW_HEIGHT&&{width:64,height:64}]}><Photo refPath={shop.heroImagePath} height={rowHeight<MAP_GROUP_ROW_HEIGHT?64:76}/>{shop.producerVerified&&!shop.isDemo&&<Text aria-hidden style={s.verification}>✓</Text>}</View><View style={s.identity}><Text numberOfLines={nameLines} style={s.name}>{shop.name}</Text>{showDescription&&<Text testID={`map-group-description-${shop.id}`} numberOfLines={1} style={s.description}>{description}</Text>}{Boolean(location)&&<Text testID={`map-group-location-${shop.id}`} numberOfLines={1} style={s.city}>{location}</Text>}</View>
+   <View style={[s.image,rowHeight<MAP_GROUP_ROW_HEIGHT&&{width:64,height:64}]}><Photo refPath={shop.heroImagePath} height={rowHeight<MAP_GROUP_ROW_HEIGHT?64:76}/>{hasProducerMapBadge(shop)&&<Text aria-hidden style={[s.verification, shop.isDemo && {backgroundColor:'#6a4661'}]}>✓</Text>}</View><View style={s.identity}><Text numberOfLines={nameLines} style={s.name}>{shop.name}</Text>{showDescription&&<Text testID={`map-group-description-${shop.id}`} numberOfLines={1} style={s.description}>{description}</Text>}{Boolean(location)&&<Text testID={`map-group-location-${shop.id}`} numberOfLines={1} style={s.city}>{location}</Text>}</View>
   </Pressable>;})}</View>;
  return <Modal visible transparent animationType="none" onRequestClose={onClose}>
   <View style={[s.backdrop,{paddingTop:insets.top+12,paddingBottom:insets.bottom+12,paddingLeft:insets.left+12,paddingRight:insets.right+12}]}>

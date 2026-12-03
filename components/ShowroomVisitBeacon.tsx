@@ -21,6 +21,12 @@ export default function ShowroomVisitBeacon({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ handle, source, occurrenceId, hubKey }),
     }).catch(() => undefined);
+    void fetch('/api/analytics/network-visit', {
+      method: 'POST',
+      credentials: 'omit',
+      keepalive: true,
+      body: new URLSearchParams({ handle }).toString(),
+    }).catch(() => undefined);
   }, [handle, source, occurrenceId, hubKey]);
   return null;
 }

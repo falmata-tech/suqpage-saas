@@ -2,7 +2,7 @@
 id: FE-071
 title: Search discovery for public AfricMade showrooms and products
 status: in_progress
-related: [FE-070, BE-054, DEP-049]
+related: [FE-070, BE-054, DEP-049, FE-081]
 owners: [product, frontend, search]
 last_updated: 2026-11-14
 change_level: L2
@@ -24,6 +24,9 @@ without changing the approved visual design or promising search placement.
 - Give Market, About, Featured, active real-business showrooms and published
   product detail URLs concise, accurate titles, descriptions, social metadata
   and canonical URLs from the *currently configured* production origin.
+  Market and the digital showroom directory lead with the buyer's showroom
+  discovery task, including the producer's story, products and published
+  supply details. The directory remains limited to eligible real businesses.
 - Honor an owner's saved Page title and Search and sharing description on the
   business showroom's metadata. Keep product detail metadata specific to its
   published product and business.
@@ -38,8 +41,8 @@ without changing the approved visual design or promising search placement.
   About. It provides a real internal path to eligible businesses that may not
   appear in the Market's initial map/product batch, without taking map space.
 - If the first eligible-business page is empty, tell visitors no public business
-  showrooms are listed yet and link directly to Product listings in the Market,
-  where sample products identify their source business. The examples remain
+  showrooms are listed yet and link directly to the showroom map in Market,
+  where they can explore clearly labelled examples. The examples remain
   outside directory results, canonicals and sitemaps.
 
 ## Non-goals
@@ -67,8 +70,8 @@ without changing the approved visual design or promising search placement.
   discovery profile and at least one published physical product. The directory
   uses the same eligibility; no draft, hidden or empty showroom is listed.
   Its empty state explains that no public business showrooms are listed yet and
-  links directly to Product listings, where fictional content is visibly
-  labelled and product cards identify the source business.
+  links directly to the showroom map, where fictional content is visibly
+  labelled.
   An active demo remains visitable as an example but is
   explicitly `noindex`. A directly shared hidden/empty showroom also stays
   viewable but `noindex`; a missing, draft or suspended showroom remains absent.

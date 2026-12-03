@@ -1,10 +1,9 @@
 import {usePublicScrollInset} from '../../src/public-scroll-inset';
-import React from "react";
+import React, { useEffect } from "react";
 import { ScrollView } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import type { Shop } from "@africmade/contracts";
-import { useLoad, request } from "../../src/runtime";
-import { Screen, Status } from "../../src/ui";
+import { useIsFocused, useLocalSearchParams } from "expo-router";
+import { PUBLIC_ORIGIN } from '../../src/public-origin';
+import { Screen } from "../../src/ui";
 import { ShowroomContent } from "../../src/ShowroomContent";
 import {CatalogSafety} from '../../src/CatalogSafety';
 import ResourceLoading from '../../src/ResourceLoading';
@@ -13,6 +12,16 @@ export default function Showroom() {
   const bottomInset=usePublicScrollInset();
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const load = usePublicShop(handle);
+  const focused = useIsFocused();
+  const visibleHandle = !load.loading && !load.error && load.data?.handle === handle?.replace(/^@/, '') ? load.data?.handle : undefined;
+  useEffect(() => {
+    if (!focused || !visibleHandle) return;
+    void fetch(`${PUBLIC_ORIGIN}/api/analytics/network-visit`, {
+      method: 'POST',
+      credentials: 'omit',
+      body: new URLSearchParams({ handle: visibleHandle }).toString(),
+    }).catch(() => undefined);
+  }, [focused, visibleHandle]);
   return <Screen scroll={false}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:bottomInset}}>
       <ResourceLoading load={load} variant="showroom"/>

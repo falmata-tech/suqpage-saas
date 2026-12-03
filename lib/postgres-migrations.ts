@@ -1414,6 +1414,105 @@ async function runMigrations(
       await runner.query('INSERT INTO schema_migrations(version) VALUES(86)');
       applied.push(86);
     }
+    const migration87 = await runner.query('SELECT version FROM schema_migrations WHERE version=87');
+    if (!migration87.rows.length) {
+      await runner.query(`
+        ALTER TABLE products DROP CONSTRAINT ck_products_5;
+        ALTER TABLE products
+          ADD CONSTRAINT ck_products_5 CHECK (availability IN ('available','limited','unavailable','coming_soon','not_listed')),
+          ADD COLUMN supply_unit TEXT CHECK (supply_unit IN ('piece','kg','g','l','ml','dozen','case','bag','meter')),
+          ADD COLUMN minimum_order_quantity INTEGER CHECK (minimum_order_quantity BETWEEN 1 AND 999999999),
+          ADD COLUMN maximum_order_quantity INTEGER CHECK (maximum_order_quantity BETWEEN 1 AND 999999999),
+          ADD COLUMN price_quantity INTEGER CHECK (price_quantity BETWEEN 1 AND 999999999),
+          ADD CONSTRAINT products_order_terms_unit CHECK (
+            supply_unit IS NOT NULL OR (minimum_order_quantity IS NULL AND maximum_order_quantity IS NULL AND price_quantity IS NULL)
+          ),
+          ADD CONSTRAINT products_order_terms_range CHECK (minimum_order_quantity <= maximum_order_quantity),
+          ADD CONSTRAINT products_order_terms_price CHECK (price_quantity IS NULL OR price_minor IS NOT NULL);
+      `);
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(87)');
+      applied.push(87);
+    }
+    const migration88 = await runner.query('SELECT version FROM schema_migrations WHERE version=88');
+    if (!migration88.rows.length) {
+      if (!(await runner.query('SELECT version FROM schema_migrations WHERE version=87')).rows.length) {
+        throw new Error('Migration 88 requires schema 87.');
+      }
+      await runner.query(`
+        CREATE TABLE showroom_network_visits (
+          business_id BIGINT NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+          visit_day DATE NOT NULL,
+          network_hash TEXT NOT NULL CHECK (network_hash ~ '^[a-f0-9]{64}$'),
+          PRIMARY KEY (business_id, visit_day, network_hash)
+        );
+        CREATE INDEX showroom_network_visits_expiry ON showroom_network_visits(visit_day);
+        ALTER TABLE showroom_network_visits ENABLE ROW LEVEL SECURITY;
+        REVOKE ALL ON showroom_network_visits FROM PUBLIC;
+      `);
+      const roles = await runner.query<{rolname:string}>("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role','suqpage_runtime','mirtpage_runtime')");
+      for (const {rolname} of roles.rows) {
+        const role = quotedRole(rolname);
+        await runner.query(`REVOKE ALL ON showroom_network_visits FROM ${role}`);
+        if (rolname === 'suqpage_runtime' || rolname === 'mirtpage_runtime') {
+          await runner.query(`GRANT SELECT,INSERT,DELETE ON showroom_network_visits TO ${role}`);
+          await runner.query(`CREATE POLICY ${role} ON showroom_network_visits TO ${role} USING (true) WITH CHECK (true)`);
+        }
+      }
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(88)');
+      applied.push(88);
+    }
+    const migration89 = await runner.query('SELECT version FROM schema_migrations WHERE version=89');
+    if (!migration89.rows.length) {
+      await runner.query(`
+        ALTER TABLE producer_verifications ADD COLUMN private_checks BOOLEAN NOT NULL DEFAULT FALSE;
+        ALTER TABLE producer_verifications DROP CONSTRAINT producer_verifications_description_check,
+          DROP CONSTRAINT producer_verifications_evidence_url_check;
+        ALTER TABLE producer_verifications ADD CONSTRAINT producer_verifications_evidence_mode CHECK (
+          (private_checks AND description='' AND evidence_url='' AND additional_url='') OR
+          (NOT private_checks AND length(description) BETWEEN 20 AND 1500 AND length(evidence_url) BETWEEN 9 AND 500)
+        );
+        ALTER TABLE producer_verification_events DROP CONSTRAINT producer_verification_events_action_check;
+        ALTER TABLE producer_verification_events ADD COLUMN check_kind TEXT;
+        ALTER TABLE producer_verification_events ADD CONSTRAINT producer_verification_event_action CHECK (
+          (check_kind IS NULL AND action IN ('submit','claim','assign','request_changes','recommend','approve','revoke')) OR
+          (check_kind IS NOT NULL AND check_kind IN ('location','businessLicense','ownerIdentity') AND
+            action IN ('submit_check','recommend_check','request_check_changes','approve_check','revoke_check'))
+        );
+        CREATE TABLE producer_verification_checks (
+          business_id BIGINT NOT NULL REFERENCES producer_verifications(business_id) ON DELETE CASCADE,
+          check_kind TEXT NOT NULL CHECK (check_kind IN ('location','businessLicense','ownerIdentity')),
+          status TEXT NOT NULL CHECK (status IN ('submitted','recommended','changes_requested','verified','revoked')),
+          submitted_by BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          subject JSONB NOT NULL CHECK (jsonb_typeof(subject)='object'),
+          owner_note TEXT NOT NULL DEFAULT '' CHECK (length(owner_note)<=1000),
+          PRIMARY KEY(business_id,check_kind)
+        );
+        CREATE TABLE producer_verification_documents (
+          business_id BIGINT NOT NULL,
+          check_kind TEXT NOT NULL,
+          mime_type TEXT NOT NULL CHECK (mime_type IN ('image/jpeg','image/png','image/webp')),
+          photo BYTEA NOT NULL CHECK (octet_length(photo) BETWEEN 1 AND 1048576),
+          digest TEXT NOT NULL CHECK (digest ~ '^[a-f0-9]{64}$'),
+          PRIMARY KEY(business_id,check_kind),
+          FOREIGN KEY (business_id,check_kind) REFERENCES producer_verification_checks(business_id,check_kind) ON DELETE CASCADE
+        );
+        ALTER TABLE producer_verification_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE producer_verification_documents ENABLE ROW LEVEL SECURITY;
+        REVOKE ALL ON producer_verification_checks,producer_verification_documents FROM PUBLIC;
+      `);
+      const roles = await runner.query<{rolname:string}>("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role','suqpage_runtime','mirtpage_runtime')");
+      for (const {rolname} of roles.rows) {
+        const role = quotedRole(rolname);
+        await runner.query(`REVOKE ALL ON producer_verification_checks,producer_verification_documents FROM ${role}`);
+        if (rolname === 'suqpage_runtime' || rolname === 'mirtpage_runtime') {
+          await runner.query(`GRANT SELECT,INSERT,UPDATE ON producer_verification_checks,producer_verification_documents TO ${role}`);
+          await runner.query(`CREATE POLICY ${role} ON producer_verification_checks TO ${role} USING (true) WITH CHECK (true)`);
+          await runner.query(`CREATE POLICY ${role} ON producer_verification_documents TO ${role} USING (true) WITH CHECK (true)`);
+        }
+      }
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(89)');
+      applied.push(89);
+    }
     return { applied };
   });
 }

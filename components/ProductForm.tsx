@@ -8,6 +8,7 @@ import LoadingBar from "@/components/LoadingBar";
 import ProductMediaFields from "@/components/ProductMediaFields";
 import ProductOptionsFields from "@/components/ProductOptionsFields";
 import type { Catalog, Product } from "@/lib/types";
+import { MAX_SUPPLY_QUANTITY, SUPPLY_UNITS } from "@/lib/offering-terms";
 import {isOrderScope} from "@/lib/order-scope";
 import type {OwnerEditResult} from "@/lib/owner-edit-contract";
 import useFormExitGuard from "./useFormExitGuard";
@@ -67,7 +68,7 @@ export default function ProductForm({
   const [name, setName] = useState(product?.name || "");
   const [description, setDescription] = useState(product?.description || "");
   const [availability, setAvailability] = useState(
-    product?.availability || "available",
+    product?.availability || "not_listed",
   );
   const [offeringKind, setOfferingKind] = useState<OfferingKind | "">(
     !product ? "standard_product" : isActiveProductKind(product.offering_kind) ? product.offering_kind : "",
@@ -75,6 +76,10 @@ export default function ProductForm({
   const [price, setPrice] = useState(
     product?.price_minor == null ? "" : (product.price_minor / 100).toFixed(product.price_minor % 100 ? 2 : 0),
   );
+  const [supplyUnit, setSupplyUnit] = useState(product?.supply_unit || "");
+  const [minimumOrderQuantity, setMinimumOrderQuantity] = useState(String(product?.minimum_order_quantity ?? ""));
+  const [maximumOrderQuantity, setMaximumOrderQuantity] = useState(String(product?.maximum_order_quantity ?? ""));
+  const [priceQuantity, setPriceQuantity] = useState(String(product?.price_quantity ?? ""));
   const [quantityUnit, setQuantityUnit] = useState(product?.quantity_unit || "");
   const [highlights, setHighlights] = useState((product?.highlights || []).join("\n"));
   const [orderScope, setOrderScope] = useState(product?.order_scope || "unspecified");
@@ -167,6 +172,29 @@ export default function ProductForm({
         />
       </div>
 
+      <div className="field">
+        <label htmlFor="product-supply-unit">{t("Supply unit")} <span className="optional">{t("(optional)")}</span></label>
+        <select id="product-supply-unit" name="supplyUnit" value={supplyUnit} onChange={event => setSupplyUnit(event.target.value)}>
+          <option value="">{t("Use no supply unit")}</option>
+          {SUPPLY_UNITS.map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
+        </select>
+      </div>
+      {supplyUnit && <>
+        <div className="field">
+          <label htmlFor="product-min-order-quantity">{t("Minimum quantity per order")} <span className="optional">{t("(optional)")}</span></label>
+          <input id="product-min-order-quantity" name="minimumOrderQuantity" type="number" min={1} max={MAX_SUPPLY_QUANTITY} step={1} inputMode="numeric" value={minimumOrderQuantity} onChange={event => setMinimumOrderQuantity(event.target.value)}/>
+        </div>
+        <div className="field">
+          <label htmlFor="product-max-order-quantity">{t("Maximum quantity per order")} <span className="optional">{t("(optional)")}</span></label>
+          <input id="product-max-order-quantity" name="maximumOrderQuantity" type="number" min={1} max={MAX_SUPPLY_QUANTITY} step={1} inputMode="numeric" value={maximumOrderQuantity} onChange={event => setMaximumOrderQuantity(event.target.value)}/>
+          <small>{t("Publish both quantities to appear in quantity searches.")}</small>
+        </div>
+        {price.trim() !== "" && <div className="field">
+          <label htmlFor="product-price-quantity">{t("Quantity covered by the price")} <span className="optional">{t("(optional)")}</span></label>
+          <input id="product-price-quantity" name="priceQuantity" type="number" min={1} max={MAX_SUPPLY_QUANTITY} step={1} inputMode="numeric" value={priceQuantity} onChange={event => setPriceQuantity(event.target.value)}/>
+        </div>}
+      </>}
+
       <div className="field full">
         <label htmlFor="product-highlights">{t("Highlights")}{" "}<span className="optional">{t("(optional)")}</span></label>
         <textarea
@@ -251,6 +279,7 @@ export default function ProductForm({
           <option value="limited">{t("Limited availability")}</option>
           <option value="unavailable">{t("Unavailable")}</option>
           <option value="coming_soon">{t("Coming soon")}</option>
+          <option value="not_listed">{t("Do not show availability")}</option>
         </select>
       </div>
 

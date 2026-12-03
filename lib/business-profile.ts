@@ -10,7 +10,8 @@ import { approvedDemoContactMethods } from "./demo-inquiry-policy";
 
 export function publicPageContent(businessId: number, content: ShopPageContent): ShopPageContent {
   const key = ownerPageImageKey(businessId, content.heroImage);
-  return key ? { ...content, heroImage: `/api/page-media/${businessId}/${key}` } : content;
+  const { publicLicense, ...publicContent } = content;
+  return key ? { ...publicContent, heroImage: `/api/page-media/${businessId}/${key}` } : publicContent;
 }
 
 export function initialBusinessProfile(catalog: Catalog): ShopPageContent {

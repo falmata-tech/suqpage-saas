@@ -1,4 +1,4 @@
-import {hasMarketCriteria,normalizeMarketSearch,type MarketScope,type MarketSearch} from './market-search';
+import {hasMarketCriteria,marketOfferingFilters,normalizeMarketSearch,type MarketScope,type MarketSearch} from './market-search';
 import { discoveryCategoryKey, discoveryPlaceKey } from "./discovery-contract";
 import {readExcludedBusinesses} from './blocked-businesses-server';
 import { getFeaturedProgramCacheVersion } from "./featured-program-settings";
@@ -69,7 +69,7 @@ const cachedIndependentBrowse = unstable_cache(
 export async function getCachedIndependentMarketplace(options:Parameters<typeof getMarketplaceDiscoveryView>[0]) {
  const scope=options?.scope;
  if(!scope)return getMarketplaceDiscoveryView(options);
- const search=normalizeMarketSearch({q:options.q,category:options.industry,subcategory:options.subcategory,country:options.country,city:options.city,place:options.place,offeringType:options.offeringType,madeToOrder:options.madeToOrder,page:options.page});
+ const search=normalizeMarketSearch({...options,category:options.industry});
  if(!hasMarketCriteria(search)&&search.page===1&&!options.excludedBusinessIds?.length&&!options.readPort&&!options.now)return cachedIndependentBrowse(scope);
  return getMarketplaceDiscoveryView(options);
 }
@@ -77,7 +77,7 @@ export async function getCachedIndependentMarketplace(options:Parameters<typeof 
 /** Public adapter resolves personal exclusions before any shared cache use. */
 export async function getIndependentPublicMarketplace(scope:MarketScope,search:MarketSearch) {
   const excluded=await readExcludedBusinesses();
-  const view=await withProducerMapStatus(await getCachedIndependentMarketplace({scope,q:search.query,industry:search.categories,subcategory:search.subcategory,country:search.countries,city:search.cities,place:search.legacyPlaces,madeToOrder:search.madeToOrder,page:search.page,excludedBusinessIds:excluded}));
+  const view=await withProducerMapStatus(await getCachedIndependentMarketplace({scope,q:search.query,industry:search.categories,subcategory:search.subcategory,country:search.countries,city:search.cities,place:search.legacyPlaces,madeToOrder:search.madeToOrder,...marketOfferingFilters(search),page:search.page,excludedBusinessIds:excluded}));
   if(!ownerPageEditorEnabled()||!view.showrooms.length)return view;
   const covers=await runtimeCurrentPageCovers(view.showrooms.map(s=>s.id));
   return {...view,showrooms:view.showrooms.map(s=>({...s,heroImagePath:covers.get(s.id)||s.heroImagePath}))};

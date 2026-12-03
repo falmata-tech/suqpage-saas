@@ -2,6 +2,7 @@ import { demoPublicContacts } from './demo-public-contacts';
 import {findPlaceSuggestions} from '../lib/place-catalog';
 import { initialBusinessProfile } from '../lib/business-profile';
 import { demoShowroomAbout } from '../lib/demo-showroom-stories';
+import { exampleOrderFacts, exampleShowroomFacts } from '../lib/demo-showroom-facts-fixture';
 import { parseShopPageContent } from '../lib/owner-page-domain';
 import { findKnownPlaceByName } from "../lib/place-catalog";
 import { simplifyDemoOffering } from "../lib/simple-demo-offering";
@@ -370,6 +371,19 @@ async function runPostgresFixture() {
             options: [],
         })));
     }
+    const setExampleOrder = db.prepare(`UPDATE products SET supply_unit=?,minimum_order_quantity=?,
+        maximum_order_quantity=?,price_quantity=?,capacity_summary=? WHERE id=? AND business_id=?`);
+    for (const [handle, businessId] of seeded) {
+        const products: Product[] = await db.prepare('SELECT * FROM products WHERE business_id=?').all(businessId);
+        for (const product of products) {
+            const terms = exampleOrderFacts(handle, {
+                name: product.name, kind: product.offering_kind, quantityUnit: product.quantity_unit,
+                priceMinor: product.price_minor, capacitySummary: product.capacity_summary,
+            });
+            await setExampleOrder.run(terms.supplyUnit,terms.minimumOrderQuantity,terms.maximumOrderQuantity,
+                terms.priceQuantity,terms.capacitySummary,product.id,businessId);
+        }
+    }
     const seededGroupQuery = db.prepare("SELECT * FROM option_groups WHERE product_id=? ORDER BY position,id");
     const seededValueQuery = db.prepare("SELECT * FROM option_values WHERE option_group_id=? ORDER BY id");
     const retainBaseline = db.prepare("INSERT INTO published_catalog_versions(business_id,content_version,snapshot_json,change_kind) VALUES(?,1,?,'baseline')");
@@ -711,6 +725,7 @@ async function runPostgresFixture() {
             ...initialBusinessProfile(catalog),
             introduction: "",
             about: demoShowroomAbout(handle),
+            ...exampleShowroomFacts(handle),
             contacts,
         }));
         const ownerId = clientUsersByHandle.get(handle)!;

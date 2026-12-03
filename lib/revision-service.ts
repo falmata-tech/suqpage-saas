@@ -1,3 +1,4 @@
+import { persistedOrderTerms, storedOrderTerms } from "./offering-terms";
 import crypto from "node:crypto";
 import { hasCapability } from "./capabilities";
 import { runtimeCatalogByBusinessId } from "./catalog-runtime";
@@ -642,8 +643,8 @@ async function replaceCanonicalCatalog(
             business_id,collection_id,category_id,name,slug,eyebrow,description,
             image_path,availability,offering_kind,quantity_mode,capacity_summary,
             minimum_order_summary,lead_time_summary,video_ref,price_minor,currency,
-            quantity_unit,highlights_json,order_scope,is_published,sort_order
-          ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
+            quantity_unit,highlights_json,order_scope,is_published,sort_order,supply_unit,minimum_order_quantity,maximum_order_quantity,price_quantity
+          ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
       [
           businessId,
           item.collectionKey ? collectionIds.get(item.collectionKey) || null : null,
@@ -667,6 +668,7 @@ async function replaceCanonicalCatalog(
           item.orderScope || "unspecified",
           item.published ? 1 : 0,
           item.sortOrder,
+          ...persistedOrderTerms(item.orderTerms ?? storedOrderTerms()),
       ],
     );
     const productId = Number(insertedProduct!.id);

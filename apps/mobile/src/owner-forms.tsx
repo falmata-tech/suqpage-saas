@@ -1,3 +1,4 @@
+import { SUPPLY_UNITS } from "../../../lib/offering-terms";
 import {OWNER_PAGE_TASKS,type OwnerPageTask} from '../../../lib/owner-page-tasks';
 import {publicContactFields} from '../../../lib/business-profile-contacts';
 import {Sheet} from "./chrome";
@@ -252,6 +253,7 @@ export function PageEditor({
     else switchTask(label==='Add your real contact details'?'contacts':'about');
   }
   function cancel(){guard.requestLeave(()=>onCancel?.());}
+  const showEstimatedVisits=content.showEstimatedVisits===true;
   const title=preview&&task!=='color'?'Your page':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label;
   return <>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
@@ -265,9 +267,33 @@ export function PageEditor({
       <View style={s.row}><View style={{flex:1}}><Button secondary label={t('Edit')} disabled={action.busy} onPress={()=>{setPreview(false);if(task==='color')switchTask('about');}}/></View>{task!=='color'&&home.shop.status==='draft'&&<View style={{flex:1}}><Button label={t('Publish')} disabled={action.busy} onPress={()=>run(reviewPublication,'')}/></View>}</View>
       {task==='color'&&<Button secondary label={t('Page color')} disabled={action.busy} onPress={()=>setColorOpen(true)}/>}
       {colorOpen&&<StorefrontAccentPicker value={content.accentColor||''} onChange={value=>update('accentColor',value)} disabled={action.busy} onClose={()=>setColorOpen(false)}/>}
-      <ShowroomContent preview shop={{...home.shop,about:content.about||content.introduction,cover:content.heroImage,videoUrl:content.videoUrl,accentColor:content.accentColor,contacts:content.contacts||home.shop.contacts,products:home.shop.products.filter(visibleCatalogProduct)}}/>
+      <ShowroomContent preview shop={{
+        ...home.shop,
+        about: content.about || content.introduction,
+        cover: content.heroImage,
+        videoUrl: content.videoUrl,
+        accentColor: content.accentColor,
+        contacts: content.contacts || home.shop.contacts,
+        products: home.shop.products.filter(visibleCatalogProduct),
+        showroomFacts: {
+          ...home.shop.showroomFacts,
+          productionCapacity: content.productionCapacity,
+          estimatedVisits30Days: content.showEstimatedVisits ? home.shop.showroomFacts?.estimatedVisits30Days : undefined,
+        },
+      }}/>
     </>:<>
-      {task==='about'&&<Card><Field label={t('About the business')} hideLabel multiline value={content.about||content.introduction} maxLength={3000} editable={!action.busy} onChangeText={value=>{guard.changed();setContent(current=>({...current,introduction:'',about:value}));}}/><Copy muted>{t('Tell visitors what makes your shop and products worth exploring.')}</Copy></Card>}
+      {task==='about'&&<Card><Field label={t('About the business')} hideLabel multiline value={content.about||content.introduction} maxLength={3000} editable={!action.busy} onChangeText={value=>{guard.changed();setContent(current=>({...current,introduction:'',about:value}));}}/><Copy muted>{t('Tell visitors what makes your shop and products worth exploring.')}</Copy>
+        <Field label={t('Production capacity')} multiline maxLength={300} editable={!action.busy} value={content.productionCapacity ?? ''} onChangeText={value=>update('productionCapacity',value)}/>
+        <Pressable accessibilityRole="checkbox" accessibilityLabel={t('Show estimated visits publicly')} aria-checked={showEstimatedVisits}
+          accessibilityState={{checked:showEstimatedVisits,disabled:action.busy}} disabled={action.busy}
+          onPress={()=>update('showEstimatedVisits',!showEstimatedVisits)} style={[s.row,{minHeight:48,alignItems:'center'}]}>
+          <View style={{width:22,height:22,borderWidth:1,borderColor:showEstimatedVisits?colors.brand:colors.muted,borderRadius:5,
+            alignItems:'center',justifyContent:'center',backgroundColor:showEstimatedVisits?colors.soft:colors.white}}>
+            {showEstimatedVisits&&<Icon name="check" size={16} color={colors.brand}/>}
+          </View>
+          <Text style={{flex:1,color:colors.ink,fontSize:14,fontWeight:'600'}}>{t('Show estimated visits publicly')}</Text>
+        </Pressable>
+      </Card>}
       {task==='video'&&<Card><Copy muted>{t('TikTok, YouTube, Facebook videos or Instagram Reels')}</Copy><Field label={t('Business video')} hideLabel placeholder={t('Video link')} value={content.videoUrl} maxLength={500} editable={!action.busy} onChangeText={value=>update('videoUrl',value)} autoCapitalize="none"/></Card>}
       {task==='cover'&&<Card><Photo refPath={content.heroImage} height={210} privateImage/><Button secondary label={t('Choose cover photo')} disabled={action.busy} onPress={()=>run(async()=>{const picked=await pickImages();if(!picked.length)return false;const form=new FormData();await addAsset(form,'file',picked[0]);const result=await ownerRequest<{ref:string}>('owner/cover',undefined,form);update('heroImage',result.ref);},'Photo ready. Save your page to apply it.')}/></Card>}
       {task==='contacts'&&[
@@ -303,23 +329,27 @@ export function ProductEditor({
     ),
     [kind, setKind] = useState(product?.kind==='service'?"":product?.kind || "standard_product"),
     [orderScope, setOrderScope] = useState(product?.orderScope || "unspecified"),
+    [supplyUnit, setSupplyUnit] = useState(product?.supplyUnit || ''),
+    [minimumOrderQuantity, setMinimumOrderQuantity] = useState(String(product?.minimumOrderQuantity ?? '')),
+    [maximumOrderQuantity, setMaximumOrderQuantity] = useState(String(product?.maximumOrderQuantity ?? '')),
+    [priceQuantity, setPriceQuantity] = useState(String(product?.priceQuantity ?? '')),
     [quantityUnit, setQuantityUnit] = useState(product?.quantityUnit || ""),
     [highlights, setHighlights] = useState((product?.highlights || []).join("\n")),
     [minimumOrderSummary, setMinimumOrderSummary] = useState(product?.minimumOrderSummary || ""),
     [leadTimeSummary, setLeadTimeSummary] = useState(product?.leadTimeSummary || ""),
     [capacitySummary, setCapacitySummary] = useState(product?.capacitySummary || ""),
     [availability, setAvailability] = useState(
-      product?.availability || "available",
+      product?.availability || "not_listed",
     ),
     [published, setPublished] = useState(product?.published ?? true),
     [media, setMedia] = useState<Media[]>(product?.media || (home.exampleVideoRef?[{kind:"video",ref:home.exampleVideoRef}]:[])),
     [assets, setAssets] = useState<ImagePicker.ImagePickerAsset[]>([]),
     [video, setVideo] = useState(""),
     [key] = useState(() => Crypto.randomUUID());
-  const values={name,description,price,kind,orderScope,quantityUnit,highlights,minimumOrderSummary,leadTimeSummary,capacitySummary,availability,published,media,assets,video};
+  const values={name,description,price,kind,orderScope,quantityUnit,supplyUnit,minimumOrderQuantity,maximumOrderQuantity,priceQuantity,highlights,minimumOrderSummary,leadTimeSummary,capacitySummary,availability,published,media,assets,video};
   const baseline=useRef(values);
   const signature=JSON.stringify(values),guard=useOwnerEditGuard({dirty:signature!==JSON.stringify(baseline.current),signature,busy:action.busy,isBusy:action.isBusy,discard:()=>{
-    const saved=baseline.current;setName(saved.name);setDescription(saved.description);setPrice(saved.price);setKind(saved.kind);setOrderScope(saved.orderScope);setQuantityUnit(saved.quantityUnit);setHighlights(saved.highlights);setMinimumOrderSummary(saved.minimumOrderSummary);setLeadTimeSummary(saved.leadTimeSummary);setCapacitySummary(saved.capacitySummary);setAvailability(saved.availability);setPublished(saved.published);setMedia(saved.media);setAssets(saved.assets);setVideo(saved.video);
+    const saved=baseline.current;setName(saved.name);setDescription(saved.description);setPrice(saved.price);setKind(saved.kind);setOrderScope(saved.orderScope);setQuantityUnit(saved.quantityUnit);setSupplyUnit(saved.supplyUnit);setMinimumOrderQuantity(saved.minimumOrderQuantity);setMaximumOrderQuantity(saved.maximumOrderQuantity);setPriceQuantity(saved.priceQuantity);setHighlights(saved.highlights);setMinimumOrderSummary(saved.minimumOrderSummary);setLeadTimeSummary(saved.leadTimeSummary);setCapacitySummary(saved.capacitySummary);setAvailability(saved.availability);setPublished(saved.published);setMedia(saved.media);setAssets(saved.assets);setVideo(saved.video);
   }});
   const save = () => {
     void action.run(async () => {
@@ -339,6 +369,12 @@ export function ProductEditor({
           availability,
           orderScope,
           quantityUnit,
+          ...(supplyUnit || product?.supplyUnit ? {orderTerms: {
+            supplyUnit,
+            minimumOrderQuantity: supplyUnit ? minimumOrderQuantity : '',
+            maximumOrderQuantity: supplyUnit ? maximumOrderQuantity : '',
+            priceQuantity: supplyUnit && value !== null ? priceQuantity : '',
+          }} : {}),
           highlights: highlights.split(/\r?\n/),
           minimumOrderSummary,
           leadTimeSummary,
@@ -406,6 +442,21 @@ export function ProductEditor({
         editable={!action.busy}
       />
       <Field label={t("Offered by")} value={quantityUnit} onChangeText={value=>{guard.changed();setQuantityUnit(value);}} editable={!action.busy} />
+      <Copy>{t("Supply unit")}</Copy>
+      <View style={s.wrap}>
+        <Chip label={t("Use no supply unit")} selected={!supplyUnit} minHeight={48} onPress={() => {if(!action.isBusy()){guard.changed();setSupplyUnit('');}}}/>
+        {SUPPLY_UNITS.map(([unit,label])=><Chip key={unit} label={t(label)} selected={supplyUnit===unit} minHeight={48}
+          onPress={()=>{if(!action.isBusy()){guard.changed();setSupplyUnit(unit);}}}/>)}
+      </View>
+      {!!supplyUnit && <>
+        <Field label={t("Minimum quantity per order")} value={minimumOrderQuantity} keyboardType="number-pad" maxLength={9}
+          onChangeText={value=>{guard.changed();setMinimumOrderQuantity(value);}} editable={!action.busy}/>
+        <Field label={t("Maximum quantity per order")} value={maximumOrderQuantity} keyboardType="number-pad" maxLength={9}
+          onChangeText={value=>{guard.changed();setMaximumOrderQuantity(value);}} editable={!action.busy}/>
+        <Copy muted>{t("Publish both quantities to appear in quantity searches.")}</Copy>
+        {price.trim()!=='' && <Field label={t("Quantity covered by the price")} value={priceQuantity} keyboardType="number-pad" maxLength={9}
+          onChangeText={value=>{guard.changed();setPriceQuantity(value);}} editable={!action.busy}/>}
+      </>}
       <Field label={t("Highlights")} value={highlights} onChangeText={value=>{guard.changed();setHighlights(value);}} multiline editable={!action.busy} />
       <Field label={t("Minimum order")} value={minimumOrderSummary} onChangeText={value=>{guard.changed();setMinimumOrderSummary(value);}} editable={!action.busy} />
       <Field label={t("Typical lead time")} value={leadTimeSummary} onChangeText={value=>{guard.changed();setLeadTimeSummary(value);}} editable={!action.busy} />
@@ -477,6 +528,7 @@ export function ProductEditor({
           ["limited", "Limited"],
           ["unavailable", "Unavailable"],
           ["coming_soon", "Coming soon"],
+          ["not_listed", "Do not show availability"],
         ].map(([v, l]) => (
           <Chip
             key={v}

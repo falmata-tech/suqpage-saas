@@ -1270,6 +1270,8 @@ body:has(.nearby-showroom-viewer) .public-support-launcher { visibility: hidden;
   overflow-wrap: anywhere;
 }
 .producer-map-status[data-verified] { color: #08634f; }
+.mp-map-verification.is-example { background: #6a4661; }
+.producer-map-status[data-example] { color: #6a4661; }
 .nearby-showroom-copy .producer-map-status {
   font-size: .68rem;
   margin-top: .2rem;

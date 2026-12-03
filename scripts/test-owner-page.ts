@@ -71,6 +71,26 @@ test("granted staff may edit and publish saved showroom content", async () => {
   assert.equal(next.publishedBy, staff.id);
 });
 
+test("producer profile facts remain private until publish and support explicit removal", async () => {
+  const {port}=fake(),publications=fakePublications();
+  await startOwnerPage(port,owner,1,content);
+  await saveOwnerPage(port,owner,1,1,{...content,publicLicense:"Trade register 42",productionCapacity:"100 units per week",showEstimatedVisits:true});
+  assert.equal(publications.history.length,0);
+  const legacyEdit=await saveOwnerPage(port,owner,1,2,{...content,about:"Edited in an older app"});
+  assert.equal(legacyEdit.content.publicLicense,"Trade register 42");
+  assert.equal(legacyEdit.content.showEstimatedVisits,true);
+  const published=await changePagePublication(port,publications.port,owner,1,{action:"publish",version:3,revision:0});
+  assert.equal(published.content?.productionCapacity,"100 units per week");
+  await saveOwnerPage(port,owner,1,3,{...content,publicLicense:"",productionCapacity:"",showEstimatedVisits:false});
+  assert.equal(publications.history[0].content?.publicLicense,"Trade register 42");
+  const removed=await changePagePublication(port,publications.port,owner,1,{action:"publish",version:4,revision:1});
+  assert.equal(removed.content?.publicLicense,"");
+  assert.equal(removed.content?.productionCapacity,"");
+  assert.equal(removed.content?.showEstimatedVisits,false);
+  assert.throws(()=>parseShopPageContent({...content,publicLicense:"<script>alert(1)</script>"}),OwnerPageError);
+  assert.throws(()=>parseShopPageContent({...content,showEstimatedVisits:"true"}),OwnerPageError);
+});
+
 test("publication and restore deny foreign owners, revoked staff, invalid versions and inactive businesses", async () => {
   const { port } = fake(); const publications = fakePublications();
   await startOwnerPage(port, owner, 1, content);

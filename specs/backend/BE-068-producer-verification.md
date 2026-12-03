@@ -2,7 +2,7 @@
 id: BE-068
 title: Audited tenant-scoped producer verification
 status: in_progress
-related: [FE-080, DEP-049, BE-060, BE-054]
+related: [FE-080, DEP-049, BE-060, BE-054, BE-069]
 owners: [backend, security, operations]
 last_updated: 2026-12-02
 change_level: L3
@@ -15,8 +15,10 @@ change_level: L3
 Use one current case per real business with an append-only review history.
 Persist the owner submission, evidence links, current assignee, decision and
 the business name at submission. A changed business name requires a new review.
-An independent public projection exposes only whether an approval applies to
-the current listing. Current businesses without a case are eligible to submit.
+An independent public projection exposes separately reviewed business location,
+business license, and owner identity checks. Existing producer approvals remain
+historical decisions about production evidence. Current businesses without a
+case are eligible to submit.
 
 Owners can submit or resubmit evidence after requested changes, revocation or
 a material name change. Staff with current Support eligibility can claim and
@@ -45,11 +47,12 @@ Scenario: A current approval controls the public status
 
 ## Test plan
 
-Evidence is bounded plain text and up to two public HTTPS references. Clients
-never submit private identity documents, credentials or local links. The server
-never fetches the references. Public contracts contain no staff, evidence, audit
-or owner identifiers. Add database authority, concurrency, privacy, and public
-map tests using disposable fixtures.
+Production evidence is bounded plain text and up to two public HTTPS references.
+The separate verification checks use private evidence available to the owner and
+authorized case reviewers. The server never fetches public references. Public
+contracts contain no document references, staff, evidence, audit or identity
+identifiers. Add database authority, concurrency, privacy and public map tests
+using disposable fixtures.
 
 ## Rollout
 
