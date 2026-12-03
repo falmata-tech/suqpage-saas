@@ -84,6 +84,24 @@ test('FE-056 focused web tasks have one visible title, accessible fields and pub
  const f=await fixture('web');(f.props.catalog as{business:{status:string}}).business.status='active';f.props.initialPublication={revision:1,content};let tree=f.render();assert.ok(!tree.some(node=>node.type==='button'&&text(node.props.children)==='Restore previous'));
  press(named(tree,'Preview'));tree=f.render();assert.ok(named(tree,'Restore previous'));assert.ok(tree.some(node=>node.props['aria-label']==='Page publication'));
 });
+for(const platform of ['web','native'] as const)test(`FE-081 ${platform} About saves the owner-selected showroom facts as draft content`,async()=>{
+ const f=await fixture(platform),tree=f.render();
+ edit(input(tree,platform==='web'?'shop-production-capacity':'Production capacity'),'120 pieces per day');
+ edit(input(f.render(),platform==='web'?'shop-public-license':'Public business license reference'),'Register 217');
+ if(platform==='web'){
+  const box=f.render().find(node=>node.type==='input'&&node.props.type==='checkbox')!;
+  assert.equal(box.props.checked,false);
+  (box.props.onChange as(event:unknown)=>void)({target:{checked:true}});
+ }else{
+  const box=named(f.render(),'Show estimated visits publicly');
+  assert.equal((box.props.accessibilityState as {checked:boolean}).checked,false);
+  press(box);
+ }
+ assert.equal(f.fixture.writes.length,0);
+ await press(named(f.render(),platform==='web'?'Save':'Save changes'));await flush();
+ assert.deepEqual(JSON.parse(JSON.stringify(f.fixture.writes[0].content)),{...content,productionCapacity:'120 pieces per day',publicLicense:'Register 217',showEstimatedVisits:true});
+});
+
 test('FE-056 focused native tasks hide duplicate visible field labels while retaining accessible names and Preview publication',async()=>{
  for(const task of ['about','video']){const f=await fixture('native',task),tree=f.render();const field=tree.find(node=>node.type==='Field');assert.ok(field);assert.equal(field.props.hideLabel,true);assert.equal(field.props.label,task==='about'?'About the business':'Business video');assert.ok(!tree.some(node=>node.type==='Button'&&node.props.label==='Publish'));press(named(tree,'Preview'));assert.ok(named(f.render(),'Publish'));}
  const color=await fixture('native','color');assert.ok(!color.render().some(node=>node.type==='Button'&&node.props.label==='Publish'),'Color changes remain a focused editing task over the full preview');
@@ -101,7 +119,8 @@ for(const platform of ['web','native'] as const)test(`FE-056 ${platform} opens e
  for(const task of ['about','video','contacts','team','color']){
   const f=await fixture(platform,task),tree=f.render(),fields=tree.filter(node=>node.type==='Field'||['input','textarea'].includes(String(node.type)));
   assert.ok(!tree.some(node=>['details','summary','HandleEditor'].includes(String(node.type))));
-  assert.equal(fields.length,task==='contacts'?8:task==='color'?0:1,task);
+  const about=task==='about'||task==='team';
+  assert.equal(fields.length,task==='contacts'?8:task==='color'?0:about?(platform==='web'?4:3):1,task);
   assert.equal(f.fixture.writes.length,0,'Opening a task cannot save anything');
   if(task==='color'){assert.ok(tree.some(node=>node.type==='StorefrontAccentPicker'));assert.ok(tree.some(node=>node.type===(platform==='web'?'ShowroomApp':'ShowroomContent')));}
  }

@@ -18,7 +18,7 @@ import { ShowroomContent } from "./ShowroomContent";
 import {useOwnerEditGuard} from './owner-edit-navigation';
 import OwnerEditConfirmation from './OwnerEditConfirmation';
 import React, { useEffect, useRef, useState } from "react";
-import { View, ScrollView, Platform,Pressable,Switch,Text } from "react-native";
+import { View, ScrollView, Platform,Pressable,Text } from "react-native";
 import { router } from "expo-router";
 import * as Crypto from "expo-crypto";
 import * as ImagePicker from "expo-image-picker";
@@ -253,6 +253,7 @@ export function PageEditor({
     else switchTask(label==='Add your real contact details'?'contacts':'about');
   }
   function cancel(){guard.requestLeave(()=>onCancel?.());}
+  const showEstimatedVisits=content.showEstimatedVisits===true;
   const title=preview&&task!=='color'?'Your page':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label;
   return <>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
@@ -272,8 +273,15 @@ export function PageEditor({
         <Field label={t('Production capacity')} multiline maxLength={300} editable={!action.busy} value={content.productionCapacity ?? ''} onChangeText={value=>update('productionCapacity',value)}/>
         <Field label={t('Public business license reference')} maxLength={100} editable={!action.busy} value={content.publicLicense ?? ''} onChangeText={value=>update('publicLicense',value)}/>
         <Copy muted>{t('Share a reference you are comfortable publishing. Leave it blank to hide it.')}</Copy>
-        <View style={s.row}><Copy>{t('Show estimated visits publicly')}</Copy><Switch accessibilityLabel={t('Show estimated visits publicly')} value={content.showEstimatedVisits === true}
-          disabled={action.busy} onValueChange={value=>update('showEstimatedVisits',value)}/></View>
+        <Pressable accessibilityRole="checkbox" accessibilityLabel={t('Show estimated visits publicly')} aria-checked={showEstimatedVisits}
+          accessibilityState={{checked:showEstimatedVisits,disabled:action.busy}} disabled={action.busy}
+          onPress={()=>update('showEstimatedVisits',!showEstimatedVisits)} style={[s.row,{minHeight:48,alignItems:'center'}]}>
+          <View style={{width:22,height:22,borderWidth:1,borderColor:showEstimatedVisits?colors.brand:colors.muted,borderRadius:5,
+            alignItems:'center',justifyContent:'center',backgroundColor:showEstimatedVisits?colors.soft:colors.white}}>
+            {showEstimatedVisits&&<Icon name="check" size={16} color={colors.brand}/>}
+          </View>
+          <Text style={{flex:1,color:colors.ink,fontSize:14,fontWeight:'600'}}>{t('Show estimated visits publicly')}</Text>
+        </Pressable>
       </Card>}
       {task==='video'&&<Card><Copy muted>{t('TikTok, YouTube, Facebook videos or Instagram Reels')}</Copy><Field label={t('Business video')} hideLabel placeholder={t('Video link')} value={content.videoUrl} maxLength={500} editable={!action.busy} onChangeText={value=>update('videoUrl',value)} autoCapitalize="none"/></Card>}
       {task==='cover'&&<Card><Photo refPath={content.heroImage} height={210} privateImage/><Button secondary label={t('Choose cover photo')} disabled={action.busy} onPress={()=>run(async()=>{const picked=await pickImages();if(!picked.length)return false;const form=new FormData();await addAsset(form,'file',picked[0]);const result=await ownerRequest<{ref:string}>('owner/cover',undefined,form);update('heroImage',result.ref);},'Photo ready. Save your page to apply it.')}/></Card>}
@@ -350,12 +358,12 @@ export function ProductEditor({
           availability,
           orderScope,
           quantityUnit,
-          orderTerms: {
+          ...(supplyUnit || product?.supplyUnit ? {orderTerms: {
             supplyUnit,
             minimumOrderQuantity: supplyUnit ? minimumOrderQuantity : '',
             maximumOrderQuantity: supplyUnit ? maximumOrderQuantity : '',
             priceQuantity: supplyUnit && value !== null ? priceQuantity : '',
-          },
+          }} : {}),
           highlights: highlights.split(/\r?\n/),
           minimumOrderSummary,
           leadTimeSummary,
