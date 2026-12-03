@@ -2368,5 +2368,11 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 ## Guest browsing and listing reports
 
 - [x] Retire visitor blocking and move account-free reporting below the listing on web and in Android source. Chrome web and Expo verified footer placement and cancellation. Isolated PostgreSQL verified report validation, receipts and private staff access under FE-063 and BE-051.
-- [ ] Verify guest reporting, the retired route and old preferences on web and Expo. Run protected checks and read back the live web deployment.
-- [ ] Lead the AfricMade Play description with account-free browsing. Confirm Google's public-content moderation requirements before submitting a report-only Android artifact.
+- [x] Verify guest reporting, old preferences and the retired route. The [protected change](https://github.com/falmata-tech/suqpage-saas/pull/143) passed web and Android QA. Chrome verified the live report actions and cancellation on [the deployed web build](https://app.netlify.com/projects/africmade/deploys/6b1101effb07f444118611e5).
+- [x] Lead the English AfricMade Play descriptions with account-free browsing. Play Console confirmed review of the two text changes. A future report-only Android artifact has a separate public-content moderation requirement.
+
+## Example showroom colors
+
+- [x] Audit the exact local and hosted example rosters under FE-054. Both have 66 chosen draft colors and 66 published colors. The hosted refresh added only the colors for Dara Clay Works and Wabi Bottled Water, using their existing logo and brief palettes.
+- [x] Persist missing sample colors and seed future examples with their brand palette. Chrome verified the derived card border and View details colors on desktop, phone web and Expo.
+- [ ] Exercise owner Page color on web and Expo, verify all published examples, and deploy the reviewed web presentation.

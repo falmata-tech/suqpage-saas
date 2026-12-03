@@ -11,6 +11,10 @@ import { pagePublicationPort, runtimePublishedPage } from '../lib/owner-page-pub
 import { changePagePublication } from '../lib/owner-page-publication';
 import { ownerHome } from '../lib/mobile/owner';
 import { handleMobileRequest } from '../lib/mobile/router';
+import { exampleShowroomAccent } from '../lib/demo-showroom-accents';
+import { SEEDED_FEATURED_HANDLES } from '../lib/marketplace-seed';
+import { SCALE_DEMO_BUSINESSES } from '../lib/scale-demo-seed';
+import { PUBLISHED_DEMO_VIDEO_TARGETS } from '../lib/published-demo-video-targets';
 const content={template:'profile-v1',coverStyle:'blended',introduction:'',about:'Handmade items',heroImage:'',videoUrl:''};
 assert.equal(parseAccentColor('#ab12cd'),'#AB12CD');assert.equal(parseAccentColor(undefined),'');assert.equal(storefrontAccent(''),null);
 for(const invalid of [null,123,{},[],true,'red','#fff','#1234567',' #123456','var(--red)','url(https://x.test)','<script>']) {
@@ -22,6 +26,16 @@ for(let r=0;r<=255;r+=17)for(let g=0;g<=255;g+=17)for(let b=0;b<=255;b+=17){
  assert.ok(accentContrast(p.accent,p.on)>=4.5);assert.ok(accentContrast(p.ink,p.soft)>=4.5);assert.ok(accentContrast(p.edge,'#FFFFFF')>=3);
 }
 for(const color of ACCENT_PRESETS)assert.equal(storefrontAccent(color)?.accent,color);
+const sampleHandles = new Set([...SEEDED_FEATURED_HANDLES, ...SCALE_DEMO_BUSINESSES.map(business => business.handle),
+ ...PUBLISHED_DEMO_VIDEO_TARGETS.map(([, handle]) => handle)]);
+assert.equal(sampleHandles.size,68);
+for (const handle of sampleHandles) {
+ const palette = storefrontAccent(exampleShowroomAccent(handle))!;
+ assert.match(palette.trim,/^#[0-9A-F]{6}$/);
+ assert.notEqual(palette.trim,'#DFE3DE',handle);
+ assert.ok(accentContrast(palette.accent,palette.on)>=4.5,handle);
+}
+assert.throws(()=>exampleShowroomAccent('unreviewed-business'),/Missing reviewed example showroom color/);
 async function main(){const db=await getDb();try{
  const base={name:'Accent Owner',phone:'+251911000123',businessName:'Accent Fixture',businessCategory:'home-living', placeId:findPlaceSuggestions("Addis Ababa")[0].id,consent:true,idempotencyKey:crypto.randomUUID()};
  const before=await db.prepare('SELECT COUNT(*) n FROM businesses').get();

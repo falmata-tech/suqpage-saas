@@ -54,6 +54,7 @@ type PreviousExampleProduct = Pick<Product,'supply_unit'|'minimum_order_quantity
 type ExampleRefreshReceipt = {
  handle:string; expectedHash:string; contentVersion:number; draftVersion:number; pageRevision:number;
  previousContentVersion:number; previousDraftVersion:number; previousDraftUpdatedAt:number; previousPageRevision:number;
+ draftAccentChanged?:boolean;
  previousProducts:Record<string,PreviousExampleProduct>; previousDraftFacts:Partial<ShopPageContent>;
 };
 
@@ -87,6 +88,7 @@ async function exampleRefreshPredecessor(state:SimulatorStatePayload, expected:s
   await pagePublicationPort.previous(catalog.business.id,publication.revision);
  if(!priorPage?.content||priorPage.revision!==receipt.previousPageRevision)return false;
  const {publicLicense,productionCapacity,showEstimatedVisits,...oldDraft}=draft.content;
+ if(receipt.draftAccentChanged)delete oldDraft.accentColor;
  const previous={...state,catalog:{...catalog,business:{...catalog.business,content_version:receipt.previousContentVersion},products},
   draft:{...draft,version:receipt.previousDraftVersion,updatedAt:receipt.previousDraftUpdatedAt,
    content:parseShopPageContent({...oldDraft,...receipt.previousDraftFacts})},publication:priorPage};

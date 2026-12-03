@@ -3,6 +3,7 @@ import {findPlaceSuggestions} from '../lib/place-catalog';
 import { initialBusinessProfile } from '../lib/business-profile';
 import { demoShowroomAbout } from '../lib/demo-showroom-stories';
 import { exampleOrderFacts, exampleShowroomFacts } from '../lib/demo-showroom-facts-fixture';
+import { exampleShowroomAccent } from '../lib/demo-showroom-accents';
 import { parseShopPageContent } from '../lib/owner-page-domain';
 import { findKnownPlaceByName } from "../lib/place-catalog";
 import { simplifyDemoOffering } from "../lib/simple-demo-offering";
@@ -726,6 +727,7 @@ async function runPostgresFixture() {
             introduction: "",
             about: demoShowroomAbout(handle),
             ...exampleShowroomFacts(handle),
+            accentColor: exampleShowroomAccent(handle),
             contacts,
         }));
         const ownerId = clientUsersByHandle.get(handle)!;

@@ -170,13 +170,15 @@ poster; one intentional play control loads the admitted provider player. Do not
 repeat the same story/video in several sections.
 
 The optional saved page accent belongs to that business's presentation, not its
-owner's account or platform theme. It may tint permitted surfaces and controls;
+owner's account or platform theme. Use it for cover trim, catalog card outlines and product actions;
 canonical branding, photographs and playing video retain their original appearance.
 The Page's floating inquiry-list action uses its validated saved accent with a
 readable label, icon and count on web and native; a missing/invalid accent restores
 the platform default. Moving between businesses cannot carry another Page's colour
 or inquiry items into the current one. Transport retains the platform identity.
-Page settings, live Save, preview and publication retain version and tenant guards.
+Page color in the owner dashboard supports presets, custom values and Default.
+Every example has a saved color based on its reviewed brand. Page settings, live
+Save, preview and publication retain version and tenant guards.
 Live/sharing controls are authored presentation settings, not proof that a provider
 broadcast started; retain only configured links and truthful status. Sound/push
 preferences do not change the business's public content or permission authority.
