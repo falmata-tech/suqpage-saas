@@ -110,42 +110,44 @@ export async function submitProducerVerification(actor: SessionUser, raw: Parame
 }
 
 export async function browseProducerVerifications(actor: SessionUser, input: {page?: string; status?: string; q?: string; businessId?: number}) {
-  const authority = await currentReviewer(actor);
-  const request = normalizePageRequest({page:input.page},12);
-  const search = String(input.q ?? '').trim().slice(0,120).toLowerCase();
-  const status = ['submitted','in_review','recommended','needs_changes','verified','revoked','all'].includes(input.status ?? '') ? input.status! : 'active';
-  const where = input.businessId ? 'v.business_id=?' : `
-    ${status === 'active' ? "v.status IN ('submitted','in_review','recommended')" : status === 'all' ? 'TRUE' : 'v.status=?'}
-    ${search ? " AND (strpos(lower(b.name),?)>0 OR strpos(lower(b.handle),?)>0)" : ''}`;
-  const params = input.businessId ? [input.businessId] : [...(['all','active'].includes(status) ? [] : [status]), ...(search ? [search,search] : [])];
-  const count = await runtimeGet<{total: number}>(`
-    SELECT count(*) total FROM producer_verifications v JOIN businesses b ON b.id=v.business_id WHERE ${where}`, params);
-  const total = Number(count?.total ?? 0);
-  const window = pageWindow(total,request);
-  const rows = await runtimeAll<CaseRow>(`${caseSelect} WHERE ${where} ORDER BY v.updated_at DESC,v.business_id LIMIT ? OFFSET ?`,
-    [...params,window.limit,window.offset]);
-  const items = rows.map(row => {
-    const ownsReview = row.active_assignee === actor.id;
-    const evidenceAllowed = authority.manager || ownsReview;
-    return {
-      businessId:row.business_id, businessName:row.current_name, handle:row.handle, submittedName:row.business_name,
-      status:row.status, version:row.version, assignedUserId:row.active_assignee,
-      assignedName:row.active_assignee ? row.assigned_name : null, updatedAt:Number(row.updated_at),
-      ownsReview, privateChecks:row.private_checks, evidence: evidenceAllowed ? { description:row.description,evidenceUrl:row.evidence_url,additionalUrl:row.additional_url,ownerNote:row.owner_note } : null,
-    };
+  return runtimeTransaction(async () => {
+    const authority = await currentReviewer(actor,true);
+    const request = normalizePageRequest({page:input.page},12);
+    const search = String(input.q ?? '').trim().slice(0,120).toLowerCase();
+    const status = ['submitted','in_review','recommended','needs_changes','verified','revoked','all'].includes(input.status ?? '') ? input.status! : 'active';
+    const where = input.businessId ? 'v.business_id=?' : `
+      ${status === 'active' ? "v.status IN ('submitted','in_review','recommended')" : status === 'all' ? 'TRUE' : 'v.status=?'}
+      ${search ? " AND (strpos(lower(b.name),?)>0 OR strpos(lower(b.handle),?)>0)" : ''}`;
+    const params = input.businessId ? [input.businessId] : [...(['all','active'].includes(status) ? [] : [status]), ...(search ? [search,search] : [])];
+    const count = await runtimeGet<{total: number}>(`
+      SELECT count(*) total FROM producer_verifications v JOIN businesses b ON b.id=v.business_id WHERE ${where}`, params);
+    const total = Number(count?.total ?? 0);
+    const window = pageWindow(total,request);
+    const rows = await runtimeAll<CaseRow>(`${caseSelect} WHERE ${where} ORDER BY v.updated_at DESC,v.business_id LIMIT ? OFFSET ?${input.businessId ? ' FOR SHARE OF v' : ''}`,
+      [...params,window.limit,window.offset]);
+    const items = rows.map(row => {
+      const ownsReview = row.active_assignee === actor.id;
+      const evidenceAllowed = Boolean(input.businessId) && (authority.manager || ownsReview);
+      return {
+        businessId:row.business_id, businessName:row.current_name, handle:row.handle, submittedName:row.business_name,
+        status:row.status, version:row.version, assignedUserId:row.active_assignee,
+        assignedName:row.active_assignee ? row.assigned_name : null, updatedAt:Number(row.updated_at),
+        ownsReview, privateChecks:row.private_checks, evidence: evidenceAllowed ? { description:row.description,evidenceUrl:row.evidence_url,additionalUrl:row.additional_url,ownerNote:row.owner_note } : null,
+      };
+    });
+    const selected = input.businessId && items[0]
+      ? {...items[0], checks:checkReviews(await readCheckRows(items[0].businessId),Boolean(items[0].evidence))}
+      : undefined;
+    const history = selected?.evidence ? await runtimeAll<ReviewEvent>(`
+      SELECT e.version,e.action,e.check_kind,u.name actor_name,e.created_at,e.note FROM producer_verification_events e
+      LEFT JOIN users u ON u.id=e.actor_user_id WHERE e.business_id=? ORDER BY e.version DESC LIMIT 30`,[selected.businessId]) : [];
+    const reviewers = authority.manager ? await runtimeAll<{id: number; name: string}>(`
+      SELECT u.id,u.name FROM users u JOIN user_access_profiles p ON p.user_id=u.id
+      JOIN support_agent_settings s ON s.user_id=u.id
+      WHERE p.access_role='team_member' AND p.staff_disabled_at IS NULL AND s.enabled=1
+      AND s.queue_scope IN ('support','all') ORDER BY u.name,u.id LIMIT 100`) : [];
+    return { page:pageResult(items,total,request),history,reviewers,authority,status,selected };
   });
-  const selected = input.businessId && items[0]
-    ? {...items[0], checks:checkReviews(await readCheckRows(items[0].businessId),Boolean(items[0].evidence))}
-    : undefined;
-  const history = selected?.evidence ? await runtimeAll<ReviewEvent>(`
-    SELECT e.version,e.action,e.check_kind,u.name actor_name,e.created_at,e.note FROM producer_verification_events e
-    LEFT JOIN users u ON u.id=e.actor_user_id WHERE e.business_id=? ORDER BY e.version DESC LIMIT 30`,[selected.businessId]) : [];
-  const reviewers = authority.manager ? await runtimeAll<{id: number; name: string}>(`
-    SELECT u.id,u.name FROM users u JOIN user_access_profiles p ON p.user_id=u.id
-    JOIN support_agent_settings s ON s.user_id=u.id
-    WHERE p.access_role='team_member' AND p.staff_disabled_at IS NULL AND s.enabled=1
-    AND s.queue_scope IN ('support','all') ORDER BY u.name,u.id LIMIT 100`) : [];
-  return { page:pageResult(items,total,request),history,reviewers,authority,status,selected };
 }
 
 export async function reviewProducerVerification(actor: SessionUser, raw: Parameters<typeof producerReviewCommand>[0]) {
