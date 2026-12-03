@@ -1,5 +1,6 @@
 /** Platform-neutral mobile wire contracts. No application or vendor imports. */
 export const MOBILE_API_VERSION = 1 as const;
+export const MOBILE_SHOWROOM_MEDIA_TYPE = 'application/json; profile=africmade-showroom';
 export type Locale = "en" | "am" | "om" | "so" | "ti";
 export type Media = { kind: "image" | "video"; ref: string };
 export type Contacts = Partial<
@@ -39,6 +40,14 @@ export type Offering = {
   categoryId?: number | null;
   categoryName?: string;
 };
+export type PublicProducerStatus = 'verified' | 'pending' | 'example_verified' | 'example';
+export type ShowroomFacts = {
+  location?: string;
+  producerStatus?: PublicProducerStatus;
+  publicLicense?: string;
+  productionCapacity?: string;
+  estimatedVisits30Days?: number;
+};
 export type Shop = {
   id: number;
   handle: string;
@@ -55,6 +64,7 @@ export type Shop = {
   publicRevision?: string;
   status: string;
   isDemo: boolean;
+  showroomFacts?: ShowroomFacts;
   approvedDemoContactMethods?: Array<"phone" | "whatsapp" | "telegram" | "website" | "tiktok" | "instagram" | "facebook">;
 };
 export type MapShop = {
@@ -74,6 +84,7 @@ export type MapShop = {
   isLive?: boolean;
   isFeatured?: boolean;
   producerVerified?: boolean;
+  exampleVerification?: boolean;
 };
 export type ProducerCaseStatus = 'submitted' | 'in_review' | 'recommended' | 'needs_changes' | 'verified' | 'revoked';
 export type OwnerProducerVerification = {

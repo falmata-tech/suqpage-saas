@@ -2,7 +2,7 @@
 id: BE-068
 title: Audited tenant-scoped producer verification
 status: in_progress
-related: [FE-080, DEP-049, BE-060, BE-054]
+related: [FE-080, DEP-049, BE-060, BE-054, BE-069]
 owners: [backend, security, operations]
 last_updated: 2026-12-02
 change_level: L3

@@ -2,7 +2,7 @@
 id: BE-021
 title: Rich offering and live showroom contract
 status: in_progress
-related: [FE-021, FE-022, FE-030, BE-022, BE-023, DEP-018]
+related: [FE-021, FE-022, FE-030, BE-022, BE-023, DEP-018, BE-069]
 owners: [backend, security]
 last_updated: 2026-08-09
 change_level: L3

@@ -1,5 +1,5 @@
 import { canInquireForAvailability } from "../../../../lib/offerings";
-import {producerMapLabel} from '../../../../lib/producer-verification';
+import {hasProducerMapBadge, producerMapLabel} from '../../../../lib/producer-verification';
 import MarketInquiryAdd from '../../src/MarketInquiryAdd';
 import MarketSearchControls from '../../src/MarketSearchControls';
 import ProductSupply from '../../src/ProductSupply';
@@ -149,7 +149,7 @@ export default function MarketScreen() {
    <Animated.View {...handleGesture.panHandlers} style={[m.panelPeek,{transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[width-80,0]})}]}]}><Pressable accessibilityRole="button" accessibilityLabel={t(panel?'Map only':'View products')} onPressIn={()=>{dragged.current=false;}} onPress={()=>{if(!dragged.current)settlePanel(!panel);dragged.current=false;}} style={m.handleButton}><View style={m.grip}/><Icon name={panel?'arrow':'back'} size={18}/></Pressable></Animated.View>
   </View>
   {nearby.length>0&&<MapGroupPicker visible={focused&&mapReady&&!selectedShop} shops={nearby} initialPage={pickerPosition.page} initialAnchor={pickerPosition.anchor} onPositionChange={rememberPosition} onClose={closeGroup} onSelect={shop=>{if(mapReady){rememberPosition({...pickerPosition,anchor:shop.id});setSelected(shop);}}}/>}
-  <Sheet visible={focused&&Boolean(selectedShop)} title={t('Business')} onClose={()=>nearbyIds.length?closeGroup():setSelected(null)}>{selectedShop&&<>{nearby.length>0&&<Button secondary label={t('Back to businesses')} onPress={()=>setSelected(null)}/>}<Copy big>{selectedShop.name}</Copy><Copy>{selectedShop.producerVerified&&!selectedShop.isDemo?'✓ ':''}{t(producerMapLabel(selectedShop))}</Copy>{Boolean(selectedLocation)&&<Copy muted>{selectedLocation}</Copy>}<Photo refPath={selectedShop.heroImagePath} height={180}/><Copy>{selectedShop.description}</Copy><Button label={t('Explore this business')} onPress={()=>{const handle=selectedShop.handle;saveReturn();setSelected(null);router.push({pathname:'/shop/[handle]',params:{handle}});}}/></>}</Sheet>
+  <Sheet visible={focused&&Boolean(selectedShop)} title={t('Business')} onClose={()=>nearbyIds.length?closeGroup():setSelected(null)}>{selectedShop&&<>{nearby.length>0&&<Button secondary label={t('Back to businesses')} onPress={()=>setSelected(null)}/>}<Copy big>{selectedShop.name}</Copy><Copy>{hasProducerMapBadge(selectedShop)?'✓ ':''}{t(producerMapLabel(selectedShop))}</Copy>{Boolean(selectedLocation)&&<Copy muted>{selectedLocation}</Copy>}<Photo refPath={selectedShop.heroImagePath} height={180}/><Copy>{selectedShop.description}</Copy><Button label={t('Explore this business')} onPress={()=>{const handle=selectedShop.handle;saveReturn();setSelected(null);router.push({pathname:'/shop/[handle]',params:{handle}});}}/></>}</Sheet>
  </Screen>;
 }
 const m=StyleSheet.create({

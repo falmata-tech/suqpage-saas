@@ -1,6 +1,6 @@
 "use client";
 import { canInquireForAvailability } from "@/lib/offerings";
-import {producerMapLabel} from '@/lib/producer-verification';
+import {hasProducerMapBadge, producerMapLabel} from '@/lib/producer-verification';
 import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
 import independentStyles from './IndependentMarket.module.css';
@@ -436,9 +436,9 @@ export function NearbyShowroomsViewer({group,showrooms:sourceShowrooms,featuredN
 
 function ProducerMapStatus({showroom}:{showroom: DiscoveryShowroom}) {
   const t = useUiText();
-  const verified = showroom.producerVerified && !showroom.isDemo;
-  return <span className="producer-map-status" data-verified={verified || undefined}>
-    {verified && <span aria-hidden="true">✓ </span>}{t(producerMapLabel(showroom))}
+  const hasBadge = hasProducerMapBadge(showroom);
+  return <span className="producer-map-status" data-verified={hasBadge && !showroom.isDemo || undefined} data-example={hasBadge && showroom.isDemo || undefined}>
+    {hasBadge && <span aria-hidden="true">✓ </span>}{t(producerMapLabel(showroom))}
   </span>;
 }
 

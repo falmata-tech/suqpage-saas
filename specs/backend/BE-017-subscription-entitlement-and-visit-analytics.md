@@ -2,7 +2,7 @@
 id: BE-017
 title: Showroom visit analytics and retired subscription records
 status: in_progress
-related: [FE-018, FE-032, FE-037, BE-001, BE-011, BE-015, BE-019, BE-020, DEP-015, ADR-0010, ADR-0011]
+related: [FE-018, FE-032, FE-037, BE-001, BE-011, BE-015, BE-019, BE-020, DEP-015, ADR-0010, ADR-0011, BE-069]
 owners: [backend, security, operations]
 last_updated: 2026-10-07
 change_level: L3

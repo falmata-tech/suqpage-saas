@@ -79,7 +79,30 @@ export function producerStatusLabel(status: ProducerCaseStatus | OwnerProducerVe
   }
 }
 
-export function producerMapLabel(showroom: {isDemo?: boolean; producerVerified?: boolean}) {
-  if (showroom.isDemo) return 'Demo listing';
-  return showroom.producerVerified ? 'Verified producer' : 'Verification in progress';
+type ProducerBadgeInput = {
+  isDemo?: boolean;
+  producerVerified?: boolean;
+  exampleVerification?: boolean;
+};
+
+const VERIFICATION_EXAMPLES = new Set(['selam-weave', 'blue-nile-apiary']);
+
+export function hasExampleVerification(handle: string, isDemo?: boolean) {
+  return Boolean(isDemo && VERIFICATION_EXAMPLES.has(handle));
+}
+
+export function publicProducerStatus(showroom: ProducerBadgeInput) {
+  if (showroom.isDemo) return showroom.exampleVerification ? 'example_verified' : 'example';
+  return showroom.producerVerified ? 'verified' : 'pending';
+}
+
+export function hasProducerMapBadge(showroom: ProducerBadgeInput) {
+  const status = publicProducerStatus(showroom);
+  return status === 'verified' || status === 'example_verified';
+}
+
+export function producerMapLabel(showroom: ProducerBadgeInput) {
+  const status = publicProducerStatus(showroom);
+  return { example: 'Demo listing', example_verified: 'Example verification',
+    verified: 'Verified producer', pending: 'Verification in progress' }[status];
 }

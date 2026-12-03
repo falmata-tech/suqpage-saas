@@ -2129,10 +2129,10 @@ Apply filters	ማጣሪያዎችን ተግብር	Calaltuu hojiirra oolchi	Adeegs
 Maximum order	ከፍተኛ የትዕዛዝ መጠን	Baayʼina ajajaa isa guddaa	Dalabka ugu badan	Maximum order
 Ask about availability	ስለ አቅርቦት ይጠይቁ	Waaʼee argamaa gaafadhu	Weydii helitaanka	Ask about availability
 Do not show availability	የአቅርቦት ሁኔታን አታሳይ	Haala argamaa hin agarsiisin	Ha muujin helitaanka	Do not show availability
-Production capacity	የምርት አቅም	Dandeettii oomishaa	Awoodda wax-soo-saarka	Production capacity
+Production capacity	የምርት አቅም	Dandeettii oomishaa	Awoodda wax-soo-saarka	ዓቕሚ ምፍራይ
 Public business license reference	ለሕዝብ የሚታይ የንግድ ፍቃድ ማጣቀሻ	Wabii hayyama daldalaa uummataaf mulʼatu	Tixraaca shatiga ganacsiga ee dadweynaha	Public business license reference
 Share a reference you are comfortable publishing. Leave it blank to hide it.	ለሕዝብ ማሳየት የሚፈልጉትን ማጣቀሻ ያስገቡ። ለመደበቅ ባዶ ይተዉት።	Wabii maxxansuu barbaaddu galchi. Dhokfachiisuuf duwwaa dhiisi.	Geli tixraac aad rabto inaad daabacdo. Bannaan uga tag si aad u qariso.	Share a reference you are comfortable publishing. Leave it blank to hide it.
-Show estimated visits publicly	የተገመተውን የጉብኝት ብዛት ለሕዝብ አሳይ	Tilmaama baayʼina daawwannaa uummataaf agarsiisi	Dadweynaha tus qiyaasta booqashooyinka	Show estimated visits publicly
+Show estimated visits publicly	የተገመተውን የጉብኝት ብዛት ለሕዝብ አሳይ	Tilmaama baayʼina daawwannaa uummataaf agarsiisi	Dadweynaha tus qiyaasta booqashooyinka	ግምት ምብጻሕ ብይፋ ኣርኢ
 Choose whether to show estimated visits publicly.	የተገመተውን የጉብኝት ብዛት ለሕዝብ ማሳየት ይፈልጉ እንደሆነ ይምረጡ።	Tilmaama daawwannaa uummataaf agarsiisuu fi dhiisuu fili.	Dooro in qiyaasta booqashooyinka loo muujiyo dadweynaha.	Choose whether to show estimated visits publicly.
 Use no supply unit	መለኪያ አልጠቀምም	Safartuu hin fayyadamin	Halbeeg ha adeegsan	Use no supply unit
 Minimum quantity per order	ለአንድ ትዕዛዝ ዝቅተኛ መጠን	Baayʼina xiqqaa ajaja tokkoof	Tirada ugu yar halkii dalab	Minimum quantity per order
@@ -2141,3 +2141,7 @@ Publish both quantities to appear in quantity searches.	በመጠን ፍለጋ �
 Quantity covered by the price	ዋጋው የሚሸፍነው መጠን	Baayʼina gatiin kun hammatu	Tirada uu qiimuhu daboolayo	Quantity covered by the price
 {value1} {value2}	{value1} {value2}	{value1} {value2}	{value1} {value2}	{value1} {value2}
 {value1} for {value2}	{value2} በ{value1}	{value2} gatii {value1}	{value1} oo ah {value2}	{value1} for {value2}
+Example verification	የማረጋገጫ ምሳሌ	Fakkeenya mirkaneessaa	Tusaale xaqiijin	ናይ ምርግጋጽ ኣብነት
+Estimated visits	የጉብኝት ግምት	Tilmaama daawwannaa	Qiyaasta booqashooyinka	ግምት ምብጻሕ
+Business license	የንግድ ፈቃድ	Hayyama daldalaa	Ruqsadda ganacsiga	ፍቓድ ንግዲ
+We estimate showroom visits from network addresses using short-lived daily identifiers. Owners can publish the total count.	የማሳያ ገጽ ጉብኝቶችን ለመገመት ከአውታረ መረብ አድራሻዎች የሚዘጋጁ የአጭር ጊዜ ዕለታዊ መለያዎችን እንጠቀማለን። ባለቤቶቹ ጠቅላላ ቁጥሩን ማሳየት ይችላሉ።	Daawwannaa kutaa agarsiisaa tilmaamuuf teessoo neetworkii irraa mallattoo guyyaa yeroo gabaabaa fayyadamna. Abbaan daldalaa lakkoofsa waliigalaa ifatti agarsiisuu ni danda’a.	Booqashooyinka qolka bandhigga waxaan ka qiyaasnaa cinwaannada shabakadda annagoo adeegsanayna aqoonsiyo maalinle ah oo muddo gaaban jira. Milkiilayaashu waxay shaacin karaan tirada guud.	ብመለለዪ መርበብ መዓልታዊ ናይ ሓጺር ግዜ መለለዪ ተጠቒምና ብዝሒ ምብጻሕ ክፍሊ ምርኢት ንግምት። ዋናታት ጠቕላላ ቁጽሪ ከርእዩ ይኽእሉ።

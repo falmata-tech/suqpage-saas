@@ -1433,6 +1433,34 @@ async function runMigrations(
       await runner.query('INSERT INTO schema_migrations(version) VALUES(87)');
       applied.push(87);
     }
+    const migration88 = await runner.query('SELECT version FROM schema_migrations WHERE version=88');
+    if (!migration88.rows.length) {
+      if (!(await runner.query('SELECT version FROM schema_migrations WHERE version=87')).rows.length) {
+        throw new Error('Migration 88 requires schema 87.');
+      }
+      await runner.query(`
+        CREATE TABLE showroom_network_visits (
+          business_id BIGINT NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+          visit_day DATE NOT NULL,
+          network_hash TEXT NOT NULL CHECK (network_hash ~ '^[a-f0-9]{64}$'),
+          PRIMARY KEY (business_id, visit_day, network_hash)
+        );
+        CREATE INDEX showroom_network_visits_expiry ON showroom_network_visits(visit_day);
+        ALTER TABLE showroom_network_visits ENABLE ROW LEVEL SECURITY;
+        REVOKE ALL ON showroom_network_visits FROM PUBLIC;
+      `);
+      const roles = await runner.query<{rolname:string}>("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role','suqpage_runtime','mirtpage_runtime')");
+      for (const {rolname} of roles.rows) {
+        const role = quotedRole(rolname);
+        await runner.query(`REVOKE ALL ON showroom_network_visits FROM ${role}`);
+        if (rolname === 'suqpage_runtime' || rolname === 'mirtpage_runtime') {
+          await runner.query(`GRANT SELECT,INSERT,DELETE ON showroom_network_visits TO ${role}`);
+          await runner.query(`CREATE POLICY ${role} ON showroom_network_visits TO ${role} USING (true) WITH CHECK (true)`);
+        }
+      }
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(88)');
+      applied.push(88);
+    }
     return { applied };
   });
 }

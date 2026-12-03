@@ -26,6 +26,7 @@ export default async function Page() {
     <p>{t("Videos use YouTube, TikTok, Facebook or Instagram players. These providers may receive network information and use their own cookies or storage when a video loads. Opening a social link or business website shares information with that service under its own privacy policy.")}</p>
     <p>{t("After verifying a deletion request, we remove the account, business page, associated inquiries, support history and uploads. Include the reference for any guest chat you also want removed. Restricted backups may remain for recovery; recorded deletions are reapplied before restored data goes live. Any necessary security or legal retention is explained when handling your request.")}</p>
     <p>{t("We count business page visits and record when chat messages are read to show business activity and conversation status.")}</p>
+    <p>{t("We estimate showroom visits from network addresses using short-lived daily identifiers. Owners can publish the total count.")}</p>
     <p>{t("AfricMade has retired its former transport conversations and shipment records. You can contact us about information from those services.")}</p>
     <p>{t("Contact falmata.dawano@gmail.com to request access, correction, or deletion of information held by AfricMade.")}</p>
     <section aria-labelledby="delete-account"><h2 id="delete-account">{t("Delete account")}</h2><Link className="btn" href="/account-deletion">{t("Request account deletion")}</Link></section>

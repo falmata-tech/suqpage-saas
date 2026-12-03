@@ -2,7 +2,7 @@
 id: DEP-049
 title: AfricMade domain, managed services and app release cutover
 status: draft
-related: [FE-021, FE-070, FE-071, BE-059, DEP-029, DEP-051, ADR-0029, FE-072, BE-060, DEP-050, DEP-044, FE-075, BE-062, DEP-052, ADR-0032, FE-080, BE-068]
+related: [FE-021, FE-070, FE-071, BE-059, DEP-029, DEP-051, ADR-0029, FE-072, BE-060, DEP-050, DEP-044, FE-075, BE-062, DEP-052, ADR-0032, FE-080, BE-068, FE-081, BE-069]
 owners: [operations, security, mobile]
 last_updated: 2026-12-01
 change_level: L4
@@ -748,3 +748,11 @@ before publishing FE-080. Verify the tables, privacy boundaries and the previous
 ledger. Older web or installed mobile builds can continue reading their existing
 Market fields. Code rollback retains the verification history. Public approval
 must always be derived from the current case and the current business name.
+
+### Showroom supply facts and estimated visits
+
+Apply the additive BE-069 migrations before publishing FE-081. Verify the private
+network-visit table and retention worker. The exact Netlify network-visit rewrite
+routes to the function's platform connection context. Web and native never supply
+an address in their beacon. Legacy analytics and earlier app clients keep their
+current fields. Preserve published merchant data during rollback.

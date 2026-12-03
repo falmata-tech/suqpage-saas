@@ -4,6 +4,7 @@ import {isTrackingSchemaReady,cleanupTrackingIdentity} from '../../lib/tracking.
 import {dispatchSupportEscalationEmails} from '../../lib/support-escalation-email-delivery.ts';
 import {dispatchAttention,checkExpoAttentionReceipts} from '../../lib/attention-delivery.ts';
 import {sweepSupportInactivity,sweepWaitingSupportAssignments,sweepSupportReplyOverdue} from '../../lib/support.ts';
+import {pruneShowroomNetworkVisits} from '../../lib/showroom-network-visits.ts';
 export const config={schedule:'* * * * *'};
 export default async()=>{
   const started=Date.now();
@@ -60,4 +61,7 @@ export default async()=>{
   if(Date.now()-started>=20_000)return;
   try{if(await isTrackingSchemaReady())await cleanupTrackingIdentity();}
   catch{console.error('Historical tracking cleanup failed',{category:'tracking_cleanup_failure'});}
+  if(Date.now()-started>=20_000)return;
+  try{await pruneShowroomNetworkVisits();}
+  catch{console.error('Showroom visit cleanup failed',{category:'visit_cleanup_failure'});}
 };

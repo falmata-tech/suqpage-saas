@@ -27,7 +27,8 @@ import {
   numericId,
   type NativeIdentityPort,
 } from "./http";
-import { marketDto, mapShopDto, shopDto } from "./projections";
+import { marketDto, mapShopDto, publicShopDto } from "./projections";
+import { MOBILE_SHOWROOM_MEDIA_TYPE } from '@africmade/contracts';
 import { ownerHome, allowFields, saveNativeProduct } from "./owner";
 import {
   getMarketplaceDiscoveryView,
@@ -115,6 +116,7 @@ async function dispatch(
     url = new URL(request.url),
     key = path.join("/"),
     q = url.searchParams;
+  const showroomPresentation = request.headers.get('Accept') === MOBILE_SHOWROOM_MEDIA_TYPE;
   const ip = hashPrivateValue(requestIpFromHeaders(request.headers));
   const rate = await consumeRuntimeRateLimit(
     `mobile:${method === "GET" ? "read" : "write"}:${ip}`,
@@ -144,7 +146,7 @@ async function dispatch(
         type: "products", // Businesses are discovered on the map, not in result pages.
         excludedBusinessIds:excludedBusinessIds(q.get('exclude')),
     });
-    return marketDto(await withProducerMapStatus(market));
+    return marketDto(await withProducerMapStatus(market), showroomPresentation);
   }
   if (method === 'POST' && key === 'auth/mode') {
     const body = await jsonBody(request);
@@ -198,7 +200,7 @@ async function dispatch(
     const entry=await runtimeBusinessById(Number(path[2]));
     const snapshot=entry?.status==='active'&&await runtimePublicShowroom(entry.handle);
     if(!snapshot||snapshot.catalog.business.id!==Number(path[2]))throw new MobileError('Business not found.',404);
-    return shopDto(snapshot.catalog,snapshot.profile,false,snapshot.pageRevision);
+    return publicShopDto(snapshot, showroomPresentation);
   }
   if (method === "GET" && path[0] === "shops" && path.length === 2) {
     if (!/^@?[a-z0-9-]{3,80}$/.test(path[1]))
@@ -206,7 +208,7 @@ async function dispatch(
     const snapshot=await runtimePublicShowroom(path[1].replace(/^@/, ""));
     if (!snapshot)
       throw new MobileError("Business not found.", 404);
-    return shopDto(snapshot.catalog,snapshot.profile,false,snapshot.pageRevision);
+    return publicShopDto(snapshot, showroomPresentation);
   }
   if (method === "GET" && key === "places") {
     const query = q.get("q") || "";

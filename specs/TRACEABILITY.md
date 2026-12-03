@@ -1950,3 +1950,17 @@ exercised a correction and resubmission in Expo and read both public map
 statuses. The dedicated Android emulator rendered the verified pin and
 opened the matching preview with its status above the photo. Hosted publication
 is tracked under DEP-049.
+
+## Showroom-first discovery and producer facts
+
+[FE-081](frontend/FE-081-showroom-first-discovery.md) maps the public positioning,
+showroom structure and explicit product actions to the landing copy, About,
+web showroom renderer and native showroom component. The map and public facts
+adapters expose the separately labeled example badge through the same Market
+surfaces as current real verification.
+
+[BE-069](backend/BE-069-published-producer-facts-and-visit-estimates.md) maps
+optional production, supply and license information to the existing owner
+publication and catalog flows. The network visit endpoint uses the hosting
+provider's connection context. The PostgreSQL regression covers tenant-scoped
+hashes, daily deduplication, retention, privilege boundaries and invalid sources.

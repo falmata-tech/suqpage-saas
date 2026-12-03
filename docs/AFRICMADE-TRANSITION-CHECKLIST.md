@@ -2349,3 +2349,13 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Implement the guarded verification ledger, current eligibility, staff queue, owner tasks, and public map status for web and mobile. Verify tenant, role and concurrent-review boundaries.
 - [x] Pass the desktop and phone Chrome and Expo submission, correction, approval and map journeys. Confirm both map labels, an Android pin and the first-viewport preview. The isolated test reviewer and case were removed, and the temporary emulator was closed.
 - [ ] Run full local and remote gates. Apply the reviewed additive migration before Netlify publishes the matching source. Record web and native distribution evidence.
+
+## Showroom-first discovery and producer facts
+
+- [x] Confirm the live verification behavior and define the showroom-first work in [FE-081](../specs/frontend/FE-081-showroom-first-discovery.md) and [BE-069](../specs/backend/BE-069-published-producer-facts-and-visit-estimates.md). Master brief §§2, 5, 7, 10, 13 and 19 are affected.
+- [ ] Publish buyer-led homepage and SEO copy, a clear producer entry point, and dedicated About content for buyers and producers.
+- [ ] Restructure the responsive web and native showroom. Verify story, cover video, location, business facts, explicit product details, and direct inquiry selection.
+- [ ] Wire optional producer and per-item data, including disclosed price and supply details, with filters that exclude missing values only when a buyer applies those filters.
+- [ ] Show clearly labeled example badges, current real verification and opt-in estimated visits. Verify role scope, publication and privacy boundaries.
+- [ ] Integrate the three delegated changes with the verification and analytics work. Verify actual Chrome, Expo and a short focused Android session. Close the owned emulator.
+- [ ] Pass protected checks, rehearse and verify the additive schema changes, then verify the live web rollout. Record native distribution status separately.

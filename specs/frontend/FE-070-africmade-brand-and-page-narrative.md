@@ -2,7 +2,7 @@
 id: FE-070
 title: AfricMade identity and supplier-focused digital showroom experience
 status: in_progress
-related: [BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029]
+related: [BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029, FE-081]
 owners: [product, frontend, localization]
 last_updated: 2026-10-26
 change_level: L2

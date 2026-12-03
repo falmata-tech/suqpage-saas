@@ -1,6 +1,6 @@
 import type { OwnerProducerVerification, ProducerCaseStatus } from '@africmade/contracts';
 import {
-  activeProducerCases, canReviewProducers, producerCanSubmit, producerReviewCommand, producerSubmission,
+  activeProducerCases, canReviewProducers, hasExampleVerification, producerCanSubmit, producerReviewCommand, producerSubmission,
   ProducerVerificationError, type ProducerReviewAction,
 } from './producer-verification';
 import { runtimeAll, runtimeGet, runtimeRun, runtimeTransaction } from './runtime-sql';
@@ -185,25 +185,31 @@ export async function reviewProducerVerification(actor: SessionUser, raw: Parame
 }
 
 /** Public projection is separate from the review DTO and from cached market results. */
+export const verifiedProducerProjectionPredicate = `v.status='verified' AND v.business_name=b.name AND b.is_demo=0 AND b.status='active'`;
+
 export async function verifiedProducerBusinessIds(businessIds: readonly number[]) {
   if (!businessIds.length) return new Set<number>();
   const rows = await runtimeAll<{business_id: number}>(`
     SELECT v.business_id FROM producer_verifications v JOIN businesses b ON b.id=v.business_id
-    WHERE v.status='verified' AND v.business_name=b.name AND b.is_demo=0 AND b.status='active'
+    WHERE ${verifiedProducerProjectionPredicate}
       AND v.business_id IN (${businessIds.map(() => '?').join(',')})`,businessIds);
   return new Set(rows.map(row => row.business_id));
 }
 
-type PublicShowroom = {id: number; isDemo?: boolean};
+type PublicShowroom = {id: number; handle: string; isDemo?: boolean};
 type ProducerMarket<T extends {showrooms: PublicShowroom[]}> = Omit<T,'showrooms'> & {
-  showrooms: Array<T['showrooms'][number] & {producerVerified: boolean}>;
+  showrooms: Array<T['showrooms'][number] & {producerVerified: boolean; exampleVerification: boolean}>;
 };
 
 export async function withProducerMapStatus<T extends {showrooms: PublicShowroom[]}>(view: T): Promise<ProducerMarket<T>> {
   const eligible = [...new Set(view.showrooms.filter(shop=>!shop.isDemo).map(shop=>shop.id))];
   const verified = await verifiedProducerBusinessIds(eligible);
   const showrooms: Array<T['showrooms'][number]> = view.showrooms;
-  return { ...view, showrooms:showrooms.map(shop=>({ ...shop,producerVerified:verified.has(shop.id) })) };
+  return { ...view, showrooms:showrooms.map(shop=>({
+    ...shop,
+    producerVerified: !shop.isDemo && verified.has(shop.id),
+    exampleVerification: hasExampleVerification(shop.handle, shop.isDemo),
+  })) };
 }
 
 export async function producerCasesRequiringDecision(actor: SessionUser) {

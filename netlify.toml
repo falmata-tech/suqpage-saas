@@ -11,3 +11,9 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+  from = "/api/analytics/network-visit"
+  to = "/.netlify/functions/showroom-network-visit"
+  status = 200
+  force = true

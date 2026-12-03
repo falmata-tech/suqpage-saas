@@ -12,6 +12,7 @@ import { boundedAuthFetch } from "./auth-fetch";
 import * as SecureStore from "expo-secure-store";
 import { createClient, type Session } from "@supabase/supabase-js";
 import {
+  MOBILE_SHOWROOM_MEDIA_TYPE,
   type Locale,
   type Shop,
   type Offering,
@@ -86,7 +87,7 @@ export async function request<T>(
     signal?: AbortSignal;
   } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { Accept: MOBILE_SHOWROOM_MEDIA_TYPE };
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   if (options.buyingToken)
     headers["X-Suqpage-Buying-Session"] = options.buyingToken;

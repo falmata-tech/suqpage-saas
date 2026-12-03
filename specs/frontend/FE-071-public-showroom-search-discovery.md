@@ -2,7 +2,7 @@
 id: FE-071
 title: Search discovery for public AfricMade showrooms and products
 status: in_progress
-related: [FE-070, BE-054, DEP-049]
+related: [FE-070, BE-054, DEP-049, FE-081]
 owners: [product, frontend, search]
 last_updated: 2026-11-14
 change_level: L2

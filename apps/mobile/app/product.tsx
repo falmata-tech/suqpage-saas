@@ -109,6 +109,8 @@ export default function Product() {
               <Copy big>{formatEtbOfferPrice(product.priceMinor, product.priceQuantity, supplyUnit, t)}</Copy>
             ) : <Copy>{t("Ask for price")}</Copy>}
           </View>
+          <Button secondary wrapLabel label={t('View showroom')}
+            onPress={() => router.navigate({pathname:'/shop/[handle]', params:{handle:shop.handle}})}/>
           {product.options.length === 0 && inquiryActions}
           <Gallery media={product.media} />
           {orderScopeLabels(product.orderScope).length ? <View style={s.wrap}>{orderScopeLabels(product.orderScope).map(label=><View key={label} style={{backgroundColor:'#fff1e9',borderColor:'#d7b4a3',borderWidth:1,borderRadius:20,paddingHorizontal:12,paddingVertical:8}}><Text style={{color:'#8f340f',fontWeight:'600'}}>{t(label)}</Text></View>)}</View> : null}
