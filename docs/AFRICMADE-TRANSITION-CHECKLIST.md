@@ -2367,6 +2367,6 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 
 ## Guest browsing and listing reports
 
-- [ ] Retire visitor blocking and move account-free reporting below the listing on web and in Android source. Keep report validation, receipts and staff access under FE-063 and BE-051.
+- [x] Retire visitor blocking and move account-free reporting below the listing on web and in Android source. Chrome web and Expo verified footer placement and cancellation. Isolated PostgreSQL verified report validation, receipts and private staff access under FE-063 and BE-051.
 - [ ] Verify guest reporting, the retired route and old preferences on web and Expo. Run protected checks and read back the live web deployment.
 - [ ] Lead the AfricMade Play description with account-free browsing. Confirm Google's public-content moderation requirements before submitting a report-only Android artifact.
