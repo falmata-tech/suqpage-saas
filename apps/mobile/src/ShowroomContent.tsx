@@ -146,7 +146,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
               {!shop.isDemo && <Text style={[v.handle, accent && {color: accent.ink}]}>@{shop.handle}</Text>}
             </View>
           </View>
-          {(badges.length > 0 || listingOptions) && <View style={v.badges}>{badges.map(label => {
+          {(badges.length > 0 || Boolean(listingOptions)) && <View style={v.badges}>{badges.map(label => {
             const verified = label === "Verified producer";
             const example = label === "Example business" || label === "Example verification";
             const color = verified ? "#1f6046" : example ? "#51433d" : "#684a10";
@@ -165,7 +165,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
         {Boolean(about) && <View style={v.story}>
           <Text accessibilityRole="header" style={v.heading}>{t("Our story")}</Text>
           <LinkedText style={v.body}>{storyExcerpt && !expandedStory ? t("{value1}…", {value1: storyExcerpt}) : about}</LinkedText>
-          {storyExcerpt && <Pressable accessibilityRole="button" accessibilityState={{expanded: expandedStory}} onPress={() => setExpandedStory(current => !current)} style={v.readStory}>
+          {storyExcerpt !== null && <Pressable accessibilityRole="button" accessibilityState={{expanded: expandedStory}} onPress={() => setExpandedStory(current => !current)} style={v.readStory}>
             <Text style={[v.readStoryLabel, accent && {color: accent.ink}]}>{t(expandedStory ? "Read less" : "Read more")}</Text>
           </Pressable>}
         </View>}
