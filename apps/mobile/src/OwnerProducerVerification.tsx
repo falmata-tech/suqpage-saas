@@ -70,7 +70,7 @@ function Evidence({initial, refresh}: {initial: Verification; refresh: () => voi
       return <Card key={item.key}>
         <Copy heading>{t(item.label)}</Copy>
         <Copy>{t(privateProducerCheckLabel(status))}</Copy>
-        {check?.ownerNote && <Copy>{check.ownerNote}</Copy>}
+        {check?.ownerNote ? <Copy>{check.ownerNote}</Copy> : null}
         {acceptsPrivateProducerEvidence(status) && <>
           <Copy muted>{t(item.evidenceLabel)}. {t(privateProducerFileGuidance)}</Copy>
           <Button secondary wrapLabel disabled={busy || Boolean(uploading)} onPress={() => void upload(item.key)}

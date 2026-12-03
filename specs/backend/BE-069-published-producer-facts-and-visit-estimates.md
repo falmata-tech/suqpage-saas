@@ -12,11 +12,11 @@ change_level: L3
 
 ## Problem and scope
 
-Published producer profiles may disclose a production-capacity summary and a
-plain-text public license reference. License information is merchant-provided.
-It grants no verification. Selected fictional demos can demonstrate a separately
-labeled example badge while real verification remains under BE-068. Neither
-public status exposes credentials, submitted evidence or review history.
+Published producer profiles may disclose a production-capacity summary. A license
+check appears only as a verification status under BE-068. Retained license
+references are omitted from public profiles. Selected fictional demos can
+demonstrate separately labeled example checks. Public output contains no
+credentials, documents, submitted evidence, or review history.
 
 Product price, price quantity, availability and structured supply information
 can be withheld. Existing unpublished product, optional description and legacy
@@ -62,7 +62,7 @@ publishing the web source. The earlier web build can read the existing fields.
 Refresh the reviewed local and hosted example cohorts with the same profile and
 order fixtures. Scope refreshes by business and product identity, preserve
 publication history, and keep the Play reviewer showroom in draft. Example
-license references are explicitly labeled. Public visit totals use measured
+checks are clearly labeled. Public visit totals use measured
 visits. The paused demo simulator retains its enrollment and safety checks.
 
 The populated-local refresh uses `scripts/reseed-example-showrooms.ts` with the
