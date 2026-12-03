@@ -374,7 +374,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
   const ShowroomRoot = embedded || withinPublicApp ? "div" : "main";
 
   return (
-    <PublicBusinessSafety business={catalog.business} productId={selected?.id} disabled={previewMode}>{listingOptions=><>
+    <PublicBusinessSafety business={catalog.business} productId={selected?.id} disabled={previewMode || Boolean(routedProduct && !selected)}>{reportAction=><>
       {!(previewMode && businessProfile) ? <nav
         className={`showroom-host-bar${withinPublicApp ? " showroom-host-bar-shell" : ""}`}
         aria-label={t("Page return navigation")}
@@ -408,10 +408,9 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
       >
       {!embedded && !businessProfile ? <h1 className="sr-only">{catalog.business.name} {" "}{t("on AfricMade")}</h1> : null}
       {catalog.business.is_demo && !businessProfile ? <p className="showroom-example-note" role="note">{t("Example business")}</p> : null}
-      {!businessProfile && !selected && listingOptions}
-      {businessProfile ? <BusinessProfile {...designProps} listingOptions={listingOptions} profile={businessProfile} previewMode={previewMode} embedded={embedded} showroomFacts={showroomFacts}
+      {businessProfile ? <BusinessProfile {...designProps} profile={businessProfile} previewMode={previewMode} embedded={embedded} showroomFacts={showroomFacts}
         selectedIds={savedCart.map(line => line.product.id)} onContact={contactWithSelections}
-        productDetail={selected || routedProduct ? <ProductPage listingOptions={listingOptions} isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
+        productDetail={selected || routedProduct ? <ProductPage isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
           backHref={`/@${catalog.business.handle}`} onBack={backToProducts}
           onAdd={options => selected && add(selected, options)} onInquire={options => selected && inquireNow(selected, options)}
           isAdded={options => Boolean(selected && savedCart.some(line => selectionKey(line.product.id, line.options) === selectionKey(selected.id, options)))}
@@ -487,7 +486,6 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                   {t(productSupplyLabel(selected.offering_kind, selected.availability))}
                 </span>
                 <h2>{selected.name}</h2>
-                {listingOptions}
                 {Boolean(catalog.business.is_demo) && <small>{t("Example business")}</small>}
                 {orderScopeLabels(selected.order_scope).length ? <ul className="product-dialog-order-tags" aria-label={t("Order sizes")}>{orderScopeLabels(selected.order_scope).map(label=><li key={label}>{t(label)}</li>)}</ul> : null}
                 {selected.price_minor !== null ? (
@@ -529,6 +527,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                   onClick={() => add(selected, selections)}
                 >
                   {t("Add to inquiry list")}</button>
+                {reportAction}
               </div>
             </div>
           </div>
@@ -554,6 +553,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
           {t(toast)}
         </div>
       )}
+      {(businessProfile || !selected) && reportAction}
       </ShowroomRoot>
     </>}</PublicBusinessSafety>
   );

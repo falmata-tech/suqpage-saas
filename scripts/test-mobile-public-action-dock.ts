@@ -78,7 +78,6 @@ test('FE-078 public native dock retains current business selections without tran
  for(const path of ['/about','/inquiry','/buying','/account','/owner/transport']){fixture.path=path;assert.deepEqual(render(),[],path);}
  fixture.path='/product';fixture.params={handle:first.handle,id:'1'};assert.ok(find(render(),'public-inquiry-list'));
  fixture.params={handle:'another-business',id:'1'};assert.ok(find(render(),'public-inquiry-list'));
- fixture.blocked=[{id:first.id}];assert.deepEqual(render(),[]);fixture.blocked=[];
  fixture.path='/shop/'+first.handle;fixture.params={};fixture.modal=true;const before=fixture.routes.length;press(find(render(),'public-inquiry-list'));assert.equal(fixture.routes.length,before,'An open inquiry dialog prevents duplicate navigation');
  assert.equal(fixture.basketWrites,0,'Dock rendering never changes selections');
 });

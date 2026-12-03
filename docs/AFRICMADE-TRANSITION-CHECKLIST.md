@@ -2364,3 +2364,9 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Verify that desktop keeps the catalog visible when switching producer information, that phone web and Android start on Products, and that product Back and quick inquiry work. Live Chrome checks covered both viewport sizes.
 - [x] Verify location, business license and owner identity independently. The owner upload, assigned staff recommendation and administrator decision sequence passed in the provider-backed test. Live evidence requests require authentication and return private, no-store headers. The public API exposes only statuses.
 - [x] Keep Market search and supply filters readable at intermediate widths. Real Chrome exercised the Filters menu, applied a supply criterion and restored focus at 790px, then verified direct controls at 1440px.
+
+## Guest browsing and listing reports
+
+- [ ] Retire visitor blocking and move account-free reporting below the listing on web and in Android source. Keep report validation, receipts and staff access under FE-063 and BE-051.
+- [ ] Verify guest reporting, the retired route and old preferences on web and Expo. Run protected checks and read back the live web deployment.
+- [ ] Lead the AfricMade Play description with account-free browsing. Confirm Google's public-content moderation requirements before submitting a report-only Android artifact.

@@ -26,7 +26,7 @@ const style=(node:Element)=>Object.assign({},...[node.props.style].flat(Infinity
 const plain=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
 async function setup(){
  const slots=Array.from({length:3},(_,index)=>({slot:index+1,revealed:true,shop:{handle:'fixture-shop-'+(index+1),name:'Business '+(index+1),heroImagePath:'',city:'Fixture city',isDemo:true}}));
- const fixture={cursor:0,states:[] as unknown[],routes:[] as unknown[],dimensions:{width:390,height:844,fontScale:1},load:{loading:false,error:'',reload(){},data:{exclude:'',program:{date:'2026-10-20',schedule:[{weekday:2,dayLabel:'Tuesday',dateIso:'2026-10-20',dateLabel:'20 Oct',industryKey:'retail',industryLabel:'Retail',isToday:true}],broadcastLabel:'Today',tiktokUrl:'',youtubeUrl:'',policy:{...DEFAULT_FEATURED_PROGRAM_POLICY},sponsors:[],slots}}}};
+ const fixture={cursor:0,states:[] as unknown[],routes:[] as unknown[],dimensions:{width:390,height:844,fontScale:1},load:{loading:false,error:'',reload(){},data:{date:'2026-10-20',schedule:[{weekday:2,dayLabel:'Tuesday',dateIso:'2026-10-20',dateLabel:'20 Oct',industryKey:'retail',industryLabel:'Retail',isToday:true}],broadcastLabel:'Today',tiktokUrl:'',youtubeUrl:'',policy:{...DEFAULT_FEATURED_PROGRAM_POLICY},sponsors:[],slots}}};
  const module={exports:{} as{default:()=>Element}};vm.runInNewContext((await source).outputFiles[0].text,{module,exports:module.exports,fixture});
  const render=()=>{fixture.cursor=0;return nodes(module.exports.default());};return{fixture,render};
 }

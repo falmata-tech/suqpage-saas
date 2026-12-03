@@ -654,9 +654,10 @@ feedback; an inquiry alert remains informational and never grants a new permissi
 ### Public customer
 
 Visitors need no business account to browse or prepare/send product inquiries.
-Public reports accept canonical targets and bounded reasons;
-listing exclusions, where offered, are browser/installation browsing preferences,
-not confidentiality or identity authority. Staff report handling requires scoped
+Public listing reports open from a subdued action below the listing, accept canonical
+targets and bounded reasons, and require no account. Current visitor surfaces
+have no business-blocking preference. Older Android builds can still send
+explicit browsing exclusions. Staff report handling requires scoped
 roles, version fences and actual removal/unpublication before “resolved”; dismissal
 records a no-violation decision. BE-051/FE-063 retain those boundaries.
 
