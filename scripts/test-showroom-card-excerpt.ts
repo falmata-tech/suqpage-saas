@@ -81,24 +81,69 @@ test('FE-041 S129 phone showroom excerpts stay visible, literal and clamped with
   }}finally{await browser.close();}
 });
 
-test('FE-081 example and verified showroom labels stay separate with optional facts',{timeout:30000},async()=>{
+test('FE-081 switches producer panels beside the desktop catalog and on a catalog-first phone',{timeout:60000},async()=>{
   const bundle=await profileBundle;
   const browser=await chromium.launch({headless:true});
-  try{
-    const page=await browser.newPage({viewport:{width:390,height:844}});
+  try{for(const width of [390,1440]){
+    const page=await browser.newPage({viewport:{width,height:844}});
     await page.setContent('<main id="root"></main>');
     await page.addStyleTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.css'))!.text});
     await page.evaluate(value=>{(window as unknown as{cardFixture:CardFixture}).cardFixture=value;},{
       ...fixture,catalog:{...fixture.catalog,business:{...fixture.catalog.business,is_demo:1}},
-      showroomFacts:{location:'Addis Ababa',producerStatus:'example_verified',publicLicense:'Public licence ID',
+      profile:{...fixture.profile,about:'A family workshop that weaves textiles.',publicLicense:'Private reference 123'},
+      showroomFacts:{location:'Addis Ababa',
+        verification:{location:'example_verified',businessLicense:'example_verified',ownerIdentity:'example'},
         productionCapacity:'Produces 200 woven pieces per week',estimatedVisits30Days:0},
     } satisfies CardFixture);
     await page.addScriptTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.js'))!.text});
-    for(const name of ['Example business','Example verification','Addis Ababa','Public licence ID','Produces 200 woven pieces per week','Estimated visits','0 Last 30 days']){
-      await expect(page.getByText(name,{exact:true})).toBeVisible();
+    const controls=page.getByRole('group',{name:'Business profile sections'});
+    const catalog=page.getByRole('region',{name:'Products',exact:true});
+    const story=page.getByRole('region',{name:'Our story',exact:true});
+    const verification=page.getByRole('region',{name:'Verification',exact:true});
+    const contact=page.getByRole('region',{name:'Connect with this business'});
+    await expect(catalog).toBeVisible();
+    for(const label of ['Example business','Addis Ababa','Estimated visits','0 Last 30 days']){
+      await expect(page.getByText(label,{exact:true})).toBeVisible();
     }
-    await expect(page.getByText('Verified producer',{exact:true})).toHaveCount(0);
-  }finally{await browser.close();}
+    if(width===390){
+      await expect(controls.getByRole('button',{name:'Products'})).toHaveAttribute('aria-pressed','true');
+      await expect(story).toBeHidden();
+      await controls.getByRole('button',{name:'Our story'}).click();
+      await expect(catalog).toBeHidden();
+    }else{
+      await expect(controls.getByRole('button',{name:'Products'})).toHaveCount(0);
+      await expect(controls.getByRole('button',{name:'Our story'})).toHaveAttribute('aria-pressed','true');
+      const left=await catalog.boundingBox(),right=await story.boundingBox();
+      assert.ok(left&&right&&left.x+left.width<=right.x&&left.width>right.width,'Catalog stays left and is wider than context');
+    }
+    await expect(story.getByText('Produces 200 woven pieces per week')).toBeVisible();
+    const storyButton=controls.getByRole('button',{name:'Our story'});
+    assert.ok(await storyButton.evaluate(element=>element.getAttribute('aria-controls')!==null&&element.getBoundingClientRect().height>=44));
+    await controls.getByRole('button',{name:'Verification'}).focus();
+    await page.keyboard.press('Enter');
+    await expect(controls.getByRole('button',{name:'Verification'})).toHaveAttribute('aria-pressed','true');
+    await expect(story).toBeHidden();
+    await expect(verification).toBeVisible();
+    await expect(verification.getByText('Business location')).toBeVisible();
+    await expect(verification.getByText('Business license')).toBeVisible();
+    await expect(verification.getByText('Owner identity')).toBeVisible();
+    await expect(verification.getByText('Example verification',{exact:true})).toHaveCount(2);
+    await expect(verification.getByText('Not verified',{exact:true})).toBeVisible();
+    await expect(page.getByText('Verified',{exact:true})).toHaveCount(0);
+    await expect(page.getByText('Private reference 123',{exact:true})).toHaveCount(0);
+    await controls.getByRole('button',{name:'Contact'}).click();
+    await expect(verification).toBeHidden();
+    await expect(contact.getByRole('button',{name:'Contact this business'})).toBeVisible();
+    if(width===390){
+      await expect(catalog).toBeHidden();
+      await controls.getByRole('button',{name:'Products'}).click();
+      await expect(contact).toBeHidden();
+    }
+    await expect(catalog.getByRole('link',{name:'View details: Fixture product 1'})).toBeVisible();
+    assert.equal(await page.evaluate(()=>location.hash),'','Panel switch does not change the URL fragment');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
+    await page.close();
+  }}finally{await browser.close();}
 });
 
 test('FE-041 S129 Amharic Add and Added accessible names match the visible action and literal product',{timeout:60000},async context=>{
