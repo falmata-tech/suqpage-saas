@@ -53,7 +53,7 @@
     "test:trace": "node scripts/test-build-trace.mjs",
     "test:archive-validation": "node --import tsx scripts/test-archive-validation.ts",
     "test:operations": "node scripts/test-operations.mjs",
-    "test:producer-verification": "tsx scripts/test-producer-verification.ts",
+    "test:producer-verification": "tsx scripts/test-producer-verification.ts && tsx scripts/test-producer-private-checks.ts",
     "test:signup": "tsx scripts/test-signup.ts && tsx scripts/test-business-handles.ts",
     "test:revisions": "tsx scripts/test-revisions.ts",
     "test:compositions": "tsx scripts/test-showroom-composition.ts",

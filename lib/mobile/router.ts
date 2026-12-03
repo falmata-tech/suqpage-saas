@@ -11,7 +11,8 @@ import {CatalogSafetyError,excludedBusinessIds} from '../catalog-safety';
 import {submitListingReport} from '../listing-reports';
 import {listingReportPort} from '../listing-reports-postgres';
 import {ProducerVerificationError} from '../producer-verification';
-import {readOwnerProducerVerification,submitProducerVerification,withProducerMapStatus} from '../producer-verification-postgres';
+import {readProducerEvidenceUpload} from '../producer-verification-evidence';
+import {readOwnerProducerVerification,submitProducerCheck,submitProducerVerification,withProducerMapStatus} from '../producer-verification-postgres';
 import { reviewMode, reviewPassword } from '../reviewer-access-http';
 import { mobileOwnerEmailChange } from './owner-email';
 import { ReviewerAccessError } from '../reviewer-access';
@@ -269,6 +270,11 @@ async function dispatch(
     bid = actor.business_id,
     route = path.slice(1).join("/");
   if (method === "GET" && route === "home") return ownerHome(actor);
+  if (method === 'POST' && route === 'producer-verification/evidence') {
+    const limit = await consumeRuntimeRateLimit(`producer-check-upload:${actor.id}`,12,60*60*1000);
+    if (!limit.allowed) throw new MobileError('Please wait a moment and try again.',429,'rate_limited');
+    return submitProducerCheck(actor,await readProducerEvidenceUpload(request));
+  }
   if (route === 'producer-verification') {
     if (method === 'GET') return readOwnerProducerVerification(actor);
     if (method === 'POST') {

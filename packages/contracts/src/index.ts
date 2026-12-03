@@ -88,6 +88,11 @@ export type MapShop = {
   exampleVerification?: boolean;
 };
 export type ProducerCaseStatus = 'submitted' | 'in_review' | 'recommended' | 'needs_changes' | 'verified' | 'revoked';
+export type ProducerVerificationCheck = 'location' | 'businessLicense' | 'ownerIdentity';
+export type ProducerVerificationChecks = Record<ProducerVerificationCheck, boolean>;
+export type ProducerCheckStatus = 'not_started' | 'submitted' | 'recommended' | 'changes_requested' | 'verified' | 'revoked';
+export type ProducerCheckReview = { status: ProducerCheckStatus; hasEvidence: boolean; ownerNote: string };
+export type ProducerCheckReviews = Record<ProducerVerificationCheck, ProducerCheckReview>;
 export type OwnerProducerVerification = {
   available: boolean;
   status: ProducerCaseStatus | 'not_started' | 'name_changed';
@@ -96,6 +101,7 @@ export type OwnerProducerVerification = {
   evidenceUrl: string;
   additionalUrl: string;
   ownerNote: string;
+  checks?: ProducerCheckReviews;
 };
 export type NearbyGroup = { key: string; city: string; latitude: number; longitude: number; showroomIds: number[] };
 export type SearchItem = {

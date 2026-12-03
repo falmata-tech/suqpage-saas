@@ -1,8 +1,34 @@
-import type { OwnerProducerVerification, ProducerCaseStatus } from '@africmade/contracts';
+import type { OwnerProducerVerification, ProducerCaseStatus, ProducerCheckReviews, ProducerVerificationCheck, ProducerVerificationChecks } from '@africmade/contracts';
 import type { SessionUser } from './types';
 
-export const producerReviewActions = ['claim','assign','request_changes','recommend','approve','revoke'] as const;
+export const producerReviewActions = ['claim','assign','request_changes','recommend','approve','revoke','recommend_check','request_check_changes','approve_check','revoke_check'] as const;
 export type ProducerReviewAction = typeof producerReviewActions[number];
+export const producerVerificationChecks = ['location','businessLicense','ownerIdentity'] as const;
+export const producerCheckActions = ['recommend_check','request_check_changes','approve_check','revoke_check'] as const;
+export type ProducerCheckAction = typeof producerCheckActions[number];
+export function isProducerCheckAction(action: ProducerReviewAction): action is ProducerCheckAction {
+  return producerCheckActions.some(value => value === action);
+}
+
+export function parseProducerVerificationCheck(value: unknown): ProducerVerificationCheck {
+  if (typeof value !== 'string' || !producerVerificationChecks.some(check => check === value)) {
+    throw new ProducerVerificationError('Choose a verification check.');
+  }
+  return value as ProducerVerificationCheck;
+}
+
+export function emptyProducerVerificationChecks(): ProducerVerificationChecks {
+  return {location:false,businessLicense:false,ownerIdentity:false};
+}
+
+export function emptyProducerCheckReviews(): ProducerCheckReviews {
+  return {
+    location:{status:'not_started',hasEvidence:false,ownerNote:''},
+    businessLicense:{status:'not_started',hasEvidence:false,ownerNote:''},
+    ownerIdentity:{status:'not_started',hasEvidence:false,ownerNote:''},
+  };
+}
+
 export const activeProducerCases = ['submitted','in_review','recommended'] as const;
 
 export class ProducerVerificationError extends Error {
@@ -51,13 +77,13 @@ export function producerSubmission(input: {version?: unknown; description?: unkn
     description: boundedText(input.description, 20, 1500, 'Describe what you produce in 20 to 1,500 characters.') };
 }
 
-export function producerReviewCommand(input: {businessId?: unknown; version?: unknown; action?: unknown; note?: unknown; assignedUserId?: unknown}) {
+export function producerReviewCommand(input: {businessId?: unknown; version?: unknown; action?: unknown; note?: unknown; assignedUserId?: unknown; check?: unknown}) {
   if (typeof input.action !== 'string' || !producerReviewActions.includes(input.action as ProducerReviewAction)) {
     throw new ProducerVerificationError('Choose a verification action.');
   }
   const action = input.action as ProducerReviewAction;
-  const decision = ['request_changes','approve','revoke'].includes(action);
-  return { action, businessId: producerInteger(input.businessId), version: producerInteger(input.version),
+  const decision = ['request_changes','approve','revoke','request_check_changes','approve_check','revoke_check'].includes(action);
+  return { action, check: isProducerCheckAction(action) ? parseProducerVerificationCheck(input.check) : null, businessId: producerInteger(input.businessId), version: producerInteger(input.version),
     note: decision ? boundedText(input.note, 5, 1000, 'Enter a decision reason between 5 and 1,000 characters.') : '',
     assignedUserId: action === 'assign' ? producerInteger(input.assignedUserId) : null };
 }
