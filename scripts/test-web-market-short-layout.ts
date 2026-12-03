@@ -86,7 +86,7 @@ test('FE-065 S181 phone map leads with short copy, one control row and inset att
    const compact=document.querySelector('[data-layout-compact]')!,direct=document.querySelector('[data-layout-filters]')!,active=compact.getClientRects().length?compact:direct;
    const map=box(document.querySelector('.discovery-map')!),viewport=box(document.querySelector('[data-layout-viewport]')!),navigation=box(document.querySelector('.public-mobile-tabs')!);
    const attribution=document.querySelector('.leaflet-control-attribution')!;
-   return{map,viewport,navigation,modes:box(document.querySelector('[data-layout-modes]')!),stage:box(document.querySelector('.discovery-workbench')!),search:box(document.querySelector('[data-layout-search]')!),filters:box(active),compact:Boolean(compact.getClientRects().length),heading:box(document.querySelector('h1')!),introduction:box(document.querySelector('.market-landing-introduction')!),description:box(document.querySelector('.market-landing-introduction p')!),attribution:box(attribution),attributionFont:parseFloat(getComputedStyle(attribution).fontSize),dock:box(document.querySelector('[data-public-action-dock]')!),inputFont:parseFloat(getComputedStyle(document.querySelector('input')!).fontSize),background:getComputedStyle(document.querySelector('.public-app-main')!).backgroundImage,documentWidth:document.documentElement.scrollWidth,buttons:[...document.querySelectorAll('[data-layout-modes] button,[data-layout-filters] button,[data-layout-compact],button[aria-label]')].filter(e=>e.getClientRects().length).map(box),labels:[...document.querySelectorAll('[data-layout-modes] span,[data-layout-filters] span,[data-layout-compact]>span')].filter(e=>e.getClientRects().length).map(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,height:el.clientHeight,scrollHeight:el.scrollHeight}))};
+   return{map,viewport,navigation,modes:box(document.querySelector('[data-layout-modes]')!),stage:box(document.querySelector('.discovery-workbench')!),controls:box(document.querySelector('[data-layout-controls]')!),search:box(document.querySelector('[data-layout-search]')!),filters:box(active),compact:Boolean(compact.getClientRects().length),heading:box(document.querySelector('h1')!),introduction:box(document.querySelector('.market-landing-introduction')!),description:box(document.querySelector('.market-landing-introduction p')!),attribution:box(attribution),attributionFont:parseFloat(getComputedStyle(attribution).fontSize),dock:box(document.querySelector('[data-public-action-dock]')!),inputFont:parseFloat(getComputedStyle(document.querySelector('input')!).fontSize),background:getComputedStyle(document.querySelector('.public-app-main')!).backgroundImage,documentWidth:document.documentElement.scrollWidth,buttons:[...document.querySelectorAll('[data-layout-modes] button,[data-layout-filters] button,[data-layout-compact],button[aria-label]')].filter(e=>e.getClientRects().length).map(box),labels:[...document.querySelectorAll('[data-layout-modes] span,[data-layout-filters] span,[data-layout-compact]>span')].filter(e=>e.getClientRects().length).map(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,height:el.clientHeight,scrollHeight:el.scrollHeight}))};
   });
   let g=await measure();
   // A minimum usable canvas can require scrolling on short screens. Inspect
@@ -106,14 +106,15 @@ test('FE-065 S181 phone map leads with short copy, one control row and inset att
    assert.ok(g.attributionFont>=10,context);assert.ok(g.attribution.x>=g.map.x&&g.attribution.bottom<=g.map.bottom+1,context);
    assert.ok(g.attribution.right<=g.dock.x-2||g.attribution.bottom<=g.dock.y,context);
   }else{
-   assert.ok(g.description.height>12,'Desktop retains the full explanation');assert.equal(g.compact,false);assert.ok(Math.abs(g.search.y-g.filters.y)<=1,context);assert.ok(g.search.width>=220,context);
+   assert.ok(g.description.height>12,'Desktop retains the full explanation');assert.equal(g.compact,g.controls.width<800,context);assert.ok(Math.abs(g.search.y-g.filters.y)<=1,context);assert.ok(g.search.width>=220,context);
   }
   assert.ok(g.modes.height<=52,context);assert.ok(Math.abs(g.modes.x+g.modes.width/2-(g.stage.x+g.stage.width/2))<=1,context);
   assert.ok(g.map.height>=120,context);assert.ok(Math.abs(g.map.height-g.viewport.height)<=1,context);assert.ok(Math.abs(g.map.bottom-g.viewport.bottom)<=1,context);
   const targetFloor=width<=760?43.5:47.5;for(const r of g.buttons)assert.ok(r.width>=targetFloor&&r.height>=targetFloor,context);for(const label of g.labels)assert.ok(label.scrollWidth<=label.width+1&&label.scrollHeight<=label.height+1,context);
   if(locale==='en'&&scope==='products'&&(width===320||width===844)){
    await page.evaluate(()=>document.documentElement.style.fontSize='24px');const enlarged=await measure();assert.ok(enlarged.documentWidth<=width+1,JSON.stringify(enlarged));
-   assert.ok(enlarged.filters.y>=enlarged.search.bottom-1,'Enlarged text returns to stacked, reachable controls');for(const label of enlarged.labels)assert.ok(label.scrollWidth<=label.width+1&&label.scrollHeight<=label.height+1,JSON.stringify(enlarged));
+   assert.equal(enlarged.compact,true);
+   assert.ok(enlarged.filters.y>=enlarged.search.bottom-1||enlarged.filters.x>=enlarged.search.right-1,'Enlarged search and filter controls remain independently reachable');for(const label of enlarged.labels)assert.ok(label.scrollWidth<=label.width+1&&label.scrollHeight<=label.height+1,JSON.stringify(enlarged));
   }
   assert.deepEqual(errors,[]);await page.close();
  }}finally{await browser.close();}
@@ -121,7 +122,7 @@ test('FE-065 S181 phone map leads with short copy, one control row and inset att
 
 // Real React MarketSearchControls, actual CSS and five authored catalogs. Only
 // locale/context ports and the public metadata input are controlled, not controls.
-test('FE-065 real populated controls fit578px and606px with every active language',{timeout:30000},async()=>{
+test('FE-065 real populated controls keep compact and wide filters readable in every active language',{timeout:45000},async()=>{
  const compiled=await build({stdin:{resolveDir:process.cwd(),loader:'jsx',contents:`
   import React,{useState} from 'react';import{createRoot}from'react-dom/client';
   import Controls from './components/MarketSearchControls';import styles from './components/IndependentMarket.module.css';
@@ -136,12 +137,29 @@ test('FE-065 real populated controls fit578px and606px with every active languag
  }}]});
  const css=compiled.outputFiles.find(file=>file.path.endsWith('.css'))!.text,js=compiled.outputFiles.find(file=>file.path.endsWith('.js'))!.text;
  const browser=await chromium.launch({headless:true});
- try{for(const width of[578,606])for(const locale of enabledLocales){
-  const page=await browser.newPage({viewport:{width:844,height:390}}),errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ try{for(const width of[578,606,820])for(const locale of enabledLocales){
+  const page=await browser.newPage({viewport:{width:900,height:390}}),errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   await page.setContent('<div id="root"></div>');await page.addScriptTag({content:'window.__name=value=>value;'});await page.addStyleTag({content:fs.readFileSync('app/globals.css','utf8')+'\n'+css});
   const catalog=locale==='en'?{}:JSON.parse(fs.readFileSync(`lib/i18n/messages/${locale}.json`,'utf8')) as UiMessages;
   await page.evaluate(fixture=>{(window as unknown as{fixture:unknown}).fixture=fixture;},{locale,catalog,width});await page.addScriptTag({content:js});
   await page.locator('[data-search-scope="products"]').waitFor();
+  const t=createUiText(catalog);
+  const filterLabels=['Category','Country','City','Supply details','Made to order'].map(key=>t(key));
+  if(width<820){
+   const search=page.getByRole('search',{name:t('Search products'),exact:true});
+   const trigger=page.getByRole('button',{name:t('Filters, {count} selected',{count:5}),exact:true});
+   const searchBox=await search.boundingBox(),triggerBox=await trigger.boundingBox();
+   assert.ok(searchBox&&triggerBox&&searchBox.width>=220&&triggerBox.width>=48&&triggerBox.height>=48);
+   assert.ok(searchBox.x+searchBox.width<triggerBox.x&&Math.abs(searchBox.y-triggerBox.y)<2);
+   assert.equal(await page.locator('[data-inline-filters]').isVisible(),false);
+   await trigger.click();
+   assert.deepEqual(await page.locator('[data-filter-menu] button>span').allTextContents(),filterLabels);
+   await page.getByRole('button',{name:t('Supply details'),exact:true}).click();
+   assert.equal(await page.getByRole('button',{name:t('Apply filters'),exact:true}).isVisible(),true);
+   await page.getByRole('button',{name:t('Close'),exact:true}).click();
+   assert.equal(await trigger.evaluate(button=>button===document.activeElement),true);
+   assert.deepEqual(errors,[]);await page.close();continue;
+  }
   const geometry=await page.locator('[data-search-scope="products"]').evaluate(root=>{
    const form=root.querySelector('form')!,filters=root.querySelector('[data-inline-filters]')!,box=(element:Element)=>{const r=element.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
    return{root:box(root),form:box(form),filters:box(filters),counts:[...filters.querySelectorAll('b')].map(e=>e.textContent),buttons:[...root.querySelectorAll('button')].filter(e=>e.getClientRects().length).map(box),labels:[...filters.querySelectorAll('span')].map(e=>({text:e.textContent,width:e.clientWidth,scrollWidth:e.scrollWidth,height:e.clientHeight,scrollHeight:e.scrollHeight})),icons:[...filters.querySelectorAll('svg')].map(e=>getComputedStyle(e).display),overflow:root.scrollWidth>root.clientWidth};
@@ -149,7 +167,7 @@ test('FE-065 real populated controls fit578px and606px with every active languag
   const context=JSON.stringify({locale,width,geometry});assert.ok(Math.abs(geometry.root.width-width)<1,context);assert.ok(Math.abs(geometry.form.y-geometry.filters.y)<1,context);assert.ok(geometry.form.width>=220,context);assert.equal(geometry.overflow,false,context);assert.ok(geometry.filters.right<=geometry.root.right+1,context);
   assert.deepEqual(geometry.counts,['2','1','1']);assert.ok(geometry.icons.every(display=>display==='none'),context);
   for(const button of geometry.buttons)assert.ok(button.width>=47.5&&button.height>=47.5,context);
-  const t=createUiText(catalog);assert.deepEqual(geometry.labels.map(label=>label.text),['Category','Country','City','Made to order'].map(key=>t(key)));
+  assert.deepEqual(geometry.labels.map(label=>label.text),filterLabels);
   for(const label of geometry.labels)assert.ok(label.width>0&&label.scrollWidth<=label.width+1&&label.scrollHeight<=label.height+1,context);
   await page.getByRole('button',{name:t('Made to order'),exact:true}).click();assert.equal(await page.getByRole('button',{name:t('Made to order'),exact:true}).getAttribute('aria-pressed'),'false');
   assert.deepEqual(errors,[]);await page.close();
