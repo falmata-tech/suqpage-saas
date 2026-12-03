@@ -50,10 +50,11 @@ master sections are §§5, 10, 18 and 19.
    the full supporting paragraph. Keep that paragraph directly below the same
    heading on desktop web and on About. Do not translate merchant
    data or change the platform's African-made, bulk-and-small-order audience.
-2. GIVEN a compact viewport WHEN no filter dialog is open THEN search and a
+2. GIVEN a compact viewport or a web control container under 50rem WHEN no filter dialog is open THEN search and a
    labelled **Filters** action share one row, with at least 44px targets and a
    visible active-filter count. Keep search clearing distinct from **Clear all**.
-   Phone web inputs use at least 16px text.
+   Phone web inputs use at least 16px text. Wider web containers keep direct
+   access to the five controls, including Supply details, with readable labels.
 3. GIVEN Filters WHEN opened THEN use one existing dialog/sheet with an overview
    and existing Category/Country/City option views, plus Made to order only for
    products. Back returns to the overview; Done, Close, Escape and supported
