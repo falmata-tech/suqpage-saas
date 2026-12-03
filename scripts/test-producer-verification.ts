@@ -84,12 +84,12 @@ async function main() {
     await assert.rejects(act(admin,6,'approve','Stale approval.'),isStatus(409));
     await act(admin,7,'approve','Reviewed public workshop evidence.');
     const showroom = await runtimePublicShowroom(producer.handle);
-    assert.equal(showroom?.showroomFacts.producerStatus,'verified');
+    assert.equal(showroom?.showroomFacts.producerStatus,'pending','Historical production approval cannot verify the three independent checks.');
     assert.equal(showroom?.revision,await readPublicShopRevision(producer.handle));
-    assert.notEqual(showroom?.revision,pendingRevision);
+    assert.equal(showroom?.revision,pendingRevision);
 
     const map = await withProducerMapStatus({showrooms:[producer,other,{...demo,isDemo:true}]});
-    assert.deepEqual(map.showrooms.map(shop=>shop.producerVerified),[true,false,false]);
+    assert.deepEqual(map.showrooms.map(shop=>shop.producerVerified),[false,false,false]);
     const sample = await db.prepare("SELECT id,handle FROM businesses WHERE handle IN ('selam-weave','blue-nile-apiary') AND is_demo=1 ORDER BY id LIMIT 1").get();
     assert.ok(sample);
     const sampleShowroom = await runtimePublicShowroom(sample.handle);
@@ -106,13 +106,13 @@ async function main() {
     const native = await mobileRoute(new Request(marketUrl),{params:Promise.resolve({path:['market']})});
     assert.equal(native.status,200);
     const market = await native.json();
-    assert.equal(market.showrooms.find((shop:{id:number})=>shop.id===producer.id)?.producerVerified,true);
+    assert.equal(market.showrooms.find((shop:{id:number})=>shop.id===producer.id)?.producerVerified,false);
     assert.doesNotMatch(JSON.stringify(market),/second-workshop-evidence/);
 
     await db.prepare('UPDATE businesses SET name=? WHERE id=?').run('New Producer Business Name',producer.id);
     assert.equal((await readOwnerProducerVerification(owner)).status,'name_changed');
     assert.equal((await withProducerMapStatus({showrooms:[producer]})).showrooms[0]?.producerVerified,false);
-    assert.notEqual(await readPublicShopRevision(producer.handle),showroom?.revision);
+    assert.equal(await readPublicShopRevision(producer.handle),showroom?.revision);
     await act(admin,8,'revoke','Business identity was updated.');
 
     const history = await db.prepare(`SELECT action,submission->>'evidenceUrl' evidence

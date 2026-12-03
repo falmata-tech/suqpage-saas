@@ -73,7 +73,7 @@ function ReviewDetail({ item, queue, filters, t, locale }: {item: NonNullable<Qu
     {item.privateChecks && <section className="panel">
       <h2>{t('Private verification documents')}</h2>
       <div className={styles.checks}>
-        {privateProducerChecks.map({key,label}) => {
+        {privateProducerChecks.map(({key,label}) => {
           const check = item.checks?.[key];
           const status = check?.status ?? 'not_started';
           const reviewable = canReadDocuments && check?.hasEvidence && (status === 'submitted' || status === 'recommended');

@@ -200,18 +200,6 @@ export async function reviewProducerVerification(actor: SessionUser, raw: Parame
   });
 }
 
-/** Public projection is separate from the review DTO and from cached market results. */
-export const verifiedProducerProjectionPredicate = `v.status='verified' AND v.business_name=b.name AND b.is_demo=0 AND b.status='active'`;
-
-export async function verifiedProducerBusinessIds(businessIds: readonly number[]) {
-  if (!businessIds.length) return new Set<number>();
-  const rows = await runtimeAll<{business_id: number}>(`
-    SELECT v.business_id FROM producer_verifications v JOIN businesses b ON b.id=v.business_id
-    WHERE ${verifiedProducerProjectionPredicate}
-      AND v.business_id IN (${businessIds.map(() => '?').join(',')})`,businessIds);
-  return new Set(rows.map(row => row.business_id));
-}
-
 type PublicShowroom = {id: number; handle: string; isDemo?: boolean};
 type ProducerMarket<T extends {showrooms: PublicShowroom[]}> = Omit<T,'showrooms'> & {
   showrooms: Array<T['showrooms'][number] & {producerVerified: boolean; exampleVerification: boolean}>;
@@ -219,11 +207,11 @@ type ProducerMarket<T extends {showrooms: PublicShowroom[]}> = Omit<T,'showrooms
 
 export async function withProducerMapStatus<T extends {showrooms: PublicShowroom[]}>(view: T): Promise<ProducerMarket<T>> {
   const eligible = [...new Set(view.showrooms.filter(shop=>!shop.isDemo).map(shop=>shop.id))];
-  const verified = await verifiedProducerBusinessIds(eligible);
+  const verified = await readVerifiedProducerChecksForBusinesses(eligible);
   const showrooms: Array<T['showrooms'][number]> = view.showrooms;
   return { ...view, showrooms:showrooms.map(shop=>({
     ...shop,
-    producerVerified: !shop.isDemo && verified.has(shop.id),
+    producerVerified: !shop.isDemo && Object.values(verified.get(shop.id) ?? emptyProducerVerificationChecks()).every(Boolean),
     exampleVerification: hasExampleVerification(shop.handle, shop.isDemo),
   })) };
 }
