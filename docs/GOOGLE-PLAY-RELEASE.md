@@ -10,10 +10,10 @@ until the owner explicitly requests public publication. A general request to
 publish or continue keeps this destination. Production eligibility does not
 authorize a public rollout.
 
-AfricMade version 6 is submitted to Alpha and currently in Google review.
-Version 5 remains available to selected testers while review is pending. Verify
-the track's actual availability before announcing that a newer version can be
-installed. Google review is part of the closed testing publication process.
+AfricMade version 6 is available to selected testers on Alpha at 100% rollout
+across its two selected countries. The exact release detail page confirms its
+publication. Verify the track's actual availability before announcing a newer
+version can be installed. Google review is part of closed testing publication.
 
 ## Required account selection
 

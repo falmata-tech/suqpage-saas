@@ -2377,8 +2377,8 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Verify the deployed web source and the MarketVision app. Play production access requires the existing closed testing program.
 - [x] Verify FE-063's Android device block and unblock in the listing and About footers, including saved inquiry recovery. The exact-source native QA and post-merge run passed for [PR #145](https://github.com/falmata-tech/suqpage-saas/pull/145).
 - [x] Pass browser and Android journeys, local checks with focused retries, protected gates, and live web readback. Qualify signed version 6. The signed APK installed and Android opened a verified live link. Local System UI interrupted later automation, and the full native workflow passed in CI.
-- [x] Upload version 6 to the existing Alpha track and confirm Google review after automated checks. Version 5 remains available to selected testers pending version 6 approval. This is a closed testing submission.
-- [ ] Verify version 6 becomes available to selected testers after Google completes review.
+- [x] Upload version 6 to the existing Alpha track and confirm Google review after automated checks.
+- [x] Verify version 6 is Available to selected testers after Google completes review. The exact Alpha release detail page confirms 100% rollout across two selected countries.
 
 ## Example showroom colors
 
