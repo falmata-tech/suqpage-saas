@@ -133,6 +133,7 @@
 }
 @container (min-width: 900px) {
   .showroomSections:has(.story) { grid-template-columns: minmax(205px, .95fr) minmax(0, 3fr); align-items: start; }
+  .showroomSections[data-product-detail]:has(.story) { grid-template-columns: minmax(0,3fr) minmax(205px,.95fr); }
   .story:has(.production):has(> div + div) { grid-template-columns: minmax(0,1fr); }
 }
 @container (max-width: 620px) {

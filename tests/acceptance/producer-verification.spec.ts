@@ -22,8 +22,8 @@ test('FE-081 a buyer can explore the example showroom and inquire from its catal
   expect(typeof baseline).toBe('number');
 
   await page.goto(`/@${handle}`);
-  await expect(page.getByText('Example verification',{exact:true})).toBeVisible();
-  await expect(page.getByText('Verified producer',{exact:true})).toHaveCount(0);
+  await expect(page.getByText('Example verification',{exact:true}).filter({visible:true})).toHaveCount(1);
+  await expect(page.getByText('Verified producer',{exact:true}).filter({visible:true})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Our story',exact:true})).toBeVisible();
   await expect.poll(async () => (await readShop()).showroomFacts?.estimatedVisits30Days).toBe(baseline! + 1);
   const dailyRepeat = page.waitForResponse(response => response.url().endsWith('/api/analytics/network-visit'));

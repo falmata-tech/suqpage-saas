@@ -5,11 +5,11 @@ test('FE-040 a two-paragraph demo story expands fully at phone width', async ({ 
   const handle = 'demo-tana-welding-shop';
   await page.setViewportSize({ width: 320, height: 650 });
   await page.goto('/@' + handle);
-  const introduction = page.getByRole('region', { name: 'Business introduction' });
+  const introduction = page.getByRole('region', { name: 'Our story' });
   const description = introduction.locator('p');
   const more = introduction.getByRole('button', { name: 'Read more' });
   const less = introduction.getByRole('button', { name: 'Read less' });
-  await expect(page.getByText('Example business', { exact: true })).toHaveCount(1);
+  await expect(page.getByText('Example business', { exact: true }).filter({visible:true})).toHaveCount(1);
   await expect(description).not.toHaveText(demoShowroomAbout(handle));
   await expect(async () => {
     if (await more.isVisible()) await more.click();

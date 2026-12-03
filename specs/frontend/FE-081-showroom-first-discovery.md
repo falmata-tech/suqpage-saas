@@ -27,6 +27,7 @@ Scenario: A buyer explores a showroom
   WHEN they browse its story, business details and products
   THEN the showroom shows available producer facts and product supply information
   AND each product card offers an explicit details action and an eligible quick inquiry action
+  AND product details keep the producer story and live showroom updates accessible
   AND returning from product details preserves the relevant showroom context
 
 Scenario: A buyer sees how verification appears on the map and showroom

@@ -85,49 +85,11 @@ export default function BusinessProfile(p: DesignProps & { profile: ShopPageCont
   const badges = showroomBadges(Boolean(business.is_demo), facts?.producerStatus)
     .filter(label => !p.productDetail || label !== "Example business");
   const hasStory = Boolean(description || productionCapacity);
-  return <div className={styles.profile} data-business-profile data-store-accent={profile.accentColor || undefined} style={storefrontAccentVariables(profile.accentColor) as CSSProperties}>
-    <section className={styles.cover} aria-label={t("Business introduction")}>
-      <CoverMedia key={`${business.id}:${profile.heroImage}:${profile.videoUrl}`} image={profile.heroImage} video={profile.videoUrl} name={business.name} />
-      <div className={styles.identity}>
-        <div className={styles.identityMain}>
-          <div className={styles.identityHeading}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {business.logo_path ? <img className={styles.logo} src={business.logo_path} alt="" /> : null}
-            <div className={styles.identityCopy}>
-              <BusinessHeading className={styles.businessName}>{business.name}</BusinessHeading>
-              <div className={styles.byline}>
-                {location ? <span><MapPin size={15} aria-hidden="true" />{location}</span> : null}
-                {!business.is_demo ? <span className={styles.handle}>@{business.handle}</span> : null}
-              </div>
-            </div>
-          </div>
-          <div className={styles.identityAside}>
-            {badges.length ? <ul className={styles.badges}>
-              {badges.map(label => <li key={label} className={styles.badge} data-verified={label === "Verified producer" || undefined} data-example={label === "Example business" || label === "Example verification" || undefined}>
-                {label === "Verified producer" || label === "Example verification" ? <BadgeCheck size={16} aria-hidden="true" /> : null}
-                {t(label)}
-              </li>)}
-            </ul> : null}
-            {!p.productDetail && p.listingOptions}
-          </div>
-        </div>
-        {license || visits !== null ? <dl className={styles.businessFacts}>
-          {license ? <div><dt>{t("Business license")}</dt><dd>{license}</dd></div> : null}
-          {visits !== null ? <div><dt>{t("Estimated visits")}</dt><dd>{visits} <span>{t("Last 30 days")}</span></dd></div> : null}
-        </dl> : null}
-      </div>
-    </section>
-    <nav className={styles.navigation} aria-label={t("Business profile sections")}>
-      <a className={styles.catalogNavigation} href={`#${productsId}`} onClick={p.productDetail ? e => { e.preventDefault(); p.onBackToProducts?.(); } : undefined}>{catalogLabel} <span>{visibleCount}</span></a>
-      {hasStory && !p.productDetail ? <a href={`#${storyId}`}>{t("Our story")}</a> : null}
-      <a href={`#${contactId}`}>{t("Contact")}</a>
-    </nav>
-    <div className={styles.showroomSections}>
-    {hasStory && !p.productDetail ? <section id={storyId} className={styles.story} aria-label={t("Our story")}>
+  const story = hasStory ? <section key="story" id={storyId} className={styles.story} aria-label={t("Our story")}>
       {description ? <div><h2>{t("Our story")}</h2><ProfileDescription key={business.id} text={description} /></div> : null}
       {productionCapacity ? <div className={styles.production}><h2>{t("Production capacity")}</h2><p>{productionCapacity}</p></div> : null}
-    </section> : null}
-    <section id={productsId} className={styles.productsSection} aria-label={catalogLabel} data-showroom-catalog>
+    </section> : null;
+  const catalog = <section key="catalog" id={productsId} className={styles.productsSection} aria-label={catalogLabel} data-showroom-catalog>
       {p.productDetail || <>
       <h2 className={styles.catalogHeading}>{catalogLabel}</h2>
       <div className={styles.filters}>
@@ -191,7 +153,46 @@ export default function BusinessProfile(p: DesignProps & { profile: ShopPageCont
         {p.query || p.filter !== "all" ? <button type="button" onClick={() => { p.setQuery(""); p.setFilter("all"); }}>{t("Show all")}{" "}{catalogLabel.toLowerCase()}</button> : null}
       </div>}
       </>}
+    </section>;
+  return <div className={styles.profile} data-business-profile data-store-accent={profile.accentColor || undefined} style={storefrontAccentVariables(profile.accentColor) as CSSProperties}>
+    <section className={styles.cover} aria-label={t("Business introduction")}>
+      <CoverMedia key={`${business.id}:${profile.heroImage}:${profile.videoUrl}`} image={profile.heroImage} video={profile.videoUrl} name={business.name} />
+      <div className={styles.identity}>
+        <div className={styles.identityMain}>
+          <div className={styles.identityHeading}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {business.logo_path ? <img className={styles.logo} src={business.logo_path} alt="" /> : null}
+            <div className={styles.identityCopy}>
+              <BusinessHeading className={styles.businessName}>{business.name}</BusinessHeading>
+              <div className={styles.byline}>
+                {location ? <span><MapPin size={15} aria-hidden="true" />{location}</span> : null}
+                {!business.is_demo ? <span className={styles.handle}>@{business.handle}</span> : null}
+              </div>
+            </div>
+          </div>
+          <div className={styles.identityAside}>
+            {badges.length ? <ul className={styles.badges}>
+              {badges.map(label => <li key={label} className={styles.badge} data-verified={label === "Verified producer" || undefined} data-example={label === "Example business" || label === "Example verification" || undefined}>
+                {label === "Verified producer" || label === "Example verification" ? <BadgeCheck size={16} aria-hidden="true" /> : null}
+                {t(label)}
+              </li>)}
+            </ul> : null}
+            {!p.productDetail && p.listingOptions}
+          </div>
+        </div>
+        {license || visits !== null ? <dl className={styles.businessFacts}>
+          {license ? <div><dt>{t("Business license")}</dt><dd>{license}</dd></div> : null}
+          {visits !== null ? <div><dt>{t("Estimated visits")}</dt><dd>{visits} <span>{t("Last 30 days")}</span></dd></div> : null}
+        </dl> : null}
+      </div>
     </section>
+    <nav className={styles.navigation} aria-label={t("Business profile sections")}>
+      <a className={styles.catalogNavigation} href={`#${productsId}`} onClick={p.productDetail ? e => { e.preventDefault(); p.onBackToProducts?.(); } : undefined}>{catalogLabel} <span>{visibleCount}</span></a>
+      {hasStory ? <a href={`#${storyId}`}>{t("Our story")}</a> : null}
+      <a href={`#${contactId}`}>{t("Contact")}</a>
+    </nav>
+    <div className={styles.showroomSections} data-product-detail={Boolean(p.productDetail) || undefined}>
+      {p.productDetail ? [catalog, story] : [story, catalog]}
     </div>
     <section id={contactId} className={styles.contacts} aria-label={t("Connect with this business")}>
       <div className={styles.contactHeading}><h2>{t("Stay in touch")}<ArrowUpRight size={22} aria-hidden="true" /></h2><p>{business.name}</p></div>

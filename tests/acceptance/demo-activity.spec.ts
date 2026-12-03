@@ -19,7 +19,7 @@ test('FE-079 ordinary demo stages reach already-open desktop and phone without l
   for(const surface of pages){
    await surface.page.setViewportSize({width:surface.width,height:900});
    await surface.page.goto('/@'+prepared.handle);
-   const more=surface.page.locator('[data-business-profile] section').first().getByRole('button',{name:'Read more',exact:true});
+   const more=surface.page.getByRole('region',{name:'Our story',exact:true}).getByRole('button',{name:'Read more',exact:true});
    if(await more.count()){await more.click();surface.expanded=true;}
    await surface.page.locator(`a[href*="?product=${prepared.productId}"]`).first().click();
    await expect(surface.page).toHaveURL(new RegExp('product='+prepared.productId));
@@ -41,8 +41,9 @@ test('FE-079 ordinary demo stages reach already-open desktop and phone without l
    await expect(surface.page.getByText('Limited availability',{exact:true}).first()).toBeVisible({timeout:25000});
    const dialog=surface.page.getByRole('dialog');await expect(dialog.getByRole('textbox',{name:'Your message',exact:true})).toHaveValue(`Keep this edited ${surface.width} inquiry.`);
    await surface.page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
-   const update=surface.page.locator('[data-business-profile]').getByText(limited.update,{exact:false}).first();await update.scrollIntoViewIfNeeded();await expect(update).toBeVisible();
-   if(surface.expanded)await expect(surface.page.locator('[data-business-profile] section').first().getByRole('button',{name:'Read less',exact:true})).toBeVisible();
+   const story=surface.page.getByRole('region',{name:'Our story',exact:true});
+   await expect(story.getByText(limited.update,{exact:false})).toBeVisible();
+   if(surface.expanded)await expect(story.getByRole('button',{name:'Read less',exact:true})).toBeVisible();
    await surface.page.screenshot({path:testInfo.outputPath('workflow',`demo-${surface.width}-after.png`),fullPage:true});
    expect(await surface.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }

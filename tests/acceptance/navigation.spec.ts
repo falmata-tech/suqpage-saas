@@ -25,7 +25,9 @@ test('FE-049 Somali selection survives public navigation and reopening the page'
   await expect(page.locator('html')).toHaveAttribute('lang', 'so');
   await expect(page).toHaveTitle('Ku saabsan AfricMade');
   await page.getByRole('tab', {name: 'Iibsadayaasha'}).click();
-  await page.getByRole('link', {name: 'Eeg alaabta', exact: true}).click();
+  await page.getByRole('link', {name: 'Khariidadda ka eeg', exact: true}).click();
+  await expect(page).toHaveURL(/view=map/);
+  await page.getByRole('button', {name: 'Liiska alaabta', exact: true}).click();
   await expect(page).toHaveURL(/view=search/);
   await page.reload();
   await expect(menu).toHaveValue('so');
