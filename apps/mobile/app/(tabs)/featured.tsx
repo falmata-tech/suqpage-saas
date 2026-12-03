@@ -23,11 +23,13 @@ import {
 } from "../../src/ui";
 import { SponsorCarousel } from "../../src/SponsorCarousel";
 import { CategoryArt } from "../../src/chrome";
+import {useBlockedBusinesses} from '../../src/blocked-businesses';
 import {CATALOG_CARD_GAP,catalogCardStyle} from '../../src/catalog-card-layout';
 import ResourceLoading from '../../src/ResourceLoading';
 import { featuredBroadcastHeader } from "../../../../lib/featured-broadcast-header";
 import {featuredBoothWalkthroughs} from '../../../../lib/featured-program';
 export default function FeaturedScreen() {
+  const blocked=useBlockedBusinesses();
   const { t } = useApp(),
     openLink = useOpenLink(),
     { fontScale } = useWindowDimensions();
@@ -38,8 +40,9 @@ export default function FeaturedScreen() {
   const [sponsorBounds, setSponsorBounds] = useState({ y: 0, height: 0 });
   const [gridWidth,setGridWidth] = useState(0);
   const sponsorVisible = sponsorBounds.height > 0 && Math.min(sponsorBounds.y + sponsorBounds.height, scrollY + viewportHeight) - Math.max(sponsorBounds.y, scrollY) >= sponsorBounds.height / 2;
-  const load = useLoad(() => request<Featured>("featured?day=" + day), [day], true);
-  const program = load.data,
+  const exclude=blocked.list.map(v=>v.id).join(',');
+  const load = useLoad(() => request<Featured>("featured?day=" + day+(exclude?'&exclude='+exclude:'')), [day,exclude], true);
+  const program = blocked.ready ? load.data : null,
     current = program?.schedule.find((d) =>
       day ? String(d.weekday) === day : d.isToday,
     );

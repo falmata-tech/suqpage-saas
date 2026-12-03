@@ -12,6 +12,7 @@ import PublicActionDock from '../src/PublicActionDock';
 import {PublicScrollInsetProvider} from '../src/public-scroll-inset';
 import { colors } from "../src/ui";
 import {OwnerAttentionProvider} from '../src/AttentionAlerts';
+import {BlockedBusinessProvider} from '../src/blocked-businesses';
 import {OwnerEditNavigationProvider} from '../src/owner-edit-navigation';
 function Routes() {
   const { t, session, accountEntryReady, consumeAccountEntry } = useApp();
@@ -69,7 +70,7 @@ export default function Layout() {
   return (
     <SafeAreaProvider>
       <RuntimeProvider>
-        <OwnerAttentionProvider><OwnerEditNavigationProvider><Routes /></OwnerEditNavigationProvider></OwnerAttentionProvider>
+        <BlockedBusinessProvider><OwnerAttentionProvider><OwnerEditNavigationProvider><Routes /></OwnerEditNavigationProvider></OwnerAttentionProvider></BlockedBusinessProvider>
       </RuntimeProvider>
     </SafeAreaProvider>
   );

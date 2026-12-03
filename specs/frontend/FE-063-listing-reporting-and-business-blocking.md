@@ -243,9 +243,27 @@ area, clears the floating inquiry dock, and opens the existing report form
 in one step. Reports remain available without an account, with the same private
 staff queue, retry key and receipt. Owner preview omits public reporting.
 
-Current web and Android source retire the visitor business-blocking action and
-stop applying former local preferences. Older installed Android builds retain
-their existing API contracts. The English Play listing leads with account-free
-browsing and explains when a business account is used. Google Play requires
-in-app reporting and blocking for public user-generated content. Confirm the
-review path before admitting a report-only Android artifact to a Play track.
+Web visitors can report directly from the footer without a browsing preference.
+The English Play listing leads with account-free browsing and explains when a
+business account is used.
+
+### Android Play moderation
+
+GIVEN a guest opens an Android showroom or product WHEN they reach its footer
+THEN show the subdued Report action and Block business. Confirm a block with
+the business name and state that it applies only on this device. Cancel leaves
+the catalog and saved preferences untouched. Reporting remains independent.
+
+GIVEN the guest confirms WHEN local storage saves the preference THEN hide the
+publisher and their products in Market, Featured, direct links and inquiries.
+Keep drafts recoverable by excluding them while blocked. Direct links and the
+About footer lead to management and unblocking. The Android upgrade respects
+existing device preferences. A failed save keeps the last saved result visible
+and offers a retry. Neither site nor Expo web reads or writes these preferences.
+
+This restores the Android control required for public producer content by
+[Google Play](https://support.google.com/googleplay/android-developer/answer/9876937).
+Use existing guest exclusion endpoints and the existing device data format. No
+schema or account changes. Verify placement, confirmation, cancellation,
+restart, discovery filtering, inquiry exclusion, unblock, and unaffected web
+and owner preview behavior before admitting the Android artifact.

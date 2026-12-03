@@ -7,14 +7,16 @@ type Node={type:string|((props:Record<string,unknown>)=>unknown);props:Record<st
 type ReportBody={businessId:number;productId:number|null;reason:string;details:string;idempotencyKey:string};
 // Actual report component with controlled native UI, clipboard and HTTP ports.
 const bundle=build({entryPoints:['apps/mobile/src/CatalogSafety.tsx'],bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'native-safety-ports',setup(b){
- b.onResolve({filter:/^(?:react(?:\/jsx-runtime)?|react-native|expo-crypto|expo-clipboard|\.\/(?:runtime|ui|chrome))$/},a=>({path:a.path,namespace:'port'}));
+ b.onResolve({filter:/^(?:react(?:\/jsx-runtime)?|react-native|expo-router|expo-crypto|expo-clipboard|\.\/(?:runtime|ui|chrome|blocked-businesses))$/},a=>({path:a.path,namespace:'port'}));
  b.onLoad({filter:/.*/,namespace:'port'},a=>({loader:'js',contents:
  a.path==='react'?`export const useState=initial=>{const i=f.cursor++;if(!(i in f.slots))f.slots[i]=typeof initial==='function'?initial():initial;return[f.slots[i],next=>f.slots[i]=typeof next==='function'?next(f.slots[i]):next];},useRef=initial=>{const i=f.cursor++;return f.slots[i]||(f.slots[i]={current:initial});};export default {};`
  :a.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
  :a.path==='react-native'?`export const View='View',Text='Text',Pressable='Pressable',Platform={OS:'android'};`
+ :a.path==='expo-router'?`export const router={push:path=>f.routes.push(path)};`
  :a.path==='expo-clipboard'?`export const setStringAsync=async value=>{f.copied.push(value);return true;};`
  :a.path==='expo-crypto'?`export const randomUUID=()=> 'fixture_safety_key_'+String(++f.keys).padStart(20,'0');`
  :a.path==='./runtime'?`export const useApp=()=>({t:key=>key}),request=(path,options)=>f.request(path,options.body);`
+ :a.path==='./blocked-businesses'?`export const deviceBlocking=f.android,useBlockedBusinesses=()=>({list:f.list,ready:true,busy:false,save:async change=>{if(f.fail)throw Error('Storage failure');f.list=JSON.parse(JSON.stringify(change(f.list)));}});`
  :a.path==='./chrome'?`export const Sheet='Sheet';`
  :`export const Button='Button',Copy='Copy',Field='Field',Status='Status',Chip='Chip',s={wrap:{}},colors={muted:'#667',ink:'#223',line:'#ddd'};`
  }));
@@ -32,14 +34,14 @@ const button=(tree:Node[],name:string)=>{const result=tree.find(n=>n.props.label
 const plain=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
 const flush=async()=>{await new Promise<void>(resolve=>setImmediate(resolve));};
 function deferred(){let resolve!:()=>void,reject!:(error:Error)=>void;const promise=new Promise<void>((done,fail)=>{resolve=done;reject=fail;});return{promise,resolve,reject};}
-async function setup(productId?:number){
- const f={cursor:0,slots:[]as unknown[],keys:0,copied:[] as string[],requests:[]as Array<{path:string;body:ReportBody}>,reportGate:null as ReturnType<typeof deferred>|null,
+async function setup(productId?:number,android=false){
+ const f={android,list:[] as BlockedBusiness[],routes:[] as string[],fail:false,cursor:0,slots:[]as unknown[],keys:0,copied:[] as string[],requests:[]as Array<{path:string;body:ReportBody}>,reportGate:null as ReturnType<typeof deferred>|null,
  async request(path:string,body:ReportBody){this.requests.push({path,body:plain(body)});if(this.reportGate)await this.reportGate.promise;return{receipt:'4bc6ea1efd3a44258bb4a03005697fcd'};}};
  const module={exports:{}as{CatalogSafety:(props:Record<string,unknown>)=>Node}};vm.runInNewContext((await bundle).outputFiles[0].text,{module,exports:module.exports,f,Error});
  return{f,render:()=>{f.cursor=0;return nodes(module.exports.CatalogSafety({business,productId,children:{type:'Listing',props:{}}}));}};
 }
 
-test('FE-063 native report follows the listing and Cancel sends no report',async()=>{
+test('FE-063 Expo web has only the footer report action and Cancel sends no report',async()=>{
  const app=await setup(31);let tree=app.render();const entry=button(tree,'Report product');
  assert.ok(tree.indexOf(entry)>tree.findIndex(node=>node.type==='Listing'));
  assert.ok(Number(style(entry).minHeight)>=48&&Number(style(entry).minWidth)>=48);
@@ -49,6 +51,39 @@ test('FE-063 native report follows the listing and Cancel sends no report',async
  const send=button(tree,'Send report');
  press(button(tree,'Cancel'));assert.equal(app.render().find(node=>node.type==='Sheet')!.props.visible,false);
  press(send);await flush();
+ assert.deepEqual(app.f.requests,[]);
+});
+
+test('FE-063 Android footer block explains device scope, cancels, retries a failed save and restores the listing',async()=>{
+ const app=await setup(31,true);
+ let tree=app.render();
+ const listing=tree.findIndex(node=>node.type==='Listing');
+ const block=button(tree,'Block business');
+ assert.ok(tree.indexOf(block)>listing&&tree.indexOf(button(tree,'Report product'))>listing);
+ assert.ok(Number(style(block).minHeight)>=48&&Number(style(block).minWidth)>=48);
+ press(block);
+ tree=app.render();
+ assert.ok(tree.some(node=>node.type==='Copy'&&node.props.children==='This block applies only on this device.'));
+ press(button(tree,'Cancel'));
+ assert.deepEqual(app.f.list,[]);
+ press(button(app.render(),'Block business'));
+ app.f.fail=true;
+ press(app.render().find(node=>node.type==='Button'&&node.props.label==='Block business')!);
+ await flush();
+ tree=app.render();
+ assert.ok(tree.some(node=>node.type==='Status'&&node.props.error==='Could not save blocked businesses. Try again.'));
+ assert.deepEqual(app.f.list,[]);
+ app.f.fail=false;
+ press(tree.find(node=>node.type==='Button'&&node.props.label==='Block business')!);
+ await flush();
+ tree=app.render();
+ assert.ok(!tree.some(node=>node.type==='Listing'||node.props.accessibilityLabel==='Report product'));
+ press(button(tree,'Blocked businesses'));
+ assert.deepEqual(app.f.routes,['/blocked-businesses']);
+ assert.deepEqual(plain(app.f.list),[business]);
+ press(button(tree,'Unblock business'));
+ await flush();
+ assert.ok(app.render().some(node=>node.type==='Listing'));
  assert.deepEqual(app.f.requests,[]);
 });
 
