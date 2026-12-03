@@ -252,7 +252,7 @@ async function main(){
    previousProducts:oldProducts,previousDraftFacts:{}};
   await db.prepare("INSERT INTO audit_logs(user_id,business_id,action,detail,ip_hash) VALUES(NULL,?,'demo.showroom_facts_refreshed',?,'')")
    .run(refreshed.businessId,JSON.stringify(receipt));
-  await db.exec('UPDATE demo_simulator_control SET enabled=1,used_today=0,database_limit_bytes=99999999999 WHERE id=1');
+  await db.exec('UPDATE demo_simulator_control SET enabled=1,used_today=0,database_limit_bytes=536870912 WHERE id=1');
   assert.equal((await runDemoSimulatorTick(now+60000)).advanced,1,'The same enrolled showroom advances after a facts-only reseed.');
   assert.notEqual((await get(refreshed.businessId)).expected_hash,beforeRefresh.expected_hash);
   assert.equal((await runtimePublishedPage(refreshed.businessId))?.publicLicense,profile.publicLicense);

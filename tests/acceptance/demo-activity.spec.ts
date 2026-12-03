@@ -1,4 +1,6 @@
 import {createUiText} from '../../lib/i18n/core';
+import {formatEtbOfferPrice} from '../../lib/offering-presentation';
+import type {Offering} from '@africmade/contracts';
 import am from '../../lib/i18n/messages/am.json';
 import om from '../../lib/i18n/messages/om.json';
 import so from '../../lib/i18n/messages/so.json';
@@ -34,7 +36,7 @@ test('FE-079 ordinary demo stages reach already-open desktop and phone without l
   const profileOnly=scenario('advance');expect(profileOnly.stage).toBe(1);
   const started=Date.now(),limited=scenario('advance');expect(limited.stage).toBe(2);expect(limited.product.availability).toBe('limited');
   const response=await request.get('/api/mobile/v1/shops/'+prepared.handle);expect(response.ok()).toBeTruthy();expect(response.headers()['cache-control']).toMatch(/no-store/);
-  const fresh=await response.json(),product=fresh.products.find((p:{id:number})=>p.id===prepared.productId);
+  const fresh=await response.json(),product:Offering=fresh.products.find((p:{id:number})=>p.id===prepared.productId);
   expect(limited.catalogProductIds).toHaveLength(4);expect(fresh.products.map((p:{id:number})=>p.id).sort((a:number,b:number)=>a-b)).toEqual(limited.catalogProductIds);
   expect(fresh.publicRevision).toBe(limited.revision);expect(product.availability).toBe('limited');expect(product.capacitySummary).toBe(limited.product.capacitySummary);expect(fresh.about).toBe(limited.about);
   for(const surface of pages){
@@ -49,7 +51,13 @@ test('FE-079 ordinary demo stages reach already-open desktop and phone without l
   }
   for(const [locale,messages] of Object.entries({am,om,so}))for(const surface of pages){
    await surface.page.locator('.language-selector select:visible').selectOption(locale);await expect(surface.page.locator('html')).toHaveAttribute('lang',locale);
-   await expect(surface.page.locator('[data-product-page] [class*=priceRow] span')).toHaveText(createUiText(messages)('Sold by {value1}',{value1:'bars'}));
+   const t=createUiText(messages);
+   const row=surface.page.locator('[data-product-page] [class*=priceRow]');
+   if(product.priceQuantity && product.supplyUnit) {
+    await expect(row.locator('strong')).toHaveText(formatEtbOfferPrice(product.priceMinor,product.priceQuantity,product.supplyUnit,t));
+   } else {
+    await expect(row.locator('span')).toHaveText(t('Sold by {value1}',{value1:'bars'}));
+   }
    await expect(surface.page.locator('[data-business-profile]').getByText(limited.update,{exact:false}).first()).toBeVisible();
    expect(await surface.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
    await surface.page.screenshot({path:testInfo.outputPath('workflow',`demo-${surface.width}-${locale}.png`),fullPage:true});
