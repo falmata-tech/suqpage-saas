@@ -7,8 +7,9 @@ import {expect} from '@playwright/test';
 import {createUiText,type UiMessages} from '../lib/i18n/core';
 import type {Catalog,Product} from '../lib/types';
 import type {ShopPageContent} from '../lib/owner-page-domain';
+import type {ShowroomFacts} from '@africmade/contracts';
 
-type CardFixture={catalog:Catalog;profile:ShopPageContent;opened:number[];added:number[];selectedIds:number[];messages:UiMessages};
+type CardFixture={catalog:Catalog;profile:ShopPageContent;opened:number[];added:number[];selectedIds:number[];messages:UiMessages;showroomFacts?:ShowroomFacts};
 const longDescription='Handmade table with smooth edges, several wood finishes and a sturdy frame. '
   +'ለቤትና ለሥራ ቦታ የሚሆን ጠንካራ ጠረጴዛ። '.repeat(5)+'Available finishes are confirmed with the business.';
 const product=(id:number,description:string,availability:Product['availability']='available'):Product=>({
@@ -33,7 +34,7 @@ const profileBundle=build({stdin:{resolveDir:process.cwd(),loader:'jsx',contents
     import Profile from './components/showroom/BusinessProfile';
     const f=window.cardFixture;
     createRoot(document.getElementById('root')).render(<Profile catalog={f.catalog} products={f.catalog.products}
-      profile={f.profile} query="" setQuery={()=>{}} filter="all" setFilter={()=>{}}
+      profile={f.profile} showroomFacts={f.showroomFacts} query="" setQuery={()=>{}} filter="all" setFilter={()=>{}}
       cartCount={0} openCart={()=>{}} openProduct={product=>f.opened.push(product.id)}
       addProduct={product=>f.added.push(product.id)} selectedIds={f.selectedIds}/>);
   `},bundle:true,write:false,outfile:'cards.js',loader:{'.module.css':'local-css'},plugins:[{
@@ -70,11 +71,34 @@ test('FE-041 S129 phone showroom excerpts stay visible, literal and clamped with
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at'+width);
     const add=cards.first().getByRole('button'),target=await add.boundingBox();assert.ok(target&&target.width>=44&&target.height>=44,'Established web Add target stays at least44px');
-    await add.click();await cards.first().getByRole('heading',{name:'Fixture product 1',exact:true}).getByRole('link').click();
+    const details=cards.first().getByRole('link',{name:'View details: Fixture product 1',exact:true});
+    const detailTarget=await details.boundingBox();assert.ok(detailTarget&&detailTarget.width>=44&&detailTarget.height>=44,'Details has an explicit 44px action');
+    await expect(details).toHaveText('View details');assert.equal(await cards.first().getByRole('link').count(),1);
+    await add.click();await details.click();
     assert.deepEqual(await page.evaluate(()=>{const f=(window as unknown as{cardFixture:CardFixture}).cardFixture;return{opened:f.opened,added:f.added};}),{opened:[1],added:[1]},'Add and details retain their separate callback boundaries');
     assert.ok(await cards.nth(3).getByRole('button').isDisabled(),'Unavailable product remains readable without an Add action');
     assert.deepEqual(errors,[]);await page.close();
   }}finally{await browser.close();}
+});
+
+test('FE-081 example and verified showroom labels stay separate with optional facts',{timeout:30000},async()=>{
+  const bundle=await profileBundle;
+  const browser=await chromium.launch({headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    await page.setContent('<main id="root"></main>');
+    await page.addStyleTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.css'))!.text});
+    await page.evaluate(value=>{(window as unknown as{cardFixture:CardFixture}).cardFixture=value;},{
+      ...fixture,catalog:{...fixture.catalog,business:{...fixture.catalog.business,is_demo:1}},
+      showroomFacts:{location:'Addis Ababa',producerStatus:'example_verified',publicLicense:'Public licence ID',
+        productionCapacity:'Produces 200 woven pieces per week',estimatedVisits30Days:0},
+    });
+    await page.addScriptTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.js'))!.text});
+    for(const name of ['Example business','Example verification','Addis Ababa','Public licence ID','Produces 200 woven pieces per week','Estimated visits','0 Last 30 days']){
+      await expect(page.getByText(name,{exact:true})).toBeVisible();
+    }
+    await expect(page.getByText('Verified producer',{exact:true})).toHaveCount(0);
+  }finally{await browser.close();}
 });
 
 test('FE-041 S129 Amharic Add and Added accessible names match the visible action and literal product',{timeout:60000},async context=>{

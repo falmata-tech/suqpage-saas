@@ -35,12 +35,13 @@ import { canonicalizeShowroomChapters } from "@/lib/showroom-chapters";
 import { parsePublishedDesignManifest } from "@/lib/showroom-manifests";
 import type { Catalog, Product } from "@/lib/types";
 import {
+  canInquireForAvailability,
   catalogOfferingLabel,
   offeringNoun,
   isPublicProduct,
   productSupplyLabel,
 } from "@/lib/offerings";
-import { formatEtbPrice } from "@/lib/offering-presentation";
+import { formatEtbOfferPrice, formatSupplyQuantity } from "@/lib/offering-presentation";
 import { normalizeProductDetailPattern } from "@/lib/product-detail-patterns";
 import { productVideoEmbedUrl } from "@/lib/video/product-video";
 import FirstPartyDemoVideo from "@/components/FirstPartyDemoVideo";
@@ -61,6 +62,7 @@ import { canOpenPublicContact } from "@/lib/demo-inquiry-policy";
 import {publicContactIsPhone,publicContactDisplay} from "@/lib/public-contact-device";
 import { buildInquiryMessage, inquiryHandoffs, inquiryEligible, linkedProduct, MAX_INQUIRY_SELECTIONS, restoreInquiry, selectionKey, selectionOptions, type InquirySelection } from "@/lib/product-inquiry";
 import type { ShopPageContent } from "@/lib/owner-page-domain";
+import type { ShowroomFacts } from "@africmade/contracts";
 import { showroomTokenVariables } from "./bank/tokens";
 import "./showrooms.css";
 
@@ -101,7 +103,7 @@ function trapTab(event: KeyboardEvent, root: HTMLElement) {
   }
 }
 
-export default function ShowroomApp({ catalog, previewMode = false, embedded = false, withinPublicApp = false, businessProfile }: { catalog: Catalog; previewMode?: boolean; embedded?: boolean; withinPublicApp?: boolean; businessProfile?: ShopPageContent }) {
+export default function ShowroomApp({ catalog, previewMode = false, embedded = false, withinPublicApp = false, businessProfile, showroomFacts }: { catalog: Catalog; previewMode?: boolean; embedded?: boolean; withinPublicApp?: boolean; businessProfile?: ShopPageContent; showroomFacts?: ShowroomFacts }) {
   const t = useUiText();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -252,7 +254,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
     }
     requestAnimationFrame(() => {
       if (productOpener.current?.isConnected) { if (productReturnScroll.current !== null) window.scrollTo(0, productReturnScroll.current); productOpener.current.focus({ preventScroll: true }); }
-      else document.querySelector<HTMLElement>("[data-business-profile] [aria-label='Products']")?.scrollIntoView({ block: "start" });
+      else document.querySelector<HTMLElement>("[data-showroom-catalog]")?.scrollIntoView({ block: "start" });
     });
   };
   const setDesiredQuantity = (index: number, raw: string) => {
@@ -407,7 +409,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
       {!embedded && !businessProfile ? <h1 className="sr-only">{catalog.business.name} {" "}{t("on AfricMade")}</h1> : null}
       {catalog.business.is_demo && !businessProfile ? <p className="showroom-example-note" role="note">{t("Example business")}</p> : null}
       {!businessProfile && !selected && listingOptions}
-      {businessProfile ? <BusinessProfile {...designProps} listingOptions={listingOptions} profile={businessProfile} previewMode={previewMode} embedded={embedded}
+      {businessProfile ? <BusinessProfile {...designProps} listingOptions={listingOptions} profile={businessProfile} previewMode={previewMode} embedded={embedded} showroomFacts={showroomFacts}
         selectedIds={savedCart.map(line => line.product.id)} onBackToProducts={backToProducts} onContact={contactWithSelections}
         productDetail={selected || routedProduct ? <ProductPage listingOptions={listingOptions} isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
           backHref={`/@${catalog.business.handle}`} onBack={backToProducts}
@@ -489,7 +491,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                 {Boolean(catalog.business.is_demo) && <small>{t("Example business")}</small>}
                 {orderScopeLabels(selected.order_scope).length ? <ul className="product-dialog-order-tags" aria-label={t("Order sizes")}>{orderScopeLabels(selected.order_scope).map(label=><li key={label}>{t(label)}</li>)}</ul> : null}
                 {selected.price_minor !== null ? (
-                  <p className="product-dialog-price">{formatEtbPrice(selected.price_minor)}</p>
+                  <p className="product-dialog-price">{formatEtbOfferPrice(selected.price_minor, selected.price_quantity, selected.supply_unit, t)}</p>
                 ) : null}
                 <p className="product-dialog-description">{selected.description}</p>
                 {selected.highlights.length ? (
@@ -500,8 +502,9 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                 <dl className="product-dialog-facts">
                   <div><dt>{t("Status")}</dt><dd>{t(productSupplyLabel(selected.offering_kind, selected.availability))}</dd></div>
                   {selected.quantity_unit ? <div><dt>{t("Offered by")}</dt><dd>{selected.quantity_unit}</dd></div> : null}
+                  {selected.maximum_order_quantity && selected.supply_unit ? <div><dt>{t("Maximum order")}</dt><dd>{formatSupplyQuantity(selected.maximum_order_quantity, selected.supply_unit, t)}</dd></div> : null}
                   {selected.capacity_summary ? <div><dt>{t("Capacity")}</dt><dd>{selected.capacity_summary}</dd></div> : null}
-                  {selected.minimum_order_summary ? <div><dt>{t("Minimum order")}</dt><dd>{selected.minimum_order_summary}</dd></div> : null}
+                  {selected.minimum_order_quantity && selected.supply_unit ? <div><dt>{t("Minimum order")}</dt><dd>{formatSupplyQuantity(selected.minimum_order_quantity, selected.supply_unit, t)}</dd></div> : selected.minimum_order_summary ? <div><dt>{t("Minimum order")}</dt><dd>{selected.minimum_order_summary}</dd></div> : null}
                   {selected.lead_time_summary ? <div><dt>{t("Lead time")}</dt><dd>{selected.lead_time_summary}</dd></div> : null}
                 </dl>
                 {selected.option_groups?.map((group) => (
@@ -522,7 +525,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                 <button
                   className="sr-cart-trigger"
                   aria-label={t("Add selected item")}
-                  disabled={!["available", "limited"].includes(selected.availability)}
+                  disabled={!canInquireForAvailability(selected.availability)}
                   onClick={() => add(selected, selections)}
                 >
                   {t("Add to inquiry list")}</button>

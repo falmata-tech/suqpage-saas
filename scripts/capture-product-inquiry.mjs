@@ -64,7 +64,7 @@ try {
     await page.reload();
     await expect(page.getByRole('button',{name:/View inquiry list/})).toHaveCount(0);
     await expect(page.locator('[data-business-profile] article').getByText('Video',{exact:true})).toHaveCount(0);
-    const firstLink=page.getByRole('link',{name:`View ${products[0].name}`,exact:true});
+    const firstLink=page.getByRole('link',{name:`View details: ${products[0].name}`,exact:true});
     await firstLink.click();
     await expect(page).toHaveURL(new RegExp(`product=${products[0].id}`));
     await expect(page.locator('[data-product-page]')).toBeVisible();
@@ -86,8 +86,8 @@ try {
     await expect(page.getByRole('button',{name:'Added to inquiry',exact:true})).toBeDisabled();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('link',{name:'Back to products',exact:true}).click();
-    await expect(page.getByRole('link',{name:`View ${products[0].name}`,exact:true})).toBeFocused();
-    await page.getByRole('link',{name:`View ${products[1].name}`,exact:true}).click();
+    await expect(page.getByRole('link',{name:`View details: ${products[0].name}`,exact:true})).toBeFocused();
+    await page.getByRole('link',{name:`View details: ${products[1].name}`,exact:true}).click();
     await page.getByRole('button',{name:'Add to inquiry list',exact:true}).click();
     await expect(page.getByRole('button',{name:'View inquiry list, 2 items',exact:true})).toBeVisible();
     await page.reload();
@@ -152,7 +152,7 @@ try {
     await page.goto(`${base}/@${business.handle}?product=999999999999`);
     await expect(page.getByRole('heading',{name:'Product unavailable',exact:true})).toBeVisible();
     await page.getByRole('link',{name:'Back to products',exact:true}).click();
-    await expect(page.getByRole('link',{name:`View ${products[0].name}`,exact:true})).toBeVisible();
+    await expect(page.getByRole('link',{name:`View details: ${products[0].name}`,exact:true})).toBeVisible();
     await page.getByRole('button',{name:'View inquiry list, 2 items',exact:true}).click();
     await drawer.getByRole('button',{name:`Remove ${products[0].name} from inquiry`,exact:true}).click();
     await expect(drawer.getByRole('list',{name:'Inquiry products'})).toHaveCount(0);

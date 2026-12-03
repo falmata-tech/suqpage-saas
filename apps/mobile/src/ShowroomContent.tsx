@@ -2,6 +2,8 @@ import * as Clipboard from "expo-clipboard";
 import {openCopiedBrowserLink} from "../../../lib/browser-clipboard";
 import {buildSocialInquiryMessage,inquiryHandoffs,MAX_INQUIRY_SELECTIONS,selectionKey} from "../../../lib/product-inquiry";
 import { storefrontAccent } from "../../../lib/storefront-accent";
+import { formatEtbOfferPrice, formatSupplyQuantity } from "../../../lib/offering-presentation";
+import { showroomBadges, showroomBusinessFacts, showroomStoryExcerpt } from "../../../lib/showroom-facts-presentation";
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -36,7 +38,7 @@ import {canOpenPublicContact} from '../../../lib/demo-inquiry-policy';
 import {emptyShowroomBrowseState,showroomReturnMemory} from './showroom-return-state';
 import {CATALOG_CARD_GAP,catalogCardStyle} from './catalog-card-layout';
 export function ShowroomContent({ shop, preview = false, catalogReady = true, listingOptions }: { shop: Shop; preview?: boolean; catalogReady?:boolean; listingOptions?:React.ReactNode }) {
-  const { t } = useApp(), { fontScale } = useWindowDimensions();
+  const { t } = useApp(), { fontScale, width } = useWindowDimensions();
   const inquiry=useBusinessInquiry(preview?null:shop);
   const accent = storefrontAccent(shop.accentColor);
   const openLink = useOpenLink();
@@ -55,6 +57,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
     if(!preview)showroomReturnMemory.remember(API,next);
   },[shop.id,query,activeCategory,preview]);
   const [selected, setSelected] = useState<Offering | null>(null);
+  const [expandedStory, setExpandedStory] = useState(false);
   const [contactStatus,setContactStatus]=useState("");
   const [fallbackMessage,setFallbackMessage]=useState("");
   const [addingId,setAddingId]=useState<number|null>(null),[options,setOptions]=useState<Record<string,string>>({}),[notice,setNotice]=useState('');
@@ -101,7 +104,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
     <Gallery media={previewProduct.media} privateImage />
     <Text style={v.title}>{previewProduct.name}</Text>
     <ProductSupply kind={previewProduct.kind} availability={previewProduct.availability}/>
-    {previewProduct.priceMinor !== null && <Text style={v.price}>{(previewProduct.priceMinor / 100).toLocaleString()} ETB</Text>}
+    {previewProduct.priceMinor !== null && <Text style={v.price}>{formatEtbOfferPrice(previewProduct.priceMinor, previewProduct.priceQuantity, previewProduct.supplyUnit, t)}</Text>}
     <LinkedText style={v.body}>{previewProduct.description}</LinkedText>
   </View>;
   const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -111,198 +114,232 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
         (p.name + " " + p.description).toLocaleLowerCase().includes(w),
       ),
     ) || [];
+  const badges = showroomBadges(shop.isDemo, shop.showroomFacts?.producerStatus);
+  const { location, license, visits } = showroomBusinessFacts(shop.showroomFacts);
+  const productionCapacity = shop.showroomFacts?.productionCapacity?.trim();
+  const coverHeight = Math.min(265, Math.max(175, Math.round(width * .5)));
+  const about = shop.about.trim();
+  const storyExcerpt = showroomStoryExcerpt(about);
   return (
-    <View style={{
-          paddingBottom: 24,
-          maxWidth: 760,
-          width: "100%",
-          alignSelf: "center",
-          backgroundColor: "white",
-        }}
-      >
-        {shop && (
-          <>
-            {shop.isDemo && (
-              <Text style={v.demo}>
-                {t("Example business")}
-              </Text>
-            )}
-            <View style={accent ? { borderBottomWidth: 4, borderColor: accent.accent } : undefined}>
-            {shop.videoUrl ? (
+    <View style={v.showroom}>
+      <View style={v.intro}>
+        {Boolean(shop.videoUrl || shop.cover) && <View style={accent ? { borderBottomWidth: 4, borderColor: accent.accent } : undefined}>
+          {shop.videoUrl ? (
               <YouTubeVideo
                 video={shop.videoUrl}
                 allowSocial
-                height={210}
+                height={Math.max(200, coverHeight)}
                 poster={shop.cover}
                 posterTint={accent?.accent}
                 privateImage={preview}
               />
             ) : (
-              <View><Photo refPath={shop.cover} height={210} privateImage={preview} />{accent && <View style={[StyleSheet.absoluteFill, { pointerEvents:'none',backgroundColor: accent.accent, opacity: .08 }]} />}</View>
+              <View><Photo refPath={shop.cover} height={coverHeight} privateImage={preview} />{accent && <View style={[StyleSheet.absoluteFill, { pointerEvents:'none',backgroundColor: accent.accent, opacity: .08 }]} />}</View>
             )}
+        </View>}
+        <View style={v.identity}>
+          <View style={v.identityHeading}>
+            {shop.logo ? <View style={[v.logo, accent && {borderColor: accent.edge, backgroundColor: accent.soft}]}><Photo refPath={shop.logo} height={42} privateImage={preview} /></View> : null}
+            <View style={v.identityCopy}>
+              <Text accessibilityRole="header" style={v.title}>{shop.name}</Text>
+              {location ? <View style={v.byline}><Icon name="pin" size={15} color={colors.muted}/><Text style={[v.handle, v.flexText]}>{location}</Text></View> : null}
+              {!shop.isDemo && <Text style={[v.handle, accent && {color: accent.ink}]}>@{shop.handle}</Text>}
             </View>
-            <View style={v.section}>
-              {shop.logo ? <View style={{ width: 60, padding: 5, borderRadius: 12, borderWidth: 2, borderColor: accent?.edge || colors.line, backgroundColor: accent?.soft || "white" }}><Photo refPath={shop.logo} height={46} privateImage={preview} /></View> : null}
-              {!shop.isDemo&&<Text style={v.handle}>@{shop.handle}</Text>}
-              <Text style={v.title}>{shop.name}</Text>
-              {listingOptions}
-              <LinkedText style={v.body}>{shop.about}</LinkedText>
-            </View>
-            <View style={v.section}>
-              <Text style={[v.heading, accent && { color: accent.ink, borderBottomWidth: 3, borderColor: accent.edge, paddingBottom: 12 }]}>
-                {t("Products")}{" "}
-                <Text style={v.handle}>({shop.products.filter(visibleCatalogProduct).length})</Text>
-              </Text>
-              <View style={v.search}>
-                <Icon name="search" size={19} />
-                <TextInput
-                  accessibilityLabel={t("Search this business")}
-                  placeholder={t("Search this business")}
-                  value={query}
-                  maxLength={80}
-                  onChangeText={setQuery}
-                  style={{
-                    flex: 1,
-                    minHeight: 44,
-                    color: colors.ink,
-                    fontSize: 14,
-                  }}
-                />
-                {query !== "" && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t("Clear")}
-                    onPress={() => setQuery("")}
-                    style={{ padding: 10 }}
-                  >
-                    <Icon name="close" size={18} />
-                  </Pressable>
-                )}
+          </View>
+          {(badges.length > 0 || listingOptions) && <View style={v.badges}>{badges.map(label => {
+            const verified = label === "Verified producer";
+            const example = label === "Example business" || label === "Example verification";
+            const color = verified ? "#1f6046" : example ? "#51433d" : "#684a10";
+            return <View key={label} style={[v.badge, {backgroundColor: verified ? "#e7f3ed" : example ? "#f0eeeb" : "#f5efdd"}]}>
+              {(verified || label === "Example verification") && <Icon name="check" size={14} color={color}/>}
+              <Text style={[v.badgeText, {color}]}>{t(label)}</Text>
+            </View>;
+          })}{listingOptions}</View>}
+          {license || visits !== null ? <View style={v.facts}>
+            {license ? <View style={v.fact}><Text style={v.handle}>{t("Business license")}</Text><Text style={v.factValue} selectable>{license}</Text></View> : null}
+            {visits !== null ? <View style={v.fact}><Text style={v.handle}>{t("Estimated visits")}</Text><Text style={v.factValue}>{visits} <Text style={v.handle}>{t("Last 30 days")}</Text></Text></View> : null}
+          </View> : null}
+        </View>
+      </View>
+      {about || productionCapacity ? <View style={v.section}>
+        {Boolean(about) && <View style={v.story}>
+          <Text accessibilityRole="header" style={v.heading}>{t("Our story")}</Text>
+          <LinkedText style={v.body}>{storyExcerpt && !expandedStory ? t("{value1}…", {value1: storyExcerpt}) : about}</LinkedText>
+          {storyExcerpt && <Pressable accessibilityRole="button" accessibilityState={{expanded: expandedStory}} onPress={() => setExpandedStory(current => !current)} style={v.readStory}>
+            <Text style={[v.readStoryLabel, accent && {color: accent.ink}]}>{t(expandedStory ? "Read less" : "Read more")}</Text>
+          </Pressable>}
+        </View>}
+        {productionCapacity ? <View style={v.production}>
+          <Text accessibilityRole="header" style={v.productName}>{t("Production capacity")}</Text>
+          <Text style={v.body}>{productionCapacity}</Text>
+        </View> : null}
+      </View> : null}
+      <View style={v.section}>
+        <Text accessibilityRole="header" style={v.heading}>
+          {t("Products")}{" "}
+          <Text style={v.handle}>({visibleProducts.length})</Text>
+        </Text>
+        <View style={v.search}>
+          <Icon name="search" size={19} />
+          <TextInput
+            accessibilityLabel={t("Search this business")}
+            placeholder={t("Search this business")}
+            value={query}
+            maxLength={80}
+            onChangeText={setQuery}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              minHeight: 48,
+              color: colors.ink,
+              fontSize: 14,
+            }}
+          />
+          {query !== "" && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("Clear")}
+              onPress={() => setQuery("")}
+              style={v.searchClear}
+            >
+              <Icon name="close" size={18} />
+            </Pressable>
+          )}
+        </View>
+        {categories.length>0&&<View testID="showroom-categories" accessibilityLabel={t('Product category')} style={v.categories}>{[{id:null,name:t('All'),count:visibleProducts.length},...categories].map(category=><Pressable key={category.id??'all'} testID={`showroom-category-${category.id??'all'}`} accessibilityRole="button" accessibilityState={{selected:activeCategory===category.id}} aria-pressed={activeCategory===category.id} onPress={()=>setCategoryId(category.id)} style={[v.category,{borderColor:accent?.edge||colors.line,backgroundColor:activeCategory===category.id?(accent?.soft||colors.soft):'white'},activeCategory===category.id&&{borderWidth:2}]}><Text style={[v.categoryText,{color:activeCategory===category.id?(accent?.ink||colors.brand):colors.ink}]}>{category.name} ({category.count})</Text></Pressable>)}</View>}
+        <Status error={inquiry.error} retry={inquiry.retry}/>
+        {addingId===null&&Boolean(notice)&&<Text testID="showroom-inquiry-notice" accessibilityLiveRegion="polite" style={v.body}>{notice}</Text>}
+        <View testID="showroom-product-grid" style={v.grid} onLayout={event=>{const width=event.nativeEvent.layout.width;if(Number.isFinite(width)&&width>0)setGridWidth(current=>current===width?current:width);}}>
+          {products.map((p) => {
+            const category = categories.find(value => value.id === p.categoryId);
+            const added = inquiry.items.some(item => item.product.id === p.id);
+            const canAdd = !preview && catalogReady && inquiry.ready && inquiryCatalogProduct(p) && validGroups(p);
+            const action = added ? "Added to inquiry list" : "Add to inquiry list";
+            const minimum = p.minimumOrderQuantity && p.supplyUnit
+              ? formatSupplyQuantity(p.minimumOrderQuantity, p.supplyUnit, t)
+              : p.minimumOrderSummary;
+            const maximum = p.maximumOrderQuantity && p.supplyUnit
+              ? formatSupplyQuantity(p.maximumOrderQuantity, p.supplyUnit, t)
+              : null;
+            const capacity = p.capacitySummary;
+            return <View key={p.id} testID={`showroom-product-${p.id}`} style={[v.product,catalogCardStyle(gridWidth,fontScale)]}>
+              <Photo
+                refPath={p.media.find(m => m.kind === "image")?.ref || ""}
+                privateImage={preview}
+                height={width < 600 ? 126 : 172}
+              />
+              <View style={v.productCopy}>
+                {category && <Text testID={`showroom-product-category-${p.id}`} style={[v.productCategory, accent && {backgroundColor: accent.soft, color: accent.ink}]}>{category.name}</Text>}
+                <Text accessibilityRole="header" style={v.productName}>{p.name}</Text>
+                {Boolean(p.description)&&<Text testID={`showroom-product-description-${p.id}`} numberOfLines={2} style={v.description}>{p.description}</Text>}
+                <ProductSupply kind={p.kind} availability={p.availability}/>
+                <Text style={v.price}>{p.priceMinor !== null ? formatEtbOfferPrice(p.priceMinor, p.priceQuantity, p.supplyUnit, t) : t("Ask for price")}</Text>
+                {minimum ? <View><Text style={v.handle}>{t("Minimum order")}</Text><Text style={v.description}>{minimum}</Text></View> : null}
+                {maximum ? <View><Text style={v.handle}>{t("Maximum order")}</Text><Text style={v.description}>{maximum}</Text></View> : null}
+                {capacity ? <View><Text style={v.handle}>{t("Supply capacity")}</Text><Text style={v.description}>{capacity}</Text></View> : null}
               </View>
-              {categories.length>0&&<View testID="showroom-categories" accessibilityLabel={t('Product category')} style={{gap:8}}><Text style={v.productName}>{t('Product category')}</Text><View style={v.categories}>{[{id:null,name:t('All'),count:visibleProducts.length},...categories].map(category=><Pressable key={category.id??'all'} testID={`showroom-category-${category.id??'all'}`} accessibilityRole="button" accessibilityState={{selected:activeCategory===category.id}} aria-pressed={activeCategory===category.id} onPress={()=>setCategoryId(category.id)} style={[v.category,{borderColor:accent?.edge||colors.line,backgroundColor:activeCategory===category.id?(accent?.soft||colors.soft):'white'},activeCategory===category.id&&{borderWidth:2}]}><Text style={[v.categoryText,{color:activeCategory===category.id?(accent?.ink||colors.brand):colors.ink}]}>{category.name} ({category.count})</Text></Pressable>)}</View></View>}
-              <Status error={inquiry.error} retry={inquiry.retry}/>
-              {addingId===null&&Boolean(notice)&&<Text testID="showroom-inquiry-notice" accessibilityLiveRegion="polite" style={v.body}>{notice}</Text>}
-              <View testID="showroom-product-grid" style={v.grid} onLayout={event=>{const width=event.nativeEvent.layout.width;if(Number.isFinite(width)&&width>0)setGridWidth(current=>current===width?current:width);}}>
-                {products.map((p) => (
-                  <View key={p.id} testID={`showroom-product-${p.id}`} style={[v.product,catalogCardStyle(gridWidth,fontScale)]}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={p.name}
-                    onPress={() =>
-                      preview ? setSelected(p) : router.push({
-                        pathname: "/product",
-                        params: { handle: shop.handle, id: p.id },
-                      })
-                    }
-                    style={{minHeight:48}}
-                  >
-                    <Photo
-                      refPath={
-                        p.media.find((m) => m.kind === "image")?.ref || ""
-                      }
-                      privateImage={preview}
-                      height={160}
-                    />
-                    <View style={{ padding: 10, gap: 6 }}>
-                      {categories.some(category=>category.id===p.categoryId)&&<Text testID={`showroom-product-category-${p.id}`} style={v.description}>{categories.find(category=>category.id===p.categoryId)!.name}</Text>}
-                      <Text style={v.productName}>{p.name}</Text>
-                      {Boolean(p.description)&&<Text testID={`showroom-product-description-${p.id}`} numberOfLines={2} style={v.description}>{p.description}</Text>}
-                      <ProductSupply kind={p.kind} availability={p.availability}/>
-                      {p.priceMinor !== null && (
-                        <Text style={v.price}>
-                          {(p.priceMinor / 100).toLocaleString()} ETB
-                        </Text>
-                      )}
-                      <Text style={[v.link, accent && { color: accent.ink }]}>{t("View details")} →</Text>
-                    </View>
-                  </Pressable>
-                  <View style={{padding:8,paddingTop:0}}><Pressable testID={`showroom-product-add-${p.id}`} accessibilityRole="button"
-                    accessibilityLabel={t('{value1}: {value2}',{value1:t(inquiry.items.some(item=>item.product.id===p.id)?'Added to inquiry list':'Add to inquiry list'),value2:p.name})}
-                    disabled={preview||!catalogReady||!inquiry.ready||!inquiryCatalogProduct(p)||!validGroups(p)||inquiry.items.some(item=>item.product.id===p.id)}
-                    accessibilityState={{disabled:preview||!catalogReady||!inquiry.ready||!inquiryCatalogProduct(p)||!validGroups(p)||inquiry.items.some(item=>item.product.id===p.id)}}
-                    onPress={()=>beginAdd(p.id)} style={[v.add,{backgroundColor:accent?.soft||colors.soft,borderColor:accent?.edge||colors.line},(preview||!catalogReady||!inquiry.ready||!inquiryCatalogProduct(p)||!validGroups(p))&&{opacity:.5}]}>
-                    <Icon name={inquiry.items.some(item=>item.product.id===p.id)?'check':'plus'} size={15} color={accent?.ink||colors.brand}/><Text style={[v.addText,{color:accent?.ink||colors.brand}]}>{t(inquiry.items.some(item=>item.product.id===p.id)?'Added to inquiry list':'Add to inquiry list')}</Text>
-                  </Pressable></View>
-                  </View>
-                ))}
-              </View>
-              {products.length === 0 && (
-                <Text style={v.body}>{t("No matches found")}</Text>
-              )}
-            </View>
-            <Sheet visible={addingId!==null} title={choiceProduct?.name||t('Products')} onClose={closeChoices}><View testID="showroom-product-options" style={{gap:14}}>
-              {Boolean(notice)&&<Text accessibilityLiveRegion="polite" style={v.body}>{notice}</Text>}
-              {choiceProduct&&<>{choiceProduct.options.map(group=><View key={group.name} style={{gap:8}}><Text style={v.productName}>{group.name}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{group.values.map(value=><Chip key={value} minHeight={48} label={value} selected={options[group.name]===value} onPress={()=>setOptions(current=>({...current,[group.name]:value}))}/>)}</View></View>)}
-              <Button secondary label={t('Cancel')} onPress={closeChoices}/><View testID="showroom-product-options-add"><Button accentColor={shop.accentColor} wrapLabel label={t('Add to inquiry list')} disabled={preview||!catalogReady||!inquiry.ready||!inquiryCatalogProduct(choiceProduct)||!validOptions(choiceProduct,options)} onPress={()=>addProduct(choiceProduct.id,options)}/></View></>}
-            </View></Sheet>
-            <View style={[v.contact, accent && { backgroundColor: accent.soft, borderTopWidth: 2, borderColor: accent.edge }]}>
-              <Text style={[v.title, { color: accent ? colors.ink : "white" }]}>
-                {t("Stay in touch")}
-              </Text>
-              {!preview&&<Button accentColor={shop.accentColor} wrapLabel disabled={!catalogReady||!inquiry.ready} label={t("Contact this business")} onPress={()=>router.push({pathname:"/inquiry",params:{handle:shop.handle,mode:"contact"}})}/>}
-              {publicContactLinks(shop.contacts).filter(c=>["website","tiktok","instagram","facebook"].includes(c.kind)).map((c) => (
+              <View style={v.actions}>
                 <Pressable
-                  key={c.kind}
-                  accessibilityRole="link"
-                  disabled={preview || !catalogReady || !canOpenPublicContact(shop.isDemo, shop.approvedDemoContactMethods, c.kind)}
-                  accessibilityState={{disabled:preview || !catalogReady || !canOpenPublicContact(shop.isDemo, shop.approvedDemoContactMethods, c.kind)}}
-                  accessibilityLabel={t(c.label)}
-                  onPress={() => void contactWithSelections(c)}
-                  style={[v.contactLink, accent && { borderColor: accent.edge }]}
+                  testID={`showroom-product-details-${p.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("{value1}: {value2}", {value1: t("View details"), value2: p.name})}
+                  onPress={() => preview ? setSelected(p) : router.push({pathname: "/product", params: {handle: shop.handle, id: p.id}})}
+                  style={v.details}
                 >
-                  <Text
-                    style={{ color: accent?.ink || "white", fontSize: 15, fontWeight: "600" }}
-                  >
-                    {t(c.label)}
-                  </Text>
-                  <Icon name="arrow" color={accent?.ink || "white"} size={18} />
+                  <Text style={v.detailsLabel}>{t("View details")}</Text><Icon name="arrow" size={13} color="#fff" />
                 </Pressable>
-              ))}
-              {Boolean(contactStatus)&&<Text style={[v.body,{color:accent?.ink || "white"}]} accessibilityLiveRegion="polite">{contactStatus}</Text>}
-              {Boolean(fallbackMessage)&&<Text selectable style={[v.body,{color:accent?.ink || "white"}]}>{fallbackMessage}</Text>}
-              {!preview && <Button secondary label={t("Open website")} onPress={()=>void openLink(`${API}/@${shop.handle}`)}/> }
-            </View>
-          </>
+                <Pressable
+                  testID={`showroom-product-add-${p.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("{value1}: {value2}", {value1: t(action), value2: p.name})}
+                  disabled={!canAdd || added}
+                  accessibilityState={{disabled: !canAdd || added}}
+                  onPress={() => beginAdd(p.id)}
+                  style={[v.add, {backgroundColor: accent?.soft || colors.soft, borderColor: accent?.edge || colors.line}, !canAdd && {opacity: .52}]}
+                >
+                  <Icon name={added ? "check" : "plus"} size={15} color={accent?.ink || colors.brand} /><Text style={[v.addText, {color: accent?.ink || colors.brand}]}>{t(action)}</Text>
+                </Pressable>
+              </View>
+            </View>;
+          })}
+        </View>
+        {products.length === 0 && (
+          <Text style={v.body}>{t("No matches found")}</Text>
         )}
+      </View>
+      <Sheet visible={addingId!==null} title={choiceProduct?.name||t('Products')} onClose={closeChoices}><View testID="showroom-product-options" style={{gap:14}}>
+        {Boolean(notice)&&<Text accessibilityLiveRegion="polite" style={v.body}>{notice}</Text>}
+        {choiceProduct&&<>{choiceProduct.options.map(group=><View key={group.name} style={{gap:8}}><Text style={v.productName}>{group.name}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{group.values.map(value=><Chip key={value} minHeight={48} label={value} selected={options[group.name]===value} onPress={()=>setOptions(current=>({...current,[group.name]:value}))}/>)}</View></View>)}
+        <Button secondary label={t('Cancel')} onPress={closeChoices}/><View testID="showroom-product-options-add"><Button accentColor={shop.accentColor} wrapLabel label={t('Add to inquiry list')} disabled={preview||!catalogReady||!inquiry.ready||!inquiryCatalogProduct(choiceProduct)||!validOptions(choiceProduct,options)} onPress={()=>addProduct(choiceProduct.id,options)}/></View></>}
+      </View></Sheet>
+      <View style={[v.contact, accent && { backgroundColor: accent.soft, borderTopWidth: 2, borderColor: accent.edge }]}>
+        <Text style={[v.title, { color: accent ? colors.ink : "white" }]}>
+          {t("Stay in touch")}
+        </Text>
+        {!preview&&<Button accentColor={shop.accentColor} wrapLabel disabled={!catalogReady||!inquiry.ready} label={t("Contact this business")} onPress={()=>router.push({pathname:"/inquiry",params:{handle:shop.handle,mode:"contact"}})}/>}
+        {publicContactLinks(shop.contacts).filter(c=>["website","tiktok","instagram","facebook"].includes(c.kind)).map((c) => (
+          <Pressable
+            key={c.kind}
+            accessibilityRole="link"
+            disabled={preview || !catalogReady || !canOpenPublicContact(shop.isDemo, shop.approvedDemoContactMethods, c.kind)}
+            accessibilityState={{disabled:preview || !catalogReady || !canOpenPublicContact(shop.isDemo, shop.approvedDemoContactMethods, c.kind)}}
+            accessibilityLabel={t(c.label)}
+            onPress={() => void contactWithSelections(c)}
+            style={[v.contactLink, accent && { borderColor: accent.edge }]}
+          >
+            <Text
+              style={{ color: accent?.ink || "white", fontSize: 15, fontWeight: "600" }}
+            >
+              {t(c.label)}
+            </Text>
+            <Icon name="arrow" color={accent?.ink || "white"} size={18} />
+          </Pressable>
+        ))}
+        {Boolean(contactStatus)&&<Text style={[v.body,{color:accent?.ink || "white"}]} accessibilityLiveRegion="polite">{contactStatus}</Text>}
+        {Boolean(fallbackMessage)&&<Text selectable style={[v.body,{color:accent?.ink || "white"}]}>{fallbackMessage}</Text>}
+        {!preview && <Button secondary label={t("Open website")} onPress={()=>void openLink(`${API}/@${shop.handle}`)}/> }
+      </View>
     </View>
   );
 }
 const v = StyleSheet.create({
-  demo: {
-    backgroundColor: colors.soft,
-    color: colors.brand,
-    fontSize: 11,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    alignSelf: "flex-start",
-    borderRadius: 5,
+  showroom: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 800,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 12,
+    backgroundColor: "#f5f6f3",
   },
-  play: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-    backgroundColor: "#0002",
-  },
-  playCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#0008",
+  intro: {
+    overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#ffffffaa",
+    borderColor: colors.line,
+    borderRadius: 15,
+    backgroundColor: colors.white,
   },
-  section: { padding: 18, gap: 14 },
-  handle: { fontSize: 12, color: colors.muted },
+  identity: { padding: 14, gap: 10 },
+  identityHeading: { flexDirection: "row", alignItems: "center", gap: 10 },
+  identityCopy: { flex: 1, minWidth: 0, gap: 3 },
+  byline: { flexDirection: "row", alignItems: "center", gap: 4 },
+  flexText: { flexShrink: 1 },
+  logo: { width: 52, padding: 4, borderRadius: 9, borderWidth: 1, borderColor: colors.line },
   title: { fontSize: 25, lineHeight: 31, fontWeight: "800", color: colors.ink },
+  handle: { fontSize: 12, color: colors.muted },
+  badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  badge: { flexDirection: "row", maxWidth: "100%", alignItems: "center", gap: 5, paddingHorizontal: 7, paddingVertical: 5, borderRadius: 7 },
+  badgeText: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: "700" },
+  facts: { flexDirection: "row", flexWrap: "wrap", gap: 9, paddingTop: 10, borderTopWidth: 1, borderColor: colors.line },
+  fact: { flexGrow: 1, flexBasis: 116, gap: 3 },
+  factValue: { fontSize: 14, fontWeight: "700", color: colors.ink },
+  section: { padding: 10, gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 15, backgroundColor: colors.white },
   body: { fontSize: 14, lineHeight: 22, color: colors.muted },
-  heading: { fontSize: 18, fontWeight: "700", color: colors.ink },
+  heading: { fontSize: 19, fontWeight: "700", color: colors.ink },
+  story: { gap: 4 },
+  production: { gap: 4, padding: 10, backgroundColor: "#f3f6f2", borderRadius: 9 },
+  readStory: { minHeight: 48, minWidth: 48, justifyContent: "center", alignSelf: "flex-start" },
+  readStoryLabel: { fontSize: 13, fontWeight: "700", color: colors.brand, textDecorationLine: "underline" },
   search: {
     flexDirection: "row",
     alignItems: "center",
@@ -310,10 +347,12 @@ const v = StyleSheet.create({
     paddingHorizontal: 10,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 6,
+    borderRadius: 9,
+    backgroundColor: "#f5f6f4",
   },
+  searchClear: { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center" },
   categories:{flexDirection:'row',flexWrap:'wrap',gap:8},
-  category:{minHeight:48,minWidth:48,maxWidth:'100%',justifyContent:'center',paddingVertical:9,paddingHorizontal:12,borderWidth:1,borderRadius:24},
+  category:{minHeight:48,minWidth:48,maxWidth:'100%',justifyContent:'center',paddingVertical:9,paddingHorizontal:11,borderWidth:1,borderRadius:12},
   categoryText:{fontSize:13,lineHeight:18,fontWeight:'600',flexShrink:1},
   grid: {
     flexDirection: "row",
@@ -324,9 +363,11 @@ const v = StyleSheet.create({
   product: {
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 7,
+    borderRadius: 11,
     overflow: "hidden",
   },
+  productCopy: { flexGrow: 1, gap: 5, padding: 9 },
+  productCategory: { alignSelf: "flex-start", paddingHorizontal: 5, paddingVertical: 3, borderRadius: 5, backgroundColor: "#edf1ed", color: colors.muted, fontSize: 11 },
   productName: {
     fontSize: 14,
     lineHeight: 20,
@@ -334,16 +375,13 @@ const v = StyleSheet.create({
     color: colors.ink,
   },
   description:{fontSize:12,lineHeight:18,color:colors.muted},
-  add:{minWidth:48,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:6,paddingVertical:8,borderWidth:1,borderRadius:7},
-  addText:{minWidth:0,flexShrink:1,fontSize:12,lineHeight:16,fontWeight:'700',textAlign:'center'},
-  price: { fontSize: 13, fontWeight: "600", color: colors.ink },
-  link: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: colors.brand,
-    paddingVertical: 9,
-  },
-  contact: { backgroundColor: "#263a38", padding: 22, gap: 12, marginTop: 12 },
+  actions: { gap: 6, padding: 8, paddingTop: 0 },
+  details: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingHorizontal: 6, paddingVertical: 8, backgroundColor: colors.ink, borderRadius: 7 },
+  detailsLabel: { minWidth: 0, flexShrink: 1, color: "#fff", fontSize: 12, lineHeight: 16, fontWeight: "700", textAlign: "center" },
+  add: { minWidth: 48, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingHorizontal: 6, paddingVertical: 8, borderWidth: 1, borderRadius: 7 },
+  addText: { minWidth: 0, flexShrink: 1, fontSize: 12, lineHeight: 16, fontWeight: "700", textAlign: "center" },
+  price: { fontSize: 13, fontWeight: "700", color: colors.ink },
+  contact: { backgroundColor: "#263a38", padding: 16, gap: 12, borderRadius: 15 },
   contactLink: {
     flexDirection: "row",
     justifyContent: "space-between",
