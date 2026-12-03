@@ -156,7 +156,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
             </View>;
           })}{listingOptions}</View>}
           {license || visits !== null ? <View style={v.facts}>
-            {license ? <View style={v.fact}><Text style={v.handle}>{t("Business license")}</Text><Text style={v.factValue} selectable>{license}</Text></View> : null}
+            {license ? <View style={v.fact}><Text style={v.handle}>{t(shop.isDemo ? "Example license reference" : "Business license")}</Text><Text style={v.factValue} selectable>{license}</Text></View> : null}
             {visits !== null ? <View style={v.fact}><Text style={v.handle}>{t("Estimated visits")}</Text><Text style={v.factValue}>{visits} <Text style={v.handle}>{t("Last 30 days")}</Text></Text></View> : null}
           </View> : null}
         </View>

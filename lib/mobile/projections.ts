@@ -78,7 +78,7 @@ export function publicShopDto(snapshot: NonNullable<Awaited<ReturnType<typeof ru
     products: showroomPresentation ? shop.products : shop.products.map(product => ({
       ...product,
       availability: publicAvailability(product.availability, false) ?? '',
-      priceMinor: product.priceQuantity ? null : product.priceMinor,
+      priceMinor: (product.priceQuantity ?? 1) > 1 ? null : product.priceMinor,
     })),
   };
 }

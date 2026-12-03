@@ -181,7 +181,7 @@ export default function BusinessProfile(p: DesignProps & { profile: ShopPageCont
           </div>
         </div>
         {license || visits !== null ? <dl className={styles.businessFacts}>
-          {license ? <div><dt>{t("Business license")}</dt><dd>{license}</dd></div> : null}
+          {license ? <div><dt>{t(business.is_demo ? "Example license reference" : "Business license")}</dt><dd>{license}</dd></div> : null}
           {visits !== null ? <div><dt>{t("Estimated visits")}</dt><dd>{visits} <span>{t("Last 30 days")}</span></dd></div> : null}
         </dl> : null}
       </div>

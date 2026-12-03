@@ -60,9 +60,14 @@ export function formatEtbPrice(priceMinor: number | null): string {
 }
 
 const defaultText = createUiText({});
+const singularSupplyLabels: Record<SupplyUnit, string> = {
+  piece: 'Piece', kg: 'Kilogram', g: 'Gram', l: 'Liter', ml: 'Milliliter',
+  dozen: 'Dozen', case: 'Case', bag: 'Bag', meter: 'Meter',
+};
 
 export function formatSupplyQuantity(quantity: number, unit: SupplyUnit, t: UiText = defaultText): string {
-  return t("{value1} {value2}", { value1: quantity.toLocaleString("en-ET"), value2: t(supplyUnitLabel(unit)) });
+  const label = quantity === 1 ? singularSupplyLabels[unit] : supplyUnitLabel(unit);
+  return t("{value1} {value2}", { value1: quantity.toLocaleString("en-ET"), value2: t(label) });
 }
 
 export function formatEtbOfferPrice(priceMinor: number | null, priceQuantity?: number | null, supplyUnit?: SupplyUnit | null, t: UiText = defaultText): string {

@@ -25,6 +25,8 @@ async function main() {
     assert.equal(shops.length,3);
     const [producer,other,demo] = shops;
     await db.prepare('UPDATE businesses SET is_demo=0 WHERE id IN (?,?)').run(producer.id,other.id);
+    await db.prepare(`UPDATE owner_page_publications SET content_json=(content_json::jsonb - 'showEstimatedVisits')::text
+      WHERE business_id IN (?,?)`).run(producer.id,other.id);
 
     async function actor(name: string, access_role: SessionUser['access_role'], business_id: number | null = null,
       staff_queue_scope: SessionUser['staff_queue_scope'] = null): Promise<SessionUser> {

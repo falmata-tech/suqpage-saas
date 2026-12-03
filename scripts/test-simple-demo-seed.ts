@@ -22,7 +22,10 @@ async function main() {
       assert.ok(product.name && product.description && product.image_path && product.video_ref);
       assert.equal(product.highlights_json, '[]');
       assert.equal(product.quantity_unit, '');
-      assert.equal(product.capacity_summary, '');
+      assert.ok(product.capacity_summary);
+      assert.ok(product.supply_unit);
+      assert.ok(product.minimum_order_quantity > 0 && product.maximum_order_quantity >= product.minimum_order_quantity);
+      assert.equal(product.price_quantity, product.price_minor === null ? null : 1);
       assert.equal(product.minimum_order_summary, '');
       assert.equal(product.lead_time_summary, '');
     }
@@ -56,6 +59,9 @@ async function main() {
       assert.equal(page.is_demo, 1);
       const profile = parseShopPageContent(JSON.parse(page.content_json));
       assert.equal(profile.about, demoShowroomAbout(page.handle));
+      assert.match(profile.publicLicense ?? '',/^AFRICMADE-EXAMPLE-/);
+      assert.ok(profile.productionCapacity);
+      assert.equal(profile.showEstimatedVisits,true);
       assert.equal(parseShopPageContent(JSON.parse(page.draft_json)).about, profile.about);
       const contacts = JSON.parse(page.content_json).contacts;
       assert.deepEqual(publicContactLinks(contacts).map(link=>link.kind),['phone','email','website','whatsapp']);

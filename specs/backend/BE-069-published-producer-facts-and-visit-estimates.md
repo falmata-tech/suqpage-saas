@@ -58,3 +58,14 @@ the published visibility setting, and both public showroom projections.
 
 Rehearse the additive migrations and verify previous ledger compatibility before
 publishing the web source. The earlier web build can read the existing fields.
+
+Refresh the reviewed local and hosted example cohorts with the same profile and
+order fixtures. Scope refreshes by business and product identity, preserve
+publication history, and keep the Play reviewer showroom in draft. Example
+license references are explicitly labeled. Public visit totals use measured
+visits. The paused demo simulator retains its enrollment and safety checks.
+
+The populated-local refresh uses `scripts/reseed-example-showrooms.ts` with the
+loopback runtime environment and `--local-apply`. Hosted refreshes use the exact
+published roster, prepared SQL, and a production readback. The normal fresh
+local setup includes the same example facts.

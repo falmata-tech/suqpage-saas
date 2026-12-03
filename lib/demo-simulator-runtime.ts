@@ -5,7 +5,7 @@ import {currentBusinessAuthority} from './staff-business-authority';
 import {ownerPagePort} from './owner-page-runtime';
 import {pagePublicationPort} from './owner-page-publication-runtime';
 import {saveOwnerPageAndPublication} from './owner-page-save-runtime';
-import {OwnerPageError,ownerPageImageKey,parseShopPageContent,type ShopPageContent} from './owner-page-domain';
+import {OwnerPageError,ownerPageImageKey,parseShopPageContent,type OwnerPageDraft,type ShopPageContent} from './owner-page-domain';
 import {executeBasicProductUpkeep,executeProductUpkeepBatch} from './product-upkeep';
 import {postgresProductUpkeepPort} from './product-upkeep-postgres';
 import {parseOfferingHighlightsJson} from './offering-presentation';
@@ -26,7 +26,9 @@ import {normalizeProductVideoUrl, productVideo, productVideoWatchUrl} from './vi
 import {approvedDemoVideo} from './video/demo-video-catalog';
 import {PUBLISHED_DEMO_VIDEO_TARGETS} from './published-demo-video-targets';
 import {demoShowroomAbout} from './demo-showroom-stories';
-import type {SessionUser} from './types';
+import type {Catalog,Product,SessionUser} from './types';
+import type {PagePublication} from './owner-page-publication';
+import {exampleOrderFacts,exampleShowroomFacts} from './demo-showroom-facts-fixture';
 import {isSupportedPostgresMigrationLedger,LATEST_POSTGRES_MIGRATION_VERSION} from './postgres-schema-version';
 import {parseDemoCatalogInputs,parseStoredDemoCatalog,demoCatalogPhaseOffsets,demoCatalogStage,MAX_DEMO_CATALOG_BUSINESSES,type DemoCatalogProductInput,type DemoCatalogProduct} from './demo-catalog-scenarios';
 
@@ -44,9 +46,61 @@ async function schemaReady(){
  return versions.at(-1)===LATEST_POSTGRES_MIGRATION_VERSION&&LATEST_POSTGRES_MIGRATION_VERSION>=83&&isSupportedPostgresMigrationLedger(versions);
 }
 
+type SimulatorStatePayload = {
+ catalog:Catalog; draft:OwnerPageDraft; publication:PagePublication & {content:ShopPageContent};
+ categories:string[]; location:unknown; discovery:unknown;
+};
+type PreviousExampleProduct = Pick<Product,'supply_unit'|'minimum_order_quantity'|'maximum_order_quantity'|'price_quantity'|'capacity_summary'>;
+type ExampleRefreshReceipt = {
+ handle:string; expectedHash:string; contentVersion:number; draftVersion:number; pageRevision:number;
+ previousContentVersion:number; previousDraftVersion:number; previousDraftUpdatedAt:number; previousPageRevision:number;
+ previousProducts:Record<string,PreviousExampleProduct>; previousDraftFacts:Partial<ShopPageContent>;
+};
+
+/** Accept the predecessor only when the existing enrollment hash proves that
+ * the reviewed fixture update was the only change. Later writes use the full hash. */
+async function exampleRefreshPredecessor(state:SimulatorStatePayload, expected:string) {
+ const {catalog,draft,publication}=state;
+ const row=await runtimeGet<{detail:string}>(`SELECT detail FROM audit_logs WHERE business_id=?
+   AND action='demo.showroom_facts_refreshed' ORDER BY id DESC LIMIT 1`,[catalog.business.id]);
+ if(!row)return false;
+ const receipt=JSON.parse(row.detail) as ExampleRefreshReceipt;
+ if(receipt.handle!==catalog.business.handle||receipt.expectedHash!==expected||
+    receipt.contentVersion!==catalog.business.content_version||receipt.draftVersion!==draft.version||
+    receipt.pageRevision!==publication.revision)return false;
+ const facts=exampleShowroomFacts(receipt.handle);
+ if(Object.entries(facts).some(([key,value])=>draft.content[key as keyof ShopPageContent]!==value||
+    publication.content[key as keyof ShopPageContent]!==value))return false;
+ const products=catalog.products.map(product=>{
+  const old=receipt.previousProducts[product.id];
+  if(!old)return null;
+  const desired=exampleOrderFacts(receipt.handle,{name:product.name,kind:product.offering_kind,
+   priceMinor:product.price_minor,quantityUnit:product.quantity_unit,capacitySummary:old.capacity_summary});
+  if(product.supply_unit!==desired.supplyUnit||product.minimum_order_quantity!==desired.minimumOrderQuantity||
+     product.maximum_order_quantity!==desired.maximumOrderQuantity||product.price_quantity!==desired.priceQuantity||
+     product.capacity_summary!==desired.capacitySummary)return null;
+  return {...product,...old};
+ });
+ if(products.some(product=>product===null))return false;
+ const priorPage=receipt.previousPageRevision===publication.revision ? publication :
+  await pagePublicationPort.previous(catalog.business.id,publication.revision);
+ if(!priorPage?.content||priorPage.revision!==receipt.previousPageRevision)return false;
+ const {publicLicense,productionCapacity,showEstimatedVisits,...oldDraft}=draft.content;
+ const previous={...state,catalog:{...catalog,business:{...catalog.business,content_version:receipt.previousContentVersion},products},
+  draft:{...draft,version:receipt.previousDraftVersion,updatedAt:receipt.previousDraftUpdatedAt,
+   content:parseShopPageContent({...oldDraft,...receipt.previousDraftFacts})},publication:priorPage};
+ if(digest(previous)===expected)return true;
+ // Migration 87 appended these properties to the database projection.
+ const legacyProducts=products.map(product=>{
+  const {supply_unit,minimum_order_quantity,maximum_order_quantity,price_quantity,...legacy}=product!;
+  return legacy;
+ });
+ return digest({...previous,catalog:{...previous.catalog,products:legacyProducts}})===expected;
+}
+
 // Lock in the same order as ordinary page writers: current owner/profile/link,
 // draft, business, product. No Auth session or owner login is created.
-async function currentState(e:Pick<Enrollment,'business_id'|'handle'|'owner_user_id'|'provider_user_id'|'product_id'>,fullCatalog=false,lockDiscovery=false){
+async function currentState(e:Pick<Enrollment,'business_id'|'handle'|'owner_user_id'|'provider_user_id'|'product_id'> & {expected_hash?:string},fullCatalog=false,lockDiscovery=false){
  const actor=await runtimeUserById(e.owner_user_id),reviewer=configuredReviewer();
  if(!actor||actor.access_role!=='client'||actor.business_id!==e.business_id||
     await currentBusinessAuthority(actor,e.business_id,true)!=='owner')throw new DemoDrift('eligibility_changed');
@@ -69,8 +123,10 @@ async function currentState(e:Pick<Enrollment,'business_id'|'handle'|'owner_user
  if(location&&location.version!==location.reviewed_version||ownerPageImageKey(e.business_id,draft.content.heroImage))throw new DemoDrift('eligibility_changed');
  // Includes ordinary versions AND content, so direct SQL drift without a version
  // bump also pauses. Customer inquiries and other tenants are deliberately absent.
- return {actor,catalog,product,draft,publication:{...publication,content:publication.content},categories,location,discovery,
-  hash:digest({catalog,draft,publication,categories,location,discovery})};
+ const state={catalog,draft,publication:{...publication,content:publication.content},categories,location,discovery};
+ const hash=digest(state);
+ const checkedHash=e.expected_hash && hash!==e.expected_hash && await exampleRefreshPredecessor(state,e.expected_hash) ? e.expected_hash : hash;
+ return {actor,...state,product,hash:checkedHash};
 }
 
 /** Explicit server/operator enrollment only. Calling it cannot enable the worker. */
