@@ -2375,4 +2375,5 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 
 - [x] Audit the exact local and hosted example rosters under FE-054. Both have 66 chosen draft colors and 66 published colors. The hosted refresh added only the colors for Dara Clay Works and Wabi Bottled Water, using their existing logo and brief palettes.
 - [x] Persist missing sample colors and seed future examples with their brand palette. Chrome verified the derived card border and View details colors on desktop, phone web and Expo.
-- [ ] Exercise owner Page color on web and Expo, verify all published examples, and deploy the reviewed web presentation.
+- [x] Save a color from the owner Page color task on web and Expo. Both workflows reloaded the saved selection and updated the public API. The local test restored the example’s original color.
+- [ ] Deploy and verify the reviewed accent presentation against the production example showrooms.
