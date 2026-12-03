@@ -223,9 +223,10 @@ test('DEP-044 S188 Play icon and package match the next AfricMade build',async()
    assert.match(copy.fullDescription,/WhatsApp/);
    assert.match(copy.fullDescription,/Telegram/);
  }
- assert.match(listing.mainListing.fullDescription,/different sellers.*one inquiry list/);
- assert.match(listing.mainListing.fullDescription,/Each seller receives their own products and quantities/);
- assert.match(listing.mainListing.fullDescription,/English, Amharic, Afaan Oromo or Somali/);
+ assert.match(listing.mainListing.shortDescription,/No account needed/);
+ assert.match(listing.mainListing.fullDescription,/browse the map.*send a buying inquiry without creating an account/);
+ assert.match(listing.mainListing.fullDescription,/inquiry list and ask about one item or several/);
+ assert.match(listing.mainListing.fullDescription,/Create an account to publish and manage your showroom/);
  const graphic=fs.readFileSync('docs/play-store/africmade/feature-graphic.png');
  const graphicMetadata=await sharp(graphic).metadata();
  assert.equal(graphicMetadata.format,'png');

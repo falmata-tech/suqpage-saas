@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Client } from 'pg';
+import { exampleShowroomAccent } from '../lib/demo-showroom-accents';
 import { exampleOrderFacts, exampleShowroomFacts } from '../lib/demo-showroom-facts-fixture';
 import { SEEDED_FEATURED_HANDLES } from '../lib/marketplace-seed';
 import { PUBLISHED_DEMO_VIDEO_TARGETS } from '../lib/published-demo-video-targets';
@@ -51,6 +52,7 @@ function plan(rows: ShowroomRow[], target: 'local' | 'hosted') {
         })};
       }),
       ...exampleShowroomFacts(row.handle),
+      ...(row.status === 'active' ? {accentColor: exampleShowroomAccent(row.handle)} : {}),
     };
   });
 }
@@ -115,6 +117,15 @@ BEGIN
     profile := jsonb_build_object('productionCapacity',sample->>'productionCapacity','showEstimatedVisits',true);
     new_draft := (d.content_json::jsonb - 'publicLicense') || profile;
     new_publication := (publication.content_json::jsonb - 'publicLicense') || profile;
+    IF sample ? 'accentColor' THEN
+      IF coalesce(new_draft->>'accentColor','') !~ '^#[0-9a-fA-F]{6}$' THEN
+        new_draft := new_draft || jsonb_build_object('accentColor',CASE WHEN (new_publication->>'accentColor') ~ '^#[0-9a-fA-F]{6}$'
+          THEN new_publication->>'accentColor' ELSE sample->>'accentColor' END);
+      END IF;
+      IF coalesce(new_publication->>'accentColor','') !~ '^#[0-9a-fA-F]{6}$' THEN
+        new_publication := new_publication || jsonb_build_object('accentColor',new_draft->>'accentColor');
+      END IF;
+    END IF;
     public_change := publication.revision IS NOT NULL AND new_publication IS DISTINCT FROM publication.content_json::jsonb;
     changed := new_draft IS DISTINCT FROM d.content_json::jsonb OR public_change;
     product_change := false;
@@ -181,9 +192,10 @@ BEGIN
       'pageRevision',next_revision,'previousContentVersion',b.content_version,
       'previousDraftVersion',d.version,'previousDraftUpdatedAt',d.updated_at,
       'previousPageRevision',publication.revision,'expectedHash',enrollment.expected_hash,
+      'draftAccentChanged',(new_draft->'accentColor') IS DISTINCT FROM (d.content_json::jsonb->'accentColor'),
       'previousProducts',previous_products,'previousDraftFacts',(
         SELECT coalesce(jsonb_object_agg(key,value),'{}'::jsonb)
-        FROM jsonb_each(d.content_json::jsonb) WHERE key IN ('publicLicense','productionCapacity','showEstimatedVisits')
+        FROM jsonb_each(d.content_json::jsonb) WHERE key IN ('publicLicense','productionCapacity','showEstimatedVisits','accentColor')
       )
     )::text,'');
   END LOOP;

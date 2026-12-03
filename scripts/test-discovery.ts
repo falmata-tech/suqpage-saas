@@ -143,7 +143,8 @@ async function runPostgresFixture() {
     assert.doesNotMatch(discoveryUiSource, /VenueLandscaping|venue-bench|venue-planter/);
     assert.match(featuredPageSource, /components\/FeaturedShowroomsWorkspace/);
     assert.doesNotMatch(featuredUiSource, /d3-(?:geo|selection|transition|zoom)|supercluster/i, "Daily Featured does not import the geographic map engine");
-    assert.match(publicDiscoveryCacheSource, /query \? getMarketplaceDiscoveryView\(\{\.\.\.input,excludedBusinessIds:excluded\}\)/, "free-form searches bypass the public result cache and retain current browser exclusions");
+    assert.match(publicDiscoveryCacheSource, /query \? getMarketplaceDiscoveryView\(input\)/, "free-form searches bypass the public result cache");
+    assert.doesNotMatch(publicDiscoveryCacheSource, /readExcludedBusinesses/, "Current web discovery ignores retired guest preferences");
     assert.match(publicDiscoveryCacheSource, /revalidate: PUBLIC_DISCOVERY_REVALIDATE_SECONDS/, "common public projections use a bounded server cache");
     assert.match(publicDiscoveryCacheSource, /public-marketplace-v11-products/, "the product-only cache identity cannot reuse retired service projections");
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "suqpage-discovery-"));

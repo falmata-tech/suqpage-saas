@@ -44,6 +44,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
   const { t } = useApp(), { fontScale, width } = useWindowDimensions();
   const inquiry=useBusinessInquiry(preview?null:shop);
   const accent = storefrontAccent(shop.accentColor);
+  const accentBorder = accent ? {borderColor: accent.trim} : undefined;
   const openLink = useOpenLink();
   const [browse,setBrowse]=useState(()=>({...(preview?emptyShowroomBrowseState(shop.id):showroomReturnMemory.read(API,shop.id)),preview}));
   const [gridWidth,setGridWidth]=useState(0);
@@ -124,7 +125,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
   const about = shop.about.trim();
   return (
     <View style={v.showroom}>
-      <View style={v.intro}>
+      <View style={[v.intro, accentBorder]}>
         {Boolean(shop.videoUrl || shop.cover) && <View style={accent ? { borderBottomWidth: 4, borderColor: accent.accent } : undefined}>
           {shop.videoUrl ? (
               <YouTubeVideo
@@ -158,7 +159,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
           <Text style={[v.sectionLabel, section === item && {color:accent?.ink || colors.brand}]}>{t(item)}</Text>
         </Pressable>)}
       </View>
-      {section === 'Story' && <View style={v.context} role="tabpanel">
+      {section === 'Story' && <View style={[v.context, accentBorder]} role="tabpanel">
         <Text accessibilityRole="header" style={v.heading}>{t('About the producer')}</Text>
         {about ? <LinkedText style={v.body}>{about}</LinkedText> : <Text style={v.body}>{t('No story has been shared yet.')}</Text>}
         {productionCapacity ? <View style={v.production}>
@@ -167,7 +168,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
         </View> : null}
         {visits !== null && <Text style={v.body}>{t('Estimated visits')} · {visits} · {t('Last 30 days')}</Text>}
       </View>}
-      {section === 'Verification' && <View style={v.context} role="tabpanel">
+      {section === 'Verification' && <View style={[v.context, accentBorder]} role="tabpanel">
         <Text accessibilityRole="header" style={v.heading}>{t('Verification')}</Text>
         {verification.map(row => <View key={row.key} style={v.verificationRow}>
           <Text style={v.productName}>{t(row.label)}</Text>
@@ -177,7 +178,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
           </View>
         </View>)}
       </View>}
-      {section === 'Products' && <View style={v.section} role="tabpanel">
+      {section === 'Products' && <View style={[v.section, accentBorder]} role="tabpanel">
         <Text accessibilityRole="header" style={v.heading}>
           {t("Products")}{" "}
           <Text style={v.handle}>({visibleProducts.length})</Text>
@@ -225,7 +226,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
               ? formatSupplyQuantity(p.maximumOrderQuantity, p.supplyUnit, t)
               : null;
             const capacity = p.capacitySummary;
-            return <View key={p.id} testID={`showroom-product-${p.id}`} style={[v.product,catalogCardStyle(gridWidth,fontScale)]}>
+            return <View key={p.id} testID={`showroom-product-${p.id}`} style={[v.product,catalogCardStyle(gridWidth,fontScale),accentBorder]}>
               <Photo
                 refPath={p.media.find(m => m.kind === "image")?.ref || ""}
                 privateImage={preview}
@@ -247,9 +248,9 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
                   accessibilityRole="button"
                   accessibilityLabel={t("{value1}: {value2}", {value1: t("View details"), value2: p.name})}
                   onPress={() => preview ? setSelected(p) : router.push({pathname: "/product", params: {handle: shop.handle, id: p.id}})}
-                  style={v.details}
+                  style={[v.details, accent && {backgroundColor: accent.accent, borderColor: accent.edge, borderWidth: 1}]}
                 >
-                  <Text style={v.detailsLabel}>{t("View details")}</Text><Icon name="arrow" size={13} color="#fff" />
+                  <Text style={[v.detailsLabel, accent && {color: accent.on}]}>{t("View details")}</Text><Icon name="arrow" size={13} color={accent?.on || '#fff'} />
                 </Pressable>
                 <Pressable
                   testID={`showroom-product-add-${p.id}`}

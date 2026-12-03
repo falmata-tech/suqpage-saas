@@ -15,16 +15,19 @@ export function accentContrast(a: string, b: string): number {
   const x = luminance(a), y = luminance(b);
   return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
 }
-export type StorefrontAccent = { accent: string; ink: string; soft: string; on: string; edge: string };
+export type StorefrontAccent = { accent: string; ink: string; soft: string; on: string; edge: string; trim: string };
 export function storefrontAccent(value?: string): StorefrontAccent | null {
   // Fail safely for older/untrusted cached client DTOs; writes use strict validation.
   let accent: string; try { accent = parseAccentColor(value); } catch { return null; }
   if (!accent) return null;
   let ink = accent;
   for (let step = 1; accentContrast(ink, "#FFFFFF") < 5.2 && step <= 100; step++) ink = hex(rgb(accent).map(n => n * (1 - step / 100)));
+  const edge = accentContrast(accent, "#FFFFFF") >= 3 ? accent : ink;
+  const neutralBorder = rgb("#DFE3DE");
+  const trim = hex(rgb(edge).map((channel, index) => channel * .38 + neutralBorder[index] * .62));
   return { accent, ink, soft: hex(rgb(accent).map(n => n * .075 + 255 * .925)),
     on: accentContrast(accent, "#000000") >= accentContrast(accent, "#FFFFFF") ? "#000000" : "#FFFFFF",
-    edge: accentContrast(accent, "#FFFFFF") >= 3 ? accent : ink };
+    edge, trim };
 }
 export function storefrontAccentVariables(value?: string): Record<string, string> {
   const palette = storefrontAccent(value);

@@ -248,3 +248,18 @@ See docs/DEMO-ACCENT-ROLLOUT-2026-10-06.md and the per-demo ACCENT-REVIEW.md fil
 Private receipts: .local/demo-accent-review/. Representative previews were visually
 reviewed/approved; physical-device coverage is bounded to the release record.
 Earlier S52/S53 paragraphs are historical evidence, not current pending approval.
+
+### Saved colors in the catalog-first layout
+
+Every visible example gets a saved color chosen from its reviewed logo or brand
+palette. New sample installs include the saved color. A sample refresh fills a
+missing color and preserves existing selected colors and separate draft changes.
+Only the reviewed example roster is eligible for the hosted backfill. Check both
+the public publication and editable dashboard draft.
+
+Web and Android use the published color for the existing cover trim, the
+catalog card outlines and View details actions. Card trim uses a soft blend and
+button text uses the shared contrast palette. The owner Page color task supports
+the platform default, presets and a custom color. Verify owner
+selection and reload, publication, both example inventory counts and the real
+web/Expo rendering. No schema or account changes are needed.
