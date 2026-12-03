@@ -110,7 +110,15 @@ async function main() {
         await assert.rejects(() => executeBasicProductUpkeep(clientA, command({ capacitySummary: "x".repeat(181) }), null), /Capacity is too long/);
         assert.throws(() => parseBasicProductCommand(command({ priceMinor: -1 })), (error: unknown) => error instanceof ProductUpkeepError);
         assert.throws(() => parseBasicProductCommand(command({ highlights: Array.from({ length: 7 }, (_, index) => `Highlight ${index}`) })), /no more than six/);
-        const created = await executeBasicProductUpkeep(clientA, command(), null);
+        const orderTerms = { supplyUnit: "piece", minimumOrderQuantity: 10, maximumOrderQuantity: 50, priceQuantity: 10 };
+        assert.throws(() => parseBasicProductCommand(command({orderTerms:{...orderTerms,maximumOrderQuantity:9}})),/at least the minimum/);
+        assert.throws(() => parseBasicProductCommand(command({orderTerms,priceMinor:null})),/clear its quantity/);
+        const created = await executeBasicProductUpkeep(clientA, command({orderTerms}), null);
+        const catalog = (await getCatalogByBusinessId(tenantA.businessId,true))!;
+        const added = catalog.products.find(product=>product.id===created.productId)!;
+        assert.deepEqual(catalogToRevisionSnapshot(catalog).products.find(product=>product.name===added.name)?.orderTerms,orderTerms);
+        assert.equal(offeringDto(added).priceQuantity,10);
+        assert.equal(offeringDto(added).supplyUnit,"piece");
         assert.deepEqual({ version: created.contentVersion, duplicate: created.duplicate }, { version: 2, duplicate: false });
         const createdProduct = await db
             .prepare("SELECT business_id,collection_id,category_id,is_published,availability,offering_kind,quantity_mode,order_scope,capacity_summary,minimum_order_summary,lead_time_summary,price_minor,currency,quantity_unit,highlights_json,video_ref FROM products WHERE id=?")
@@ -139,7 +147,7 @@ async function main() {
         assert.equal((await db
             .prepare("SELECT change_kind FROM published_catalog_versions WHERE business_id=? AND content_version=2")
             .get(tenantA.businessId))?.change_kind, "product_upkeep");
-        const retry = await executeBasicProductUpkeep(clientA, command(), null);
+        const retry = await executeBasicProductUpkeep(clientA, command({orderTerms}), null);
         assert.deepEqual({ id: retry.productId, duplicate: retry.duplicate }, { id: created.productId, duplicate: true });
         assert.equal((await db.prepare("SELECT content_version FROM businesses WHERE id=?").get(tenantA.businessId))?.content_version, 2);
         await assert.rejects(() => executeBasicProductUpkeep(clientA, command({ name: "Conflicting reuse" }), null), throwsCode("idempotency_conflict"));
@@ -311,6 +319,21 @@ async function main() {
         assert.equal(JSON.parse(published.snapshot_json).products.find((product:{key:string})=>product.key===`product-${simple.productId}`).orderScope,'both');
         assert.equal((await db.prepare('SELECT COUNT(*) total FROM schema_migrations WHERE version=80').get()).total,1);
         await assert.rejects(()=>db.prepare("UPDATE products SET order_scope='unsupported' WHERE id=?").run(simple.productId));
+        const structuredFacts={...factsCommand,expectedContentVersion:savedFacts.contentVersion,idempotencyKey:'structured_facts_000001',
+          orderTerms,priceMinor:50000,updateListingState:true,availability:'not_listed'};
+        const structured=await executeBasicProductUpkeep(simpleUser,structuredFacts,null);
+        const {orderTerms:_omitted,...legacyFacts}=structuredFacts;
+        const legacy=await executeBasicProductUpkeep(simpleUser,{...legacyFacts,expectedContentVersion:structured.contentVersion,
+          idempotencyKey:'structured_facts_000002',priceMinor:null},null);
+        const termsRow=await db.prepare('SELECT * FROM products WHERE id=?').get(simple.productId);
+        assert.deepEqual([termsRow.availability,termsRow.supply_unit,termsRow.minimum_order_quantity,termsRow.maximum_order_quantity,termsRow.price_quantity],
+          ['not_listed','piece',10,50,null]);
+        const {inquiryEligible}=await import('../lib/product-inquiry');
+        assert.equal(inquiryEligible(termsRow),true,'The owner can omit availability while keeping inquiries open');
+        await executeBasicProductUpkeep(simpleUser,{...structuredFacts,expectedContentVersion:legacy.contentVersion,
+          idempotencyKey:'structured_facts_000003',orderTerms:{}},null);
+        const cleared=await db.prepare('SELECT * FROM products WHERE id=?').get(simple.productId);
+        assert.deepEqual([cleared.supply_unit,cleared.minimum_order_quantity,cleared.maximum_order_quantity,cleared.price_quantity],[null,null,null,null]);
         console.log("Product upkeep role scope, protected fields, versions, idempotency, media cleanup, retention, and disable control passed.");
         await closeDbForTests();
     }

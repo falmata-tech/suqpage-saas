@@ -1,3 +1,6 @@
+import { createUiText, type UiText } from "./i18n/core";
+import { supplyUnitLabel, type SupplyUnit } from "./offering-terms";
+
 export const MAX_OFFERING_PRICE_MINOR = 999_999_999;
 export const MAX_OFFERING_HIGHLIGHTS = 6;
 
@@ -54,4 +57,17 @@ export function formatEtbPrice(priceMinor: number | null): string {
     minimumFractionDigits: priceMinor % 100 ? 2 : 0,
     maximumFractionDigits: 2,
   }).format(priceMinor / 100);
+}
+
+const defaultText = createUiText({});
+
+export function formatSupplyQuantity(quantity: number, unit: SupplyUnit, t: UiText = defaultText): string {
+  return t("{value1} {value2}", { value1: quantity.toLocaleString("en-ET"), value2: t(supplyUnitLabel(unit)) });
+}
+
+export function formatEtbOfferPrice(priceMinor: number | null, priceQuantity?: number | null, supplyUnit?: SupplyUnit | null, t: UiText = defaultText): string {
+  const price = formatEtbPrice(priceMinor);
+  return price && priceQuantity && supplyUnit
+    ? t("{value1} for {value2}", { value1: price, value2: formatSupplyQuantity(priceQuantity, supplyUnit, t) })
+    : price;
 }

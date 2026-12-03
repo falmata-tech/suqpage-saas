@@ -44,6 +44,9 @@ export async function saveOwnerPage(port: OwnerPagePort, actor: SessionUser, bus
   }
   // Older clients do not send the additive field. Only an explicit empty value resets it.
   if (content.accentColor === undefined && current.content.accentColor !== undefined) content.accentColor = current.content.accentColor;
+  if (content.publicLicense === undefined && current.content.publicLicense !== undefined) content.publicLicense = current.content.publicLicense;
+  if (content.productionCapacity === undefined && current.content.productionCapacity !== undefined) content.productionCapacity = current.content.productionCapacity;
+  if (content.showEstimatedVisits === undefined && current.content.showEstimatedVisits !== undefined) content.showEstimatedVisits = current.content.showEstimatedVisits;
   const saved = await port.commit(actor, current, { kind: "content", content });
   if (!saved) throw new OwnerPageError("The page or editing permission changed. Reload before saving.", 409);
   return saved;

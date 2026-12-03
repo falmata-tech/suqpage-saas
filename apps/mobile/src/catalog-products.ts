@@ -1,3 +1,4 @@
+import { canInquireForAvailability } from "../../../lib/offerings";
 import type {Offering,Shop} from '@africmade/contracts';
 import {isPublicProduct} from '../../../lib/offerings';
 
@@ -5,7 +6,7 @@ export function visibleCatalogProduct(product:Offering):boolean {
   return product.published&&isPublicProduct({offering_kind:product.kind});
 }
 export function inquiryCatalogProduct(product:Offering):boolean {
-  return visibleCatalogProduct(product)&&['available','limited'].includes(product.availability);
+  return visibleCatalogProduct(product)&&canInquireForAvailability(product.availability);
 }
 type ProductSelection={product:Offering;quantity:string;options:Record<string,string>};
 /** Rehydrate local selections from current public products before any handoff. */

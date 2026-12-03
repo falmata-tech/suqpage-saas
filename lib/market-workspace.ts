@@ -1,6 +1,6 @@
 import {
   emptyMarketSearch, marketSearchParams, marketWorkspaceParams, readMarketSearch,
-  MarketSearchError, type MarketSearch, type MarketScope,
+  MARKET_OFFERING_FILTER_KEYS, MarketSearchError, type MarketSearch, type MarketScope,
 } from './market-search';
 
 export type MarketWorkspaceState = {
@@ -11,7 +11,7 @@ export type MarketWorkspaceState = {
 
 export const MARKET_WORKSPACE_SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_SNAPSHOT_LENGTH = 65_536;
-const LEGACY_KEYS = ['q', 'category', 'subcategory', 'industry', 'place', 'country', 'city', 'offeringType', 'madeToOrder', 'page'];
+const LEGACY_KEYS = ['q', 'category', 'subcategory', 'industry', 'place', 'country', 'city', 'offeringType', 'madeToOrder', 'page', ...MARKET_OFFERING_FILTER_KEYS];
 
 export function emptyMarketWorkspace(): MarketWorkspaceState {
   return {mode: 'businesses', business: emptyMarketSearch(), product: emptyMarketSearch()};
@@ -35,7 +35,7 @@ export function marketWorkspaceFromParams(params: URLSearchParams): MarketWorksp
     const previous = new URLSearchParams(params);
     for (const industry of params.getAll('industry')) previous.append('category', industry);
     state[mode === 'products' ? 'product' : 'business'] = readMarketSearch(previous);
-  } else if (params.has('offeringType') || params.has('madeToOrder')) {
+  } else if (params.has('offeringType') || params.has('madeToOrder') || MARKET_OFFERING_FILTER_KEYS.some(key => params.has(key))) {
     // Do not conceal a retired or malformed legacy filter beside scoped fields.
     readMarketSearch(params);
   }

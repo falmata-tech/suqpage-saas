@@ -4,7 +4,9 @@ import {useLocale} from 'next-intl';
 import {Search,X,ChevronDown,ChevronLeft,MapPin,Grid2X2,Globe,Check,SlidersHorizontal} from 'lucide-react';
 import {useUiText} from '@/lib/i18n/ui';
 import {countryName} from '@/lib/countries';
-import {emptyMarketSearch,hasMarketCriteria,type MarketScope,type MarketSearch} from '@/lib/market-search';
+import {emptyMarketSearch,hasMarketCriteria,marketOfferingFilterCount,marketOfferingFilterDraft,applyMarketOfferingFilterDraft,type MarketOfferingFilterInput,type MarketScope,type MarketSearch} from '@/lib/market-search';
+import {disclosedAvailability,disclosedAvailabilityLabels} from '@/lib/offerings';
+import {SUPPLY_UNITS} from '@/lib/offering-terms';
 import type {MarketplaceDiscoveryView} from '@/lib/discovery';
 import styles from './IndependentMarket.module.css';
 
@@ -12,15 +14,16 @@ export default function MarketSearchControls({scope,value,onChange,metadata,read
  const t=useUiText(),locale=useLocale(),dialog=useRef<HTMLDialogElement>(null);
  const filterTrigger=useRef<HTMLButtonElement>(null);
  const [picker,setPicker]=useState(''),[filterText,setFilterText]=useState(''),[fromOverview,setFromOverview]=useState(false);
- const isOpen=Boolean(picker),overview=picker==='filters';
- const title=overview?'Filters':picker==='category'?'Categories':picker==='subcategory'?'Subcategory':picker==='country'?'Country':'City';
+ const [terms,setTerms]=useState<MarketOfferingFilterInput>({}),[termsError,setTermsError]=useState(false);
+ const isOpen=Boolean(picker),overview=picker==='filters',showTerms=picker==='terms';
+ const title=overview?'Filters':showTerms?'Supply details':picker==='category'?'Categories':picker==='subcategory'?'Subcategory':picker==='country'?'Country':'City';
  useEffect(()=>{
   if(!isOpen)return;const previous=document.activeElement as HTMLElement|null,host=filterTrigger.current?.parentElement;dialog.current?.showModal();
   return()=>{dialog.current?.close();const visible=(element:HTMLElement|null|undefined)=>Boolean(element?.isConnected&&element.getClientRects().length),direct=host?.querySelector<HTMLElement>('[data-inline-filters] button:not(:disabled)'),search=host?.querySelector<HTMLElement>('input[type="search"]:not(:disabled)');const target=[previous,filterTrigger.current,direct,search].find(visible);target?.focus();};
  },[isOpen]);
  useEffect(()=>{
   if(!picker||!dialog.current?.open)return;
-  dialog.current.querySelector<HTMLElement>(overview?'[data-filter-menu] button:not(:disabled)':'input[type="search"], [data-filter-options] input:not(:disabled), [data-filter-back]')?.focus();
+  dialog.current.querySelector<HTMLElement>(overview?'[data-filter-menu] button:not(:disabled)':'input[type="search"], [data-filter-options] input:not(:disabled), [data-filter-options] select:not(:disabled), [data-filter-back]')?.focus();
  },[picker,overview]);
  function change(patch:Partial<MarketSearch>){if(ready)onChange({...value,...patch,page:1});}
  const choices=picker==='category'?metadata.industries.filter(c=>c.key!=='all').map(c=>({key:c.key,label:t(c.shortLabel)}))
@@ -35,10 +38,20 @@ export default function MarketSearchControls({scope,value,onChange,metadata,read
   else if(picker==='country')change({countries:next,cities:value.cities.filter(c=>next.includes(c.split(':')[0]))});
   else change({cities:next});
  }
- function openPicker(key:string,viaOverview=false){if(ready){setFilterText('');setFromOverview(viaOverview);setPicker(key);}}
- const activeCount=value.categories.length+Number(Boolean(value.subcategory))+value.countries.length+value.cities.length+Number(value.madeToOrder);
+ function openPicker(key:string,viaOverview=false){
+  if(!ready)return;
+  if(key==='terms'){setTerms(marketOfferingFilterDraft(value));setTermsError(false);}
+  setFilterText('');setFromOverview(viaOverview);setPicker(key);
+ }
+ function updateTerms(patch:MarketOfferingFilterInput){setTerms({...terms,...patch});setTermsError(false);}
+ function applyTerms(){
+  if(!ready)return;
+  try{change(applyMarketOfferingFilterDraft(terms));setPicker('');}catch{setTermsError(true);}
+ }
+ const termsCount=marketOfferingFilterCount(value);
+ const activeCount=value.categories.length+Number(Boolean(value.subcategory))+value.countries.length+value.cities.length+Number(value.madeToOrder)+termsCount;
  const filterButtons=(inOverview=false)=><>
-   {[{key:'category',label:'Category',count:value.categories.length,Icon:Grid2X2},...(value.categories.length && (metadata?.subcategories?.length || value.subcategory)?[{key:'subcategory' as const,label:'Subcategory',count:Number(Boolean(value.subcategory)),Icon:Grid2X2}]:[]),{key:'country',label:'Country',count:value.countries.length,Icon:Globe},{key:'city',label:'City',count:value.cities.length,Icon:MapPin}].map(f=><button key={f.key} type="button" disabled={!ready||f.key==='city'&&!value.countries.length} aria-haspopup="dialog" data-active={f.count>0} onClick={()=>openPicker(f.key,inOverview)}><f.Icon size={15} aria-hidden="true"/><span>{t(f.label)}</span>{f.count>0?<b>{f.count}</b>:<ChevronDown size={12} aria-hidden="true"/>}</button>)}
+   {[{key:'category',label:'Category',count:value.categories.length,Icon:Grid2X2},...(value.categories.length && (metadata?.subcategories?.length || value.subcategory)?[{key:'subcategory' as const,label:'Subcategory',count:Number(Boolean(value.subcategory)),Icon:Grid2X2}]:[]),{key:'country',label:'Country',count:value.countries.length,Icon:Globe},{key:'city',label:'City',count:value.cities.length,Icon:MapPin},{key:'terms',label:'Supply details',count:termsCount,Icon:SlidersHorizontal}].map(f=><button key={f.key} type="button" disabled={!ready||f.key==='city'&&!value.countries.length} aria-haspopup="dialog" data-active={f.count>0} onClick={()=>openPicker(f.key,inOverview)}><f.Icon size={15} aria-hidden="true"/><span>{t(f.label)}</span>{f.count>0?<b>{f.count}</b>:<ChevronDown size={12} aria-hidden="true"/>}</button>)}
    <button type="button" disabled={!ready||(!value.madeToOrder&&(!optionsCurrent||metadata.hasMadeToOrder===false))} aria-pressed={value.madeToOrder} data-active={value.madeToOrder} onClick={()=>change({madeToOrder:!value.madeToOrder})}>{value.madeToOrder&&<Check size={15} aria-hidden="true"/>}<span>{t('Made to order')}</span></button>
   </>;
  return <div className={styles.controls} data-search-scope={scope}>
@@ -51,11 +64,25 @@ export default function MarketSearchControls({scope,value,onChange,metadata,read
   <div className={styles.filters} data-inline-filters>{filterButtons()}</div>
   {picker&&<dialog ref={dialog} className={styles.filterDialog} aria-labelledby={`${scope}-filter-title`} onKeyDown={event=>{if(event.key==='Escape')event.stopPropagation();}} onCancel={event=>{event.preventDefault();setPicker('');}} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)setPicker('');}}}>
    <div className={styles.dialogHeading}>{fromOverview&&!overview&&<button type="button" data-filter-back aria-label={t('Back to filters')} onClick={()=>{setFilterText('');setPicker('filters');}}><ChevronLeft size={20}/></button>}<h2 id={`${scope}-filter-title`}>{t(title)}</h2><button type="button" aria-label={t('Close')} onClick={()=>setPicker('')}><X size={20}/></button></div>
-   {overview?<div className={styles.filterMenu} data-filter-menu>{filterButtons(true)}</div>:<>
+   {overview?<div className={styles.filterMenu} data-filter-menu>{filterButtons(true)}</div>:showTerms?<div className={styles.terms} data-filter-options>
+    <div className={styles.termField}><label htmlFor={`${scope}-term-availability`}>{t('Availability')}</label><select id={`${scope}-term-availability`} value={terms.availability||''} onChange={event=>updateTerms({availability:event.target.value})}>
+     <option value="">{t('Any availability')}</option>{disclosedAvailability.map(status=><option key={status} value={status}>{t(disclosedAvailabilityLabels[status])}</option>)}
+    </select></div>
+    <label className={styles.termCheck}><input type="checkbox" checked={Boolean(terms.priceListed)} onChange={event=>updateTerms({priceListed:event.target.checked})}/>{t('Price listed')}</label>
+    <label className={styles.termCheck}><input type="checkbox" checked={Boolean(terms.capacityListed)} onChange={event=>updateTerms({capacityListed:event.target.checked})}/>{t('Supply capacity listed')}</label>
+    <div className={styles.termQuantity}>
+     <label>{t('Order quantity')}<input inputMode="numeric" maxLength={9} value={String(terms.orderQuantity??'')} onChange={event=>updateTerms({orderQuantity:event.target.value})}/></label>
+     <div className={styles.termField}><label htmlFor={`${scope}-term-unit`}>{t('Supply unit')}</label><select id={`${scope}-term-unit`} value={terms.supplyUnit||''} onChange={event=>updateTerms({supplyUnit:event.target.value})}>
+      <option value="">{t('Choose a unit')}</option>{SUPPLY_UNITS.map(([unit,label])=><option key={unit} value={unit}>{t(label)}</option>)}
+     </select></div>
+    </div>
+    <p>{t('Quantity matches the producer’s published order range.')}</p>
+    {termsError&&<p role="alert" className={styles.termError}>{t('Choose a unit and enter a positive whole quantity.')}</p>}
+   </div>:<>
     {choices.length>8&&<input type="search" disabled={!ready} aria-label={t('Filter options')} placeholder={t('Search')} value={filterText} onChange={event=>setFilterText(event.target.value)}/>}
     <div className={styles.options} data-filter-options>{choices.filter(c=>c.label.toLocaleLowerCase().includes(filterText.toLocaleLowerCase())).map(c=><label key={c.key}><input type="checkbox" disabled={!ready||(!optionsCurrent&&!selected.includes(c.key))} checked={selected.includes(c.key)} onChange={()=>select(c.key)}/><span>{c.label}</span></label>)}{!choices.length&&<p>{t('No matches found')}</p>}</div>
    </>}
-   <div className={styles.dialogFooter}><button type="button" disabled={!ready} onClick={()=>{if(overview){if(ready)onChange(emptyMarketSearch());}else if(picker==='category')change({categories:[],subcategory:undefined});else if(picker==='subcategory')change({subcategory:undefined});else if(picker==='country')change({countries:[],cities:[]});else change({cities:[]});}}>{t(overview?'Clear all':'Clear')}</button><button type="button" className="btn brand" onClick={()=>setPicker('')}>{t('Done')}</button></div>
+   <div className={styles.dialogFooter}><button type="button" disabled={!ready} onClick={()=>{if(overview){if(ready)onChange(emptyMarketSearch());}else if(picker==='category')change({categories:[],subcategory:undefined});else if(picker==='subcategory')change({subcategory:undefined});else if(picker==='country')change({countries:[],cities:[]});else if(showTerms){setTerms({});setTermsError(false);}else change({cities:[]});}}>{t(overview?'Clear all':'Clear')}</button><button type="button" className="btn brand" onClick={showTerms?applyTerms:()=>setPicker('')}>{t(showTerms?'Apply filters':'Done')}</button></div>
   </dialog>}
  </div>;
 }

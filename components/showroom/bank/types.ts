@@ -8,14 +8,10 @@ import type { ShowroomContentBlock } from "@/lib/showroom-content-blocks";
 import type { ShowroomExperienceSettings } from "@/lib/showroom-experience";
 import type { SectionMediaIntegration } from "@/lib/showroom-design-systems";
 import type { SectionSurfaceRole } from "@/lib/showroom-composition-v2";
-import type { OfferingKind, QuantityMode } from "@/lib/offerings";
+import type { OfferingKind, ProductAvailability, QuantityMode } from "@/lib/offerings";
 import type { LivePlatform } from "@/lib/live-showroom";
 
-export type BankAvailability =
-  | "available"
-  | "limited"
-  | "unavailable"
-  | "coming_soon";
+export type BankAvailability = ProductAvailability;
 
 export type BankBusinessView = {
   id: number;

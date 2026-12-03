@@ -1,3 +1,4 @@
+import { storedOrderTerms } from "../offering-terms";
 import type { Catalog, Product } from "../types";
 import type {
   Shop,
@@ -22,6 +23,7 @@ export function offeringDto(p: Product): Offering {
     description: p.description,
     kind: p.offering_kind || "standard_product",
     priceMinor: p.price_minor,
+    ...(p.supply_unit ? storedOrderTerms(p) : {}),
     media: productMedia(p),
     published: Boolean(p.is_published),
     availability: p.availability,

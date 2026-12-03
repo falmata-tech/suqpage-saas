@@ -1,3 +1,5 @@
+import {marketOfferingFilterCount,type MarketOfferingFilters} from './market-search';
+import {marketOfferingPredicate} from './market-offering-sql';
 import { MARKET_SUBCATEGORY_SQL, MARKET_TAXONOMY_JOIN } from './marketplace-product-taxonomy';
 import { discoveryCategoryKey } from "./discovery-contract";
 import {excludedBusinessIds} from './catalog-safety';
@@ -9,7 +11,7 @@ export interface SpellingSearchPort {
   all<T extends Record<string, unknown>>(sql: string, values?: Array<string | number>): Promise<T[]>;
 }
 export type SpellingScope = { query: string; industry: string; city: string; region: string; locations?: readonly { city: string; region: string }[]; scale: string; exactBusinessIds: readonly number[];excludedBusinessIds?:readonly number[];
- discovery?:{subcategory?:string;scope:'businesses'|'products';countries:readonly string[];cities:readonly {country:string;city:string}[];madeToOrder:boolean;publicMapLocations?:boolean;legacyCountry?:'ET'} };
+ discovery?:MarketOfferingFilters & {subcategory?:string;scope:'businesses'|'products';countries:readonly string[];cities:readonly {country:string;city:string}[];madeToOrder:boolean;publicMapLocations?:boolean;legacyCountry?:'ET'} };
 const CANDIDATES_PER_FIELD = 32;
 export const MAX_SPELLING_MATCHES = 100;
 const MIN_SIMILARITY = 0.25;
@@ -100,12 +102,14 @@ export async function findSpellingMatches(scope: SpellingScope, port: SpellingSe
   const excluded=excludedBusinessIds(scope.excludedBusinessIds);
   let sql=excluded.length?SPELLING_SEARCH_SQL.replace('SELECT ?::text industry','SELECT ?::jsonb excluded,?::text industry').replaceAll("b.status='active'","NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(scope.excluded)::bigint)) AND b.status='active'"):SPELLING_SEARCH_SQL;
   if(scope.discovery) {
+   const hasOfferingFilters=marketOfferingFilterCount(scope.discovery)>0;
+   const offeringWhere=hasOfferingFilters?` AND ${marketOfferingPredicate('scope.discovery')}`:'';
    sql=sql.replace('SELECT ?::', 'SELECT ?::jsonb discovery,?::');
    sql=sql.replaceAll("b.status='active'",`(scope.discovery->>'legacyCountry' IS NULL OR p.country_code=scope.discovery->>'legacyCountry') AND (jsonb_array_length(scope.discovery->'countries')=0 OR p.country_code IN(SELECT jsonb_array_elements_text(scope.discovery->'countries')))
     AND (jsonb_array_length(scope.discovery->'cities')=0 OR EXISTS(SELECT 1 FROM jsonb_to_recordset(scope.discovery->'cities') loc(country text,city text) WHERE p.country_code=loc.country AND (p.city_id=loc.city OR p.city=loc.city))) AND b.status='active'`);
    if(scope.discovery.scope==='products') {
     const productScope=`(scope.industry='all' OR department.industry=ANY(string_to_array(scope.industry,',')))
-      AND (scope.discovery->>'subcategory' IS NULL OR ${MARKET_SUBCATEGORY_SQL}=scope.discovery->>'subcategory')`;
+      AND (scope.discovery->>'subcategory' IS NULL OR ${MARKET_SUBCATEGORY_SQL}=scope.discovery->>'subcategory')${offeringWhere}`;
     sql=sql.replaceAll(businessCategory,'TRUE')
      .replace(`products product JOIN businesses b ON b.id=product.business_id ${businessJoin}`,
       `products product JOIN businesses b ON b.id=product.business_id ${businessJoin} ${MARKET_TAXONOMY_JOIN}`)
@@ -113,12 +117,12 @@ export async function findSpellingMatches(scope: SpellingScope, port: SpellingSe
      .replace('/* product group */', `AND ${productScope}`)
      .replace(`JOIN businesses b ON b.id=product.business_id ${businessJoin} ${publicationJoin}`,
       `JOIN businesses b ON b.id=product.business_id ${businessJoin} ${publicationJoin} ${MARKET_TAXONOMY_JOIN}`);
-   } else if(scope.discovery.subcategory||scope.discovery.madeToOrder) {
+   } else if(scope.discovery.subcategory||scope.discovery.madeToOrder||hasOfferingFilters) {
     sql=sql.replaceAll(businessCategory,'TRUE').replaceAll("b.status='active'",`EXISTS(SELECT 1 FROM products product ${MARKET_TAXONOMY_JOIN}
       WHERE product.business_id=b.id AND product.is_published=1 AND product.offering_kind<>'service'
       AND (scope.industry='all' OR department.industry=ANY(string_to_array(scope.industry,',')))
       AND (scope.discovery->>'subcategory' IS NULL OR ${MARKET_SUBCATEGORY_SQL}=scope.discovery->>'subcategory')
-      AND (NOT COALESCE((scope.discovery->>'madeToOrder')::boolean,FALSE) OR product.offering_kind='made_to_order')) AND b.status='active'`);
+      AND (NOT COALESCE((scope.discovery->>'madeToOrder')::boolean,FALSE) OR product.offering_kind='made_to_order')${offeringWhere}) AND b.status='active'`);
    }
    if(scope.discovery.publicMapLocations)sql=sql.replaceAll("b.status='active'",`EXISTS(SELECT 1 FROM owner_location_proposals map_location WHERE map_location.business_id=b.id AND (
     (map_location.location_mode='storefront' AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL) OR

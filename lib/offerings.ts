@@ -22,8 +22,23 @@ export function isPublicProduct(product: { offering_kind?: unknown }): boolean {
   return offeringKinds.includes(product.offering_kind as OfferingKind) && product.offering_kind !== "service";
 }
 
+export const disclosedAvailability = ['available', 'limited', 'unavailable', 'coming_soon'] as const;
+export type DisclosedAvailability = (typeof disclosedAvailability)[number];
+export const disclosedAvailabilityLabels: Record<DisclosedAvailability, string> = {
+  available: 'Available',
+  limited: 'Limited availability',
+  unavailable: 'Unavailable',
+  coming_soon: 'Coming soon',
+};
+export type ProductAvailability = DisclosedAvailability | 'not_listed';
+
+export function canInquireForAvailability(availability: string): boolean {
+  return availability === 'available' || availability === 'limited' || availability === 'not_listed';
+}
+
 /** Merchant supply context, independent of verified inventory or transport. */
 export function productSupplyLabel(kind: string, availability: string): string {
+  if (availability === "not_listed") return "Ask about availability";
   if (availability === "coming_soon") return "Coming soon";
   if (availability === "unavailable") return kind === "made_to_order" ? "Not accepting orders" : "Unavailable";
   if (availability === "limited") return kind === "made_to_order" ? "Limited capacity" : "Limited availability";
@@ -51,8 +66,9 @@ export const offeringKindDescriptions: Record<OfferingKind, string> = {
 
 export function availabilityLabel(
   kind: OfferingKind,
-  availability: "available" | "limited" | "unavailable" | "coming_soon",
+  availability: ProductAvailability,
 ) {
+  if (availability === "not_listed") return "Ask about availability";
   if (kind === "service") {
     return { available: "Accepting inquiries", limited: "Limited availability", unavailable: "Not currently available", coming_soon: "Coming soon" }[availability];
   }

@@ -31,6 +31,10 @@ export type Offering = {
   minimumOrderSummary?: string;
   leadTimeSummary?: string;
   capacitySummary?: string;
+  supplyUnit?: "piece" | "kg" | "g" | "l" | "ml" | "dozen" | "case" | "bag" | "meter" | null;
+  minimumOrderQuantity?: number | null;
+  maximumOrderQuantity?: number | null;
+  priceQuantity?: number | null;
   options: Array<{ name: string; values: string[] }>;
   categoryId?: number | null;
   categoryName?: string;
@@ -151,6 +155,9 @@ export type Profile = {
   videoUrl: string;
   accentColor?: string;
   contacts?: Contacts;
+  publicLicense?: string;
+  productionCapacity?: string;
+  showEstimatedVisits?: boolean;
 };
 export type OwnerHome = {
   exampleVideoRef?: string;

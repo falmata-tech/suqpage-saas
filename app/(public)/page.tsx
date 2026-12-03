@@ -1,4 +1,4 @@
-import {readMarketSearch, MarketSearchError, type MarketSearch} from '@/lib/market-search';
+import {readMarketSearch, MarketSearchError, MARKET_OFFERING_FILTER_KEYS, type MarketSearch} from '@/lib/market-search';
 import Link from 'next/link';
 
 import { MARKET_COMPACT_COPY, MARKET_STOREFRONT_COPY, SHOWROOM_PRODUCER_ACTION } from "@/lib/storefront-copy";
@@ -30,14 +30,15 @@ async function MarketWorkspace({ searchParams }: { searchParams: MarketSearchPar
   const params=new URLSearchParams();for(const [key,value] of Object.entries(query)){for(const item of Array.isArray(value)?value:value?[value]:[])params.append(key,item);}
   let initialBusiness:MarketSearch,initialProduct:MarketSearch;
   // Older shared-query links open their requested view without coupling scopes.
-  const legacy=!([...params.keys()].some(k=>k.startsWith('b.')||k.startsWith('p.')))&&Boolean(query.q||query.industry||query.category||query.subcategory||query.place||query.offeringType||query.madeToOrder);
+  const hasUnprefixedOfferingFilter=MARKET_OFFERING_FILTER_KEYS.some(key=>params.has(key));
+  const legacy=!([...params.keys()].some(k=>k.startsWith('b.')||k.startsWith('p.')))&&Boolean(query.q||query.industry||query.category||query.subcategory||query.place||query.offeringType||query.madeToOrder||hasUnprefixedOfferingFilter);
   const selectedView=query.view==='search'||(legacy&&query.view!=='map')?'search':query.view==='map'?'map':undefined;
   try {
     initialBusiness=readMarketSearch(params,'b.');initialProduct=readMarketSearch(params,'p.');
     // Validate retired/invalid unprefixed filters even on links without a query.
     const old=new URLSearchParams(params);for(const item of params.getAll('industry'))old.append('category',item);
     if(legacy)Object.assign(selectedView==='search'?initialProduct:initialBusiness,readMarketSearch(old));
-    else if(params.has('offeringType')||params.has('madeToOrder'))readMarketSearch(old);
+    else if(params.has('offeringType')||params.has('madeToOrder')||hasUnprefixedOfferingFilter)readMarketSearch(old);
   } catch(error) {
     if(!(error instanceof MarketSearchError))throw error;
     return <section className="panel" role="alert"><p>{t('Check your search filters.')}</p><Link className="btn" href="/?view=map">{t('Clear filters')}</Link></section>;

@@ -1414,6 +1414,25 @@ async function runMigrations(
       await runner.query('INSERT INTO schema_migrations(version) VALUES(86)');
       applied.push(86);
     }
+    const migration87 = await runner.query('SELECT version FROM schema_migrations WHERE version=87');
+    if (!migration87.rows.length) {
+      await runner.query(`
+        ALTER TABLE products DROP CONSTRAINT ck_products_5;
+        ALTER TABLE products
+          ADD CONSTRAINT ck_products_5 CHECK (availability IN ('available','limited','unavailable','coming_soon','not_listed')),
+          ADD COLUMN supply_unit TEXT CHECK (supply_unit IN ('piece','kg','g','l','ml','dozen','case','bag','meter')),
+          ADD COLUMN minimum_order_quantity INTEGER CHECK (minimum_order_quantity BETWEEN 1 AND 999999999),
+          ADD COLUMN maximum_order_quantity INTEGER CHECK (maximum_order_quantity BETWEEN 1 AND 999999999),
+          ADD COLUMN price_quantity INTEGER CHECK (price_quantity BETWEEN 1 AND 999999999),
+          ADD CONSTRAINT products_order_terms_unit CHECK (
+            supply_unit IS NOT NULL OR (minimum_order_quantity IS NULL AND maximum_order_quantity IS NULL AND price_quantity IS NULL)
+          ),
+          ADD CONSTRAINT products_order_terms_range CHECK (minimum_order_quantity <= maximum_order_quantity),
+          ADD CONSTRAINT products_order_terms_price CHECK (price_quantity IS NULL OR price_minor IS NOT NULL);
+      `);
+      await runner.query('INSERT INTO schema_migrations(version) VALUES(87)');
+      applied.push(87);
+    }
     return { applied };
   });
 }

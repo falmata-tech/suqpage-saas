@@ -38,6 +38,10 @@ async function main() {
  assert.equal(hasMarketCriteria(normalizeMarketSearch({q:'g'})),true);
  const b=normalizeMarketSearch({q:'Business',country:['ET','KE'],city:['ET:Addis Ababa']}),p=normalizeMarketSearch({q:'grass',madeToOrder:true});
  const url=marketWorkspaceParams('products',b,p);assert.deepEqual(readMarketSearch(url,'b.'),b);assert.deepEqual(readMarketSearch(url,'p.'),p);
+ const offeringFilters=normalizeMarketSearch({availability:'limited',priceListed:true,capacityListed:true,orderQuantity:20,supplyUnit:'kg'});
+ assert.deepEqual(readMarketSearch(marketWorkspaceParams('products',b,offeringFilters),'p.'),offeringFilters);
+ for(const invalid of ['orderQuantity=20','supplyUnit=kg','orderQuantity=0&supplyUnit=kg','availability=not_listed','priceListed=true&priceListed=false'])
+  assert.throws(()=>readMarketSearch(new URLSearchParams(invalid)),/Check your search filters/);
  const db=await getDb();
  try {
   async function add(handle:string,country:string,city:string,state='active',excluded=0,mode:'area'|'storefront'='storefront',canonicalPlaceId?:string) {
@@ -57,6 +61,22 @@ async function main() {
    const empty=await get(scope);assert.equal(empty.resultPage.totalItems,scope==='businesses'?3:8);assert.equal(empty.showrooms.length,scope==='businesses'?3:0);assert.equal(empty.searchProducts.length,scope==='products'?8:0);
    assert.deepEqual(empty.countries?.map(c=>c.code),['ET','KE']);assert.equal(empty.places.length,scope==='products'?4:3);
   }
+  await db.prepare(`UPDATE products SET availability='limited',price_minor=0,capacity_summary='250 kg per week',
+   supply_unit='kg',minimum_order_quantity=10,maximum_order_quantity=50,price_quantity=10 WHERE business_id=? AND slug='grass'`).run(et);
+  await db.prepare(`UPDATE products SET availability='not_listed',capacity_summary=' ',supply_unit='kg',
+   minimum_order_quantity=10 WHERE business_id=? AND slug='grass'`).run(ke);
+  await db.prepare(`UPDATE products SET availability='limited',price_minor=10000 WHERE business_id=? AND slug='woven-basket'`).run(ke);
+  assert.deepEqual((await get('products',offeringFilters)).searchProducts.map(item=>item.businessId),[et]);
+  assert.deepEqual((await get('products',{...offeringFilters,q:'Grasss'})).searchProducts.map(item=>item.businessId),[et]);
+  assert.deepEqual((await get('businesses',{...offeringFilters,q:'busines-a'})).showrooms.map(item=>item.id),[et]);
+  assert.equal((await get('products',{...offeringFilters,supplyUnit:'g'})).resultPage.totalItems,0,'Quantities match their declared unit');
+  assert.equal((await get('products',{...offeringFilters,orderQuantity:51})).resultPage.totalItems,0,'An order outside the published range does not match');
+  assert.deepEqual((await get('products',{supplyUnit:'kg',orderQuantity:10})).searchProducts.map(item=>item.businessId),[et]);
+  assert.equal((await get('products',{priceListed:true})).resultPage.totalItems,2,'An explicitly listed zero price is present');
+  assert.deepEqual((await get('products',{capacityListed:true})).searchProducts.map(item=>item.businessId),[et]);
+  assert.equal((await get('products',{q:'Grass',country:'KE'})).resultPage.totalItems,1,'Omitted availability remains discoverable by default');
+  assert.equal((await get('products',{q:'Grass',country:'KE',availability:'available'})).resultPage.totalItems,0);
+  assert.equal((await get('businesses',{country:'KE',madeToOrder:true,orderQuantity:10,supplyUnit:'kg'})).showrooms.length,0,'A map pin requires one matching offering');
   const kenyaProducts=await get('products',{country:'KE',q:'Grass'});
   assert.equal(kenyaProducts.places.length,1);
   assert.equal(kenyaProducts.places[0].countryCode,'KE');
@@ -93,6 +113,9 @@ async function main() {
   await assert.rejects(()=>get('products',{offeringType:'services'}),/Check your search filters/);
   const api=async(path:string)=>handleMobileRequest(new Request('https://suqpage.com/api/mobile/v1/'+path),path.split('?')[0].split('/'));
   assert.equal((await api('market?scope=products&offeringType=services')).status,400);
+  const mobileTerms=await api('market?scope=products&availability=limited&priceListed=true&capacityListed=true&supplyUnit=kg&orderQuantity=20');
+  assert.equal(mobileTerms.status,200);assert.equal((await mobileTerms.json()).total,1);
+  assert.equal((await api('market?scope=products&orderQuantity=20')).status,400);
   const mobileCityOnlyMap=await(await api('market?scope=businesses&q=city-only')).json();assert.equal(mobileCityOnlyMap.showrooms.some((shop:{id:number})=>shop.id===cityOnly),false,'Native map excludes an area record without a canonical city anchor');
   const mobileCityPinMap=await(await api('market?scope=businesses&q=city-pin')).json();assert.ok(mobileCityPinMap.showrooms.some((shop:{id:number;locationMode:string;latitude:number})=>shop.id===cityPin&&shop.locationMode==='area'&&shop.latitude===addis.latitude),'Native map includes the same canonical city-area pin as web');
   const mobileCityOnlyProducts=await(await api('market?scope=products&country=ET&city=ET:City-only%20City&q=Grass')).json();assert.ok(mobileCityOnlyProducts.items.some((item:{businessName:string})=>item.businessName==='s102-business-city-only'),'Native product search still includes city-only businesses');

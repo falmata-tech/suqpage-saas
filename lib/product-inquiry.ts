@@ -1,3 +1,4 @@
+import { canInquireForAvailability } from "./offerings";
 import { createUiText, type UiText } from "./i18n/core";
 import type { Business, Catalog, Product } from "./types";
 import { publicContactLinks, parsePublicContacts, type PublicContacts } from "./business-profile-contacts";
@@ -13,7 +14,7 @@ export function linkedProduct(catalog: Catalog, value: string | null): Product |
   return catalog.products.find(p => p.id === Number(value) && p.business_id === catalog.business.id && Boolean(p.is_published) && isPublicProduct(p)) || null;
 }
 export function inquiryEligible(product: Product): boolean {
-  return isPublicProduct(product) && Boolean(product.is_published) && ["available", "limited"].includes(product.availability);
+  return isPublicProduct(product) && Boolean(product.is_published) && canInquireForAvailability(product.availability);
 }
 export function productSellingUnit(product: Pick<Product, "quantity_unit"> & Partial<Pick<Product, "offering_kind">>, t: UiText = createUiText({})): string {
   const unit = product.quantity_unit.trim();

@@ -138,3 +138,11 @@
 .quoteAdd {padding:4px 12px 10px;display:grid;gap:4px;}
 .quoteAdd button {justify-self:start;display:inline-flex;align-items:center;gap:5px;min-height:44px;border:1px solid #d9deda;background:white;color:#77350e;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;}
 .quoteAdd small {color:#40594c;}
+
+.terms{display:grid;min-height:0;overflow:auto;gap:8px;padding:2px 3px 4px;font-size:.875rem}
+.terms label,.termField{display:grid;gap:4px;min-width:0;font-weight:600}
+.terms label.termCheck{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+.termCheck input{accent-color:#c54100;width:18px;height:18px;flex-shrink:0}
+.terms :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:44px;padding:7px 9px;color:inherit;background:white;border:1px solid #ccd9d7;border-radius:8px;font-size:1rem}
+.termQuantity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.terms p{margin:0;color:#4b625b;line-height:1.45}.terms p.termError{color:#a22318;font-weight:600}

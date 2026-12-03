@@ -12,6 +12,9 @@ export type ShopPageContent = {
   videoUrl: string;
   contacts?: PublicContacts;
   accentColor?: string;
+  publicLicense?: string;
+  productionCapacity?: string;
+  showEstimatedVisits?: boolean;
 };
 export type OwnerPageDraft = {
   businessId: number;
@@ -45,8 +48,14 @@ export function ownerPageVersion(input: unknown): number {
   }
   return input;
 }
+export const SHOP_PAGE_CONTENT_FIELDS = ["template", "coverStyle", "introduction", "about", "heroImage", "videoUrl",
+  "contacts", "accentColor", "publicLicense", "productionCapacity", "showEstimatedVisits"] as const;
+
 export function parseShopPageContent(input: unknown): ShopPageContent {
-  const value = ownerPageRecord(input, ["template", "coverStyle", "introduction", "about", "heroImage", "videoUrl", "contacts", "accentColor"]);
+  const value = ownerPageRecord(input, SHOP_PAGE_CONTENT_FIELDS);
+  if (value.showEstimatedVisits !== undefined && typeof value.showEstimatedVisits !== "boolean") {
+    throw new OwnerPageError("Choose whether to show estimated visits publicly.");
+  }
   if (value.template !== "profile-v1" || (value.coverStyle !== "blended" && value.coverStyle !== "overlay")) {
     throw new OwnerPageError("Choose an available cover style.");
   }
@@ -73,7 +82,10 @@ export function parseShopPageContent(input: unknown): ShopPageContent {
     catch (error) { throw new OwnerPageError((error as Error).message); }
   }
   return { ...(accentColor !== undefined ? { accentColor } : {}), template: value.template, coverStyle: value.coverStyle, videoUrl, ...(contacts ? { contacts } : {}),
-    introduction: text("introduction", 600), about: text("about", 3000), heroImage: text("heroImage", 240) };
+    introduction: text("introduction", 600), about: text("about", 3000), heroImage: text("heroImage", 240),
+    ...(value.publicLicense !== undefined ? { publicLicense: text("publicLicense", 100) } : {}),
+    ...(value.productionCapacity !== undefined ? { productionCapacity: text("productionCapacity", 300) } : {}),
+    ...(value.showEstimatedVisits !== undefined ? { showEstimatedVisits: value.showEstimatedVisits as boolean } : {}) };
 }
 
 // Read compatibility for the private local checkpoint; new API writes stay strict.

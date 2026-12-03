@@ -5,7 +5,7 @@ import {runtimePublicShowroom} from '../public-showroom-runtime';
 import type {TrackingHttpPorts} from '../tracking-http';
 import {isCountryCode} from '../countries';
 import type {TransportPlanHttpPorts} from '../transport-plan-http';
-import {validMarketLocationParams,validMarketFilterParams} from '../market-search';
+import {validMarketLocationParams,validMarketFilterParams,readMarketOfferingFilterInput,MARKET_OFFERING_FILTER_KEYS} from '../market-search';
 import {resolveProductVideoUrl} from '../tiktok-short-link';
 import {CatalogSafetyError,excludedBusinessIds} from '../catalog-safety';
 import {submitListingReport} from '../listing-reports';
@@ -131,7 +131,9 @@ async function dispatch(
     if ((q.get("q") || "").length > 120 || url.search.length > 2500)
       throw new MobileError("Search is too long.");
     if(!validMarketFilterParams(q)||q.has('scope')&&(!['businesses','products'].includes(q.get('scope')||'')||!validMarketLocationParams(q)))throw new MobileError('Check your search filters.');
+    if(!q.has('scope')&&MARKET_OFFERING_FILTER_KEYS.some(key=>q.has(key)))throw new MobileError('Check your search filters.');
     const market = await marketPort({
+        ...readMarketOfferingFilterInput(q),
         scope:q.get("scope")==="businesses"?"businesses":q.get("scope")==="products"?"products":undefined,
         country:q.getAll("country"),city:q.getAll("city"),offeringType:q.get("offeringType")||"",
         madeToOrder:q.get('madeToOrder')??undefined,

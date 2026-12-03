@@ -2101,3 +2101,43 @@ That showroom is temporarily unavailable. Explore other showrooms in Market.	ያ
 Digital showrooms	ዲጂታል ማሳያ ገጾች	Fuulota agarsiisaa dijitaalaa	Bandhigyada dijitaalka ah	Digital showrooms
 View showroom	ማሳያ ገጹን ይመልከቱ	Fuula agarsiisaa ilaalaa	Eeg bandhigga	View showroom
 No public showrooms are listed yet.	ገና የተዘረዘረ የሕዝብ ማሳያ ገጽ የለም።	Hanga ammaatti fuulli agarsiisaa uummataaf tarreeffame hin jiru.	Weli lama qorin bandhigyo dadweynuhu arki karo.	No public showrooms are listed yet.
+Pieces	ፍሬዎች	Firii	Xabbo	Pieces
+Kilograms	ኪሎ ግራሞች	Kiil giraama	Kiiloogaraam	Kilograms
+Grams	ግራሞች	Giraama	Garaam	Grams
+Liters	ሊትሮች	Liitira	Litir	Liters
+Milliliters	ሚሊ ሊትሮች	Miiliiliitira	Mililitir	Milliliters
+Dozens	ደርዘኖች	Doziinii	Dosin	Dozens
+Cases	ሳጥኖች	Saanduqa	Kartoon	Cases
+Bags	ከረጢቶች	Korojoo	Jawaan	Bags
+Meters	ሜትሮች	Meetira	Mitir	Meters
+Enter a positive whole quantity.	ከዜሮ በላይ የሆነ ሙሉ ቁጥር ያስገቡ።	Baayʼina guutuu zeeroo caalu galchi.	Geli tiro dhan oo eber ka weyn.	Enter a positive whole quantity.
+Check the optional order details.	አማራጭ የትዕዛዝ ዝርዝሩን ያረጋግጡ።	Balʼina ajajaa kan filannoo ilaali.	Hubi faahfaahinta dalabka ee ikhtiyaariga ah.	Check the optional order details.
+Choose a valid supply unit.	ትክክለኛ የመጠን መለኪያ ይምረጡ።	Safartuu baayʼinaa sirrii fili.	Dooro halbeeg sax ah.	Choose a valid supply unit.
+Choose a supply unit for these quantities.	ለእነዚህ መጠኖች መለኪያ ይምረጡ።	Baayʼina kanaaf safartuu fili.	Tirooyinkan u dooro halbeeg.	Choose a supply unit for these quantities.
+Maximum order must be at least the minimum order.	የትዕዛዝ ከፍተኛው መጠን ከዝቅተኛው ማነስ የለበትም።	Baayʼinni ajajaa inni guddaan isa xiqqaa caaluu ykn walqixxaachuu qaba.	Dalabka ugu badan waa inuu la ekaadaa ama ka weynaadaa kan ugu yar.	Maximum order must be at least the minimum order.
+Enter a price or clear its quantity.	ዋጋ ያስገቡ ወይም የዋጋውን መጠን ያስወግዱ።	Gatii galchi ykn baayʼina gatii sanaa haqi.	Geli qiimaha ama tirtir tirada uu daboolayo.	Enter a price or clear its quantity.
+Supply details	የአቅርቦት ዝርዝሮች	Balʼina dhiyeessii	Faahfaahinta sahayda	Supply details
+Any availability	ሁሉም የአቅርቦት ሁኔታዎች	Haala argamaa hunda	Dhammaan xaaladaha helitaanka	Any availability
+Price listed	ዋጋ የተገለጸበት	Gatiin ibsameera	Qiimuhu waa qoran yahay	Price listed
+Supply capacity listed	የአቅርቦት አቅም የተገለጸበት	Dandeettiin dhiyeessii ibsameera	Awoodda sahaydu waa qoran tahay	Supply capacity listed
+Order quantity	የትዕዛዝ መጠን	Baayʼina ajajaa	Tirada dalabka	Order quantity
+Supply unit	የመጠን መለኪያ	Safartuu baayʼinaa	Halbeegga tirada	Supply unit
+Choose a unit	መለኪያ ይምረጡ	Safartuu fili	Dooro halbeeg	Choose a unit
+Quantity matches the producer’s published order range.	መጠኑ በአምራቹ በታተመው የትዕዛዝ መጠን ክልል ውስጥ መሆን አለበት።	Baayʼinni kun daangaa ajajaa oomishtaan maxxanse keessa taʼuu qaba.	Tiradu waa inay ku jirtaa xadka dalabka ee soo-saaruhu daabacay.	Quantity matches the producer’s published order range.
+Choose a unit and enter a positive whole quantity.	መለኪያ ይምረጡ እና ከዜሮ በላይ የሆነ ሙሉ ቁጥር ያስገቡ።	Safartuu fili, baayʼina guutuu zeeroo caalu galchi.	Dooro halbeeg oo geli tiro dhan oo eber ka weyn.	Choose a unit and enter a positive whole quantity.
+Apply filters	ማጣሪያዎችን ተግብር	Calaltuu hojiirra oolchi	Adeegso shaandhooyinka	Apply filters
+Maximum order	ከፍተኛ የትዕዛዝ መጠን	Baayʼina ajajaa isa guddaa	Dalabka ugu badan	Maximum order
+Ask about availability	ስለ አቅርቦት ይጠይቁ	Waaʼee argamaa gaafadhu	Weydii helitaanka	Ask about availability
+Do not show availability	የአቅርቦት ሁኔታን አታሳይ	Haala argamaa hin agarsiisin	Ha muujin helitaanka	Do not show availability
+Production capacity	የምርት አቅም	Dandeettii oomishaa	Awoodda wax-soo-saarka	Production capacity
+Public business license reference	ለሕዝብ የሚታይ የንግድ ፍቃድ ማጣቀሻ	Wabii hayyama daldalaa uummataaf mulʼatu	Tixraaca shatiga ganacsiga ee dadweynaha	Public business license reference
+Share a reference you are comfortable publishing. Leave it blank to hide it.	ለሕዝብ ማሳየት የሚፈልጉትን ማጣቀሻ ያስገቡ። ለመደበቅ ባዶ ይተዉት።	Wabii maxxansuu barbaaddu galchi. Dhokfachiisuuf duwwaa dhiisi.	Geli tixraac aad rabto inaad daabacdo. Bannaan uga tag si aad u qariso.	Share a reference you are comfortable publishing. Leave it blank to hide it.
+Show estimated visits publicly	የተገመተውን የጉብኝት ብዛት ለሕዝብ አሳይ	Tilmaama baayʼina daawwannaa uummataaf agarsiisi	Dadweynaha tus qiyaasta booqashooyinka	Show estimated visits publicly
+Choose whether to show estimated visits publicly.	የተገመተውን የጉብኝት ብዛት ለሕዝብ ማሳየት ይፈልጉ እንደሆነ ይምረጡ።	Tilmaama daawwannaa uummataaf agarsiisuu fi dhiisuu fili.	Dooro in qiyaasta booqashooyinka loo muujiyo dadweynaha.	Choose whether to show estimated visits publicly.
+Use no supply unit	መለኪያ አልጠቀምም	Safartuu hin fayyadamin	Halbeeg ha adeegsan	Use no supply unit
+Minimum quantity per order	ለአንድ ትዕዛዝ ዝቅተኛ መጠን	Baayʼina xiqqaa ajaja tokkoof	Tirada ugu yar halkii dalab	Minimum quantity per order
+Maximum quantity per order	ለአንድ ትዕዛዝ ከፍተኛ መጠን	Baayʼina guddaa ajaja tokkoof	Tirada ugu badan halkii dalab	Maximum quantity per order
+Publish both quantities to appear in quantity searches.	በመጠን ፍለጋ ለመታየት ሁለቱንም መጠኖች ያትሙ።	Barbaacha baayʼinaa keessatti mulʼachuuf baayʼina lamaan maxxansi.	Daabac labada tiro si aad uga muuqato raadinta tirada.	Publish both quantities to appear in quantity searches.
+Quantity covered by the price	ዋጋው የሚሸፍነው መጠን	Baayʼina gatiin kun hammatu	Tirada uu qiimuhu daboolayo	Quantity covered by the price
+{value1} {value2}	{value1} {value2}	{value1} {value2}	{value1} {value2}	{value1} {value2}
+{value1} for {value2}	{value2} በ{value1}	{value2} gatii {value1}	{value1} oo ah {value2}	{value1} for {value2}

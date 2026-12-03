@@ -1,4 +1,5 @@
 "use client";
+import { canInquireForAvailability } from "@/lib/offerings";
 import {producerMapLabel} from '@/lib/producer-verification';
 import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
@@ -163,7 +164,7 @@ function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,m
     </Link>
     <Link className="discovery-product-business" href={`/@${encodeURIComponent(product.businessHandle)}?ref=discovery`} onClick={rememberCurrentPublicWorkspace}>{t("From {business}", { business: product.businessName })}</Link>
     {product.isDemo && <small className="discovery-product-example">{t("Example business")}</small>}
-    {['limited','available'].includes(product.availability)&&<MarketAddToInquiry id={product.id} handle={product.businessHandle} remember={rememberCurrentPublicWorkspace}/>}
+    {canInquireForAvailability(product.availability)&&<MarketAddToInquiry id={product.id} handle={product.businessHandle} remember={rememberCurrentPublicWorkspace}/>}
   </article>;
 
   return <section className="discovery-search-workspace" aria-labelledby="discovery-search-results-title" aria-busy={loading} data-snapshot-current={snapshotCurrent}>
