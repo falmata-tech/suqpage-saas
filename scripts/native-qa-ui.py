@@ -229,6 +229,7 @@ try:
     find('Send report')
     capture('04-showroom-guest-report')
     tap('Cancel')
+    find('Report business', widget='android.widget.Button')
     adb('shell', 'input', 'keyevent', '4')
     find('Inquire about this item only', timeout=45)
     run(['node', '--import', 'tsx', 'scripts/native-qa-demo.ts', '--limited'], timeout=30)
