@@ -24,7 +24,6 @@ import {readMapReturnSession,rememberMapReturnSession} from '../../src/map-retur
 import {initialMapView} from '../../src/native-map-model';
 import {markerIndex,currentGroupMembers} from '../../src/map-markers';
 import {ResourceSkeleton} from '../../src/ResourceLoading';
-import {useBlockedBusinesses} from '../../src/blocked-businesses';
 import type {MapControls,MapViewpoint} from '../../src/map-contract';
 import {MARKET_COMPACT_COPY} from '../../../../lib/storefront-copy';
 const EMPTY_SHOPS:MapShop[]=[];
@@ -34,12 +33,12 @@ async function loadBatch(params:string,signal:AbortSignal):Promise<MarketBatch<M
  const data=await request<Market>('market?'+params,{signal});
  return {data,items:data.items,page:data.page,pages:data.pages,total:data.total};
 }
-function useIndependentMarket(scope:MarketScope,value:MarketSearch,excluded:string,active:boolean) {
- const key=marketSearchParams(scope,value).toString()+(excluded?'&exclude='+excluded:'');
- return useMarketFeed(key,loadBatch,undefined,{scopeKey:JSON.stringify([API,scope,excluded]),refreshMs:15000,active});
+function useIndependentMarket(scope:MarketScope,value:MarketSearch,active:boolean) {
+ const key=marketSearchParams(scope,value).toString();
+ return useMarketFeed(key,loadBatch,undefined,{scopeKey:JSON.stringify([API,scope]),refreshMs:15000,active});
 }
 export default function MarketScreen() {
- const blocked=useBlockedBusinesses(),{t,locale}=useApp(),openLink=useOpenLink(),{width,height:viewportHeight,fontScale}=useWindowDimensions(),insets=useSafeAreaInsets(),focused=useIsFocused();
+ const {t,locale}=useApp(),openLink=useOpenLink(),{width,height:viewportHeight,fontScale}=useWindowDimensions(),insets=useSafeAreaInsets(),focused=useIsFocused();
  const groupCapacity=mapGroupCapacity(Math.max(0,Math.min(700,width-insets.left-insets.right-24)),Math.max(0,viewportHeight-insets.top-insets.bottom-24),fontScale);
  const mapRouteFocused=useRef(focused);mapRouteFocused.current=focused;
  const incomingParams=useLocalSearchParams<Record<string,string|string[]>>(),incomingKey=JSON.stringify(incomingParams);
@@ -79,9 +78,9 @@ export default function MarketScreen() {
   onPanResponderTerminationRequest:()=>true,
  }),[progress,settlePanel,width]);
  const foreground=useAppForeground();
- const excluded=blocked.list.map(v=>v.id).join(','),businesses=useIndependentMarket('businesses',businessSearch,excluded,focused&&foreground&&!panel),products=useIndependentMarket('products',productSearch,excluded,focused&&foreground&&panel);
+ const businesses=useIndependentMarket('businesses',businessSearch,focused&&foreground&&!panel),products=useIndependentMarket('products',productSearch,focused&&foreground&&panel);
  const businessData=businesses.batch?.data,productData=products.batch?.data;
- const shops=useMemo(()=>blocked.ready?businessData?.showrooms.filter(s=>!blocked.list.some(b=>b.id===s.id))||EMPTY_SHOPS:EMPTY_SHOPS,[blocked.ready,businessData?.showrooms,blocked.list]);
+ const shops=businessData?.showrooms||EMPTY_SHOPS;
  const currentMapIndex=useMemo(()=>markerIndex(shops,groupCapacity),[shops,groupCapacity]);
  const nearby=useMemo(()=>currentGroupMembers(currentMapIndex,shops,nearbyIds,mapZoom+(Platform.OS==='web'?0:1)),[currentMapIndex,nearbyIds,shops,mapZoom]);
  const mapReady=businesses.snapshotCurrent&&!businesses.loading&&!businesses.error;
@@ -106,7 +105,7 @@ export default function MarketScreen() {
  // popstate listener would also consume the stale intermediate entry emitted by
  // the router's own history.go, which its navigation adapter deliberately ignores.
  useEffect(()=>{if(previousBusinessScope.current===businessScope)return;previousBusinessScope.current=businessScope;setSelected(null);setNearbyIds([]);setPickerPosition({page:0,anchor:null});saveReturn([],{page:0,anchor:null});},[businessScope]);
- useEffect(()=>{if(!blocked.ready||businesses.loading||!businessData||!nearbyIds.length||nearby.length)return;setSelected(null);setNearbyIds([]);setPickerPosition({page:0,anchor:null});saveReturn([],{page:0,anchor:null});},[blocked.ready,businesses.loading,businessData,nearbyIds,nearby.length]);
+ useEffect(()=>{if(businesses.loading||!businessData||!nearbyIds.length||nearby.length)return;setSelected(null);setNearbyIds([]);setPickerPosition({page:0,anchor:null});saveReturn([],{page:0,anchor:null});},[businesses.loading,businessData,nearbyIds,nearby.length]);
  useEffect(()=>{results.current?.scrollToOffset({offset:0,animated:false});},[products.displayedSnapshotKey]);
  useEffect(()=>{void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduced);return()=>sub.remove();},[]);
  useEffect(()=>{const id=progress.addListener(({value})=>{progressValue.current=value;});return()=>progress.removeListener(id);},[progress]);
@@ -119,7 +118,7 @@ export default function MarketScreen() {
  function openGroup(members:MapShop[]){if(!mapReady)return;const ids=[...new Set(members.map(shop=>shop.id))].sort((a,b)=>a-b);if(!currentGroupMembers(currentMapIndex,shops,ids,camera.current.zoom+(Platform.OS==='web'?0:1)).length)return;if(Platform.OS==='web')groupTrigger.current=document.activeElement as HTMLElement|null;setSelected(null);setNearbyIds(ids);setPickerPosition({page:0,anchor:null});saveReturn(ids,{page:0,anchor:null});}
  function closeGroup(){const ids=nearbyIds.join(',');setSelected(null);setNearbyIds([]);setPickerPosition({page:0,anchor:null});saveReturn([],{page:0,anchor:null});if(Platform.OS==='web')requestAnimationFrame(()=>requestAnimationFrame(()=>{const trigger=groupTrigger.current;if(trigger?.isConnected)trigger.focus?.();else document.querySelector<HTMLElement>(`[data-map-group-ids="${ids}"] [role="button"]`)?.focus();}));}
  function loadMore(){if(panel&&!products.moreError)products.loadMore();}
- const drawerWidth=width,items=blocked.ready?(products.batch?.items||[]).filter(i=>i.kind==='product'):[];
+ const drawerWidth=width,items=(products.batch?.items||[]).filter(i=>i.kind==='product');
  const narrowShortMap=stageHeight<180&&width<600;
  const mapDockBottom=panel?24:Math.max(24,attributionHeight+7);
  return <Screen scroll={false}>
@@ -131,7 +130,7 @@ export default function MarketScreen() {
   <View style={m.activeControls}><MarketSearchControls active={focused} optionsCurrent={panel?products.snapshotCurrent:businesses.snapshotCurrent} scope={panel?'products':'businesses'} value={panel?productSearch:businessSearch} onChange={panel?setProductSearch:setBusinessSearch} metadata={(panel?productData:businessData)||null}/>{Boolean(panel?products.error:businesses.error)&&<Status error={panel?products.error:businesses.error} retry={panel?products.retry:businesses.retry}/>}{panel&&products.updatesAvailable&&<Button label={t('Refresh')} onPress={products.retry}/>}</View>
   <View testID="market-stage" style={m.stage} onLayout={e=>setStageHeight(e.nativeEvent.layout.height)}>
    <Animated.View testID="market-map-panel" aria-hidden={panel} {...(Platform.OS==='web'?{inert:panel}:{})} accessibilityElementsHidden={panel} importantForAccessibility={panel?'no-hide-descendants':'auto'} style={[m.mapPanel,{pointerEvents:panel?'none':'auto',width:drawerWidth,zIndex:panel?1:8,transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[0,-width]})}]}]}>
-    <MarketMap ref={map} height={Math.max(100,stageHeight)} shops={shops} groupCapacity={groupCapacity} onSelect={chooseBusiness} groups={blocked.ready?businessData?.nearbyGroups:[]} selectedId={selectedShop?.id} onGroup={openGroup} onZoomChange={setMapZoom} initialView={camera.current} onViewChange={rememberView}/>
+    <MarketMap ref={map} height={Math.max(100,stageHeight)} shops={shops} groupCapacity={groupCapacity} onSelect={chooseBusiness} groups={businessData?.nearbyGroups} selectedId={selectedShop?.id} onGroup={openGroup} onZoomChange={setMapZoom} initialView={camera.current} onViewChange={rememberView}/>
     {!panel&&businesses.loading&&<View testID="map-updating" style={[m.updating,stageHeight<180&&{left:'auto',right:12}]}><Status refreshing/></View>}
     <View testID="map-tools" style={[m.mapTools,stageHeight<380&&{flexDirection:'row'},stageHeight<180&&{left:12,right:'auto',top:8}]}><IconButton touchSize={48} label={t('Zoom in')} icon="plus" disabled={mapZoom>=(Platform.OS==='web'?MAP_MAX_ZOOM:MAP_NATIVE_MAX_ZOOM)} onPress={()=>map.current?.zoom(1)}/><IconButton touchSize={48} label={t('Zoom out')} icon="minus" disabled={mapZoom<=1} onPress={()=>map.current?.zoom(-1)}/><IconButton touchSize={48} label={t('Reset map')} icon="target" onPress={()=>map.current?.reset()}/></View>
     {!businesses.loading&&!businesses.error&&shops.length===0&&<View accessibilityRole="summary" style={m.mapHint}><Text style={m.small}>{t('No businesses with public map locations match these filters.')}</Text><Pressable accessibilityRole="button" onPress={()=>settlePanel(true)} style={m.mapHintAction}><Text style={m.mapHintActionText}>{t('Browse product listings')}</Text></Pressable></View>}

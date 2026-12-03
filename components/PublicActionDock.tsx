@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import {useQuoteGroups} from "@/lib/web-quote-list";
 const MultiShopInquiry=dynamic(()=>import("./MultiShopInquiry"),{ssr:false});
-import {useBlockedBusinesses} from './useBlockedBusinesses';
 import { ClipboardList } from "lucide-react";
 import { useUiText } from "@/lib/i18n/ui";
 import { storefrontAccentVariables } from "@/lib/storefront-accent";
@@ -35,8 +34,7 @@ export function useShowroomInquiryDock(accent: string | undefined, dialogOpen: b
 }
 
 function MarketplaceInquiryAction({ accent }: { accent?: string }) {
-  const blocked = useBlockedBusinesses();
-  const groups = useQuoteGroups().filter(group => !blocked.list.some(b => b.handle === group.handle));
+  const groups = useQuoteGroups();
   const [review, setReview] = useState(false);
   useEffect(() => {
     const open = () => setReview(true);

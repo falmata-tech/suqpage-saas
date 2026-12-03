@@ -63,7 +63,7 @@ const contactIcons = { phone: Phone, email: Mail, website: Globe, whatsapp: Mess
 type SupportingSection = "story" | "verification" | "contact";
 type ShowroomSection = "products" | SupportingSection;
 
-export default function BusinessProfile(p: DesignProps & { profile: ShopPageContent; previewMode?: boolean; embedded?: boolean; productDetail?: ReactNode; listingOptions?: ReactNode; selectedIds?: number[]; showroomFacts?: ShowroomFacts; onContact?: (event: MouseEvent<HTMLAnchorElement>, contact: PublicContactLink) => void }) {
+export default function BusinessProfile(p: DesignProps & { profile: ShopPageContent; previewMode?: boolean; embedded?: boolean; productDetail?: ReactNode; selectedIds?: number[]; showroomFacts?: ShowroomFacts; onContact?: (event: MouseEvent<HTMLAnchorElement>, contact: PublicContactLink) => void }) {
   const t = useUiText();
   const { business } = p.catalog;
   const categories = showroomCategories(p.catalog);
@@ -200,7 +200,6 @@ export default function BusinessProfile(p: DesignProps & { profile: ShopPageCont
           {visits !== null ? <dl className={styles.businessFacts}>
             <div><dt>{t("Estimated visits")}</dt><dd>{visits} <span>{t("Last 30 days")}</span></dd></div>
           </dl> : null}
-          {!detailOpen && p.listingOptions}
         </div>
       </div>
     </section>

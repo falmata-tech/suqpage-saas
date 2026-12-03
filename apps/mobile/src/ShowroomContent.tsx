@@ -40,7 +40,7 @@ import {CATALOG_CARD_GAP,catalogCardStyle} from './catalog-card-layout';
 
 const showroomSections = ['Products', 'Story', 'Verification', 'Contact'] as const;
 
-export function ShowroomContent({ shop, preview = false, catalogReady = true, listingOptions }: { shop: Shop; preview?: boolean; catalogReady?:boolean; listingOptions?:React.ReactNode }) {
+export function ShowroomContent({ shop, preview = false, catalogReady = true }: { shop: Shop; preview?: boolean; catalogReady?:boolean }) {
   const { t } = useApp(), { fontScale, width } = useWindowDimensions();
   const inquiry=useBusinessInquiry(preview?null:shop);
   const accent = storefrontAccent(shop.accentColor);
@@ -148,10 +148,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true, li
               {!shop.isDemo && <Text style={[v.handle, accent && {color: accent.ink}]}>@{shop.handle}</Text>}
             </View>
           </View>
-          {(shop.isDemo || Boolean(listingOptions)) && <View style={v.badges}>
-            {shop.isDemo && <Text style={[v.badgeText, v.demo]}>{t('Example business')}</Text>}
-            {listingOptions}
-          </View>}
+          {shop.isDemo && <View style={v.badges}><Text style={[v.badgeText, v.demo]}>{t('Example business')}</Text></View>}
         </View>
       </View>
       <View accessibilityRole="tablist" accessibilityLabel={t('Showroom sections')} style={v.sections}>

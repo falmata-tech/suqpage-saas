@@ -5,8 +5,6 @@ import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
 import independentStyles from './IndependentMarket.module.css';
 import {useMarketFeed,type MarketBatch} from '@/lib/use-market-feed';
-import {useBlockedBusinesses} from './useBlockedBusinesses';
-import {excludedBusinessIds} from '@/lib/catalog-safety';
 import {emptyMarketSearch,carryMarketSearch,marketSearchParams,marketWorkspaceParams,MarketSearchError,type MarketSearch,type MarketScope} from '@/lib/market-search';
 import {hasExplicitMarketIntent,marketWorkspaceFromParams,parseMarketWorkspaceSnapshot,serializeMarketWorkspaceSnapshot,type MarketWorkspaceState} from '@/lib/market-workspace';
 import { normalizeDiscoveryPlaces, discoveryPlaceKey, discoveryLocationLabel } from "@/lib/discovery-contract";
@@ -189,7 +187,7 @@ async function loadProductBatch(params:string,signal:AbortSignal) {
  return productBatch(await response.json() as MarketplaceDiscoveryView);
 }
 
-function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:MarketplaceDiscoveryView,initialSearch:MarketSearch,exclusionKey:string,initialExclusionKey:string|null,active:boolean) {
+function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:MarketplaceDiscoveryView,initialSearch:MarketSearch,active:boolean) {
  const key=marketSearchParams(scope,search).toString();
  const batch=(data:MarketplaceDiscoveryView)=>({data,items:data.showrooms,page:1,pages:1,total:data.total});
  // Retention is limited to this same-origin public collection. Cached server
@@ -198,16 +196,13 @@ function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:Mark
   const response=await fetch('/api/discovery?'+params,{signal});
   if(!response.ok)throw new Error('Search is unavailable. Try again.');
   return batch(await response.json() as MarketplaceDiscoveryView);
- },initialExclusionKey===exclusionKey?batch(initial):undefined,{scopeKey:'/api/discovery:public:'+scope+':excluded:'+exclusionKey,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString(),refreshMs:15000,active});
+ },batch(initial),{scopeKey:'/api/discovery:public:'+scope,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString(),refreshMs:15000,active});
  const visible=feed.batch?.data||{...initial,showrooms:[],nearbyGroups:[],searchProducts:[],searchOrder:[],searchBusinesses:[],total:0,resultCounts:{products:0,businesses:0},resultPage:{...initial.resultPage,totalItems:0,totalPages:1,firstItem:0,lastItem:0}};
  return {data:visible,pending:feed.loading,settled:feed.snapshotCurrent&&!feed.loading&&!feed.error,snapshotCurrent:feed.snapshotCurrent,error:feed.error,retry:feed.retry};
 }
 
-export default function DiscoveryWorkspace({discovery,productDiscovery,initialExclusions,initialBusiness=emptyMarketSearch(),initialProduct=emptyMarketSearch(),view}:{discovery:MarketplaceDiscoveryView;productDiscovery?:MarketplaceDiscoveryView;initialExclusions?:readonly number[];initialBusiness?:MarketSearch;initialProduct?:MarketSearch;hideIntro?:boolean;view?:DiscoveryViewMode}) {
+export default function DiscoveryWorkspace({discovery,productDiscovery,initialBusiness=emptyMarketSearch(),initialProduct=emptyMarketSearch(),view}:{discovery:MarketplaceDiscoveryView;productDiscovery?:MarketplaceDiscoveryView;initialBusiness?:MarketSearch;initialProduct?:MarketSearch;hideIntro?:boolean;view?:DiscoveryViewMode}) {
  const t=useUiText();
- const blocked=useBlockedBusinesses(),exclusionKey=excludedBusinessIds(blocked.list.map(item=>item.id)).join(',');
- // Cached RSC props must prove the same preference boundary as their membership.
- const initialExclusionKey=initialExclusions===undefined?null:excludedBusinessIds(initialExclusions).join(',');
  const incomingKey=useSearchParams().toString();
  const [ready,setReady]=useState(false);
  const [businessSearch,setBusinessSearch]=useState(initialBusiness),[productSearch,setProductSearch]=useState(initialProduct),[panelOpen,setPanelOpen]=useState(view==='search');
@@ -222,9 +217,9 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialEx
   setPanelOpen(next);
  }
 
- const businesses=useIndependentSearch('businesses',businessSearch,discovery,initialBusiness,exclusionKey,initialExclusionKey,!panelOpen);
+ const businesses=useIndependentSearch('businesses',businessSearch,discovery,initialBusiness,!panelOpen);
  const productKey=marketSearchParams('products',productSearch).toString();
- const products=useMarketFeed(productKey,loadProductBatch,initialExclusionKey===exclusionKey?productBatch(productDiscovery||discovery):undefined,{scopeKey:'/api/discovery:public:products:excluded:'+exclusionKey,initialSnapshotKey:marketSearchParams('products',initialProduct).toString(),refreshMs:15000,active:panelOpen});
+ const products=useMarketFeed(productKey,loadProductBatch,productBatch(productDiscovery||discovery),{scopeKey:'/api/discovery:public:products',initialSnapshotKey:marketSearchParams('products',initialProduct).toString(),refreshMs:15000,active:panelOpen});
  const productData=products.batch?.data||{...(productDiscovery||discovery),searchProducts:[],resultPage:{...(productDiscovery||discovery).resultPage,totalItems:0}};
  const [mapFailed,setMapFailed]=useState(false),[selectedShowroomId,setSelectedShowroomId]=useState<number|null>(null),[activeNearbyGroupKey,setActiveNearbyGroupKey]=useState<string|null>(null),[requestedView,setRequestedView]=useState<MapView|null>(null),[nearMeStatus,setNearMeStatus]=useState('');
  const [mapZoom,setMapZoom]=useState(5);

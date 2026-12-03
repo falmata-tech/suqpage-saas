@@ -32,9 +32,9 @@ async function runPostgresFixture() {
     assert.match(marketFeedSource, /generation\.current === version && activeKey\.current === key && activeScope\.current === scopeKey/);
     assert.match(independentSearchSource, /useMarketFeed\(key,async\(params,signal\)=>/);
     assert.match(independentSearchSource, /fetch\('\/api\/discovery\?'\+params,\{signal\}\)/);
-    assert.match(independentSearchSource, /initialExclusionKey===exclusionKey\?batch\(initial\):undefined/);
-    assert.match(independentSearchSource, /scopeKey:'\/api\/discovery:public:'\+scope\+':excluded:'\+exclusionKey/);
-    assert.match(discoveryMapSource, /useIndependentSearch\('businesses',businessSearch,discovery,initialBusiness,exclusionKey,initialExclusionKey,!panelOpen\)/);
+    assert.match(independentSearchSource, /batch\(initial\)/);
+    assert.match(independentSearchSource, /scopeKey:'\/api\/discovery:public:'\+scope/);
+    assert.match(discoveryMapSource, /useIndependentSearch\('businesses',businessSearch,discovery,initialBusiness,!panelOpen\)/);
     assert.match(discoveryMapSource, /marketSearchParams\('products',productSearch\)/);
     assert.match(discoveryMapSource, /window\.history\.replaceState\(window\.history\.state/);
     assert.doesNotMatch(discoveryUiSource, /type="submit">Search/);

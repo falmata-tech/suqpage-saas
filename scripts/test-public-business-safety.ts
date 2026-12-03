@@ -12,7 +12,7 @@ const storageKey='suqpage-blocked-businesses-v1';
 const bundled=build({stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`
  import React from 'react';import {createRoot} from 'react-dom/client';import Safety from './components/PublicBusinessSafety';
  import {PublicActionDockProvider,InquiryFloatingAction} from './components/PublicActionDock';
- const f=window.fixture,content=<Safety business={f.business} productId={f.productId} disabled={f.disabled}>{options=><><section data-public-catalog className={f.docked?'runtime-root':undefined} style={f.docked?{minHeight:1800}:undefined}><h1>Merchant catalog</h1>{options}<a href='#contact'>Configured merchant contact</a></section>{f.docked&&f.inquiryCount>0&&<InquiryFloatingAction handle={f.business.handle} count={f.inquiryCount} onOpen={()=>{}}/>}</>}</Safety>;
+ const f=window.fixture,content=<Safety business={f.business} productId={f.productId} disabled={f.disabled}>{options=><><section data-public-catalog className={f.docked?'runtime-root':undefined} style={f.docked?{minHeight:1800}:undefined}><div data-listing-content style={f.docked?{minHeight:1800}:undefined}><h1>Merchant catalog</h1><a href='#contact'>Configured merchant contact</a></div>{options}</section>{f.docked&&f.inquiryCount>0&&<InquiryFloatingAction handle={f.business.handle} count={f.inquiryCount} onOpen={()=>{}}/>}</>}</Safety>;
  createRoot(document.getElementById('root')).render(f.docked?<PublicActionDockProvider enabled transport={<button data-fixture-transport style={{width:'100%',height:f.dockHeight,minHeight:48}}>Controlled transport geometry</button>}><div className='public-app-shell public-app-shell-showroom'><header className='public-app-header'/><aside className='public-app-rail'/><main className='public-app-main public-app-showroom-main'>{content}</main></div></PublicActionDockProvider>:content);
 `},bundle:true,write:false,outfile:'listing-options.js',jsx:'automatic',loader:{'.module.css':'local-css'},plugins:[{name:'listing-options-ports',setup(builder){
   builder.onResolve({filter:/^(?:@\/lib\/i18n\/ui|next\/navigation)$/},args=>({path:args.path,namespace:'ports'}));
@@ -53,19 +53,14 @@ const preferences=(page:Page)=>page.evaluate(key=>JSON.parse(localStorage.getIte
 test('FE-063 S134 one anonymous launcher opens the same dialog for report/cancel and preserves honest retry/idempotency',{timeout:60000},async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,timeout:20000}),errors:string[]=[];
   try{const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',error=>errors.push(error.message));const transport=await boot(page,{productId:42});
-    const launcher=page.getByRole('button',{name:'Listing options',exact:true});await launcher.waitFor();
+    const launcher=page.getByRole('button',{name:'Report product',exact:true});await launcher.waitFor();
     assert.equal(await page.getByRole('button').count(),1,'No exposed Report/Block/list footer actions');
-    await launcher.click();const options=page.getByRole('dialog',{name:'Listing options',exact:true});
-    await expect(options).toBeVisible();assert.equal(await page.locator('dialog:modal').count(),1);
-    assert.equal(await options.getByRole('link',{name:'Blocked businesses',exact:true}).getAttribute('href'),'/blocked-businesses');
-    await page.evaluate(()=>{(window as unknown as{originalDialog:Element|null}).originalDialog=document.querySelector('dialog');});
-    await options.getByRole('button',{name:'Report product',exact:true}).click();const report=page.getByRole('dialog',{name:'Report product',exact:true});
-    assert.ok(await page.evaluate(()=>(window as unknown as{originalDialog:Element|null}).originalDialog===document.querySelector('dialog')),'Report reuses the same dialog node');
-    assert.equal(await page.locator('dialog:modal').count(),1,'Report does not stack a second modal');await expect(report.getByLabel('Reason',{exact:true})).toBeFocused();
+    await launcher.click();const report=page.getByRole('dialog',{name:'Report product',exact:true});
+    await expect(report).toBeVisible();assert.equal(await page.locator('dialog:modal').count(),1);await expect(report.getByLabel('Reason',{exact:true})).toBeFocused();
     await report.getByLabel('Details (optional)',{exact:true}).fill('Unsubmitted visitor text');
     await report.getByRole('button',{name:'Cancel',exact:true}).click();await expect(report).not.toBeVisible();await expect(launcher).toBeFocused();
     assert.deepEqual(observedRequests(transport),[],'Cancel sends neither a report nor a preference mutation');assert.deepEqual(await preferences(page),[]);
-    await launcher.click();await page.getByRole('dialog',{name:'Listing options',exact:true}).getByRole('button',{name:'Report product',exact:true}).click();
+    await launcher.click();
     await report.getByLabel('Reason',{exact:true}).selectOption('Prohibited goods');await report.getByLabel('Details (optional)',{exact:true}).fill('A literal visitor report.');
     transport.failReports=true;await report.getByRole('button',{name:'Send report',exact:true}).click();
     await expect(report.getByRole('alert')).toHaveText('Report could not be saved.');await expect(report.getByLabel('Details (optional)',{exact:true})).toHaveValue('A literal visitor report.');
@@ -88,22 +83,14 @@ test('FE-063 S134 one anonymous launcher opens the same dialog for report/cancel
   }finally{await browser.close();}
 });
 
-test('FE-063 S134 block/unblock failures retain content and retryable recovery with existing device preferences',{timeout:60000},async()=>{
-  const browser=await chromium.launch({channel:'chrome',headless:true,timeout:20000}),errors:string[]=[];
-  try{const page=await browser.newPage();page.on('pageerror',error=>errors.push(error.message));const transport=await boot(page,{productId:undefined});
-    const launcher=page.getByRole('button',{name:'Listing options',exact:true});await launcher.click();const options=page.getByRole('dialog',{name:'Listing options',exact:true});
-    transport.failPreferences=true;await options.getByRole('button',{name:'Block business',exact:true}).click();await expect(options.getByRole('alert')).toHaveText('Could not save blocked businesses. Try again.');
-    await expect(page.locator('[data-public-catalog]')).toBeVisible();assert.deepEqual(await preferences(page),[],'Failed save does not hide content or claim a stored block');
-    transport.failPreferences=false;await options.getByRole('button',{name:'Block business',exact:true}).click();await expect(options).not.toBeVisible();
-    await expect(page.getByRole('heading',{name:'Business blocked.',exact:true})).toBeVisible();assert.equal(await page.locator('[data-public-catalog]').count(),0);
-    assert.deepEqual(await preferences(page),[business]);assert.deepEqual(transport.requests.at(-1)!.body,{blockedIds:[business.id]});
-    transport.failPreferences=true;await page.getByRole('button',{name:'Unblock business',exact:true}).click();await expect(page.getByRole('alert')).toHaveText('Could not save blocked businesses. Try again.');
-    await expect(page.getByRole('heading',{name:'Business blocked.',exact:true})).toBeVisible();assert.deepEqual(await preferences(page),[business]);
-    await launcher.click();await expect(options.getByRole('button',{name:'Unblock business',exact:true})).toBeVisible();assert.equal(await options.getByRole('button',{name:'Report business',exact:true}).count(),0,'Blocked content does not expose report controls for invisible content');
-    await options.getByRole('button',{name:'Cancel',exact:true}).click();assert.deepEqual(await preferences(page),[business],'Cancel leaves the existing block untouched');
-    transport.failPreferences=false;await page.getByRole('button',{name:'Unblock business',exact:true}).click();await expect(page.locator('[data-public-catalog]')).toBeVisible();assert.deepEqual(await preferences(page),[]);
-    assert.ok(transport.requests.every(request=>request.method==='POST'&&request.path==='/api/catalog/preferences'&&!request.authorized),'Only existing anonymous preference commands are issued');
-    assert.deepEqual(errors,[]);
+test('FE-063 an old block does not hide the listing or add a block action',async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{const page=await browser.newPage();const transport=await boot(page,{blocked:true});
+    await expect(page.locator('[data-public-catalog]')).toBeVisible();
+    await page.getByRole('button',{name:'Report business',exact:true}).click();
+    await expect(page.getByRole('dialog',{name:'Report business',exact:true})).toBeVisible();
+    assert.equal(await page.getByRole('button',{name:/block business/i}).count(),0);
+    assert.deepEqual(await preferences(page),[business]);assert.deepEqual(observedRequests(transport),[]);
   }finally{await browser.close();}
 });
 
@@ -112,11 +99,11 @@ test('FE-063 S134 active-language options are bounded with48px controls and owne
   try{for(const[width,height]of[[320,480],[390,844],[1440,1000]])for(const locale of['en','am','om']){
     const messages:UiMessages=locale==='en'?{}:JSON.parse(readFileSync('lib/i18n/messages/'+locale+'.json','utf8')),t=createUiText(messages);
     const page=await browser.newPage({viewport:{width,height}});page.on('pageerror',error=>errors.push(error.message));const transport=await boot(page,{messages,productId:42});
-    const launcher=page.getByRole('button',{name:t('Listing options'),exact:true});await launcher.waitFor();const target=await launcher.boundingBox();assert.ok(target&&target.width>=48&&target.height>=48);
-    await launcher.click();const options=page.getByRole('dialog',{name:t('Listing options'),exact:true});await expect(options).toBeVisible();
+    const launcher=page.getByRole('button',{name:t('Report product'),exact:true});await launcher.waitFor();const target=await launcher.boundingBox();assert.ok(target&&target.width>=48&&target.height>=48);
+    await launcher.click();const options=page.getByRole('dialog',{name:t('Report product'),exact:true});await expect(options).toBeVisible();
     const bounds=await options.boundingBox();assert.ok(bounds&&bounds.width<=Math.min(480,width-32)+1&&bounds.height<=height-40+1,'Dialog stays within the viewport');
     for(const control of await options.locator('button,a').all()){const box=await control.boundingBox();assert.ok(box&&box.width>=48&&box.height>=48,'Visible options have48px targets');}
-    await options.getByRole('button',{name:t('Report product'),exact:true}).click();const report=page.getByRole('dialog',{name:t('Report product'),exact:true});await expect(report).toBeVisible();
+    const report=options;
     const reportBounds=await report.boundingBox();assert.ok(reportBounds&&reportBounds.width<=width-32+1&&reportBounds.height<=height-40+1);
     assert.equal(await page.locator('dialog:modal').count(),1);await page.keyboard.press('Escape');await expect(report).not.toBeVisible();
     assert.deepEqual(observedRequests(transport),[]);assert.deepEqual(await preferences(page),[]);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -128,15 +115,16 @@ test('FE-063 S134 active-language options are bounded with48px controls and owne
   }finally{await browser.close();}
 });
 
-test('FE-063 Listing options sits by the listing title and clears the measured fixed dock',{timeout:120000},async context=>{
+test('FE-063 Report follows the listing content and clears the measured fixed dock',{timeout:120000},async context=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,timeout:20000}),errors:string[]=[];
   try{for(const[width,height]of[[320,480],[390,844],[700,800],[844,390],[1440,1000]])for(const inquiryCount of[0,2]){
     const page=await browser.newPage({viewport:{width,height}});page.on('pageerror',error=>errors.push(error.message));const transport=await boot(page,{docked:true,dockHeight:inquiryCount?104:88,inquiryCount});
-    const launcher=page.getByRole('button',{name:'Listing options',exact:true});await launcher.waitFor();
+    const launcher=page.getByRole('button',{name:'Report business',exact:true});await launcher.waitFor();
     await page.waitForFunction(()=>{
-      const button=Array.from(document.querySelectorAll('button')).find(button=>button.textContent?.trim()==='Listing options'),dock=document.querySelector('[data-public-action-dock]');
+      const button=Array.from(document.querySelectorAll('button')).find(button=>button.textContent?.trim()==='Report business'),dock=document.querySelector('[data-public-action-dock]');
       return Boolean(button&&dock&&parseFloat(getComputedStyle(button).getPropertyValue('--public-action-clearance'))===Math.ceil(dock.getBoundingClientRect().height)+24);
     });
+    await launcher.scrollIntoViewIfNeeded();
     const geometry=await launcher.evaluate(element=>{
       const box=element.getBoundingClientRect(),dock=document.querySelector('[data-public-action-dock]')!.getBoundingClientRect(),main=document.querySelector<HTMLElement>('.public-app-showroom-main')!;
       const points=[[box.left+4,box.top+4],[box.right-4,box.top+4],[(box.left+box.right)/2,(box.top+box.bottom)/2],[box.left+4,box.bottom-4],[box.right-4,box.bottom-4]];
@@ -147,9 +135,9 @@ test('FE-063 Listing options sits by the listing title and clears the measured f
     });
     const state=JSON.stringify({width,height,inquiryCount,geometry});
     assert.ok(geometry.scroll.maximum>0||geometry.scroll.windowMaximum>0,'Listing can scroll below its title '+state);
-    assert.equal(await launcher.locator('xpath=../preceding-sibling::h1[1]').textContent(),'Merchant catalog');
+    assert.equal(await launcher.locator('xpath=../preceding-sibling::*[1]/h1').textContent(),'Merchant catalog');
     assert.ok(geometry.button.width>=48&&geometry.button.height>=48,state);assert.ok(geometry.button.top>=0&&geometry.button.bottom<=height,state);assert.equal(geometry.overlap,0,'Entire target clears dock at actual maximum scroll '+state);assert.ok(geometry.hits.every(Boolean),'Every sampled hit point reaches the actual action '+state);
-    await launcher.click();const options=page.getByRole('dialog',{name:'Listing options',exact:true});await expect(options).toBeVisible();await options.getByRole('button',{name:'Cancel',exact:true}).click();assert.deepEqual(observedRequests(transport),[]);
+    await launcher.click();const options=page.getByRole('dialog',{name:'Report business',exact:true});await expect(options).toBeVisible();await options.getByRole('button',{name:'Cancel',exact:true}).click();assert.deepEqual(observedRequests(transport),[]);
     await page.close();context.diagnostic(`PASS ${width}×${height} inquiryCount=${inquiryCount}`);
   }assert.deepEqual(errors,[]);}finally{await browser.close();}
 });

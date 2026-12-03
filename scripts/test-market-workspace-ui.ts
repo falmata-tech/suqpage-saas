@@ -17,7 +17,6 @@ const KEY='suqpage:market-workspace:v1',RETURN_KEY='suqpage:last-marketplace-url
 const compileWorkspace=(realStyles=false,render:'client'|'server'|'hydrate'='client')=>build({stdin:{loader:'jsx',resolveDir:process.cwd(),contents:`
  import React,{useEffect,useState,Fragment,Activity} from 'react';import {${render==='server'?'renderToString':render==='hydrate'?'hydrateRoot':'createRoot'}} from '${render==='server'?'react-dom/server':'react-dom/client'}';
  import Workspace from './components/DiscoveryWorkspace';import {marketWorkspaceFromParams} from './lib/market-workspace';
- import {useBlockedBusinesses} from './components/useBlockedBusinesses';
  const f=window.fixture;
  const replace=history.replaceState.bind(history);history.replaceState=(...args)=>{replace(...args);queueMicrotask(()=>window.dispatchEvent(new Event('fixture-navigation')));};
  f.go=href=>{history.pushState({framework:'fixture-router',entry:++f.entry},'',href);window.dispatchEvent(new Event('fixture-navigation'));};
@@ -25,29 +24,16 @@ const compileWorkspace=(realStyles=false,render:'client'|'server'|'hydrate'='cli
  f.flush=()=>window.dispatchEvent(new Event('fixture-navigation'));
  window.fetch=async(url,options={})=>{
   f.requests.push(String(url));const parsed=new URL(String(url),location.href);
-  if(parsed.pathname==='/api/catalog/preferences'){
-   f.excluded=JSON.parse(options.body).blockedIds;return Response.json({ok:true});
-  }
   const business=parsed.searchParams.get('scope')==='businesses',page=Number(parsed.searchParams.get('page')||1);
   const source=(!business&&page===2&&f.pageTwo)||(!business&&f.nextProducts)||f.fullData||f.data;
-  // Capture server authority when the request starts, before a controlled delay.
-  // Ignoring AbortSignal must still never let an old exclusion response win.
-  const excluded=[...f.excluded];let data=structuredClone(source);
-  if(f.enforceExclusions){
-   data={...data,showrooms:data.showrooms.filter(v=>!excluded.includes(v.id)),searchProducts:data.searchProducts.filter(v=>!excluded.includes(v.businessId))};
-   if(!data.searchProducts.length)data.resultPage={page:1,totalPages:1,totalItems:0,firstItem:0,lastItem:0};
-  }
-  f.reads.push({scope:business?'businesses':'products',page,excluded});
   if((f.holdBusiness&&business)||(f.holdProducts&&!business))await new Promise((resolve,reject)=>{(business?f.pendingReads:f.pendingProductReads).push(resolve);options.signal?.addEventListener('abort',()=>{f.abortedReads++;if(!f.ignoreAbort)reject(new DOMException('Aborted','AbortError'));},{once:true});});
-  return new Response(JSON.stringify(data),{status:(business&&f.failBusiness)||(!business&&f.failProducts)?503:200,headers:{'content-type':'application/json'}});
+  return new Response(JSON.stringify(source),{status:(business&&f.failBusiness)||(!business&&f.failProducts)?503:200,headers:{'content-type':'application/json'}});
  };
- function App(){const[revision,setRevision]=useState(0),[preferencesReady,setPreferencesReady]=useState(!f.deferWorkspace),preferences=useBlockedBusinesses();
-  f.saveExclusions=ids=>preferences.save(ids.map(id=>({id,handle:'fixture-'+id,name:'Fixture Business '+id})));
-  useEffect(()=>{setPreferencesReady(true);},[]);
+ function App(){const[,setRevision]=useState(0);
   useEffect(()=>{const update=()=>setRevision(n=>n+1);window.addEventListener('fixture-navigation',update);window.addEventListener('popstate',update);return()=>{window.removeEventListener('fixture-navigation',update);window.removeEventListener('popstate',update);};},[]);
   const path=location.pathname,state=marketWorkspaceFromParams(new URLSearchParams(location.search)),server=f.serverParams?marketWorkspaceFromParams(new URLSearchParams(f.serverParams)):state;
   return <Fragment><nav><button onClick={()=>f.go('/about')}>Open About</button><button onClick={()=>f.go('/featured')}>Open Featured</button><button onClick={()=>f.go('/')}>Return Market</button><button onClick={()=>history.back()}>Browser Back</button></nav>
-   {path==='/'?preferencesReady&&<Activity mode={f.hidden?'hidden':'visible'}><Workspace discovery={f.data} productDiscovery={f.data} initialExclusions={f.initialExclusions??undefined} initialBusiness={server.business} initialProduct={server.product} view={state.mode==='products'?'search':'map'}/></Activity>:<section><h1>{path}</h1>{path==='/featured'&&<button onClick={()=>{sessionStorage.setItem('${RETURN_KEY}','/featured?day=2');f.go('/@fixture-shop');}}>Open Featured showroom</button>}</section>}
+   {path==='/'?<Activity mode={f.hidden?'hidden':'visible'}><Workspace discovery={f.data} productDiscovery={f.data} initialBusiness={server.business} initialProduct={server.product} view={state.mode==='products'?'search':'map'}/></Activity>:<section><h1>{path}</h1>{path==='/featured'&&<button onClick={()=>{sessionStorage.setItem('${RETURN_KEY}','/featured?day=2');f.go('/@fixture-shop');}}>Open Featured showroom</button>}</section>}
   </Fragment>;
  }
  ${render==='server'?'export const renderWorkspace=()=>renderToString(<App/>);':render==='hydrate'?"hydrateRoot(document.getElementById('root'),<App/>,{onRecoverableError:error=>window.fixture.hydrationErrors.push(error.message)});":"createRoot(document.getElementById('root')).render(<App/>);"}
@@ -67,11 +53,11 @@ const bundle=compileWorkspace();
 let styledBundle:ReturnType<typeof compileWorkspace>|undefined;
 let serverBundle:ReturnType<typeof compileWorkspace>|undefined,hydrationBundle:ReturnType<typeof compileWorkspace>|undefined;
 
-type Fixture={go:(href:string)=>void;goSilent:(href:string)=>void;flush:()=>void;writes:Array<{key:string;value:string}>;requests:string[];reads:Array<{scope:string;page:number;excluded:number[]}>;saveExclusions:(ids:number[])=>Promise<void>;currentSelect:()=>void;currentOpenGroup:()=>void;staleSelect:()=>void;staleOpenGroup:()=>void;pendingReads:Array<()=>void>;abortedReads:number;holdBusiness:boolean;holdProducts?:boolean;pendingProductReads:Array<()=>void>;failBusiness?:boolean;failProducts?:boolean};
+type Fixture={go:(href:string)=>void;goSilent:(href:string)=>void;flush:()=>void;writes:Array<{key:string;value:string}>;requests:string[];currentSelect:()=>void;currentOpenGroup:()=>void;staleSelect:()=>void;staleOpenGroup:()=>void;pendingReads:Array<()=>void>;abortedReads:number;holdBusiness:boolean;holdProducts?:boolean;pendingProductReads:Array<()=>void>;failBusiness?:boolean;failProducts?:boolean};
 let browser:Browser|undefined;
 after(async()=>{await browser?.close();});
 
-async function boot(t:{after:(fn:()=>Promise<void>)=>void},options:{url?:string;memory?:string;blocked?:boolean;serverParams?:string;withShops?:boolean;holdBusiness?:boolean;holdProducts?:boolean;ignoreAbort?:boolean;initialSdkView?:boolean;discoveryMemory?:string;seedShops?:boolean;excluded?:number[];initialExclusions?:number[]|null;enforceExclusions?:boolean;productPages?:boolean;deferWorkspace?:boolean;realStyles?:boolean;width?:number;hydrate?:boolean;filterChoices?:boolean;locale?:'en'|'am'|'om'}={}){
+async function boot(t:{after:(fn:()=>Promise<void>)=>void},options:{url?:string;memory?:string;blocked?:boolean;serverParams?:string;withShops?:boolean;holdBusiness?:boolean;holdProducts?:boolean;ignoreAbort?:boolean;initialSdkView?:boolean;discoveryMemory?:string;seedShops?:boolean;excluded?:number[];productPages?:boolean;realStyles?:boolean;width?:number;hydrate?:boolean;filterChoices?:boolean;locale?:'en'|'am'|'om'}={}){
  const compiled=await(options.hydrate?(hydrationBundle??=compileWorkspace(false,'hydrate')):options.realStyles?(styledBundle??=compileWorkspace(true)):bundle);
  browser??=await chromium.launch({channel:'chrome',headless:true});const context:BrowserContext=await browser.newContext({viewport:{width:options.width||1280,height:900}});t.after(()=>context.close());
  const page=await context.newPage(),errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
@@ -79,20 +65,20 @@ async function boot(t:{after:(fn:()=>Promise<void>)=>void},options:{url?:string;
  await page.goto('http://market.fixture'+(options.url||'/'));
  const locale=options.locale||'en',messages:UiMessages=locale==='en'?{}:JSON.parse(fs.readFileSync(`lib/i18n/messages/${locale}.json`,'utf8'));
  const text=createUiText(messages);
- await page.evaluate(({key,memory,blocked,serverParams,withShops,holdBusiness,holdProducts,ignoreAbort,initialSdkView,discoveryMemory,seedShops,excluded=[],initialExclusions=[],enforceExclusions=false,productPages=false,deferWorkspace=false,filterChoices=false,locale,messages})=>{
+ await page.evaluate(({key,memory,blocked,serverParams,withShops,holdBusiness,holdProducts,ignoreAbort,initialSdkView,discoveryMemory,seedShops,excluded=[],productPages=false,filterChoices=false,locale,messages})=>{
   const data={showrooms:[],nearbyGroups:[],searchBusinesses:[],searchOrder:[],industries:filterChoices?[{key:'textiles',shortLabel:'Textiles'},{key:'home',shortLabel:'Furniture'}]:[],places:filterChoices?[{key:'ET:addis',city:'Addis Ababa',countryCode:'ET'},{key:'KE:nairobi',city:'Nairobi',countryCode:'KE'}]:[],countries:filterChoices?[{code:'ET'},{code:'KE'}]:[],total:0,resultCounts:{businesses:0,products:1},resultPage:{page:1,totalPages:1,totalItems:1,firstItem:1,lastItem:1},featuredNowBusinessId:null,
    searchProducts:[{id:101,businessId:1,name:'Fixture cup',description:'A real React fixture product.',categoryName:'Cups',businessHandle:'fixture-shop',businessName:'Fixture Shop',city:'Addis Ababa',region:'Addis Ababa',primaryIndustryKey:'home',imagePath:'',offeringKind:'standard_product',availability:'available'}]};
   const shops=Array.from({length:2},(_,index)=>({id:index+1,handle:'fixture-'+(index+1),name:'Fixture Business '+(index+1),tagline:'Physical products',description:'',logoPath:'',heroImagePath:'',city:'Fixture city',zone:'',region:'',latitude:9.03,longitude:38.75,fallbackStyle:'workshop',sponsored:false,productionScale:'workshop',isLive:false,livePlatform:'',liveUrl:'',primaryIndustryKey:'textiles',primaryIndustryLabel:'Textiles',primaryIndustryShortLabel:'Textiles',locationMode:'storefront'}));
   if(productPages)data.resultPage={page:1,totalPages:2,totalItems:2,firstItem:1,lastItem:1};
   const initialData=seedShops?{...data,showrooms:shops}:data;
-  const f={writes:[] as Array<{key:string;value:string}>,requests:[] as string[],reads:[],hydrationErrors:[] as string[],locale,messages,data:initialExclusions?.length?{...initialData,showrooms:initialData.showrooms.filter(v=>!initialExclusions.includes(v.id)),searchProducts:initialData.searchProducts.filter(v=>!initialExclusions.includes(v.businessId))}:initialData,fullData:withShops?{...data,showrooms:shops}:null,pageTwo:productPages?{...data,resultPage:{page:2,totalPages:2,totalItems:2,firstItem:2,lastItem:2},searchProducts:[{...data.searchProducts[0],id:102,name:'Old page cup'}]}:null,excluded,initialExclusions,enforceExclusions,deferWorkspace,entry:1,serverParams,holdBusiness:Boolean(holdBusiness),holdProducts:Boolean(holdProducts),ignoreAbort:Boolean(ignoreAbort),initialSdkView:Boolean(initialSdkView),pendingReads:[],pendingProductReads:[],abortedReads:0};(window as unknown as {fixture:unknown}).fixture=f;
+  const f={writes:[] as Array<{key:string;value:string}>,requests:[] as string[],hydrationErrors:[] as string[],locale,messages,data:initialData,fullData:withShops?{...data,showrooms:shops}:null,pageTwo:productPages?{...data,resultPage:{page:2,totalPages:2,totalItems:2,firstItem:2,lastItem:2},searchProducts:[{...data.searchProducts[0],id:102,name:'Old page cup'}]}:null,entry:1,serverParams,holdBusiness:Boolean(holdBusiness),holdProducts:Boolean(holdProducts),ignoreAbort:Boolean(ignoreAbort),initialSdkView:Boolean(initialSdkView),pendingReads:[],pendingProductReads:[],abortedReads:0};(window as unknown as {fixture:unknown}).fixture=f;
   localStorage.setItem('suqpage-blocked-businesses-v1',JSON.stringify(excluded.map(id=>({id,handle:'fixture-'+id,name:'Fixture Business '+id}))));
   history.replaceState({framework:'fixture-router',entry:1},'',location.href);
   if(memory)sessionStorage.setItem(key,memory);
   if(discoveryMemory)sessionStorage.setItem('suqpage:discovery-navigation:v2',discoveryMemory);
   const write=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){f.writes.push({key,value});return write.call(this,key,value);};
   if(blocked)Object.defineProperty(window,'sessionStorage',{configurable:true,get(){throw new DOMException('Storage blocked','SecurityError');}});
- },{key:KEY,memory:options.memory,blocked:options.blocked,serverParams:options.serverParams,withShops:options.withShops,holdBusiness:options.holdBusiness,holdProducts:options.holdProducts,ignoreAbort:options.ignoreAbort,initialSdkView:options.initialSdkView,discoveryMemory:options.discoveryMemory,seedShops:options.seedShops,excluded:options.excluded,initialExclusions:options.initialExclusions,enforceExclusions:options.enforceExclusions,productPages:options.productPages,deferWorkspace:options.deferWorkspace,filterChoices:options.filterChoices,locale,messages});
+ },{key:KEY,memory:options.memory,blocked:options.blocked,serverParams:options.serverParams,withShops:options.withShops,holdBusiness:options.holdBusiness,holdProducts:options.holdProducts,ignoreAbort:options.ignoreAbort,initialSdkView:options.initialSdkView,discoveryMemory:options.discoveryMemory,seedShops:options.seedShops,excluded:options.excluded,productPages:options.productPages,filterChoices:options.filterChoices,locale,messages});
  if(options.realStyles){
   for(const file of ['app/globals.css','app/landing.css','app/discovery.css'])await page.addStyleTag({content:fs.readFileSync(file,'utf8')});
   await page.addStyleTag({content:compiled.outputFiles.find(file=>file.path.endsWith('.css'))!.text});
@@ -500,62 +486,9 @@ test('FE-074 queued old map callbacks cannot open membership after new criteria 
  await releaseBusinessReads(page);assert.deepEqual(errors,[]);
 });
 
-const exclude=(page:Page,ids:number[])=>page.evaluate(ids=>(window as unknown as{fixture:Fixture}).fixture.saveExclusions(ids),ids);
-const fixtureReads=(page:Page)=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.reads);
-
-test('FE-065 web exclusions invalidate both same-query collections and unblock refetches without reordering churn',async t=>{
- const {page,errors}=await boot(t,{url:'/?view=search&p.q=Cup&b.q=Workshop',withShops:true,seedShops:true,enforceExclusions:true,deferWorkspace:true});
- await expect(page.locator('.discovery-product-card')).toHaveCount(1);
- assert.deepEqual(await fixtureReads(page),[],'Matching server initial scope needs no extra GET');
- await exclude(page,[1]);
- await expect(page.locator('.discovery-product-card')).toHaveCount(0);
- await expect.poll(async()=>(await fixtureReads(page)).length).toBe(2);
- await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','1');
- assert.ok((await fixtureReads(page)).every(read=>read.page===1&&read.excluded.join(',')==='1'));
- await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('Cup');
- await exclude(page,[1,2]);await expect.poll(async()=>(await fixtureReads(page)).length).toBe(4);
- await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','0');
- await exclude(page,[2,1]);await page.waitForTimeout(300);
- assert.equal((await fixtureReads(page)).length,4,'Only canonical membership, not preference order, changes feed authority');
- await exclude(page,[]);await expect.poll(async()=>(await fixtureReads(page)).length).toBe(6);
+test('FE-065 old browser preferences do not exclude current public listings',async t=>{
+ const {page,errors}=await boot(t,{url:'/?view=search',withShops:true,seedShops:true,excluded:[1]});
  await expect(page.locator('.discovery-product-card')).toHaveCount(1);
  await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','2');
- assert.deepEqual((await fixtureReads(page)).slice(-2).map(read=>read.excluded),[[],[]]);
  assert.deepEqual(errors,[]);
-});
-
-test('FE-065 web exclusions reject old query/page responses and queued map/group callbacks',async t=>{
- const discoveryMemory=JSON.stringify({scope:'scope=businesses',activeNearbyGroupKey:null,selectedShowroomId:null,mapView:{center:[9.03,38.75],zoom:18},updatedAt:Date.now()});
- const {page,errors}=await boot(t,{url:'/?view=map',withShops:true,seedShops:true,enforceExclusions:true,holdBusiness:true,holdProducts:true,ignoreAbort:true,productPages:true,discoveryMemory,deferWorkspace:true});
- await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','2');
- await page.evaluate(()=>{const f=(window as unknown as{fixture:Fixture}).fixture;f.staleSelect=f.currentSelect;f.staleOpenGroup=f.currentOpenGroup;f.currentOpenGroup();});
- await expect(page.getByRole('dialog')).toHaveCount(1);await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
- await page.getByRole('searchbox',{name:'Search businesses',exact:true}).fill('Pending query');
- await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.pendingReads.length)).toBe(1);
- await page.getByRole('button',{name:'Product listings',exact:true}).click();
- await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.pendingProductReads.length)).toBe(1);
- await exclude(page,[1]);
- await expect(page.locator('.discovery-product-card')).toHaveCount(0);await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','0');
- await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.pendingReads.length)).toBe(2);
- await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.pendingProductReads.length)).toBe(2);
- await page.evaluate(()=>{const f=(window as unknown as{fixture:Fixture}).fixture;f.pendingReads.shift()!();f.pendingProductReads.shift()!();f.staleSelect();f.staleOpenGroup();});
- await expect(page.locator('.discovery-product-card')).toHaveCount(0);await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','0');await expect(page.getByRole('dialog')).toHaveCount(0);
- await page.evaluate(()=>{const f=(window as unknown as{fixture:Fixture}).fixture;f.holdBusiness=false;f.holdProducts=false;f.pendingReads.splice(0).forEach(release=>release());f.pendingProductReads.splice(0).forEach(release=>release());});
- await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','1');await expect(page.locator('.discovery-product-card')).toHaveCount(0);
- await page.evaluate(()=>{const f=(window as unknown as{fixture:Fixture}).fixture;f.staleSelect();f.staleOpenGroup();});await expect(page.getByRole('dialog')).toHaveCount(0);
- assert.deepEqual((await fixtureReads(page)).filter(read=>read.scope==='products').map(read=>[read.page,read.excluded]),[[1,[]],[1,[1]]],'A pending shared-query response cannot enter the new exclusion scope');
- assert.deepEqual(errors,[]);
-});
-
-test('FE-065 web exclusions admit matching initial source but reject cached mismatched or unproven source',async t=>{
- const matching=await boot(t,{url:'/?view=search',withShops:true,seedShops:true,enforceExclusions:true,excluded:[1],initialExclusions:[1],deferWorkspace:true});
- await expect(matching.page.locator('.discovery-product-card')).toHaveCount(0);await expect(matching.page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','1');
- await matching.page.waitForTimeout(300);assert.deepEqual(await fixtureReads(matching.page),[],'Explicitly matching initial authority remains usable without a GET');assert.deepEqual(matching.errors,[]);
- for(const initialExclusions of [[],null]){
-  const {page,errors}=await boot(t,{url:'/?view=search',withShops:true,seedShops:true,enforceExclusions:true,excluded:[1],initialExclusions,holdBusiness:true,holdProducts:true,deferWorkspace:true});
-  await expect(page.locator('.discovery-product-card')).toHaveCount(0);await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','0');
-  await expect.poll(async()=>(await fixtureReads(page)).length).toBe(2);
-  await page.evaluate(()=>{const f=(window as unknown as{fixture:Fixture}).fixture;f.holdBusiness=false;f.holdProducts=false;f.pendingReads.splice(0).forEach(release=>release());f.pendingProductReads.splice(0).forEach(release=>release());});
-  await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','1');await expect(page.locator('.discovery-product-card')).toHaveCount(0);assert.deepEqual(errors,[]);
- }
 });

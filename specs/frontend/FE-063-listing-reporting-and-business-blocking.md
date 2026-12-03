@@ -232,3 +232,20 @@ Actual protected-phone, Google review and closed/public rollout remain separate.
 ### Accessible reporting and handoff
 
 GIVEN a visitor opens a public business or product WHEN viewing the title area on web or in the app THEN they can reach Listing options and Report without scrolling the full listing. Successful submission shows a copyable reference shared with staff. GIVEN a named handoff in the responsive staff queue WHEN an administrator opens the report THEN they can reach the existing listing-management actions and return to the exact report. Show who has the next action and support search by reference.
+
+### Guest reporting placement
+
+This placement and preference retirement supersede S134 and S146.
+
+A public showroom or product places its localized Report business or Report
+product action after the listing content. The subdued action keeps a 48px tap
+area, clears the floating inquiry dock, and opens the existing report form
+in one step. Reports remain available without an account, with the same private
+staff queue, retry key and receipt. Owner preview omits public reporting.
+
+Current web and Android source retire the visitor business-blocking action and
+stop applying former local preferences. Older installed Android builds retain
+their existing API contracts. The English Play listing leads with account-free
+browsing and explains when a business account is used. Google Play requires
+in-app reporting and blocking for public user-generated content. Confirm the
+review path before admitting a report-only Android artifact to a Play track.

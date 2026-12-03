@@ -25,7 +25,7 @@ export default function Showroom() {
   return <Screen scroll={false}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:bottomInset}}>
       <ResourceLoading load={load} variant="showroom"/>
-      {load.data && <CatalogSafety key={handle} business={load.data}>{listingOptions=><ShowroomContent shop={load.data!} catalogReady={!load.loading&&!load.error} listingOptions={listingOptions}/>}</CatalogSafety>}
+      {load.data && <CatalogSafety key={handle} business={load.data}><ShowroomContent shop={load.data} catalogReady={!load.loading&&!load.error}/></CatalogSafety>}
     </ScrollView>
   </Screen>;
 }

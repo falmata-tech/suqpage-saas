@@ -13,9 +13,8 @@ import {orderScopeLabels} from "@/lib/order-scope";
 import ProductMediaGallery from "./ProductMediaGallery";
 import styles from "./ProductPage.module.css";
 
-export default function ProductPage({ product, backHref, onBack, onAdd, onInquire, isAdded, copyLink, ready, isDemo, listingOptions, catalogLabel = "Products" }: {
+export default function ProductPage({ product, backHref, onBack, onAdd, onInquire, isAdded, copyLink, ready, isDemo, catalogLabel = "Products" }: {
   catalogLabel?: string;
-  listingOptions?: React.ReactNode;
   isDemo?: boolean;
   ready: boolean;
   product: Product | null; backHref: string; onBack: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -42,7 +41,6 @@ export default function ProductPage({ product, backHref, onBack, onAdd, onInquir
         {isDemo && <small>{t("Example business")}</small>}
         <div className={styles.priceRow}><strong>{product.price_minor !== null ? formatEtbOfferPrice(product.price_minor, priceQuantity, supplyUnit, t) : t("Ask for price")}</strong>{unit && !priceQuantity ? <span>{unit}</span> : null}</div>
         <p className={styles.availability}>{t(productSupplyLabel(product.offering_kind, product.availability))}</p>
-        {listingOptions}
       </div>
       <div className={styles.media}><ProductMediaGallery key={product.id} items={productMedia(product)} name={product.name} /></div>
       <div className={styles.copy}>
