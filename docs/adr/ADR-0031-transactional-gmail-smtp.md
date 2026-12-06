@@ -11,17 +11,18 @@ related: [BE-018, BE-050, BE-058, DEP-043, DEP-048, ADR-0026, ADR-0028]
 
 ## Context and decision
 
-The owner already uses a Gmail app password for Supabase Auth and does not want
-another sending account for MirtPage's first release. Supabase's SMTP settings
+The owner selected the dedicated `africmade.support@gmail.com` mailbox for
+AfricMade Auth and transactional sending. Supabase's SMTP settings
 send Auth mail only; the independent shipment-code, initial-details and overdue
-staff-alert outboxes cannot use them as a general mail API. The current application
-adapters use Resend in hosted environments and Mailpit in local previews.
+staff-alert outboxes cannot use them as a general mail API. The application
+adapters retain explicit Gmail SMTP/Resend selection in hosted environments and
+guarded Mailpit in local previews.
 
 Keep the durable outboxes, typed send ports, existing Resend mode and guarded
 Mailpit mode. Add an explicitly selected `gmail-smtp` hosted mode for those three
 transactional message types, using TLS to the fixed `smtp.gmail.com:465` endpoint.
 It has its own server-only Gmail username and app-password settings. The From
-address must be that exact Gmail account; the display name is MirtPage. Never
+address must be that exact Gmail account; the display name is AfricMade. Never
 read or copy Supabase's masked SMTP credential. No Gmail secret may enter source,
 mobile builds, browser variables, logs, diagnostics or test snapshots.
 
@@ -46,9 +47,14 @@ separately reviewed transactional provider and verified sending domain.
 
 This decision authorizes source implementation only. Production setup needs a
 server-side production-context secret entered directly into Netlify, a fresh
-deploy, and a labelled real-address send/receive check. The existing Supabase
-Auth SMTP configuration remains unchanged. A second Gmail app password for the
-same account is preferred so Netlify access can be revoked independently.
+deploy, and a labelled real-address send/receive check. The owner authorized the
+same support mailbox for Supabase Auth, with only its
+SMTP sender, user and password replaced. On 2026-12-06 the owner explicitly
+admitted replacement without a recoverable copy of the providers’ masked old
+passwords; protected before-settings and the tested new credential are retained.
+Returning to the old mailbox requires a new app password. This is a scoped
+operational exception, not a broader credential-backup exception. Separate Gmail
+app passwords are preferred so Netlify access can be revoked independently.
 Missing credentials defer jobs without pretending they were sent. Test valid and
 invalid target/configuration/header inputs, TLS settings, SMTP accepted/rejected/
 temporary/auth/timeout outcomes, stable Message-ID, no local-provider fallback,

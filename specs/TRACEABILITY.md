@@ -1,5 +1,13 @@
 # AfricMade traceability matrix
 
+ADR-0031 support-mailbox cutover: protected full Auth comparison proved only
+the three approved SMTP fields changed; production Netlify context readback,
+healthy refreshed runtime, live Auth Inbox delivery and a real SMTP-adapter
+Inbox check passed. `test-email-branding.ts` and `test-gmail-smtp-email.ts`
+retain branding, TLS, rejection, retry and credential-redaction coverage.
+Operational evidence and the explicitly admitted masked-password limit are in
+the active checklist and ADR; retired shipment flows remain unavailable.
+
 FE-013 / FE-034 header account access and matching desktop/closed-test Play
 choices are covered by `tests/acceptance/navigation.spec.ts`,
 `test-pwa-shell.mjs`, `test-homepage-composition.mjs` and existing role-navigation
