@@ -4,7 +4,7 @@ title: Git-connected Netlify delivery and verified environment readiness
 status: in_progress
 related: [DEP-054, DEP-002, DEP-026, DEP-049, DEP-029, BE-065, ADR-0032]
 owners: [operations, security]
-last_updated: 2026-11-14
+last_updated: 2026-12-06
 change_level: L3
 ---
 
@@ -25,8 +25,10 @@ new path is verified; it does not authorize automatic database/Auth changes.
   `africmade` / `26c795eb-5560-4a88-b38d-3cc922c2a5e6` in `falmatad`.
   Preserve current domains, deployment history, secrets and Supabase resources.
 - Keep the five existing required GitHub jobs and protected-branch review flow.
-  Normal application merges through that admitted flow are the owner's standing
-  instruction to build/publish automatically through this qualified pipeline.
+  The owner explicitly admits each reviewed batch for publication. Implementation
+  requests and finish/continue do not admit a release. Accumulate local fixes and
+  feedback before one batch PR/CI/merge; main’s existing Git connection publishes
+  the admitted merge automatically.
   Never bypass a required check or use an unreviewed branch as production.
 - Build the Next.js app at repository root, not Expo or contracts. Use the
   pinned Node baseline, locked root/contracts installation, `.next`, the

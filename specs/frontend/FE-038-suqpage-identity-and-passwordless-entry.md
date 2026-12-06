@@ -4,11 +4,19 @@ title: Suqpage identity and passwordless account entry
 status: in_progress
 related: [FE-051, FE-046, DEP-033, BE-036, BE-032, FE-040, FE-013, FE-027, FE-029, FE-034, FE-035, FE-036, FE-039, BE-031, DEP-026, DEP-027, DEP-028, ADR-0017, FE-072, BE-060, FE-073, BE-061, DEP-050]
 owners: [product, frontend, design, security]
-last_updated: 2026-09-21
+last_updated: 2026-12-06
 change_level: L3
 ---
 
 # FE-038 - Suqpage identity and passwordless account entry
+
+## Producer and showroom-owner entry
+
+GIVEN a visitor opens web sign-in or native Account without a session THEN the
+heading and copy address producers/business owners managing a digital showroom,
+and explain that buyers can browse without signing in. New producer onboarding
+still follows the existing email proof. Staff/admin web sign-in and all existing
+role/tenant checks remain available; audience copy does not change authorization.
 
 ## Audit follow-up — private submission before hydration
 

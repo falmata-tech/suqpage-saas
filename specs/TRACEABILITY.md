@@ -1,5 +1,12 @@
 # AfricMade traceability matrix
 
+Local review batch (not published): FE-038/FE-034 producer entry and the
+100-tester beta page are covered by `test-localization.ts`,
+`test-platform-narrative.mjs`, PWA/account regressions and
+`tests/acceptance/navigation.spec.ts`. Actual Chrome and Expo review passed
+on UI digest `54aaca5c8b98f7b3`; current preview/evidence limits are in the
+active checklist. DEP-002/DEP-052 now admit publication per reviewed batch.
+
 ADR-0031 support-mailbox cutover: protected full Auth comparison proved only
 the three approved SMTP fields changed; production Netlify context readback,
 healthy refreshed runtime, live Auth Inbox delivery and a real SMTP-adapter
@@ -1231,7 +1238,7 @@ related layers, test criteria and detailed completion evidence.
 | [FE-031] Focused client workspace and combined process story | done | [FE-003], [FE-007], [FE-009], [FE-025], [FE-026], [FE-030], [FE-032], [FE-035], [BE-008], [BE-010], [BE-024], [BE-028], [DEP-011], [DEP-023] | [revision-v4-defaults.ts](../lib/revision-v4-defaults.ts), [showroom-design-systems.ts](../lib/showroom-design-systems.ts) | [Test plan][FE-031-tests] |
 | [FE-032] Unified business directory and task-oriented workspace | in_progress | [FE-056], [FE-003], [FE-017], [FE-018], [FE-026], [FE-031], [FE-035], [BE-015], [BE-017], [BE-023], [DEP-023], [FE-042] | Public/account/workspace headers and shop return row | [Test plan][FE-032-tests] |
 | [FE-033] Automatic and adjustable Daily Featured scheduling | in_progress | [FE-036], [FE-052], [FE-021], [FE-024], [FE-026], [FE-030], [FE-037], [BE-023], [BE-027], [BE-029], [DEP-020], [DEP-023], [DEP-024] | S182 single 20:15–21:45 EAT agenda; at most four businesses | Shared timing/capacity/privacy tests and actual disposable-provider admin four-business Save/reload/PostgreSQL readback, automatic reset and staff denial pass. Public web/Expo category retention and presentation times pass; [current delivery](#current-s181s184-delivery) owns publication. [Test plan][FE-033-tests]: `test-featured-schedule.ts`, `test-featured-broadcast-header.ts`, `test-security.ts`. |
-| [FE-034] Installable PWA and mobile application shell | done | [FE-056], [FE-005], [FE-013], [FE-021], [FE-026], [FE-030], [FE-035], [FE-036], [FE-038], [FE_BASE], [DEP-020], [DEP-023], [DEP-025] | Standards-based manifest and icon set, cache-bounded first-party worker, branded offline route, shared public phone tabs across… | [Test plan][FE-034-tests]: `test-pwa-shell.mjs`, `capture-pwa-shell.mjs` |
+| [FE-034] Installable PWA and mobile application shell | in_progress | [FE-056], [FE-005], [FE-013], [FE-021], [FE-026], [FE-030], [FE-035], [FE-036], [FE-038], [FE_BASE], [DEP-020], [DEP-023], [DEP-025] | Standards-based manifest and icon set, cache-bounded first-party worker, branded offline route, shared public phone tabs across… | [Test plan][FE-034-tests]: `test-pwa-shell.mjs`, `capture-pwa-shell.mjs` |
 | [FE-035] Cross-role accessibility and interface clarity | done | [FE-074], [FE-005], [FE-013], [FE-017], [FE-025], [FE-026], [FE-031], [FE-032], [FE-034], [FE-036], [FE-038], [FE_BASE], [DEP-002] | Shared public, showroom, administrator, operations, and client interfaces | [Test plan][FE-035-tests]: `test-accessibility-audit.mjs`, `test-demo-client-portfolio.ts` |
 | [FE-036] Routed public marketplace application | in_progress | [FE-074], [FE-041], [FE-019], [FE-021], [FE-024], [FE-025], [FE-027], [FE-030], [FE-034], [FE-035], [FE-037], [FE-038], [FE-039], [BE-023], [DEP-025], [FE-033], [FE-052], [FE-053], [FE-056], [DEP-043], [BE-018] | Market at / | [Test plan][FE-036-tests]: `test-public-workspace-loading.ts`, `test-public-transport-launcher.ts` |
 | [FE-037] Current marketplace and Daily Featured language | deprecated | [FE-021], [FE-030], [FE-033], [FE-036], [FE-039], [BE-017], [BE-029], [DEP-023], [DEP-025] | Current public routes, query/referral contracts, active component hooks, Daily Featured program modules, Marketplace admin, exact… | [Test plan][FE-037-tests]: `test-discovery.ts`, `app.spec.ts` |

@@ -96,12 +96,13 @@ export default function Account() {
     <Screen>
       {!session ? (
         <>
-          <Copy big heading>{t("Sign in to AfricMade.")}</Copy>
+          <Copy big heading>{t("Sign in to your showroom")}</Copy>
           <Copy muted>
             {t(
-              "Use your email to sign in or create an account.",
+              "For producers and business owners managing their digital showroom.",
             )}
           </Copy>
+          <Copy muted>{t("Buyers can explore showrooms without signing in.")}</Copy>
           <Status error={authIssue} />
           {authIssue === "Staff accounts sign in on the website." && <Button secondary label={t("Open website")} onPress={()=>void openLink(API+"/dashboard/admin")}/>}
           {logoutIssue || logoutPending ? <Card>

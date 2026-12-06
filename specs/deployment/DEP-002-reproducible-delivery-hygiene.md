@@ -4,11 +4,22 @@ title: Reproducible delivery and repository hygiene
 status: in_progress
 related: [FE-035, BE-003, BE-025, DEP_BASE, ADR-0002, ADR-0003, DEP-010, DEP-022, DEP-025, DEP-052, ADR-0032]
 owners: [operations, security]
-last_updated: 2026-11-12
+last_updated: 2026-12-06
 change_level: L3
 ---
 
 # DEP-002 — Reproducible delivery and repository hygiene
+
+## Current batch publication boundary
+
+GIVEN the owner requests implementation or says finish/continue WHEN changes
+are ready THEN keep them locally tested on a review branch with a working preview.
+GIVEN the owner reports more issues WHEN they belong to the same release THEN
+add them to that batch instead of starting another remote build or deployment.
+GIVEN the owner explicitly requests deploy/publish for the reviewed batch WHEN
+its source is frozen THEN run the required full/remote gates and existing protected
+publication workflow once for that batch. Fix failures without weakening checks.
+Production main still publishes automatically after its admitted merge.
 
 ## S189 — verified takeover and deployment readiness (in progress)
 

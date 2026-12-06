@@ -693,6 +693,12 @@ windows hide the web installation action and keep the existing role-aware shell.
 The worker uses an offline retry screen and public static assets only. See
 FE-034 and DEP-025.
 
+Local review batch, pending publication (FE-038/FE-034): sign-in addresses
+producers and showroom owners, while buyers browse account-free. The normal
+Google Play control opens `/android`, explaining a 100-tester recruitment goal,
+support-mailbox invitation requests and enrollment for already-invited Google
+accounts. This preview does not claim an enrollment count or public distribution.
+
 ## 15. Current technical architecture
 
 The qualified full-catalog service under BE-009/BE-067/DEP-054 covers every reviewed

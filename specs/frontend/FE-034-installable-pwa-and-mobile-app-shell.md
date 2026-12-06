@@ -1,10 +1,10 @@
 ---
 id: FE-034
 title: Installable PWA and mobile application shell
-status: done
+status: in_progress
 related: [FE-056, FE-005, FE-013, FE-021, FE-026, FE-030, FE-035, FE-036, FE-038, FE_BASE, DEP-020, DEP-023, DEP-025]
 owners: [product, frontend, design]
-last_updated: 2026-09-23
+last_updated: 2026-12-06
 change_level: L2
 ---
 
@@ -22,8 +22,12 @@ Existing worker/cache policy is unchanged.
 GIVEN a browser visitor opens navigation WHEN choosing installation THEN show
 Install to desktop above Get it on Google Play with matching widths, heights
 and visual weight. The desktop control retains the existing installation prompt
-and fallback instructions. The Google Play link leads to the existing closed
-test opt-in destination while distribution remains closed. Keep the recognizable
+and fallback instructions. The normal Get it on Google Play control first opens
+`/android`, which explains the closed beta and recruitment goal of 100 testers.
+Uninvited people can request an invitation by emailing the support mailbox with
+their Google Play address; invited testers can open the existing Play opt-in URL.
+Describe 100 as a recruitment goal, without an invented live count, availability
+or automatic enrollment. Distribution stays closed. Keep the recognizable
 Google Play triangle and two-line name inside an AfricMade-colored control.
 Phone users can reach the same choices from the install entry in navigation.
 

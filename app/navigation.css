@@ -40,3 +40,5 @@
 .workspace-desktop-account{margin-left:12px}
 @media(max-width:900px){.workspace-desktop-account{display:none}.workspace-mobile-header{gap:6px}.workspace-mobile-header .language-selector>svg{display:none}.workspace-mobile-header .language-selector select{min-width:0;max-width:none;font-size:11px}.workspace-mobile-header .workspace-brand{--africmade-wordmark-size:17px;--africmade-mark-width:26px}}
 @media(max-width:390px){.workspace-mobile-header{padding-inline:8px;gap:4px}.workspace-mobile-header .workspace-brand{--africmade-mark-width:22px}}
+
+.header-account:not([data-signed-in]){max-width:none}

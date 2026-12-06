@@ -11,7 +11,7 @@ assert.ok(path.resolve(output).startsWith(path.resolve('.local')+path.sep));
 fs.mkdirSync(output,{recursive:true,mode:0o700});
 const catalogs=Object.fromEntries(enabledLocales.map(locale=>[locale,locale==='en'?{}:JSON.parse(fs.readFileSync(`lib/i18n/messages/${locale}.json`,'utf8'))]));
 const text=Object.fromEntries(Object.entries(catalogs).map(([locale,messages])=>[locale,createUiText(messages)]));
-const screens=[['market','/','AfricMade Market'],['featured','/featured','Daily Featured on TikTok Live'],['login','/account','Sign in to AfricMade.']];
+const screens=[['market','/','AfricMade Market'],['featured','/featured','Daily Featured on TikTok Live'],['login','/account','Sign in to your showroom']];
 const browser=await chromium.launch(),records=[],errors=[];
 try{
  const context=await browser.newContext({viewport:{width:390,height:844}});

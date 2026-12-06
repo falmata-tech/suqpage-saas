@@ -78,7 +78,7 @@ async function assertAbout(page:Page,fixture:Fixture,native:boolean){
 }
 
 test('FE-070 quiet footer is limited to public information routes, never the map, chat or merchant task',()=>{
- for(const path of ['/about','/showrooms','/privacy','/terms','/account-deletion'])assert.ok(showPublicSiteFooter(path)&&showPublicSiteFooter(path+'/'),path);
+ for(const path of ['/android','/about','/showrooms','/privacy','/terms','/account-deletion'])assert.ok(showPublicSiteFooter(path)&&showPublicSiteFooter(path+'/'),path);
  for(const path of ['/','/transport-partners','/featured','/discover','/buying','/tracking','/tracking/record','/inquiry','/product','/@merchant','/shop/merchant','/dashboard','/account','/owner/page','/login','/request','/about-other','/showrooms/merchant'])assert.equal(showPublicSiteFooter(path),false,path);
 });
 
