@@ -483,6 +483,9 @@ Details: FE-021/FE-033/FE-058/FE-065/FE-071, BE-019/BE-023/BE-054 and ADR-0027.
 
 ## 11. Passwordless account entry and business onboarding
 
+AfricMade service emails, including Auth codes and enabled transactional alerts,
+use `africmade.support@gmail.com` as the sender.
+
 Normal sign-in uses managed Supabase email codes. An immutable provider UUID must
 link to one application user; application roles, tenant bindings and suspension
 remain authoritative. Do not collect or expose a password in normal signup/login.
