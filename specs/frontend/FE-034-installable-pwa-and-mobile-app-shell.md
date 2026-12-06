@@ -17,8 +17,18 @@ Existing worker/cache policy is unchanged.
 
 ## AfricMade install entry (2026-11-21)
 
+### Desktop and Android choices
+
+GIVEN a browser visitor opens navigation WHEN choosing installation THEN show
+Install to desktop above Get it on Google Play with matching widths, heights
+and visual weight. The desktop control retains the existing installation prompt
+and fallback instructions. The Google Play link leads to the existing closed
+test opt-in destination while distribution remains closed. Keep the recognizable
+Google Play triangle and two-line name inside an AfricMade-colored control.
+Phone users can reach the same choices from the install entry in navigation.
+
 GIVEN a buyer or business opens AfricMade in a browser WHEN they choose Install
-AfricMade at the bottom of the desktop sidebar or in the phone header THEN the
+to desktop at the bottom of the desktop sidebar or in phone navigation THEN the
 browser's installation prompt opens if available, or a dismissible panel
 explains installation from the browser. An installed standalone window hides
 the install action. The Android/iOS Home Screen shortcut opens Market in the
@@ -45,9 +55,9 @@ useful offline failure state without caching private or mutable business data.
   service-worker registration, safe-area handling, and an offline route.
 - Network-first public navigation with same-origin static-asset reuse and a
   controlled offline fallback.
-- A shared four-target public phone bar for Market, Featured, About, and More.
-  More exposes signup, workspace access, contact, privacy, and
-  terms in a bounded sheet.
+- A public phone bar for Showrooms, Featured, About, and installation.
+  Login or the signed-in account name lives in the header; legal links remain
+  reachable through About and the public footer. Installed windows hide installation.
 - Compact Suqpage mark/wordmark and language header on phones (FE-038 S30);
   desktop navigation and full public footers remain hidden.
 - A role-derived authenticated phone tab bar whose **More** action opens the
@@ -62,7 +72,7 @@ useful offline failure state without caching private or mutable business data.
 
 - Offline inquiry submission, offline authentication, background sync, push
   notifications, app-store packaging, or caching protected workspace content.
-- Changing desktop navigation, server authorization, tenant presentation,
+- Changing server authorization, tenant presentation,
   discovery authority, or showroom publication data.
 
 ## Contracts
@@ -81,7 +91,7 @@ useful offline failure state without caching private or mutable business data.
   Suqpage-managed caches and claims open clients.
 - At phone widths, public application pages expose a compact brand/language
   header without desktop navigation or a full footer. Focused account-entry
-  forms retain their bounded public menu. The fixed bottom bar respects the device safe area, contains four
+  forms retain their bounded public menu. The fixed bottom bar respects the device safe area, contains three content links and an optional installation button, with
   labeled icon targets of at least 44 CSS pixels, exposes active-page semantics,
   and does not cover page actions or dialogs.
 - The root Market reserves height for the compact brand header and bottom bar;
@@ -90,8 +100,8 @@ useful offline failure state without caching private or mutable business data.
   role and business context. Up to four primary tasks appear in the bottom bar;
   **More** opens every remaining authorized destination with the existing focus
   trap, Escape behavior, and sign-out action.
-- Desktop headers, sidebars, footers, and tenant-designed showroom surfaces are
-  unchanged.
+- Desktop and workspace navigation expose matching installation choices.
+  Tenant-designed showroom surfaces remain unchanged.
 
 ## Scenarios
 
@@ -104,7 +114,7 @@ Scenario: Visitor installs Suqpage
 
 Scenario: Phone visitor uses the marketplace as an application
   GIVEN the public homepage is open at 320 or 390 CSS pixels
-  WHEN the visitor moves among Market, Featured, About, and More
+  WHEN the visitor moves among Showrooms, Featured, About, and installation
   THEN the compact Suqpage brand/language header is visible without desktop navigation or a full footer
   AND one safe-area-aware bottom navigation bar remains reachable
   AND the current destination is identified without color alone

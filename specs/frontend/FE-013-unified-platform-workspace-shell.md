@@ -12,6 +12,16 @@ change_level: L1
 
 ## Problem and outcome
 
+### Showrooms and header account entry
+
+GIVEN a visitor or signed-in user navigates the platform WHEN viewing the public
+shell THEN the marketplace destination is labeled Showrooms. Login or the
+authenticated user's literal profile name appears at the right of the header
+and opens the existing role-appropriate account destination. The public rail
+and phone navigation focus on Showrooms, Featured and About. Preserve the
+business dashboard's task navigation and authorization. Long names remain
+readable through an accessible full name and bounded visual width.
+
 Public pages and authenticated workspaces currently use different marks,
 colors, and navigation structures. Staff and clients need one recognizable
 Suqpage identity and a calm role-aware shell that keeps complex operations

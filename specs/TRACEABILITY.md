@@ -1,5 +1,15 @@
 # AfricMade traceability matrix
 
+FE-013 / FE-034 header account access and matching desktop/closed-test Play
+choices are covered by `tests/acceptance/navigation.spec.ts`,
+`test-pwa-shell.mjs`, `test-homepage-composition.mjs` and existing role-navigation
+regressions. Real Chrome reviewed visitor install/close/focus and owner/staff/admin
+header navigation at desktop and 320px in all offered locales; the agent visual
+decision passed on UI digest `fc81f100d755bf7b` (2026-12-06). Hosted sender
+configuration remains separately gated in the active checklist. Local clean-install
+`release:web`, four affected disposable-provider acceptance journeys, all broad
+check stages and the focused header-boundary retry passed.
+
 FE-026 operations home and the shared workspace wordmark are exercised in
 `tests/acceptance/app.spec.ts`. `scripts/test-business-record-ui.ts` covers
 authorized business contexts and the support redirect after grant removal.

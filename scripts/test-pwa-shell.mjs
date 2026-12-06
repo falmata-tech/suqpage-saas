@@ -47,8 +47,8 @@ assert.doesNotMatch(worker, /POST|backgroundSync|pushManager/i);
 const layout = read("app/layout.tsx");
 assert.match(layout, /<PwaInstallProvider>/);
 assert.match(read("components/PwaInstall.tsx"), /beforeinstallprompt/);
-assert.match(read("components/PublicAppFrame.tsx"), /<PwaInstallButton \/>/);
-assert.match(read("components/WorkspaceNavigation.tsx"), /<PwaInstallButton compact \/>/);
+assert.match(read("components/PublicAppFrame.tsx"), /<InstallChoices \/>/);
+assert.match(read("components/WorkspaceNavigation.tsx"), /<HeaderAccount signedIn/);
 assert.match(layout, /manifest:"\/manifest\.webmanifest"/);
 assert.match(layout, /appleWebApp:\{capable:true/);
 assert.match(layout, /viewportFit:"cover"/);
@@ -62,12 +62,9 @@ assert.match(registration, /updateViaCache: "none"/);
 assert.match(registration, /CACHE_PREFIXES\.some\(\(prefix\) => name\.startsWith\(prefix\)\)/);
 
 const publicNavigation = read("components/PublicMobileNavigation.tsx");
-for (const label of ['Market','Featured','About']) assert.match(publicNavigation,new RegExp(`label:\\s*"${label}"`));
-assert.match(publicNavigation,/label:signedIn\?"Account":"Login"/);
-assert.doesNotMatch(publicNavigation,/label:\s*"Sign up"/);
-assert.match(publicNavigation,/signedIn\?dashboardHref/);
-assert.match(read('components/PublicAppFrame.tsx'),/signedIn\s*\? <Link href=\{dashboardHref\}/);
-assert.match(read('components/PublicAppFrame.tsx'),/: <Link href="\/login"/);
+for (const label of ['Showrooms','Featured','About']) assert.match(publicNavigation,new RegExp(`label:\\s*"${label}"`));
+assert.match(read('components/HeaderAccount.tsx'),/signedIn\?href:'\/login'/);
+assert.match(read('components/PublicAppFrame.tsx'),/<HeaderAccount signedIn=\{signedIn\}/);
 assert.match(publicNavigation,/visible\.length/,'One bar adapts to guest/owner destinations');
 assert.match(publicNavigation,/aria-current=\{active\?"page":undefined\}/);
 

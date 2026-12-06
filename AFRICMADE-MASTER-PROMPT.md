@@ -681,8 +681,12 @@ When asked to design or review a client showroom/booth, still follow
 assets. This asset/design workflow does not reactivate a retired runtime product.
 Preserve each merchant's identity within the current shared showroom contract.
 
-AfricMade offers an installable web app from the left navigation and the phone
-header. Installed windows open Market and keep the existing role-aware shell.
+AfricMade labels public web discovery Showrooms. Login or the signed-in user’s
+name appears on the right of the header, with the existing role-aware destination.
+Navigation offers Install to desktop followed by an equally sized Google Play
+control. Play opens closed-test enrollment until public publication is authorized.
+Phone navigation opens installation instructions and the Play link. Installed
+windows hide the web installation action and keep the existing role-aware shell.
 The worker uses an offline retry screen and public static assets only. See
 FE-034 and DEP-025.
 
