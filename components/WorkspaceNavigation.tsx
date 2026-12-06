@@ -1,5 +1,6 @@
 "use client";
-import { PwaInstallButton } from "@/components/PwaInstall";
+import { InstallChoices } from "@/components/PwaInstall";
+import HeaderAccount from './HeaderAccount';
 import { useUiText } from "@/lib/i18n/ui";
 
 
@@ -261,12 +262,12 @@ export default function WorkspaceNavigation({
       <LanguageSelector />
         <div className="sidebar-identity"><strong>{identity}</strong><span>{context}</span></div>
         <NavigationGroups groups={groups} clientNavigation={clientNavigation} supportQueue={supportQueue}/>
-        <PwaInstallButton />
+        <InstallChoices />
     </aside>
       <header className="workspace-mobile-header">
         <AfricMadeBrand href={dashboardHref} className="workspace-brand" />
         <LanguageSelector />
-        <PwaInstallButton compact />
+        <HeaderAccount signedIn name={identity} href={dashboardHref}/>
       </header>
       {!clientNavigation && <nav className="workspace-mobile-tabs" style={{gridTemplateColumns:`repeat(${primaryItems.length+1}, minmax(0, 1fr))`}} aria-label={t("Workspace application navigation")}>
         {primaryItems.map((item) => {
@@ -299,6 +300,7 @@ export default function WorkspaceNavigation({
               <button className="workspace-menu-close" type="button" aria-label={t("Close workspace menu")} onClick={() => setOpen(false)}><X aria-hidden="true" size={22}/></button>
             </div>
             <LanguageSelector /><NavigationGroups groups={groups} onNavigate={() => setOpen(false)} supportQueue={supportQueue} />
+            <InstallChoices />
           </div>
         </div>
       ) : null}

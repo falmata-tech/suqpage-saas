@@ -1,3 +1,4 @@
+import HeaderAccount from "@/components/HeaderAccount";
 import PublicMobileNavigation from "@/components/PublicMobileNavigation";
 
 import { getUiText } from "@/lib/i18n/server";
@@ -81,7 +82,7 @@ export default async function DashboardShell({ user, business, children, support
       {href:'/dashboard/account',label:'Account settings',icon:'account'},
     ]),
     group('Explore',[
-      {href:'/',label:'Market',icon:'workspace'},
+      {href:'/',label:'Showrooms',icon:'workspace'},
       {href:'/featured',label:'Featured',icon:'schedule'},
       {href:'/about',label:'About',icon:'library'},
     ]),
@@ -121,6 +122,6 @@ export default async function DashboardShell({ user, business, children, support
 
   return <NavigationPendingProvider><div className="dashboard">
     <WorkspaceNavigation dashboardHref={dashboardHref} identity={user.name} context={business ? identityContext : t(identityContext)} groups={groups} clientNavigation={client} staffNavigation={operations||queueAgent} supportQueue={supportQueue}/>
-    <NavigationPendingMain className="main"><div className={attentionStyles.bar}><AttentionAlerts identity={'user-'+user.id}/></div>{authDriver() === "local" && user.must_change_password ? <div className="error temporary-password">{t("Your password is temporary.")}{" "}<Link href="/dashboard/account?required=1">{t("Change it now.")}</Link></div> : null}{business&&businessLinks.length>0?<BusinessWorkspaceNavigation name={business.name} handle={business.handle} actorId={user.id} businessId={business.id} parentHref={platformAdmin?'/dashboard/admin/businesses':'/dashboard'} parentLabel={t('Switch business')} label={t('Business workspace')} links={businessLinks}/>:null}{children}</NavigationPendingMain>
+    <NavigationPendingMain className="main"><div className={attentionStyles.bar}><AttentionAlerts identity={'user-'+user.id}/><div className="workspace-desktop-account"><HeaderAccount signedIn name={user.name} href={dashboardHref}/></div></div>{authDriver() === "local" && user.must_change_password ? <div className="error temporary-password">{t("Your password is temporary.")}{" "}<Link href="/dashboard/account?required=1">{t("Change it now.")}</Link></div> : null}{business&&businessLinks.length>0?<BusinessWorkspaceNavigation name={business.name} handle={business.handle} actorId={user.id} businessId={business.id} parentHref={platformAdmin?'/dashboard/admin/businesses':'/dashboard'} parentLabel={t('Switch business')} label={t('Business workspace')} links={businessLinks}/>:null}{children}</NavigationPendingMain>
   {client && <PublicMobileNavigation signedIn dashboardHref="/dashboard/profile"/>}</div></NavigationPendingProvider>;
 }

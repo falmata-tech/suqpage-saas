@@ -1,4 +1,4 @@
-.rail, .compact, .heading button, .done {
+.rail, .play, .compact, .heading button, .done {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -13,9 +13,20 @@
   cursor: pointer;
 }
 .rail:hover, .compact:hover, .heading button:hover { background: #f4f7f6; }
-.rail { justify-content: flex-start; width: 100%; margin-top: auto; padding: 8px 12px; text-align: start; }
+.choices { display: grid; gap: 10px; margin-top: auto; }
+.rail, .play { justify-content: flex-start; width: 100%; min-height: 62px; padding: 10px 12px; text-align: start; border-color: #c93600; color: #9b330d; background: #fff5ee; box-sizing: border-box; }
+.rail span { font-size: 14px; line-height: 1.3; }
+.play { text-decoration: none; gap: 10px; }
+.play:hover, .rail:hover { background: #ffeadc; }
+.play > span { display: grid; gap: 1px; }
+.play small { font-size: 10px; line-height: 1.2; font-weight: 500; }
+.play strong { font-family: Roboto, Arial, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 500; letter-spacing: -.4px; }
+.play:focus-visible, .rail:focus-visible { outline: 3px solid #c93600; outline-offset: 3px; }
 .rail svg, .compact svg, .heading > svg { flex: none; color: #a43107; }
 .compact { display: none; width: 44px; flex: none; }
+.compact span { display: none; }
+:global(.public-mobile-tabs) .compact { display: flex; flex-direction: column; width: 100%; min-height: 56px; border: 0; border-radius: 0; font-size: 10px; font-weight: 650; line-height: 1.2; padding: 4px; gap: 3px; }
+:global(.public-mobile-tabs) .compact span { display: block; }
 .dialog {
   width: min(424px, calc(100% - 24px));
   max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));

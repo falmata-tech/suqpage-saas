@@ -5,5 +5,5 @@ import { currentUser } from "@/lib/auth";
 
 export default async function PublicAppShell({ children }: { children: ReactNode }) {
   const user = await currentUser();
-  return <PublicAppFrame signedIn={Boolean(user)} dashboardHref={user?workspaceHomeHref(user):"/dashboard"}>{children}</PublicAppFrame>;
+  return <PublicAppFrame signedIn={Boolean(user)} accountName={user?.name} dashboardHref={user?workspaceHomeHref(user):"/dashboard"}>{children}</PublicAppFrame>;
 }

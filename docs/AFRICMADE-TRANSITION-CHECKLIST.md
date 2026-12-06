@@ -2386,3 +2386,12 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Persist missing sample colors and seed future examples with their brand palette. Chrome verified the derived card border and View details colors on desktop, phone web and Expo.
 - [x] Save a color from the owner Page color task on web and Expo. Both workflows reloaded the saved selection and updated the public API. The local test restored the example’s original color.
 - [x] Verify the deployed accent presentation against four production example showrooms at desktop and phone widths on source `35f44b27`.
+
+## Installation, header account and support email
+
+- [x] Implement FE-034 and FE-013: equal desktop/Play controls, Showrooms navigation, and a literal account name or Login in the right header. Real Chrome passed visitor installation/close/focus and owner/staff/admin navigation on desktop and 320px phone web in all four offered languages. Source visual decision: pass, UI digest `fc81f100d755bf7b`. Native screen source is unchanged; no emulator session was needed.
+- [x] Complete the support mailbox's owner verification, privately retain the replacement app password and verify Gmail SMTP authentication plus labeled self-addressed delivery in the correct support mailbox. A credential exposed by a diagnostic was revoked before replacement; the active replacement was kept out of output.
+- [ ] Resolve the DEP-029 recovery exception before hosted sender writes: Supabase and Netlify return masked old passwords. Protected before-settings exist, but reverting the old sender would require a newly generated old-mailbox password. The owner has been asked to admit that limitation; no sender changes have been applied.
+- [ ] After that admission, switch the exact production Auth and transactional sender fields to africmade.support@gmail.com, read them back and verify a labeled delivery to the owned support mailbox.
+- [x] Pass local release and four disposable-provider acceptance journeys. Execute every broad check stage; 490/491 workflow cases passed initially, and all three cases in the remaining test file passed after adding the new header to its existing isolated UI boundary. All later check stages passed separately. The initial infrastructure/harness failures remain recorded.
+- [ ] Integrate through protected review/checks and verify ordinary Netlify web publication.

@@ -62,13 +62,14 @@ export function PwaInstallProvider({children}: {children: ReactNode}) {
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="africmade-install-title" onClose={() => trigger.current?.focus()}>
       <div className={styles.heading}>
         <Download aria-hidden="true" size={22}/>
-        <h2 id="africmade-install-title">{t("Install AfricMade")}</h2>
+        <h2 id="africmade-install-title">{t("Install to desktop")}</h2>
         <button type="button" aria-label={t("Close")} onClick={() => dialog.current?.close()}><X aria-hidden="true" size={20}/></button>
       </div>
       <p>{t(apple
         ? "In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add."
         : "Open your browser menu and choose Install app or Add to Home screen, if available.")}</p>
       <p>{t("Open AfricMade from your home screen to browse and sign in.")}</p>
+      <GooglePlayLink />
       <button className={styles.done} type="button" onClick={() => dialog.current?.close()}>{t("Done")}</button>
     </dialog>
   </InstallContext.Provider>;
@@ -79,7 +80,24 @@ export function PwaInstallButton({compact = false}: {compact?: boolean}) {
   const state = useContext(InstallContext);
   if (!state || state.installed || process.env.NEXT_PUBLIC_SUQPAGE_PWA_ENABLED === "false") return null;
   return <button type="button" className={compact ? styles.compact : styles.rail}
-    aria-label={t("Install AfricMade")} onClick={event => state.install(event.currentTarget)}>
-    <Download aria-hidden="true" size={19}/>{!compact && <span>{t("Install AfricMade")}</span>}
+    aria-label={t("Install to desktop")} onClick={event => state.install(event.currentTarget)}>
+    <Download aria-hidden="true" size={24}/><span>{t("Install to desktop")}</span>
   </button>;
+}
+
+export function GooglePlayLink() {
+  const t = useUiText();
+  return <a className={styles.play} href="https://play.google.com/apps/testing/com.africmade.app" aria-label={t('Get it on Google Play')}>
+    <svg aria-hidden="true" viewBox="0 0 24 26" width="27" height="29">
+      <path fill="#4285F4" d="M1 1 13 13 1 25Z"/>
+      <path fill="#34A853" d="m1 1 15 9-3 3Z"/>
+      <path fill="#FBBC04" d="m16 10 6 3-6 3-3-3Z"/>
+      <path fill="#EA4335" d="m1 25 12-12 3 3Z"/>
+    </svg>
+    <span><small>{t('Get it on')}</small><strong lang="en">Google Play</strong></span>
+  </a>;
+}
+
+export function InstallChoices() {
+  return <div className={styles.choices}><PwaInstallButton/><GooglePlayLink/></div>;
 }

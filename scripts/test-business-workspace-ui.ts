@@ -10,7 +10,7 @@ test('FE-026 business context keeps one global menu and permission-filtered loca
   const fixture={pathname:'/dashboard/products',pageAccess:true,staffGrant:true,groups:[] as Array<{items:Array<{href:string}>}>,OwnerPageError:class extends Error{status=403;}};
   const result=await build({entryPoints:['components/DashboardShell.tsx'],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'workspace-ports',setup(b){
     b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default new Proxy({}, {get:(_,key)=>key});'}));
-    b.onResolve({filter:/^(next\/link|next\/navigation|@\/lib\/i18n\/server|@\/lib\/config|@\/lib\/owner-page-runtime|@\/lib\/owner-page-service|@\/lib\/owner-page-domain|@\/lib\/staff-business-authority|@\/components\/(PublicMobileNavigation|NavigationPendingIndicator)|\.\/AttentionAlerts|@\/components\/WorkspaceNavigation)$/},a=>({path:a.path,namespace:'ports'}));
+    b.onResolve({filter:/^(next\/link|next\/navigation|@\/lib\/i18n\/server|@\/lib\/config|@\/lib\/owner-page-runtime|@\/lib\/owner-page-service|@\/lib\/owner-page-domain|@\/lib\/staff-business-authority|@\/components\/(HeaderAccount|PublicMobileNavigation|NavigationPendingIndicator)|\.\/AttentionAlerts|@\/components\/WorkspaceNavigation)$/},a=>({path:a.path,namespace:'ports'}));
     b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
       a.path==='next/link'?`import React from 'react';export default p=><a {...p}/>;`
       :a.path==='next/navigation'?`export const usePathname=()=>fixture.pathname;`
