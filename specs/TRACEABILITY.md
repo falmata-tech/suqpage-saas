@@ -12,7 +12,9 @@ source-bound layout, API, timing and gate evidence plus native/delivery limits.
 DEP-053 foreground checks now use actual API35 display diagnostics; the
 recording-port regression distinguishes the focus-free windows subsection and
 rejects a browser foreground even with an app window present. The release review
-retains the first Android failure and the unchanged production build binding.
+retains the Android failures and unchanged production build binding.
+`test-native-resource-loading.ts` also executes the driver’s Login assertions
+against the real Account render, rejecting retired copy before another Android run.
 The owner admitted this combined branch to live web and both Android testing
 tracks; publication is pending provider readback.
 

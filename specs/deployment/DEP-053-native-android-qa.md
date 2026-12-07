@@ -58,6 +58,11 @@ The public repository uses standard runners; no new paid service is provisioned.
 
 ## Scenarios
 
+GIVEN the producer sign-in screen changes WHEN qualifying the Android driver
+THEN run its Login text assertions against the actual rendered Account screen
+locally before CI. Check the producer/owner purpose and account-free buyer
+browsing without restoring retired copy merely to satisfy an older test.
+
 GIVEN a native sponsor opens its showroom WHEN checking Android foreground focus
 THEN query the display diagnostics that contain `mCurrentFocus` on API 35, not
 the windows subsection that omits it. An external browser in foreground fails

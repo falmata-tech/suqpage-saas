@@ -92,3 +92,18 @@ inspection. Preserve that bundle; no native rebuild or EAS build is needed for
 this driver correction. Signing, final Android visual review and delivery remain
 pending the corrected current-head gates. The initial Android evidence and a
 sandbox-denied focused-browser attempt remain retained privately.
+
+The next Android run passed sponsor open/Back, search, product details, showroom
+verification/story, local moderation, the live catalog update and inquiry receipt.
+It stopped only at its final Login check, which still expected the retired sign-in
+sentence. The actual screenshot shows the new producer entry screen. Its labels
+now check showroom sign-in, producer/owner purpose and account-free buyer browsing.
+A regression executes every literal Login assertion from the Android driver
+against the actual rendered Account component; it reproduces the old mismatch
+before correction. Representative native sponsor return, showroom, receipt and
+producer entry screenshots were inspected: visual checkpoint passes. Auth/push
+are still outside the isolated QA profile. All 10 affected native Account/resource cases, the inquiry/driver gate, types and
+spec validation pass after the correction. Independent Android database readback
+still awaits the final full native run. Production inputs and the existing
+unsigned bundle remain unchanged; the corrected final current-head gates remain
+required before delivery.

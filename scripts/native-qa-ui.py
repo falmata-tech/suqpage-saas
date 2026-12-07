@@ -299,7 +299,9 @@ try:
     find('About AfricMade', timeout=45)
     capture('09-about')
     tap('Login')
-    find('Sign in to AfricMade.')
+    find('Sign in to your showroom')
+    find('For producers and business owners managing their digital showroom.')
+    find('Buyers can explore showrooms without signing in.')
     capture('10-login-entry')
     result = 'passed'
 except Exception as error:
