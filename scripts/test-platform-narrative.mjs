@@ -120,7 +120,8 @@ assert.doesNotMatch(about, /transport arrangements|report a concern|commercial t
 
 assert.match(signup, /Set up your business/);
 assert.match(signup, /name, category, and contact number/);
-assert.match(signup, /Next, add your business details/);
+assert.match(signup, /<h2>\{t\("Business details"\)\}<\/h2>/);
+assert.doesNotMatch(signup, /Next, add your business details|Introduce your business/, "FE-038 uses one form heading without a repeated introduction");
 assert.match(signupForm, />\{t\("Category"\)\}</);
 assert.match(signupForm, /Finish setup/);
 assert.doesNotMatch(signupForm, /requestText/);

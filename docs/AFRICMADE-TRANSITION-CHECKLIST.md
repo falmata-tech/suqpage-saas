@@ -2439,3 +2439,21 @@ Known intentional boundaries: retain the community map tile provider and current
 - [x] Inspect sibling public, verification, staff and account screens for the same structural problem; fix reproduced cases rather than indiscriminately add pages.
 - [x] Exercise real Chrome/Expo desktop/phone/languages and the changed native Back/keyboard scenarios; inspect screenshots and verify authoritative Save/Cancel/moderation outcomes.
 - [x] Final commit: frozen visual review, all 80 quality stages, 511 UI tests, 31 acceptance journeys, mobile gates and fixture cleanup passed; evidence/master/traceability updated in the [hierarchy review](operations/WORKSPACE-HIERARCHY-REVIEW.md). Scoped local commit saved and inspected with a clean tree and the staged-scope guard. Publication stays held.
+
+## Final launch journey, hierarchy and capacity audit — same unpublished batch
+
+- [x] Reconcile current web/mobile/API entries, user jobs and agreed deferrals against `d0307258`; inspect actual local/runtime/hosting boundaries and define measurable traffic targets before multiplying tests (DEP-002, workflow verification).
+- [x] Review every active management section for scattered operations; exercise visitor search/filter/showroom/inquiry, producer signup and management, staff/admin cases, and return/recovery states in actual desktop/phone Chrome and Expo. Preserve first failures and distinguish route reads from completed jobs.
+- [x] Probe real API/PostgreSQL search/filter correctness, query plans, bounded payloads/connections, concurrent signup/handle/idempotency races and mixed traffic on isolated local fixtures. Initial proposed target: 100 concurrent readers and 25 signup attempts; no higher owner estimate received. No load against hosted services, SMTP or public tiles.
+- [x] Reproduce and batch launch-impacting repairs across sibling surfaces with controlling specs first; verify real saved/rejected outcomes, unchanged foreign records, errors/retry/cancel and readable task hierarchy. Keep agreed community tiles, Gmail SMTP, paused monitor, physical/iOS and publication deferrals separate.
+- [x] Freeze after focused/visual review, complete all 82 quality stages, 512 UI tests, 31 production-build acceptance journeys and mobile gates; verify exact fixture cleanup and record measured capacity, limits and launch verdict in the [journey review](operations/LAUNCH-JOURNEY-AND-CAPACITY-REVIEW.md). Preserve failures and reuse only qualified unchanged inputs.
+- [x] Save and inspect one scoped local commit with a clean task worktree and staged-scope guard. No push, remote build, deployment or Play upload without batch admission.
+
+Frozen runtime/UI inputs: `5628087ed50fd4bbaee9` (699 files). Agent visual
+checkpoint passes the reviewed Chrome/Expo states, translated setup/recovery and
+settled logo geometry. Production build, all 31 acceptance journeys, mobile
+qualification, all 82 quality stages and exact fixture cleanup passed. Scoped
+local commit saved and inspected; final evidence is recorded and the task
+worktree is clean. Publication remains held for the combined review batch.
+Hosted visit cleanup continues using the older published code until this batch
+is explicitly admitted and deployed.

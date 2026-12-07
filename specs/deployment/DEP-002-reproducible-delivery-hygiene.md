@@ -2,9 +2,9 @@
 id: DEP-002
 title: Reproducible delivery and repository hygiene
 status: in_progress
-related: [FE-035, BE-003, BE-025, DEP_BASE, ADR-0002, ADR-0003, DEP-010, DEP-022, DEP-025, DEP-052, ADR-0032]
+related: [BE-070, FE-035, BE-003, BE-025, DEP_BASE, ADR-0002, ADR-0003, DEP-010, DEP-022, DEP-025, DEP-052, ADR-0032]
 owners: [operations, security]
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 change_level: L3
 ---
 

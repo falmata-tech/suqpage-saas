@@ -35,6 +35,15 @@ permission. Keep fixes in the existing review batch until explicitly admitted.
    Measure dropdowns and other form controls as well as buttons. Inspect actual
    multiline translated links: a clean Axe result can coexist with an overlapping
    action or an undersized native select. Complete those checks before broad gates.
+   For database permission and maintenance checks, exercise the operation under
+   the actual runtime role or an isolated role with the same grants/RLS. A
+   privileged fixture owner can hide a failing cleanup or protected-file path.
+   Qualify defined concurrent traffic with real queries and stored outcomes;
+   distinguish repeated popular reads, distinct criteria and hosted capacity.
+   Run timed admission checks without competing builds or load probes. When
+   contention invalidates a timing run, retain its receipt, let competing work
+   finish, then repeat the unchanged failed stage; do not raise its budget or
+   repeat already-qualified stages whose inputs are unchanged.
 7. Retain a source-bound route ledger and outcome ledger, counts and limitations
    separately. Screenshots, direct route reads, component mocks, real API/database
    journeys, Expo and installed Android are distinct evidence. A mixed or incomplete

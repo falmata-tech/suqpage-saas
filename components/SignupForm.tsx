@@ -12,6 +12,7 @@ import OwnerLocationPicker, { type MapPoint } from './OwnerLocationPicker';
 import LoadingBar from './LoadingBar';
 import HandleField from "./HandleField";
 import LocationVisibilityChoices from "./LocationVisibilityChoices";
+import { recoverWebSignup } from "@/lib/signup-recovery";
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "error"; message: string };
 
@@ -34,11 +35,13 @@ export default function SignupForm({ email, initialName }: { email: string; init
     body.idempotencyKey = idempotencyKey.current;
     setState({ kind: "sending" });
     try {
-      const response = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
       const result = await response.json() as { destination?: string; error?: string; code?: string };
       if (!response.ok || !result.destination) throw new Error(result.error || "Your workspace could not be created.");
       window.location.assign(result.destination);
     } catch (error) {
+      const destination = await recoverWebSignup();
+      if (destination) { window.location.assign(destination); return; }
       setHandleReady(false);
       setHandleRevision(value => value + 1);
       setState({ kind: "error", message: error instanceof Error ? error.message : "Your workspace could not be created." });

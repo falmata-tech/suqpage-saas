@@ -2,15 +2,22 @@
 id: FE-071
 title: Search discovery for public AfricMade showrooms and products
 status: in_progress
-related: [FE-070, BE-054, DEP-049, FE-081]
+related: [BE-070, FE-070, BE-054, DEP-049, FE-081]
 owners: [product, frontend, search]
-last_updated: 2026-11-14
+last_updated: 2026-12-07
 change_level: L2
 ---
 
 # FE-071 — Public showroom search discovery
 
 ## Problem and outcome
+
+BE-070 launch recovery: GIVEN a missing public page, exhausted directory cursor
+or unauthorized/missing private preview WHEN Next renders not-found THEN retain
+its noindex and private-data denial while showing a localized Page not found
+heading and a working return to the public Market. Do not expose the requested
+record, invent a tenant name or leave the visitor at a generic dead end. Root
+error Retry behavior remains separate from missing-page recovery.
 
 AfricMade behaves like an app, but its public Market, About, showroom and product
 pages must still be understandable and discoverable from a normal web crawl.

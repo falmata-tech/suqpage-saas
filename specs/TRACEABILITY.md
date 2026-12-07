@@ -1,5 +1,14 @@
 # AfricMade traceability matrix
 
+BE-070 launch journey resilience is implemented and locally verified, unpublished.
+Mapped real PostgreSQL/public-adapter/native-component regressions qualify
+principal/network quotas, workspace races, safe setup recovery, bounded public
+read sharing and least-privilege visit retention. The
+[launch journey review](../docs/operations/LAUNCH-JOURNEY-AND-CAPACITY-REVIEW.md)
+records actual Chrome/Expo/API/database jobs, defined concurrent traffic, all 82
+quality stages, 512 UI regressions, 31 production-build acceptance journeys,
+mobile gates, fixture cleanup and hosted/native limits. Publication stays held.
+
 FE-082 workspace hierarchy is implemented and locally verified, unpublished.
 `test-listing-report-navigation.ts` / `test-listing-report-workspace.ts` cover
 canonical records, bounded related-task origins, stable reviewed versions and

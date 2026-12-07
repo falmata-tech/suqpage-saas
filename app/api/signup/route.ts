@@ -1,12 +1,24 @@
 import { NextResponse } from "next/server";
 import { authDriver } from "@/lib/config";
-import { consumeRuntimeRateLimit } from "@/lib/rate-limit-runtime";
+import { consumeSignupAdmission } from "@/lib/signup-admission";
 import { assertSameOrigin, audit, hashPrivateValue, requestIpFromHeaders } from "@/lib/security";
 import { createPublicClientWorkspace, SignupError } from "@/lib/signup";
 import { currentSupabaseProviderIdentity, finalizeSupabaseIdentity } from "@/lib/supabase-auth";
 
 export const runtime = "nodejs";
 const MAX_BODY_BYTES = 24 * 1024;
+
+export async function GET() {
+  const headers = { "Cache-Control": "no-store" };
+  try {
+    if (authDriver() !== "supabase") return NextResponse.json({ error: "Account setup is temporarily unavailable." }, { status: 503, headers });
+    const identity = await currentSupabaseProviderIdentity();
+    if (!identity) return NextResponse.json({ error: "Sign in before setting up your business." }, { status: 401, headers });
+    return NextResponse.json(identity.userId ? { destination: "/dashboard" } : { setupRequired: true }, { headers });
+  } catch {
+    return NextResponse.json({ error: "Account setup is temporarily unavailable." }, { status: 503, headers });
+  }
+}
 
 async function readBody(request: Request) {
   const declared = Number(request.headers.get("content-length") || 0);
@@ -28,15 +40,13 @@ export async function POST(request: Request) {
     if (authDriver() !== "supabase") throw new SignupError("Account setup is temporarily unavailable.", 503, "identity_provider");
     const identity = await currentSupabaseProviderIdentity();
     if (!identity) throw new SignupError("Sign in before setting up your business.", 401, "authentication_required");
-    if (identity.userId) return NextResponse.json({ destination: "/dashboard" }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    if (identity.userId) return NextResponse.json({ destination: "/dashboard" }, { headers: { "Cache-Control": "no-store" } });
     const body = await readBody(request);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new SignupError("The signup request is invalid.");
     const forbidden = ["email", "providerUserId", "userId", "businessId", "role", "accessRole", "status", "published", "password", "confirmPassword"];
     if (forbidden.some((key) => Object.prototype.hasOwnProperty.call(body, key))) throw new SignupError("The business setup form is out of date. Refresh and try again.");
-    const emailHash = hashPrivateValue(identity.email);
-    const ipRate = await consumeRuntimeRateLimit(`signup:ip:${ipHash}`, 5, 60 * 60 * 1000, 60 * 60 * 1000);
-    const emailRate = await consumeRuntimeRateLimit(`signup:email:${emailHash}`, 3, 60 * 60 * 1000, 60 * 60 * 1000);
-    if (!ipRate.allowed || !emailRate.allowed) throw new SignupError("Too many signup attempts. Try again later.", 429, "rate_limited");
+    const admission = await consumeSignupAdmission(identity.email, requestIpFromHeaders(request.headers));
+    if (!admission.allowed) throw new SignupError("Too many signup attempts. Try again later.", 429, "rate_limited");
     const created = await createPublicClientWorkspace(body, { providerUserId: identity.providerUserId, email: identity.email });
     await finalizeSupabaseIdentity(identity.providerUserId, created.userId).catch(() => undefined);
     await audit("client.self_signup_created", { userId: created.userId, businessId: created.businessId, detail: { outcome: "private_profile_created" }, ipHash });

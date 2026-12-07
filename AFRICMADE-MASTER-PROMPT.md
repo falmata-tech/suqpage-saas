@@ -516,6 +516,12 @@ marker without a “1” count and displays the business name. Handle
 changes retain uniqueness, cooldown,
 historical aliases and actor/version audit under BE-043.
 
+Verified setup on web/native shares three attempts per normalized verified email
+and a separate 250-attempt shared-IP ceiling per hour (BE-070). Check the principal
+first. After an uncertain setup response, read fresh authenticated setup status
+and enter the already-created workspace only when confirmed; retain the form and
+original error otherwise. Preserve identity, tenant and transaction uniqueness.
+
 Verified signup or an individual invitation atomically creates a complete private
 starter business; successful setup opens the populated preview. Starter products,
 media and public examples are editable private content until replaced. New starter
@@ -790,6 +796,12 @@ Read current Next.js guides from the installed package before changing framework
 conventions. Architecture and environment details: BE-027/BE-030/BE-035/BE-044,
 DEP-022/DEP-026/DEP-027 and the linked ADRs.
 
+Public discovery joins identical public reads while they are running, including
+cold default browsing. It retains no completed arbitrary-search result and bounds
+the in-flight key map; personal exclusions, custom read ports and explicit times
+bypass sharing. Set-based category selection preserves the existing taxonomy,
+facets and spelling behavior (BE-054/BE-070).
+
 ## 16. Security requirements
 
 BE-067's simulator requires explicit private enrollment plus the current
@@ -969,7 +981,10 @@ minimum hit areas; public inquiry actions are at least 44px, and larger native t
 handle targets retain their own contracts. Panels/dialogs fit the viewport, use one
 usable scroll region, safe areas, focus containment/restoration and an accessible
 close/back route. Avoid document overflow, clipped buttons and unnecessary vertical
-chrome that steals map/chat space. Respect reduced motion.
+chrome that steals map/chat space. Respect reduced motion. Business setup uses
+a natural-height phone introduction and one Business details form heading. Missing
+web pages and denied private previews retain noindex and show a localized return
+to the public Market without disclosing private records (FE-038/FE-071/BE-070).
 The Expo browser DOM exposes selected/checked/pressed states and slider ranges
 explicitly as well as retaining native accessibility properties. Color sliders
 support arrow keys and Home/End on the web. Named map surfaces have a valid region

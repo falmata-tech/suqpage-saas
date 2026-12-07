@@ -193,7 +193,14 @@ export function Setup() {
               ...(locationMode==='storefront'&&point?{latitude:point.latitude,longitude:point.longitude}:{}),
               consent,
               idempotencyKey: key,
-            }); } catch (error) { setHandleReady(false); setHandleRevision(v => v + 1); throw error; }
+            }); } catch (error) {
+              // A lost response may have committed. Check the verified actor
+              // before asking them to choose a different handle and resubmit.
+              const status = await ownerRequest<{ setupRequired: boolean }>("session").catch(() => null);
+              if (!status || status.setupRequired !== false) {
+                setHandleReady(false); setHandleRevision(v => v + 1); throw error;
+              }
+            }
             router.replace({
               pathname: "/owner/[section]",
               params: { section: "page", view: "preview" },

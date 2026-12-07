@@ -2,9 +2,9 @@
 id: FE-038
 title: Suqpage identity and passwordless account entry
 status: in_progress
-related: [FE-051, FE-046, DEP-033, BE-036, BE-032, FE-040, FE-013, FE-027, FE-029, FE-034, FE-035, FE-036, FE-039, BE-031, DEP-026, DEP-027, DEP-028, ADR-0017, FE-072, BE-060, FE-073, BE-061, DEP-050]
+related: [BE-070, FE-051, FE-046, DEP-033, BE-036, BE-032, FE-040, FE-013, FE-027, FE-029, FE-034, FE-035, FE-036, FE-039, BE-031, DEP-026, DEP-027, DEP-028, ADR-0017, FE-072, BE-060, FE-073, BE-061, DEP-050]
 owners: [product, frontend, design, security]
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 change_level: L3
 ---
 
@@ -375,3 +375,19 @@ New examples reuse admitted fictional ceramics imagery and include two photos
 and two YouTube links per offering. Account identity/consent stays real; existing
 content is untouched. The Suqpage wordmark has fixed Latin typography in every
 locale. Local focused tests/captures are separate from visual/release approval.
+
+## Recover an uncertain account setup (BE-070)
+
+GIVEN setup committed but its response is lost WHEN the authenticated client
+checks fresh setup status THEN open the existing workspace. If setup remains
+incomplete or the check fails, preserve entered details and expose the original
+error; never claim success or create another business from an uncertain response.
+Web and native use the same verified-principal/shared-network admission policy.
+
+GIVEN a 320px or 390px phone WHEN authenticated business setup opens in any
+supported locale THEN its introduction uses its natural content height, with
+the first editable owner field visible in the initial viewport. Do not reserve
+a tall empty hero above a task form. Keep the existing desktop two-column
+composition and reachable, scrollable form/navigation behavior. The form starts
+with one Business details section heading rather than repeating the page's
+introduction and setup instructions.

@@ -22,6 +22,7 @@ const discoveryUi = `${discoveryMapUi}\n${featuredUi}`;
 const discoveryCss = read("app/discovery.css");
 assert.doesNotMatch(discoveryCss, /\.featured-floor|\.featured-booth/);
 const discoveryRuntime = read("lib/discovery.ts");
+// Runtime sharing/default-cache/bypass behavior is verified in test-public-discovery-sharing.ts.
 const publicDiscoveryCache = read("lib/public-discovery-cache.ts");
 const landingCss = read("app/landing.css");
 const about = read("app/(public)/about/page.tsx");
@@ -38,7 +39,6 @@ assert.match(market, /initialBusiness=readMarketSearch\(params,['"]b\.['"]\);ini
 assert.match(market, /productDiscovery=\{productDiscovery\}[\s\S]*initialBusiness=\{initialBusiness\}[\s\S]*initialProduct=\{initialProduct\}/);
 assert.match(publicDiscoveryCache, /getMarketplaceDiscoveryView/);
 assert.match(publicDiscoveryCache, /const cachedIndependentBrowse = unstable_cache\([\s\S]*async \(scope:MarketScope\) => getMarketplaceDiscoveryView\(\{scope\}\)/);
-assert.match(publicDiscoveryCache, /if\(!hasMarketCriteria\(search\)&&search\.page===1&&!options\.excludedBusinessIds\?\.length&&!options\.readPort&&!options\.now\)return cachedIndependentBrowse\(scope\)/, 'Only finite default-browse scopes enter the shared cache');
 assert.match(publicDiscoveryCache, /revalidate:PUBLIC_DISCOVERY_REVALIDATE_SECONDS,tags:\[['"]public-marketplace['"]\]/);
 assert.match(marketSearch, /MARKET_MAP_LIMIT = 200/);
 assert.match(marketSearch, /MARKET_PRODUCT_BATCH_SIZE = 12/);

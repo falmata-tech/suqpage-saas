@@ -283,11 +283,13 @@ export function Photo({
   height = 180,
   privateImage = false,
   blurRadius = 0,
+  fit = "cover",
 }: {
   refPath: string;
   height?: number;
   privateImage?: boolean;
   blurRadius?: number;
+  fit?: "cover" | "contain";
 }) {
   const { session } = useApp();
   const privateRef =
@@ -364,7 +366,7 @@ export function Photo({
         borderRadius: 6,
         backgroundColor: colors.line,
       }}
-      resizeMode="cover"
+      resizeMode={fit}
     />
   );
 }
