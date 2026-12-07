@@ -2,9 +2,9 @@
 id: FE_BASE
 title: Frontend base architecture
 status: done
-related: [FE-053, BE_BASE, DEP_BASE]
+related: [FE-082, FE-053, BE_BASE, DEP_BASE]
 owners: [product, frontend]
-last_updated: 2026-10-17
+last_updated: 2026-12-07
 ---
 
 # Frontend base architecture
@@ -39,6 +39,20 @@ failure, permission denial, and retry-safe states. External social handoff must
 retain a visible/selectable message fallback.
 
 ## Accessibility and responsive contract
+
+- Operator status-filter toolbars visibly identify the current filter as well as
+  exposing `aria-current`. Action groups wrap with spacing on phone widths;
+  record references and timestamps remain distinct instead of running together.
+  Assignment dropdowns in those groups fit the available width and provide
+  at least 44px touch height; unstyled 22px native selects are not sufficient.
+
+- Native and Expo-web selection controls expose their actual state in each
+  platform's accessibility tree. Location/language radios expose checked true
+  and false; selected tabs, gallery choices and color presets expose the current
+  selection; color adjustments expose their range/value and disabled state.
+  The labelled browser map is a named region. Shared muted text meets WCAG AA
+  contrast on both white and the warm selected/Featured surface. Verify actual
+  rendered DOM and state changes rather than relying only on native prop names.
 
 - Mobile and desktop must have no horizontal overflow.
 - S107: Market, Featured and visitor Login in the native client expose their

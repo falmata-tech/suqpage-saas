@@ -1,5 +1,81 @@
 # AfricMade traceability matrix
 
+FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
+`test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure
+rollback/retry; the production administrator journey in `tests/acceptance/app.spec.ts`
+checks the same failure against real disposable PostgreSQL, retained selections,
+successful retry, advertiser upload, saved fields and warmed public visibility.
+`test-native-featured-grid.ts` exercises the actual carousel with routing ports;
+`native-qa-ui.py` adds the selected showroom sponsor and system Back to Android QA.
+The [release review](../docs/operations/SPONSOR-FEATURED-RELEASE-REVIEW.md) owns
+source-bound layout, API, timing and gate evidence plus native/delivery limits.
+DEP-053 foreground checks now use actual API35 display diagnostics; the
+recording-port regression distinguishes the focus-free windows subsection and
+rejects a browser foreground even with an app window present. The release review
+retains the Android failures and unchanged production build binding.
+`test-native-resource-loading.ts` also executes the driver’s Login assertions
+against the real Account render, rejecting retired copy before another Android run.
+The owner admitted this combined branch to live web and both Android testing
+tracks; publication is pending provider readback.
+
+FE-026 shared-button and account-action layout repair is implemented and locally
+verified, unpublished. Two actual-route regressions in
+`tests/acceptance/app.spec.ts` exercise geometry, touch reachability and real
+Back/deletion/sign-out outcomes. The
+[challenge review](../docs/operations/LAUNCH-CHALLENGE-REVIEW.md) records the
+reproductions, sibling/source trace, 80 role/language/layout cases, fresh web/Expo
+coverage, all 82 quality stages, 512 UI cases, 33 production acceptance journeys,
+exact fixture cleanup and development/native/hosted limits.
+
+BE-070 launch journey resilience is implemented and locally verified, unpublished.
+Mapped real PostgreSQL/public-adapter/native-component regressions qualify
+principal/network quotas, workspace races, safe setup recovery, bounded public
+read sharing and least-privilege visit retention. The
+[launch journey review](../docs/operations/LAUNCH-JOURNEY-AND-CAPACITY-REVIEW.md)
+records actual Chrome/Expo/API/database jobs, defined concurrent traffic, all 82
+quality stages, 512 UI regressions, 31 production-build acceptance journeys,
+mobile gates, fixture cleanup and hosted/native limits. Publication stays held.
+
+FE-082 workspace hierarchy is implemented and locally verified, unpublished.
+`test-listing-report-navigation.ts` / `test-listing-report-workspace.ts` cover
+canonical records, bounded related-task origins, stable reviewed versions and
+role/terminal boundaries. Product/editor/action regressions cover retained files,
+options, all selling summaries, validation, choice focus and guarded exits.
+The [hierarchy review](../docs/operations/WORKSPACE-HIERARCHY-REVIEW.md) records
+real Chrome/Expo/Android Save/Cancel/moderation readbacks, inspected translated
+states, fixture cleanup, all 80 quality stages, 511 UI tests, 31 acceptance journeys
+and mobile gates with source and qualification limits. Publication remains held.
+
+FE_BASE / FE-016 / FE-070 / FE-080 / DEP-042 deeper launch review (unpublished):
+`test-launch-accessibility.ts` exercises the installed RNWeb DOM adapter;
+`test-public-support-contact.ts` checks actual web output/native compose recovery;
+`test-producer-review-entry.ts` checks denied access without private actions and
+preserved backend errors. `test-mobile-dependencies.cjs` keeps the exact
+fingerprint consumer and independent hash guard for patched minimatch11.0.10.
+The [launch review](../docs/operations/LAUNCH-READINESS-REVIEW.md) and
+[fresh route ledger](../docs/operations/LAUNCH-REVIEW-ROUTES.md) separate98 web
+entries/42 Expo states/75 HTTP boundaries from saved verification/Support jobs,
+inspected screenshots and installed-Android scenarios. Full frozen-source gates
+and publication/native qualification limits are recorded in that report.
+
+
+BE-018 / FE-053 / DEP-002 local integration audit (unpublished):
+`test-support-attachment-read-boundary.ts` covers both adapters;
+`test-support-attachment-revocation.ts` verifies persisted revocation during real
+file I/O; `test-mobile-account-hub.ts` covers invalid-route recovery without a
+workspace read. Actual Chrome/Expo Save/Cancel/database outcomes, source-bound
+visual decisions, full acceptance attempts, the route inventory and qualification
+limits are recorded once in [the workflow audit](../docs/operations/WORKFLOW-AUDIT.md).
+The permanent [verification workflow](../docs/operations/WORKFLOW-VERIFICATION.md)
+separates route evidence, completed jobs, fixtures and independent/native review.
+
+Local review batch (not published): FE-038/FE-034 producer entry and the
+100-tester beta page are covered by `test-localization.ts`,
+`test-platform-narrative.mjs`, PWA/account regressions and
+`tests/acceptance/navigation.spec.ts`. Actual Chrome and Expo review passed
+on UI digest `54aaca5c8b98f7b3`; current preview/evidence limits are in the
+active checklist. DEP-002/DEP-052 now admit publication per reviewed batch.
+
 ADR-0031 support-mailbox cutover: protected full Auth comparison proved only
 the three approved SMTP fields changed; production Netlify context readback,
 healthy refreshed runtime, live Auth Inbox delivery and a real SMTP-adapter
@@ -1231,7 +1307,7 @@ related layers, test criteria and detailed completion evidence.
 | [FE-031] Focused client workspace and combined process story | done | [FE-003], [FE-007], [FE-009], [FE-025], [FE-026], [FE-030], [FE-032], [FE-035], [BE-008], [BE-010], [BE-024], [BE-028], [DEP-011], [DEP-023] | [revision-v4-defaults.ts](../lib/revision-v4-defaults.ts), [showroom-design-systems.ts](../lib/showroom-design-systems.ts) | [Test plan][FE-031-tests] |
 | [FE-032] Unified business directory and task-oriented workspace | in_progress | [FE-056], [FE-003], [FE-017], [FE-018], [FE-026], [FE-031], [FE-035], [BE-015], [BE-017], [BE-023], [DEP-023], [FE-042] | Public/account/workspace headers and shop return row | [Test plan][FE-032-tests] |
 | [FE-033] Automatic and adjustable Daily Featured scheduling | in_progress | [FE-036], [FE-052], [FE-021], [FE-024], [FE-026], [FE-030], [FE-037], [BE-023], [BE-027], [BE-029], [DEP-020], [DEP-023], [DEP-024] | S182 single 20:15–21:45 EAT agenda; at most four businesses | Shared timing/capacity/privacy tests and actual disposable-provider admin four-business Save/reload/PostgreSQL readback, automatic reset and staff denial pass. Public web/Expo category retention and presentation times pass; [current delivery](#current-s181s184-delivery) owns publication. [Test plan][FE-033-tests]: `test-featured-schedule.ts`, `test-featured-broadcast-header.ts`, `test-security.ts`. |
-| [FE-034] Installable PWA and mobile application shell | done | [FE-056], [FE-005], [FE-013], [FE-021], [FE-026], [FE-030], [FE-035], [FE-036], [FE-038], [FE_BASE], [DEP-020], [DEP-023], [DEP-025] | Standards-based manifest and icon set, cache-bounded first-party worker, branded offline route, shared public phone tabs across… | [Test plan][FE-034-tests]: `test-pwa-shell.mjs`, `capture-pwa-shell.mjs` |
+| [FE-034] Installable PWA and mobile application shell | in_progress | [FE-056], [FE-005], [FE-013], [FE-021], [FE-026], [FE-030], [FE-035], [FE-036], [FE-038], [FE_BASE], [DEP-020], [DEP-023], [DEP-025] | Standards-based manifest and icon set, cache-bounded first-party worker, branded offline route, shared public phone tabs across… | [Test plan][FE-034-tests]: `test-pwa-shell.mjs`, `capture-pwa-shell.mjs` |
 | [FE-035] Cross-role accessibility and interface clarity | done | [FE-074], [FE-005], [FE-013], [FE-017], [FE-025], [FE-026], [FE-031], [FE-032], [FE-034], [FE-036], [FE-038], [FE_BASE], [DEP-002] | Shared public, showroom, administrator, operations, and client interfaces | [Test plan][FE-035-tests]: `test-accessibility-audit.mjs`, `test-demo-client-portfolio.ts` |
 | [FE-036] Routed public marketplace application | in_progress | [FE-074], [FE-041], [FE-019], [FE-021], [FE-024], [FE-025], [FE-027], [FE-030], [FE-034], [FE-035], [FE-037], [FE-038], [FE-039], [BE-023], [DEP-025], [FE-033], [FE-052], [FE-053], [FE-056], [DEP-043], [BE-018] | Market at / | [Test plan][FE-036-tests]: `test-public-workspace-loading.ts`, `test-public-transport-launcher.ts` |
 | [FE-037] Current marketplace and Daily Featured language | deprecated | [FE-021], [FE-030], [FE-033], [FE-036], [FE-039], [BE-017], [BE-029], [DEP-023], [DEP-025] | Current public routes, query/referral contracts, active component hooks, Daily Featured program modules, Marketplace admin, exact… | [Test plan][FE-037-tests]: `test-discovery.ts`, `app.spec.ts` |

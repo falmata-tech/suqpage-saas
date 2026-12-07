@@ -1,4 +1,5 @@
 import {hasMarketCriteria,marketOfferingFilters,normalizeMarketSearch,type MarketScope,type MarketSearch} from './market-search';
+import {coalescePublicDiscovery} from './public-discovery-flight';
 import { discoveryCategoryKey, discoveryPlaceKey } from "./discovery-contract";
 import { getFeaturedProgramCacheVersion } from "./featured-program-settings";
 import { unstable_cache } from "next/cache";
@@ -68,8 +69,9 @@ export async function getCachedIndependentMarketplace(options:Parameters<typeof 
  const scope=options?.scope;
  if(!scope)return getMarketplaceDiscoveryView(options);
  const search=normalizeMarketSearch({...options,category:options.industry});
- if(!hasMarketCriteria(search)&&search.page===1&&!options.excludedBusinessIds?.length&&!options.readPort&&!options.now)return cachedIndependentBrowse(scope);
- return getMarketplaceDiscoveryView(options);
+ if(options.excludedBusinessIds?.length||options.readPort||options.now)return getMarketplaceDiscoveryView(options);
+ return coalescePublicDiscovery(JSON.stringify([scope,search]),()=>
+  !hasMarketCriteria(search)&&search.page===1?cachedIndependentBrowse(scope):getMarketplaceDiscoveryView(options));
 }
 
 /** Public web adapter projects current showroom covers and verification. */

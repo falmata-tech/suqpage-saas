@@ -31,6 +31,11 @@ export default function OwnerScreen() {
       </Screen>
     );
   if (screen === "transport" || screen === "transport-history") return <Redirect href="/account"/>;
+  if (!["setup", "producer-verification", "support", "inquiries", "chat", "showroom", "cover", "handle", "page", "business", "settings", "product", "products"].includes(screen))
+    return <Screen>
+      <Copy big heading>{t("Page not found.")}</Copy>
+      <Button secondary label={t("Back to account")} onPress={() => router.replace("/account")} />
+    </Screen>;
   if (screen === "setup") return <Screen><Setup /></Screen>;
   if (screen === 'producer-verification') return <Screen>
     <Button secondary label={t('Back to account')} onPress={()=>router.replace('/account')}/>
@@ -71,7 +76,7 @@ function OwnerWorkspace({ screen, id, view, returnTo }: {screen: string; id?: st
     <View style={{ flex: 1 }}>
       <Screen key={`${screen}:${screen==='page'?'':view||''}:${id||''}`} scroll={screen!=='product'}>
         <ResourceLoading load={load} variant={screen==='products'?'list':screen==='settings'||screen==='showroom'?'profile':'editor'}/>
-        {screen!=='page'&&<View style={screen==='product'?{paddingHorizontal:16,paddingTop:12}:undefined}><Button secondary label={t(screen==='product'?'Products':returnTo==='showroom'?'Back to your page':returnTo==='settings'?'Account settings':returnTo==='business'?'Business details':'Back to account')} onPress={()=>navigate(screen==='product'?backToProducts:returnTo==='showroom'?backToShowroom:returnTo==='settings'?backToSettings:returnTo==='business'?backToBusiness:backToProfile)}/></View>}
+        {screen!=='page'&&screen!=='product'&&<View style={screen==='product'?{paddingHorizontal:16,paddingTop:12}:undefined}><Button secondary label={t(screen==='product'?'Products':returnTo==='showroom'?'Back to your page':returnTo==='settings'?'Account settings':returnTo==='business'?'Business details':'Back to account')} onPress={()=>navigate(screen==='product'?backToProducts:returnTo==='showroom'?backToShowroom:returnTo==='settings'?backToSettings:returnTo==='business'?backToBusiness:backToProfile)}/></View>}
         {load.data && (
           <>
             {screen === "showroom" ? <ShowroomMenu/> : screen === "cover" ? <CoverEditor home={load.data} onSaved={done} onCancel={done}/> : screen === "handle" ? <HandleEditor initialHandle={load.data.shop.handle} onSaved={done} onCancel={done}/> : screen === "page" ? (

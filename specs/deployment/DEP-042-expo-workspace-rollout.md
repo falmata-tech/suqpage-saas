@@ -4,7 +4,7 @@ title: Expo workspace rollout
 status: in_progress
 related: [DEP-053, FE-061, BE-049, ADR-0025, FE-060, BE-048, FE-059, BE-047, FE-058, FE-056, DEP-026, FE-055, DEP-027, FE-053, BE-044, DEP_BASE, ADR-0023, FE-057, BE-046, ADR-0024, DEP-043, DEP-044, DEP-045, DEP-046, DEP-047]
 owners: [product, frontend, backend, security]
-last_updated: 2026-11-14
+last_updated: 2026-12-06
 change_level: L3
 ---
 
@@ -172,16 +172,21 @@ same-package predecessor inputs or independently admit a signed binary.
 The supported patch refresh leaves fingerprint 0.20.16 on minimatch 10.2.6.
 Review its actual consumer before a scoped replacement: it uses `Minimatch`,
 `match`, `pattern` and `negate`, with no removed v11 methods or internal matcher
-representation. Scope minimatch 11.0.8 only to that exact fingerprint version,
+representation. Scope minimatch 11.0.10 only to that exact fingerprint version,
 then prove ignored build/cache paths, negated inclusions, dot/Unicode/monorepo
 paths, stable native-directory fingerprints and a bounded adversarial pattern.
 Keep this compatibility check in the existing full-install browser CI step.
+The December launch audit advances only the existing override's patch from
+11.0.8 to 11.0.10 for GHSA-3924-r96c-gp9w. Retain the exact fingerprint consumer
+guard and the independently recorded directory hash. A fresh locked installation
+must consume the patched matcher with no vulnerable nested v10 copy; verify the
+installed resolution as well as the lockfile audit.
 An upstream API/version drift needs a new review; a general forced-major update
 or an audit suppression is not the correction.
 
-The compatible patch refresh and exact fingerprint override are integrated in
-PR #69. Current-head PR/main quality and separate Android QA pass; the full
-locked audit reports zero findings. Traceability owns the exact source, runs and
+The earlier compatible patch refresh and exact fingerprint override were
+integrated in PR #69. That PR/main quality and separate Android QA passed; its
+locked audit reported zero findings. Traceability owns the exact source, runs and
 historical failure. This supersedes DEP-044 S191's earlier failed-audit snapshot
 without changing its artifact, signing, predecessor or provider admission rules.
 The historical release document is preserved; no old account or release-operation

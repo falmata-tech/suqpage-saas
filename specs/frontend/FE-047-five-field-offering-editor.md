@@ -2,9 +2,9 @@
 id: FE-047
 title: Five-field offering editor
 status: in_progress
-related: [FE-050, FE-048, FE-041, BE-040, DEP-037, FE-067, FE-026, FE-053, FE-056, BE-032]
+related: [FE-082, FE-050, FE-048, FE-041, BE-040, DEP-037, FE-067, FE-026, FE-053, FE-056, BE-032]
 owners: [product, backend, operations]
-last_updated: 2026-10-17
+last_updated: 2026-12-07
 change_level: L2
 ---
 

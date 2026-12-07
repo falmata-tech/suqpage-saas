@@ -44,3 +44,30 @@ test('FE-053 S151 Featured measures its own content and preserves three odd slot
  const last=tree.find(n=>n.props.accessibilityLabel==='Business 3');assert.ok(last);(last.props.onPress as()=>void)();assert.deepEqual(plain(f.fixture.routes),[{pathname:'/shop/[handle]',params:{handle:'fixture-shop-3'}}]);
  const day=tree.find(n=>n.props.testID==='featured-category-2');assert.ok(day);(day.props.onPress as()=>void)();tree=f.render();assert.equal((tree.find(n=>n.props.testID==='featured-category-2')!.props.accessibilityState as{selected:boolean}).selected,true);
 });
+
+test('FE-024/053 actual sponsor carousel opens showrooms in-app and preserves external advertiser handoff',async()=>{
+ const compiled=await build({entryPoints:['apps/mobile/src/SponsorCarousel.tsx'],bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',plugins:[{name:'sponsor-navigation-ports',setup(b){
+  b.onResolve({filter:/^(?:react(?:\/jsx-runtime)?|react-native|expo-router|\.\/(?:runtime|ui))$/},a=>({path:a.path,namespace:'ports'}));
+  b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'js',contents:
+   a.path==='react'?`export const useState=initial=>[typeof initial==='function'?initial():initial,()=>{}],useRef=initial=>({current:initial}),useCallback=fn=>fn,useEffect=()=>{};export default {};`
+   :a.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx;`
+   :a.path==='react-native'?`export const View='View',Text='Text',Pressable='Pressable',Platform={OS:fixture.platform},AccessibilityInfo={},AppState={currentState:'active'},Animated={Value:class{constructor(){}},View:'AnimatedView'},StyleSheet={create:value=>value};`
+   :a.path==='expo-router'?`export const router={push:route=>fixture.routes.push(route)},useFocusEffect=()=>{};`
+   :a.path==='./runtime'?`export const API='http://127.0.0.1:3102',useApp=()=>({t:key=>key});`
+   :`export const Icon='Icon',Photo='Photo',colors={},useOpenLink=()=>async url=>{fixture.external.push(url);return true;};`
+  }));
+ }}]});
+ for(const platform of ['android','web'])for(const sample of[
+  {href:'/@selam-weave?ref=sponsor',route:'/shop/selam-weave'},
+  {href:'/@selam-weave?next=/dashboard/admin',route:'/shop/selam-weave'},
+  {href:'https://example.com/supplies',route:null},
+  {href:'tel:+251911234567',route:null},
+ ]){
+  const fixture={platform,routes:[] as string[],external:[] as string[]},module={exports:{} as{SponsorCarousel:(props:unknown)=>{type:(props:unknown)=>Element;props:unknown}}};
+  vm.runInNewContext(compiled.outputFiles[0].text,{module,exports:module.exports,fixture,URL,URLSearchParams});
+  const outer=module.exports.SponsorCarousel({sponsors:[{id:'fixture',name:'A sponsor',details:'Supplies',imagePath:'',href:sample.href}],visible:true});
+  const card=nodes(outer.type(outer.props)).find(n=>n.props.testID==='sponsor-fixture');assert.ok(card);(card.props.onPress as()=>void)();
+  assert.deepEqual(plain(fixture.routes),sample.route?[sample.route]:[],platform+' route');
+  assert.deepEqual(plain(fixture.external),sample.route?[]:[sample.href],platform+' external handoff');
+ }
+});

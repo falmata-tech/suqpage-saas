@@ -2,13 +2,21 @@
 id: FE-053
 title: Native visitor and business-owner app
 status: in_progress
-related: [DEP-053, FE-079, FE-078, FE-074, FE-066, FE-026, FE-021, FE-061, FE-060, FE-059, FE-058, FE-056, FE-051, FE-055, FE-054, BE-044, DEP-042, FE_BASE, FE-019, FE-049, ADR-0023, FE-036, FE-052, FE-057, FE-062, FE-063, FE-064, FE-065, DEP-043, BE-018, FE-067, FE-041, FE-047, BE-050, BE-023, FE-068, FE-069, BE-058, DEP-048, FE-072, BE-060, FE-073, FE-076, FE-075, FE-081]
+related: [BE-070, FE-082, DEP-053, FE-079, FE-078, FE-074, FE-066, FE-026, FE-021, FE-061, FE-060, FE-059, FE-058, FE-056, FE-051, FE-055, FE-054, BE-044, DEP-042, FE_BASE, FE-019, FE-049, ADR-0023, FE-036, FE-052, FE-057, FE-062, FE-063, FE-064, FE-065, DEP-043, BE-018, FE-067, FE-041, FE-047, BE-050, BE-023, FE-068, FE-069, BE-058, DEP-048, FE-072, BE-060, FE-073, FE-076, FE-075, FE-081, FE-024]
 owners: [product, frontend, backend, security]
-last_updated: 2026-11-30
+last_updated: 2026-12-07
 change_level: L3
 ---
 
 # FE-053 — Native visitor and business-owner app
+
+## Sponsor showroom navigation
+
+GIVEN a showroom sponsor on Featured WHEN its card is pressed THEN open that
+showroom inside the app, with no browser handoff or website fallback. Back
+returns to the retained Featured screen. Valid external advertiser destinations
+still use the existing website/phone opener. Exercise the actual carousel card
+and return in Expo and Android; a test of arrow controls alone is insufficient.
 
 ## Boolean conditions in native views
 
@@ -1429,6 +1437,18 @@ and proves both paths differ from its unknown-name arrow fallback. This is
 component evidence, not an authenticated owner-workflow claim.
 
 
+## Unknown owner routes
+
+Given a signed-in owner following an unrecognized `/owner/[section]` link,
+when the route resolves, show the localized page-not-found state and a working
+Back to account action. Do not fetch the private owner workspace for an invalid
+task. Existing valid sections and retired transport redirects retain their
+current behavior.
+
+Regression: `scripts/test-mobile-account-hub.ts`; actual Chrome/Expo recovery
+and owner Save/Cancel readback evidence is mapped in
+[the workflow audit](../../docs/operations/WORKFLOW-AUDIT.md).
+
 ## Product identity at phone width
 
 Given a buyer opening a product on a short Android screen, the product name,
@@ -1436,3 +1456,16 @@ seller, listed availability, and price intent appear before the media gallery.
 For a product without options, the inquiry actions appear with those details.
 Products with required options keep their actions beside the option controls.
 Availability, blocked-seller, and incomplete-selection guards continue to apply.
+
+## Recover an uncertain account setup (BE-070)
+
+GIVEN setup committed but its response is lost WHEN the authenticated client
+checks fresh setup status THEN open the existing workspace. If setup remains
+incomplete or the check fails, preserve entered details and expose the original
+error; never claim success or create another business from an uncertain response.
+Web and native use the same verified-principal/shared-network admission policy.
+
+The Business details editor shows the complete saved or picked business logo in
+its preview. Use contain fitting for this identity asset on Expo and Android;
+ordinary product/cover photos keep their existing image fitting and private-media
+fetch/cleanup boundaries.

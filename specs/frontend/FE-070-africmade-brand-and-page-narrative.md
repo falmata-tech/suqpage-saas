@@ -4,11 +4,21 @@ title: AfricMade identity and supplier-focused digital showroom experience
 status: in_progress
 related: [BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029, FE-081]
 owners: [product, frontend, localization]
-last_updated: 2026-10-26
+last_updated: 2026-12-06
 change_level: L2
 ---
 
 # FE-070 — AfricMade identity and digital showrooms
+
+## Public support and privacy contact
+
+GIVEN a visitor or account holder requests account deletion or privacy assistance,
+WHEN viewing web/native instructions or composing the deletion email, THEN the
+displayed recipient and mailto destination use the approved
+`africmade.support@gmail.com` mailbox. Privacy translations interpolate that same
+contact rather than embedding a former personal address. The beta invitation
+uses the same public support identity. Existing verification-before-erasure and
+mail-app failure recovery remain; SMTP configuration does not change.
 
 ## Showroom-first public copy (2026-12-02)
 
@@ -317,10 +327,10 @@ during review.
 The business handles the final sale; do
 not imply MirtPage checkout, verified inventory, delivery promises or online-only
 eligibility. Keep a concise headline, readable type, existing plain background
-and audience navigation. Sign-in is role-neutral across web/native:
-‘Sign in to MirtPage.’ with email sign-in/account-creation instructions replaces
-the earlier business-showroom login heading. Existing Auth and business-onboarding
-behavior remains unchanged; future transport-provider accounts are not implied.
+and audience navigation. Web/native sign-in now addresses producers and business
+owners managing a digital showroom, with an account-free browsing route for buyers
+(FE-038). Audience copy preserves existing Auth, staff access and onboarding
+authority; future transport-provider accounts are not implied.
 Active languages explain this idea naturally; preserve merchant identity/content
 and inactive locale availability. Shared Market/About/SEO sources stay consistent.
 

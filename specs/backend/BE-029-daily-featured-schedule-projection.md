@@ -4,11 +4,18 @@ title: Daily Featured schedule policy and override projection
 status: in_progress
 related: [BE-020, BE-023, BE-027, FE-021, FE-033, FE-037, DEP-020, DEP-023, DEP-024]
 owners: [backend, security, operations]
-last_updated: 2026-10-26
+last_updated: 2026-12-07
 change_level: L3
 ---
 
 # BE-029 - Daily Featured schedule and override projection
+
+## Atomic administrator save and audit
+
+GIVEN a date's saved lineup WHEN its administrator save cannot write the audit
+record THEN roll back the entire date/lineup change, retain the previous public
+selection and return a safe inline error. A retry after the fault is removed
+commits both the lineup and its audit before invalidating public caches.
 
 ## Problem and outcome
 
@@ -109,6 +116,7 @@ on phones. Staff choose participants/order; they do not change the official wind
 |---|---|
 | Timing, midnight, rotation and capacity | scripts/test-featured-schedule.ts, scripts/test-clock-display.ts |
 | Atomic manual replacement, ineligible/oversized denial | scripts/test-featured-schedule.ts |
+| Audit failure rollback, retained selection and retry | scripts/test-admin-editor-actions.ts; tests/acceptance/app.spec.ts with real disposable PostgreSQL audit fault |
 | Admin/public ordering, restore and cache version | scripts/test-featured-schedule.ts; real local browser save/refresh |
 | Eligible media, category independence, current business | scripts/test-discovery.ts |
 | Desktop/phone admin and public workflow | .local/evening-featured-review/ |

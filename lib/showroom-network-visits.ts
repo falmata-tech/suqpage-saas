@@ -57,7 +57,7 @@ export async function pruneShowroomNetworkVisits(now = Date.now()) {
   await runtimeRun(`
     WITH expired AS (
       SELECT business_id, visit_day, network_hash FROM showroom_network_visits
-      WHERE visit_day <= ?::date ORDER BY visit_day LIMIT 500 FOR UPDATE SKIP LOCKED
+      WHERE visit_day <= ?::date ORDER BY visit_day, business_id, network_hash LIMIT 500
     )
     DELETE FROM showroom_network_visits AS visits USING expired
     WHERE (visits.business_id, visits.visit_day, visits.network_hash) =

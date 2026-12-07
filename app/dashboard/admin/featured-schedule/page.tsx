@@ -117,7 +117,7 @@ export default async function FeaturedSchedulePage({ searchParams }: {
             }))}
           /> : <div className="empty-state">{t("No businesses in this category are ready to feature yet.")}</div>}
           <div className="featured-lineup-actions"><p>{t("Eligibility is checked again when you save and whenever the public schedule is read.")}</p></div>
-        </FocusedEditForm>:<><ol className="compact-business-list">{effectiveIds.map(id=><li key={id} className="compact-business-row"><span><strong>{eligibleById.get(id)?.name}</strong><small>@{eligibleById.get(id)?.handle}</small></span><Link className="small-btn" href={`/dashboard?business=${id}`}>{t('Open workspace')}</Link></li>)}</ol><Link className="btn brand" href={`${readHref}&edit=lineup`}>{t('Edit')}</Link></>}
+        </FocusedEditForm>:<><ol className="compact-business-list">{effectiveIds.map(id=><li key={id} className="compact-business-row compact-business-row-action"><span><strong>{eligibleById.get(id)?.name}</strong><small>@{eligibleById.get(id)?.handle}</small></span><Link className="small-btn" href={`/dashboard?business=${id}`}>{t('Open workspace')}</Link></li>)}</ol><Link className="btn brand" href={`${readHref}&edit=lineup`}>{t('Edit')}</Link></>}
       </section>
 
       <section className="panel featured-agenda-preview">

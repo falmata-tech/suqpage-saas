@@ -156,7 +156,7 @@ export default forwardRef<MapControls, MapProps>(function MarketMap(props, ref) 
   useEffect(() => { resizeMap(); }, [height]);
   return <div style={{height, width:'100%', position:'relative'}}>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <div ref={container} aria-label={t("Business map")} style={{ height:'100%', width: "100%", overflow: "hidden", zIndex: 0, background: "#dfe9e8" }}/>
+    <div ref={container} role="region" aria-label={t("Business map")} style={{ height:'100%', width: "100%", overflow: "hidden", zIndex: 0, background: "#dfe9e8" }}/>
     {tileFailed && <div role="status" style={{position:'absolute',zIndex:1,top:12,left:12,width:'min(300px, calc(100% - 96px))',boxSizing:'border-box',padding:12,border:'1px solid #d5dfdf',borderRadius:12,background:'rgba(255,255,255,.97)',color:'#35454b',boxShadow:'0 4px 16px rgb(32 36 40 / 9%)'}}>
       <p style={{margin:'0 0 8px',fontSize:14,lineHeight:1.45}}>{t('Map background is unavailable. You can still explore businesses.')}</p>
       <button type="button" onClick={() => retryTiles.current?.()} style={{minHeight:48,padding:'8px 14px',border:'1px solid #c5d1d1',borderRadius:8,background:'#fff',color:'#a73500',font:'inherit',fontSize:14,fontWeight:750,cursor:'pointer'}}>{t('Retry map')}</button>

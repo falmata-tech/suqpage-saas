@@ -8,7 +8,7 @@ import type { UiText } from '@/lib/i18n/core';
 import { getLocale } from 'next-intl/server';
 import { getUiText } from '@/lib/i18n/server';
 import styles from '@/components/ProducerVerification.module.css';
-import { activeProducerCases, canReviewProducers, producerStatusLabel } from '@/lib/producer-verification';
+import { activeProducerCases, canReviewProducers, producerStatusLabel, ProducerVerificationError } from '@/lib/producer-verification';
 import { browseProducerVerifications } from '@/lib/producer-verification-postgres';
 import { privateProducerCheckLabel, privateProducerChecks } from '@/lib/producer-verification-presentation';
 import { reviewProducerCase } from './actions';
@@ -118,7 +118,19 @@ export default async function ProducerReviewPage({searchParams}: {searchParams: 
   if (!canReviewProducers(actor)) redirect('/dashboard');
   const q = await searchParams;
   const id = typeof q.case === 'string' && /^\d{1,16}$/.test(q.case) && Number.isSafeInteger(Number(q.case)) ? Number(q.case) : undefined;
-  const [t,locale,queue] = await Promise.all([getUiText(),getLocale(),browseProducerVerifications(actor,{...q,businessId:id})]);
+  const [t,locale] = await Promise.all([getUiText(),getLocale()]);
+  let queue: Awaited<ReturnType<typeof browseProducerVerifications>>;
+  try { queue = await browseProducerVerifications(actor,{...q,businessId:id}); }
+  catch (error) {
+    if (!(error instanceof ProducerVerificationError) || error.status !== 403) throw error;
+    return <DashboardShell user={actor} business={null}>
+      <div className="dashboard-head"><h1>{t('Producer verification')}</h1></div>
+      <section className="panel">
+        <p>{t('Verification review is unavailable for this account. Ask an administrator to review your staff access.')}</p>
+        <Link className="small-btn" href="/dashboard/support">{t('Back to support inbox')}</Link>
+      </section>
+    </DashboardShell>;
+  }
   const filters = {status:queue.status,q:q.q,page:q.page};
   return <DashboardShell user={actor} business={null}>
     <div className="dashboard-head"><h1>{t('Producer verification')}</h1></div>

@@ -116,6 +116,7 @@ export function LanguageOptions({onSelect}: {onSelect?: () => void} = {}) {
           key={l}
           accessibilityRole="radio"
           accessibilityState={{ checked: locale === l }}
+          aria-checked={locale === l}
           onPress={() => { setLocale(l); onSelect?.(); }}
           style={c.menuRow}
         >
@@ -338,6 +339,7 @@ export function OwnerNavigation({ active = "overview" }: { active?: string }) {
             accessibilityRole="tab"
             accessibilityLabel={t(label)}
             accessibilityState={{ selected: active === screen }}
+            aria-selected={active === screen}
             onPress={() => (screen === "more" ? setMore(true) : go(screen))}
             style={{
               flex: 1,

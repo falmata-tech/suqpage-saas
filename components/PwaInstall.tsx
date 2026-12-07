@@ -87,7 +87,7 @@ export function PwaInstallButton({compact = false}: {compact?: boolean}) {
 
 export function GooglePlayLink() {
   const t = useUiText();
-  return <a className={styles.play} href="https://play.google.com/apps/testing/com.africmade.app" aria-label={t('Get it on Google Play')}>
+  return <a className={styles.play} href="/android" aria-label={t('Get it on Google Play')}>
     <svg aria-hidden="true" viewBox="0 0 24 26" width="27" height="29">
       <path fill="#4285F4" d="M1 1 13 13 1 25Z"/>
       <path fill="#34A853" d="m1 1 15 9-3 3Z"/>

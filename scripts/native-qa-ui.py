@@ -153,6 +153,38 @@ def send_saved_inquiry(business):
     capture('08-inquiry-received')
 
 
+def visit_featured_sponsor(business_id, business_name):
+    tap('Featured')
+    find('Next sponsor', scroll=True)
+    if any('Pause sponsors' in (node.get('text'), node.get('content-desc'))
+           for node in tree().iter('node')):
+        tap('Pause sponsors')
+    target_id = 'sponsor-showroom-' + str(business_id)
+    for _ in range(5):
+        target = next((node for node in tree().iter('node')
+                       if node.get('resource-id') in (target_id, APP + ':id/' + target_id)
+                       and node.get('enabled') == 'true'), None)
+        if target is not None:
+            x1, y1, x2, y2 = bounds(target)
+            assert x2 > x1 and y2 > y1, 'Sponsor card has no touch area'
+            adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+            break
+        tap('Next sponsor')
+    else:
+        raise AssertionError('The admitted showroom is absent from the sponsor pool')
+    find(business_name, timeout=60)
+    focus = adb('shell', 'dumpsys', 'window', 'displays')
+    assert any(APP + '/' in line for line in focus.splitlines()
+               if 'mCurrentFocus=' in line), 'Sponsor opened outside the native app'
+    find('Search this business', scroll=True)
+    capture('01-featured-sponsor-showroom')
+    adb('shell', 'input', 'keyevent', '4')
+    find('Next sponsor', scroll=True)
+    capture('01-featured-sponsor-return')
+    tap('Market')
+    find('Business locations')
+
+
 def wait_backend():
     for _ in range(90):
         try:
@@ -194,6 +226,7 @@ try:
     adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(launch), APP)
     find('Business locations', timeout=180)
     capture('01-market-map')
+    visit_featured_sponsor(fixture['businessId'], fixture['businessName'])
     tap('Product listings')
     find('Search products')
     capture('02-product-search')
@@ -266,7 +299,9 @@ try:
     find('About AfricMade', timeout=45)
     capture('09-about')
     tap('Login')
-    find('Sign in to AfricMade.')
+    find('Sign in to your showroom')
+    find('For producers and business owners managing their digital showroom.')
+    find('Buyers can explore showrooms without signing in.')
     capture('10-login-entry')
     result = 'passed'
 except Exception as error:

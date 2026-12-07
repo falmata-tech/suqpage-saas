@@ -88,13 +88,26 @@ test('FE-034 installation choices share sizing and offer the closed Android test
  const rail=page.locator('.public-app-rail');
  const install=rail.getByRole('button',{name:'Install to desktop',exact:true});
  const play=rail.getByRole('link',{name:'Get it on Google Play',exact:true});
- await expect(play).toHaveAttribute('href','https://play.google.com/apps/testing/com.africmade.app');
+ await expect(play).toHaveAttribute('href','/android');
  const first=await install.boundingBox(),second=await play.boundingBox();
  expect(first).not.toBeNull();expect(second).not.toBeNull();
  expect(Math.abs(first!.width-second!.width)).toBeLessThan(1);
  expect(Math.abs(first!.height-second!.height)).toBeLessThan(1);
  await install.click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
- await expect(dialog.getByRole('link',{name:'Get it on Google Play',exact:true})).toHaveAttribute('href','https://play.google.com/apps/testing/com.africmade.app');
+ await expect(dialog.getByRole('link',{name:'Get it on Google Play',exact:true})).toHaveAttribute('href','/android');
  await dialog.getByRole('button',{name:'Done',exact:true}).click();await expect(dialog).not.toBeVisible();
  await expect(install).toBeFocused();
+});
+
+
+test('FE-034 beta entry explains invitations before Google Play enrollment',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/about');
+ await page.getByRole('button',{name:'Install to desktop',exact:true}).filter({visible:true}).click();
+ await page.getByRole('dialog').getByRole('link',{name:'Get it on Google Play',exact:true}).click();
+ await expect(page).toHaveURL(/\/android$/);await expect(page.getByRole('dialog')).not.toBeVisible();
+ await expect(page.getByRole('heading',{name:'Help shape AfricMade for Android',exact:true})).toBeVisible();
+ await expect(page.getByText('We’re inviting 100 people to test digital showrooms, share feedback and help improve the app.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Request an invitation',exact:true})).toHaveAttribute('href',/^mailto:africmade\.support@gmail\.com\?subject=/);
+ await expect(page.getByRole('link',{name:'Join the beta on Google Play',exact:true})).toHaveAttribute('href','https://play.google.com/apps/testing/com.africmade.app');
+ await page.getByRole('link',{name:'Browse showrooms while you wait',exact:false}).click();await expect(page).toHaveURL(/\/$/);
 });

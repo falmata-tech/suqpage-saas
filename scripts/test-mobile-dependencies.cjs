@@ -31,7 +31,7 @@ const path = require('node:path');
 const fingerprintRequire = createRequire(require.resolve('@expo/fingerprint'));
 assert.equal(fingerprintRequire('./../package.json').version, '0.20.16',
   'Review the scoped minimatch override when Expo fingerprint changes.');
-assert.equal(fingerprintRequire('minimatch/package.json').version, '11.0.8');
+assert.equal(fingerprintRequire('minimatch/package.json').version, '11.0.10');
 const fingerprintPaths = fingerprintRequire('./utils/Path');
 for (const [file, patterns, ignored] of [
   ['android/build/output.bin', ['**/android/build/**/*'], true],

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {build} from 'esbuild';
 import vm from 'node:vm';
+import path from 'node:path';
 import {createRequire} from 'node:module';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
@@ -11,6 +12,7 @@ async function page(entry:string){
   const fixture={actor:{id:1,access_role:'platform_admin',business_id:null},managed:true,business:{id:18,name:'QA Business',handle:'qa-business',content_version:9,status:'active',logo_path:'/seed/logo.svg',contact_email:'notice@example.invalid',live_platform:'youtube',live_url:'https://youtube.com/@qa/live',is_live:1,site_title:'Saved sharing title',site_description:'Saved sharing description'},profile:{businessId:18,businessName:'QA Business',handle:'qa-business',sponsored:true,sponsorPosition:2,approved:true,excluded:false,industryKeys:[],city:'Addis Ababa',productionScale:'workshop'},resolved:[] as unknown[]};
   const result=await build({entryPoints:[entry],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'business-task-ports',setup(b){
     b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default new Proxy({}, {get:(_,key)=>key});'}));
+    b.onResolve({filter:/^@\/lib\/listing-report-navigation$/},()=>({path:path.resolve('lib/listing-report-navigation.ts')}));
     b.onResolve({filter:/^(next\/(?:link|navigation)|next-intl\/server|@\/)/},a=>({path:a.path,namespace:'ports'}));
     b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
       a.path==='next-intl/server'?`export const getLocale=async()=> 'en';`
@@ -73,6 +75,7 @@ test('FE-026/FE-072 Access separates sign-in from public status and retires busi
   html=await render({business:'18',edit:'status'});assert.equal((html.match(/<form/g)||[]).length,1);assert.match(html,/name="returnTo" value="access"/);assert.doesNotMatch(html,/private-owner@example.invalid|Staff assistance/);
   fixture.managed=false;html=await render({business:'18',edit:'recovery',user:'7'});assert.equal((html.match(/<form/g)||[]).length,1);assert.match(html,/name="userId" value="7"/);assert.match(html,/href="\/dashboard\/access\?business=18">Cancel/);
   html=await render({business:'18',edit:'recovery',user:'99'});assert.doesNotMatch(html,/<form|name="temporaryPassword"/);
+  html=await render({business:'18',edit:'status',report:'42',report_nav_status:'unassigned',report_nav_q:'LOCAL record',report_nav_page:'2'});assert.match(html,/href="\/dashboard\/reports\/42\?nav_status=unassigned&amp;nav_q=LOCAL\+record&amp;nav_page=2"/);assert.match(html,/name="report_nav_q" value="LOCAL record"/);
   fixture.actor.access_role='client';fixture.resolved.length=0;await assert.rejects(render({business:'18'}),error=>(error as {url?:string}).url==='/dashboard');assert.equal(fixture.resolved.length,0,'Unauthorized Access must stop before tenant resolution');
 });
 

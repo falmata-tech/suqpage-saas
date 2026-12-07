@@ -1554,7 +1554,7 @@ Create shipment plans from Tracking.	አዲስ የጭነት እቅድ ለመጀ�
 About AfricMade	ስለ AfricMade	Waa'ee AfricMade	Ku saabsan AfricMade	ብዛዕባ AfricMade
 Ask AfricMade for a new invitation	AfricMadeን አዲስ ግብዣ ይጠይቁ	AfricMade affeerraa haaraa gaafadhu	Weydii AfricMade martiqaad cusub	ንAfricMade ሓድሽ ዕድመ ሕተት
 Chat with the AfricMade support team.	ከAfricMade የድጋፍ ቡድን ጋር በውይይት እርዳታ ያግኙ።	Garee deeggarsa AfricMade waliin haasaʼii gargaarsa argadhu.	La sheekayso kooxda taageerada AfricMade.	ምስ ጉጅለ ደገፍ AfricMade ተዘራረብ።
-Contact falmata.dawano@gmail.com to request access, correction, or deletion of information held by AfricMade.	በAfricMade ያለውን መረጃዎን ለማየት፣ ለማስተካከል ወይም ለመሰረዝ በfalmata.dawano@gmail.com ያግኙን።	Odeeffannoo AfricMade bira jiru arguu, sirreessuu yookaan haquu gaafachuuf falmata.dawano@gmail.com quunnami.	La xiriir falmata.dawano@gmail.com si aad u codsato helitaanka, sixitaanka ama tirtiridda xogta ay hayso AfricMade.	ኣብ AfricMade ዘሎ ሓበሬታኻ ንምርኣይ፣ ንምእራም ወይ ንምድምሳስ ብfalmata.dawano@gmail.com ተራኸበና።
+Contact {email} to request access, correction, or deletion of information held by AfricMade.	በAfricMade ያለውን መረጃዎን ለማየት፣ ለማስተካከል ወይም ለመሰረዝ በ{email} ያግኙን።	Odeeffannoo AfricMade bira jiru arguu, sirreessuu yookaan haquu gaafachuuf {email} quunnami.	La xiriir {email} si aad u codsato helitaanka, sixitaanka ama tirtiridda xogta ay hayso AfricMade.	ኣብ AfricMade ዘሎ ሓበሬታኻ ንምርኣይ፣ ንምእራም ወይ ንምድምሳስ ብ{email} ተራኸበና።
 Delete your AfricMade account	የAfricMade መለያዎን ይሰርዙ	Herrega AfricMade kee haqi	Tirtir akoonkaaga AfricMade	ናይ AfricMade መለያኻ ደምስስ
 Explore AfricMade	ይመልከቱ	Ilaalaa	Ka dhex raadi AfricMade	ርኣዩ
 I agree to the AfricMade Terms and Privacy Policy.	በAfricMade የአጠቃቀም ደንቦችና የግላዊነት ፖሊሲ እስማማለሁ።	Dambiiwwan itti fayyadamaa fi imaammata iccitii AfricMade nan fudhadha.	Waxaan oggolahay shuruudaha iyo siyaasadda asturnaanta AfricMade.	ብውዕላትን ፖሊሲ ብሕታውነትን AfricMade እሰማማዕ።
@@ -2184,3 +2184,33 @@ Install to desktop	በኮምፒውተር ላይ ጫን	Kompiitara irratti fe’i
 Get it on Google Play	ከGoogle Play ያውርዱ	Google Play irraa buufadhu	Ka soo degso Google Play	ካብ Google Play ኣውርድ
 Get it on	ከዚህ ያውርዱ	Irraa buufadhu	Ka soo degso	ካብዚ ኣውርድ
 Showrooms	ማሳያ ክፍሎች	Galma agarsiisaa	Goobaha bandhigga	ክፍልታት ምርኢት
+Producer sign-in	የአምራቾች መግቢያ	Seensa oomishtootaa	Gelitaanka soo-saarayaasha	መእተዊ ኣፍረይቲ
+Sign in to your showroom	ወደ ማሳያ ገጽዎ ይግቡ	Fuula agarsiisaa keetti seeni	Soo gal boggaaga bandhigga	ናብ ገጽ ምርኢትካ እቶ
+For producers and business owners managing their digital showroom.	ዲጂታል ማሳያ ገጻቸውን ለሚያስተዳድሩ አምራቾችና የንግድ ባለቤቶች።	Oomishtootaa fi abbootii daldalaa fuula agarsiisaa dijitaalaa isaanii bulchaniif.	Waxaa loogu talagalay soo-saarayaasha iyo milkiilayaasha ganacsiga ee maamula boggooda bandhigga dijitaalka ah.	ንገጽ ምርኢቶም ዘመሓድሩ ኣፍረይትን ወነንቲ ንግድን።
+Buyers can explore showrooms without signing in.	ገዢዎች ሳይገቡ ማሳያ ገጾችን ማየት ይችላሉ።	Bittoonni osoo hin seenin fuula agarsiisaa daawwachuu danda’u.	Iibsadayaashu waxay daawan karaan bogagga bandhigga iyagoo aan soo gelin.	ዓደግቲ ብዘይ ምእታው ገጻት ምርኢት ክርእዩ ይኽእሉ።
+New producer?	አዲስ አምራች ነዎት?	Oomishaa haaraa dhaa?	Ma soo-saare cusub baad tahay?	ሓድሽ ኣፍራዪ ዲኻ?
+Use your email to start setting up your digital showroom.	ዲጂታል ማሳያ ገጽዎን ማዘጋጀት ለመጀመር ኢሜይልዎን ያስገቡ።	Fuula agarsiisaa dijitaalaa kee qopheessuu jalqabuuf imeelii keetiin seeni.	Geli iimaylkaaga si aad u bilowdo diyaarinta boggaaga bandhigga dijitaalka ah.	ገጽ ምርኢትካ ምድላው ንምጅማር ኢመይልካ ኣእቱ።
+Return to showrooms	ወደ ማሳያ ገጾች ይመለሱ	Gara fuula agarsiisaatti deebi’i	Ku noqo bogagga bandhigga	ናብ ገጻት ምርኢት ተመለስ
+Android beta	የAndroid ሙከራ	Yaalii Android	Tijaabada Android	ፈተነ Android
+Help shape AfricMade for Android	AfricMade ለAndroid እንዲሻሻል ያግዙ	AfricMade Android irratti fooyyessuuf nu gargaari	Naga caawi hagaajinta AfricMade ee Android	ንAfricMade ኣብ Android ንምምሕያሽ ሓግዘና
+We’re inviting 100 people to test digital showrooms, share feedback and help improve the app.	ዲጂታል ማሳያ ገጾችን እንዲሞክሩ፣ አስተያየት እንዲሰጡና አፑን እንዲያሻሽሉ 100 ሰዎችን እየጋበዝን ነው።	Namoota 100 fuula agarsiisaa dijitaalaa yaalan, yaada isaanii nuuf kennanii appii fooyyessuu keessatti nu gargaaran affeerra.	Waxaan casuumaynaa 100 qof si ay u tijaabiyaan bogagga bandhigga dijitaalka ah, fikrado u wadaagaan oo ay appka u hagaajiyaan.	ገጻት ምርኢት ክፍትኑ፣ ርእይቶ ክህቡን ነቲ ኣፕ ንምምሕያሽ ክሕግዙን 100 ሰባት ንዕድም ኣለና።
+Request an invitation	ግብዣ ይጠይቁ	Affeerraa gaafadhu	Codso casuumaad	ዕድመ ሕተት
+Email us the Google account you use for Google Play. We’ll add you to the tester list and reply when you can join.	ለGoogle Play የሚጠቀሙበትን የGoogle ኢሜይል ይላኩልን። በሞካሪዎች ዝርዝር ውስጥ እንጨምርዎታለን፣ መቀላቀል ሲችሉም እናሳውቅዎታለን።	Teessoo Google kan Google Play irratti fayyadamtu imeeliin nuuf ergi. Tarree namoota yaalanii keessatti si galmeessinee, yeroo itti makamu dandeessu siif deebisna.	Iimayl noogu soo dir akoonka Google ee aad Google Play ku isticmaasho. Waxaan kugu dari doonnaa liiska tijaabiyeyaasha, waxaana kuu soo jawaabi doonnaa marka aad ku biiri karto.	ኣብ Google Play እትጥቀመሉ ናይ Google ኢመይል ስደደልና። ኣብ ዝርዝር ፈተንቲ ንውስኸካ፣ ክትጽንበር ክትክእል ከለኻ ንምልሰልካ።
+Already invited?	አስቀድመው ተጋብዘዋል?	Duraan affeeramteettaa?	Hore ma laguu casuumay?	ድሮ ተዓዲምካ ዲኻ?
+Use your invited Google account, join the test, then install AfricMade.	በተጋበዙበት የGoogle መለያ ይግቡ፣ ሙከራውን ይቀላቀሉ፣ ከዚያም AfricMadeን ይጫኑ።	Herrega Google ittiin affeeramteen seeni, yaalichatti makami, achiis AfricMade fe’adhu.	Isticmaal akoonka Google ee lagugu casuumay, ku biir tijaabada, ka dibna rakib AfricMade.	በቲ ዝተዓደምካሉ ናይ Google መለያ እቶ፣ ኣብቲ ፈተነ ተጸንበር፣ ድሕሪኡ AfricMade ጽዓን።
+Join the beta on Google Play	በGoogle Play ሙከራውን ይቀላቀሉ	Google Play irratti yaalichatti makami	Ku biir tijaabada Google Play	ኣብ Google Play ነቲ ፈተነ ተጸንበር
+Find producers and explore their stories, products and production without an account.	ያለ መለያ አምራቾችን ያግኙ፣ ታሪካቸውን፣ ምርቶቻቸውንና አመራረታቸውን ይመልከቱ።	Osoo herrega hin banin oomishtoota argadhu; seenaa, oomishaa fi akkaataa oomisha isaanii ilaali.	Hel soo-saarayaal oo daawo sheekooyinkooda, alaabtooda iyo wax-soo-saarkooda adigoon akoon lahayn.	ብዘይ መለያ ኣፍረይቲ ርኸብ፣ ታሪኾም፣ ፍርያቶምን ኣፈራርያኦምን ርአ።
+Browse showrooms while you wait	እስከዚያው ማሳያ ገጾችን ይመልከቱ	Hanga eegdu fuula agarsiisaa daawwadhu	Inta aad sugayso daawo bogagga bandhigga	እናተጸበኻ ገጻት ምርኢት ርአ
+Verification review is unavailable for this account. Ask an administrator to review your staff access.	በዚህ መለያ የማረጋገጫ ግምገማ መሥራት አይቻልም። የሠራተኛ ፈቃድዎን እንዲያይ አስተዳዳሪውን ይጠይቁ።	Herrega kanaan ragaa mirkaneessaa gamaaggamuun hin danda'amu. Hayyama hojii kee akka ilaalu bulchaa gaafadhu.	Akoonkan lagama samayn karo dib-u-eegista xaqiijinta. Ka codso maamulaha inuu hubiyo oggolaanshahaaga shaqaalaha.	በዚ መለያ እዚ ምርመራ መረጋገጺ ምስራሕ ኣይከኣልን። ፍቓድ ሰራሕተኛ መለያኻ ክምርምር ንኣመሓዳሪ ሕተት።
+Your showroom	የእርስዎ ማሳያ ገጽ	Fuula agarsiisaa kee	Boggaaga bandhigga	ናትኩም መርኣዪ ገጽ
+Account and support	መለያ እና ድጋፍ	Herrega fi gargaarsa	Akoonka iyo taageerada	መለያን ደገፍን
+Product details	የምርት ዝርዝር	Bal’ina oomishaa	Faahfaahinta alaabta	ዝርዝር ፍርያት
+Pricing and orders	ዋጋ እና ትዕዛዝ	Gatii fi ajaja	Qiimaha iyo dalabaadka	ዋጋን ትእዛዛትን
+Availability and visibility	መገኘት እና ታይነት	Argamuu fi mul’achuu	Helitaanka iyo muuqashada	ምርካብን ምርኣይን
+Back to product	ወደ ምርቱ ተመለስ	Gara oomishaatti deebi’i	Ku noqo alaabta	ናብ ፍርያት ተመለስ
+Report details	የሪፖርት ዝርዝር	Bal’ina gabaasaa	Faahfaahinta warbixinta	ዝርዝር ጸብጻብ
+Assignment	ምደባ	Ramaddii	U xilsaarid	ምደባ
+Decision	ውሳኔ	Murtii	Go’aan	ውሳነ
+Choose a decision	ውሳኔ ይምረጡ	Murtii filadhu	Dooro go’aan	ውሳነ ምረጹ
+Assigned to	የተመደበለት ሰው	Nama itti ramadame	Loo xilsaaray	ዝተመደበሉ
+Limited	ውስን	Murtaa’aa	Xaddidan	ውሱን

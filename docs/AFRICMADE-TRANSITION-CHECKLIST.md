@@ -2397,3 +2397,85 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 - [x] Integrate the navigation work through [PR #148](https://github.com/falmata-tech/suqpage-saas/pull/148). Main `26306629`, its post-merge quality/native checks, and [Netlify deployment 6b15093358e155dc1e850d03](https://app.netlify.com/projects/africmade/deploys/6b15093358e155dc1e850d03) passed live desktop/phone Chrome readback.
 
 - [x] Reload production mail configuration through the existing Netlify pipeline on qualified main `26306629`: [deploy 6b156c78fdd3411589256552](https://app.netlify.com/projects/africmade/deploys/6b156c78fdd3411589256552) returned the expected source/site identity and healthy database readback. The owned Inbox received live Auth and labeled real application-SMTP-adapter messages from the support sender. Retired shipment routes remained HTTP 410; live staff-alert queue jobs were not used for testing. Branded email semantics and all five SMTP adapter failure/security tests passed.
+
+
+## Owner entry and Android beta — local review batch
+
+- [x] Focus web/native sign-in on producers and showroom owners, with clear account-free buyer browsing; preserve existing Auth and staff/admin authority (FE-038/FE-070).
+- [x] Keep the normal Google Play control and route it to `/android`: goal 100 testers, a support-email invitation request, and the existing opt-in link for invited accounts (FE-034). No enrollment count or public rollout is implied.
+- [x] Review actual Chrome at 1440px, 390px and 320px plus Expo Account at 390px across all offered locales. Buyer return, beta routing from the install dialog, invitation/opt-in destinations, reachable phone actions, unclipped Login and form entry passed. Agent visual decision: pass on UI digest `54aaca5c8b98f7b3`. Web/mobile type checks, 17 account/Auth cases, localization, narrative, PWA, composition, specs and workflow checks pass. No independent native-speaker review or Android emulator session was performed; no native interaction changed. Full release/remote gates wait for the admitted batch.
+- [x] Apply the owner’s batching workflow immediately: finish means ready for local review; hold new remote builds, merges and deployments until an explicit batch-publication instruction. Existing main auto-delivery and all release gates stay intact (DEP-002/DEP-052).
+- [x] Retain the batch on local branch `feat/fe-038-owner-entry-and-beta-invitation` for owner feedback. Web preview: `http://localhost:3145/login` and `/android`; Expo: `http://localhost:8083/account`. No new remote build or deployment is requested.
+
+
+## Outcome-driven full platform audit — same unpublished batch
+
+- [x] Read the referenced workflow and adapt its reproduce/sibling/readback/replay method to AfricMade (DEP-002). Keep routes and saved outcomes separate; no claim of independent human/agent review without evidence.
+- [x] Inventory 68 web pages, 35 HTTP route templates and 15 Expo screen files; expand to 98 web role/query reads, 75 bounded HTTP checks and 40 Expo task variants. Role/retired expectations and fixture limits are in `docs/operations/WORKFLOW-AUDIT-ROUTES.md`.
+- [x] Run actual desktop/phone role journeys and route sweeps with local Auth/PostgreSQL and synthetic tiles. Web acceptance: 30/31 initial plus the repaired owner job 1/1. Real Expo owner Save/reopen/Cancel/Discard/restore, database readback and invalid-link recovery passed; inspect settled screenshots rather than loading-only captures. Evidence/limits: `docs/operations/WORKFLOW-AUDIT.md`.
+- [x] Reproduce and fix private Support download authorization after storage on web/mobile (BE-018), invalid native owner links (FE-053), the missing standalone mobile database fixture and save/screenshot harness assumptions. Controlled adapter/component checks pass 12/12; actual isolated PostgreSQL revocation passed. No production Auth/CORS relaxation.
+- [x] Record short phone-web/Expo interaction videos on the owner's instruction. Review action timestamps and sampled frame sequences for panel/dialog/product-return/scroll behavior; keep recordings private/local and document their limits in the audit report.
+- [x] Replay repaired jobs and finish the combined local gates: `npm run check` passed all 80 stages, including 493/493 shared UI cases without skips; 31 acceptance jobs have passing outcomes across 30/31 full + 1/1 focused replay, mobile contract/API and web/mobile types passed, and 242 specs/ADRs validated. Runtime/UI digest `965b0ccfb87ffb5260ca` unchanged after review. Native, external-provider and independent-review limits remain explicit in the report.
+- [x] Save the scoped local audit commit and its findings/evidence report on the existing owner-entry review branch. Release remains held; no push, remote builds, deployment or Android publication. Web preview remains at localhost:3145; data-backed Expo preview uses localhost:8082.
+
+## Exhaustive launch UI/workflow review — same local batch
+
+- [x] Reconcile source routes and expand every owner/admin/staff task, modal and meaningful empty/populated/error state against current specs (DEP-002, FE_BASE, FE-013/019/026/053/056/074/075/080/081). Establish fresh role fixtures, action inventory and launch findings with severity/reproduction/readback.
+- [x] Inspect actual Chrome desktop/390/320px and active locales across web and Expo, including full scroll depth, validation, focus, menus/dialogs and actual navigation. Record selected interactions; distinguish read-only route coverage from action/persistence coverage.
+- [x] Fix reproduced launch-impacting defects across sibling surfaces using spec-first minimal changes. Use existing disposable/example data only, restore changed fixtures and confirm persisted outcomes, denials and safe return paths. Populate missing review states through bounded local fixtures.
+- [x] Exercise relevant native Android interactions in one bounded emulator session when a source-qualified local development client is available; close only the emulator started by this task. Keep precise native/build/access limitations visible rather than claiming browser equivalence.
+- [x] Freeze the reviewed fix batch, run appropriate focused checks then the complete applicable local gates, retain initial failures and final screenshots/video, and commit a prioritized launch-readiness report with the exact inspected coverage.
+
+Final evidence: [launch review](operations/LAUNCH-READINESS-REVIEW.md), [fresh route ledger](operations/LAUNCH-REVIEW-ROUTES.md). Runtime/UI digest `098cfbfc9b02875bedb96`; all 80 quality stages, 499/499 shared UI cases, 31/31 full browser journeys, mobile contracts/API/rendering/types/build safety and Android export pass. Installed QA scenarios, independent-review limits, startup failures and scoped cleanup are recorded in the report. No publication is admitted.
+
+Known intentional boundaries: retain the community map tile provider and current Gmail SMTP arrangement; no provider migration/configuration change. Respect the paused ongoing monitor, deferred physical-device/iOS work, closed-testing-only Play policy and reviewed-batch publication hold. These are not excuses to ignore an unrelated app defect. Other historical deferrals require evidence before they are classified as accepted.
+
+
+## Clear sections and focused tasks — FE-082, same unpublished batch
+
+- [x] Reproduce the hierarchy problem in actual producer/operator screens and record the new workspace → list → record → task contract before code. Master §§13/19 affected.
+- [x] Implement grouped web/mobile owner navigation and focused product subviews with complete retained drafts, one Save/Cancel group and correct validation/Back.
+- [x] Separate moderation queues from record operations and retain bounded return context, current role/tenant checks and saved outcomes; simplify administration hierarchy.
+- [x] Inspect sibling public, verification, staff and account screens for the same structural problem; fix reproduced cases rather than indiscriminately add pages.
+- [x] Exercise real Chrome/Expo desktop/phone/languages and the changed native Back/keyboard scenarios; inspect screenshots and verify authoritative Save/Cancel/moderation outcomes.
+- [x] Final commit: frozen visual review, all 80 quality stages, 511 UI tests, 31 acceptance journeys, mobile gates and fixture cleanup passed; evidence/master/traceability updated in the [hierarchy review](operations/WORKSPACE-HIERARCHY-REVIEW.md). Scoped local commit saved and inspected with a clean tree and the staged-scope guard. Publication stays held.
+
+## Final launch journey, hierarchy and capacity audit — same unpublished batch
+
+- [x] Reconcile current web/mobile/API entries, user jobs and agreed deferrals against `d0307258`; inspect actual local/runtime/hosting boundaries and define measurable traffic targets before multiplying tests (DEP-002, workflow verification).
+- [x] Review every active management section for scattered operations; exercise visitor search/filter/showroom/inquiry, producer signup and management, staff/admin cases, and return/recovery states in actual desktop/phone Chrome and Expo. Preserve first failures and distinguish route reads from completed jobs.
+- [x] Probe real API/PostgreSQL search/filter correctness, query plans, bounded payloads/connections, concurrent signup/handle/idempotency races and mixed traffic on isolated local fixtures. Initial proposed target: 100 concurrent readers and 25 signup attempts; no higher owner estimate received. No load against hosted services, SMTP or public tiles.
+- [x] Reproduce and batch launch-impacting repairs across sibling surfaces with controlling specs first; verify real saved/rejected outcomes, unchanged foreign records, errors/retry/cancel and readable task hierarchy. Keep agreed community tiles, Gmail SMTP, paused monitor, physical/iOS and publication deferrals separate.
+- [x] Freeze after focused/visual review, complete all 82 quality stages, 512 UI tests, 31 production-build acceptance journeys and mobile gates; verify exact fixture cleanup and record measured capacity, limits and launch verdict in the [journey review](operations/LAUNCH-JOURNEY-AND-CAPACITY-REVIEW.md). Preserve failures and reuse only qualified unchanged inputs.
+- [x] Save and inspect one scoped local commit with a clean task worktree and staged-scope guard. No push, remote build, deployment or Play upload without batch admission.
+
+Frozen runtime/UI inputs: `5628087ed50fd4bbaee9` (699 files). Agent visual
+checkpoint passes the reviewed Chrome/Expo states, translated setup/recovery and
+settled logo geometry. Production build, all 31 acceptance journeys, mobile
+qualification, all 82 quality stages and exact fixture cleanup passed. Scoped
+local commit saved and inspected; final evidence is recorded and the task
+worktree is clean. Publication remains held for the combined review batch.
+Hosted visit cleanup continues using the older published code until this batch
+is explicitly admitted and deployed.
+
+## Challenge pass after launch qualification — FE-026 / BE-070 / DEP-002
+
+- [x] Fresh reverse-order 78-state web sweep, 42 Expo states, 76 API boundaries, 48 cross-adapter search challenges and 258 role/link checks; preserve raw failures and distinguish page reads from completed jobs.
+- [x] Reproduce the Account security overlap and sibling Page address link/heading overlap; update FE-026 before the action-group and shared-button repairs. Replay all 78 web states on the shared styles with zero styled-link/heading collisions, document overflow or main-content Axe violations; inspect repaired states and verify 80 role/language/size layouts, including actual 844×390 landscape.
+- [x] Complete frozen final qualification: all 82 quality stages and 33 production-build acceptance journeys, including two real-route geometry/navigation regressions. Runtime/UI digest `5eb66eaabbcb206725ab`; test-input manifest retained privately. Timed search checks wait for acceptance/cleanup. Earlier 423b snapshot was rejected by the source guard after its 32 passing journeys when the shared repair superseded it.
+- [x] Finish the [challenge report](operations/LAUNCH-CHALLENGE-REVIEW.md), FE-026 evidence and traceability; verify exact fixture cleanup, then save and inspect one scoped local commit with a clean task worktree. Publication remains held; no push, remote CI, deploy, EAS build or Play upload.
+
+## Sponsor / Featured qualification and admitted release
+
+Owner admission: review and repair sponsorship/Featured end to end, then publish
+the combined branch to live web and Android internal plus Closed testing Alpha.
+Use the same existing consented tester group on both tracks until the owner
+provides a separate closed group. Public Android rollout stays unauthorized.
+
+- [x] Trace current sponsor/schedule/admin/public/native contracts and remote/source state; define saved-outcome, privacy, cache, role and UI cases before changes.
+- [x] Exercise actual admin create/edit/activate/order/pause and Featured Manual/Automatic save/reload/public readback; verify browser/Expo timing, future-day privacy, carousel controls and narrow/language layouts. Fix reproduced defects spec-first, restore exact owned local fixtures and reseed only when new data points require it.
+- [ ] Finish native sponsor card routing/Back qualification. Actual Expo and carousel/driver port regressions pass, and all 33 web jobs pass again on the final source; the first Android run reached the native showroom but its foreground query used the wrong Android subsection. Actual local API35 diagnostics and the regression reproduce/correct it; the owned emulator is closed. The corrected run passed sponsor/Back and the native inquiry receipt, then exposed a stale final Login sentence. Reconcile that assertion against the actual Account render and replay current-head Android to terminal success. Representative native screenshots pass visual review. Preserve the version7 unsigned bundle compiled from `94cea1cc`, whose production inputs are unchanged by the verification-only correction.
+- [x] Close the reproduced Featured audit-write rollback/retry gap and freeze Android version 7 with reconciled tests. Runtime `ce1601b6f2a9c25dc3ce` passes all 82 quality stages, 515 UI tests and 33 production browser journeys without skips; mobile types and the isolated production release gate pass, with zero production dependency findings. Actual Android scenario remains a remote gate. One local unsigned compilation may overlap current-head CI; signing/upload waits for qualified source and binary inspection.
+- [ ] Push one bundled PR, resolve required current-head CI/reviews, verify protected merge and automatic Netlify delivery; read back live routes/assets/worker and saved public behavior without customer mutations.
+- [ ] Build one qualified Android artifact with existing identity/signer, inspect it and publish the same artifact to internal and Alpha. Verify both tracks, the same tester selection and actual links; retain Google review/real-enrollment limits and leave public production unchanged.
+- [ ] Record delivery evidence and exact remaining external steps; close only owned emulator/test resources.

@@ -20,16 +20,24 @@ silently change product behavior to match convenient code.
 Android publishing targets AfricMade's existing Google Play closed testing track
 until the owner explicitly requests public publication. This rule applies to
 every future version and persists across sessions. General instructions to
-publish, deploy, finish or continue authorize the closed testing release only.
+publish or deploy authorize the closed testing release only. Finish or continue
+do not authorize publication; the batch boundary below applies.
 Production access eligibility does not authorize public rollout.
 
 The owner authorizes routine work within the requested task through completion
 without repeated approval prompts. This standing instruction persists across
 sessions. It includes investigation, reversible implementation, local setup and
-tests, task branches/commits, normal pushes, PR creation/update, related CI/review
-fixes, protected merges after all required checks/reviews pass, and ordinary
-Netlify delivery through DEP-052. State the intended action, do the work, and
-verify its result; do not ask whether to continue an already authorized step.
+tests and local task branches/commits. Bundle related findings and owner feedback
+on one review branch. An implementation request, "finish" or "continue" means
+implemented, locally tested and ready for review; it does not authorize a deploy.
+Wait for an explicit instruction to deploy/publish the reviewed batch before
+opening release PRs, triggering remote build gates, merging production main or
+uploading Android. Once that batch is admitted, normal pushes, PR work, required
+CI/review fixes, protected merges and ordinary Netlify delivery through DEP-052
+are authorized without repeated prompts. Keep main’s existing automatic Netlify
+connection: the release boundary is admitting the batch to main. Avoid separate
+builds/deploys for each fix or documentation update; include them in the batch.
+State the intended action, do the work and verify its result.
 
 Ask only when information or a consequential choice is genuinely missing, scope
 would materially expand, or a separately guarded destructive, credential, Auth,
@@ -63,6 +71,10 @@ destroying retained data, or rewriting shared history without specific authority
 8. For UI, UX, layout, or navigation work, run focused tests and exercise the
    affected tasks in actual Google Chrome using the mandatory
    [browser workflow review](docs/operations/BROWSER-WORKFLOW-REVIEW.md).
+   For platform/integration audits, follow
+   [workflow verification](docs/operations/WORKFLOW-VERIFICATION.md): inventory
+   routes separately from completed jobs, trace siblings, verify stored outcomes,
+   replay returns and record independent-review and native-coverage limits.
    Cover the affected visitor, owner, staff and admin roles on desktop/phone web
    and the affected Expo mobile preview at localhost:8082. Click, type, navigate,
    save/cancel and verify authoritative local API/database outcomes where
@@ -76,8 +88,11 @@ destroying retained data, or rewriting shared history without specific authority
    hosted, signing, recovery and GitHub actions retain their own boundaries.
    Security, data-integrity, and
    non-visual emergency fixes may proceed directly when delay would add risk.
-9. After a passing agent visual review, run `npm run check`; use `npm run release` for
-   release-affecting changes and `npm run test:acceptance` for user workflows.
+9. During batch iteration, use focused tests, type checks and the local preview.
+   After the batch is frozen and visually reviewed, run `npm run check`; use
+   `npm run release` for release-affecting changes and `npm run test:acceptance`
+   for user workflows. Run costly full/remote gates once on the admitted batch,
+   repeating only when changed inputs, failures or unresolved risks justify it.
 10. Update spec status, traceability, ADRs, operational documentation, and every
    affected master-prompt section so they describe the verified implementation
    rather than the previous or merely planned behavior.
@@ -294,8 +309,8 @@ These conventions do not retroactively rename or rewrite existing work.
 - After committing, verify `git show --stat --oneline HEAD` and
   `git status --short`. A dirty tree is acceptable only for preserved changes
   outside the completed task, and those remaining paths must be reported.
-- Normal pushes, PRs, scoped fixes and protected merges are covered by the
-  standing authorization above; no extra user confirmation is needed. Preserve
+- After explicit batch-publication admission, normal pushes, PRs, scoped fixes
+  and protected merges are covered without repeated confirmation. Preserve
   explicit task staging, current-head checks and required reviews. Amending or
   rebasing published/shared commits, force-pushing or other history rewrites
   still require specific authorization; do not treat ordinary housekeeping as

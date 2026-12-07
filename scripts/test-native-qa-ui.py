@@ -131,3 +131,59 @@ with tempfile.TemporaryDirectory() as root:
                                            for i in range(1000)))
     assert many['logLinesExamined'] == 1000 and len(many['stackMethods']) == 16
 print('PASS native crash receipt retains bounded identifiers without raw messages or runtime data.')
+
+# Exercise the actual sponsor/Back journey with recording ports before an emulator
+# build. The real Android run still owns OS focus and route/scroll evidence.
+sponsor_journey = next(node for node in source.body
+                       if isinstance(node, ast.FunctionDef) and node.name == 'visit_featured_sponsor')
+assert any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+           and node.func.id == 'visit_featured_sponsor' for node in ast.walk(source))
+sponsor_events = []
+sponsor_state = {'current': 2, 'outside': False}
+
+
+def sponsor_tree():
+    return ET.fromstring('<hierarchy><node text="Pause sponsors"/>'
+                         '<node resource-id="sponsor-showroom-' + str(sponsor_state['current'])
+                         + '" enabled="true" bounds="[0,0][100,40]"/></hierarchy>')
+
+
+def sponsor_tap(label, **kwargs):
+    sponsor_events.append(['tap', label])
+    if label == 'Next sponsor':
+        sponsor_state['current'] = 1
+
+
+def sponsor_adb(*args):
+    sponsor_events.append(['adb', *args])
+    # Actual API35 diagnostics put focus under displays; the windows
+    # subsection lists the app but omits mCurrentFocus entirely.
+    if args == ('shell', 'dumpsys', 'window', 'windows'):
+        return 'WINDOW MANAGER WINDOWS\nWindow #0 com.africmade.qa/Activity'
+    if args == ('shell', 'dumpsys', 'window', 'displays'):
+        package = 'com.android.chrome' if sponsor_state['outside'] else 'com.africmade.qa'
+        return 'WINDOW MANAGER DISPLAY CONTENTS\nmCurrentFocus=Window{ u0 ' + package + '/Activity}\nWindow #0 com.africmade.qa/Activity'
+    return ''
+
+
+sponsor_ports = {'APP': 'com.africmade.qa', 'tree': sponsor_tree, 'tap': sponsor_tap,
+                 'adb': sponsor_adb, 'bounds': lambda node: [0, 0, 100, 40],
+                 'find': lambda label, **kwargs: sponsor_events.append(['find', label]),
+                 'capture': lambda name: sponsor_events.append(['capture', name])}
+exec(compile(ast.Module(body=[sponsor_journey], type_ignores=[]), 'android-sponsor', 'exec'), sponsor_ports)
+sponsor_ports['visit_featured_sponsor'](1, 'Fixture producer')
+assert sponsor_events == [
+    ['tap', 'Featured'], ['find', 'Next sponsor'], ['tap', 'Pause sponsors'],
+    ['tap', 'Next sponsor'], ['adb', 'shell', 'input', 'tap', '50', '20'],
+    ['find', 'Fixture producer'], ['adb', 'shell', 'dumpsys', 'window', 'displays'],
+    ['find', 'Search this business'], ['capture', '01-featured-sponsor-showroom'],
+    ['adb', 'shell', 'input', 'keyevent', '4'], ['find', 'Next sponsor'],
+    ['capture', '01-featured-sponsor-return'], ['tap', 'Market'], ['find', 'Business locations']]
+sponsor_state.update(current=2, outside=True)
+try:
+    sponsor_ports['visit_featured_sponsor'](1, 'Fixture producer')
+except AssertionError as error:
+    assert str(error) == 'Sponsor opened outside the native app'
+else:
+    raise AssertionError('An external browser handoff passed the native sponsor check')
+print('PASS actual sponsor journey checks native app focus, card identity and Back return; browser handoff fails.')

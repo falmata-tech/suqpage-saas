@@ -21,6 +21,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ con
     const attachment = await getSupportAttachment(user, conversationId, attachmentId);
     const media = await readSupportAttachment(attachment.storage_key, attachment.mime_type);
     if (!media) return hidden();
+    const current = await getSupportAttachment(user, conversationId, attachmentId);
+    if (current.storage_key !== attachment.storage_key || current.mime_type !== attachment.mime_type ||
+      current.original_name !== attachment.original_name || current.byte_size !== attachment.byte_size) return hidden();
     const disposition = attachment.mime_type.startsWith("image/") ? "inline" : "attachment";
     return new NextResponse(new Uint8Array(media.bytes), { headers: {
       "Content-Type": attachment.mime_type,

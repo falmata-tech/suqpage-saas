@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { getUiText } from "@/lib/i18n/server";
 import { publicSeoUrl } from "@/lib/public-seo";
+import { PLATFORM_SUPPORT_EMAIL } from "@/lib/platform-contact";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +30,7 @@ export default async function Page() {
     <p>{t("We count business page visits and record when chat messages are read to show business activity and conversation status.")}</p>
     <p>{t("We estimate showroom visits from network addresses using short-lived daily identifiers. Owners can publish the total count.")}</p>
     <p>{t("AfricMade has retired its former transport conversations and shipment records. You can contact us about information from those services.")}</p>
-    <p>{t("Contact falmata.dawano@gmail.com to request access, correction, or deletion of information held by AfricMade.")}</p>
+    <p>{t("Contact {email} to request access, correction, or deletion of information held by AfricMade.",{email:PLATFORM_SUPPORT_EMAIL})}</p>
     <section aria-labelledby="delete-account"><h2 id="delete-account">{t("Delete account")}</h2><Link className="btn" href="/account-deletion">{t("Request account deletion")}</Link></section>
   </div></article>;
 }

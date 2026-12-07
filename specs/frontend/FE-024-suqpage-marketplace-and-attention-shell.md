@@ -2,9 +2,9 @@
 id: FE-024
 title: Suqpage marketplace and attention shell
 status: in_progress
-related: [FE-013, FE-017, FE-019, FE-021, FE-023, FE-025, FE-027, FE-028, FE-029, FE-030, FE-033, FE-036, BE-023, DEP-017, DEP-019, DEP-020, DEP-021]
+related: [FE-013, FE-017, FE-019, FE-021, FE-023, FE-025, FE-027, FE-028, FE-029, FE-030, FE-033, FE-036, BE-023, DEP-017, DEP-019, DEP-020, DEP-021, FE-053]
 owners: [product, frontend, design, operations]
-last_updated: 2026-10-20
+last_updated: 2026-12-07
 change_level: L3
 ---
 
@@ -95,6 +95,13 @@ and an immediately actionable dashboard summary.
 - Sponsorship is paid placement and must be labeled as sponsored. It does not
   imply endorsement, certification, or Sunday selection.
 - Sponsorship does not alter Daily Featured eligibility or booth order.
+- Mobile showroom sponsor cards open the native showroom route, preserving the
+  Featured screen for Back. External advertisers keep the validated external
+  website/phone flow. The Expo preview follows the same in-app route.
+- After a committed sponsor create/edit/activation/order change, expire the public
+  sponsor data cache before redirecting. A committed discovery eligibility change
+  also expires sponsor, Featured and marketplace projections. Rejected writes do
+  not invalidate caches or change the saved public selection.
 
 ## Scenarios
 
@@ -170,7 +177,7 @@ Scenario: Administrator manages marketplace programs
 | Internal production-scale projection and public-filter omission | integration/browser | `scripts/test-discovery.ts`, `scripts/test-scalable-queries.ts`, `tests/acceptance/app.spec.ts` |
 | Role-scoped attention cards | integration/security | `scripts/test-support.ts`, `scripts/test-security.ts` |
 | Active-copy legacy-name denial | contract | `scripts/test-platform-identity.mjs` |
-| Sponsorship controls and Daily Featured projection | integration/security | `scripts/test-discovery.ts`, `tests/acceptance/app.spec.ts` |
+| Sponsorship controls, committed cache invalidation and Daily Featured projection | integration/security/browser | `scripts/test-discovery.ts`, `scripts/test-admin-editor-actions.ts`, `tests/acceptance/app.spec.ts` |
 | Daily Featured, city floor, floating inspector, and sponsored visual hierarchy | browser | `scripts/capture-discovery-visuals.mjs` |
 
 ## Rollout and rollback

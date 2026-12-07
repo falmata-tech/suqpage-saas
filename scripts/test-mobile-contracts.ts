@@ -16,6 +16,7 @@ import {
 } from "../lib/mobile/http";
 import type { SessionUser } from "../lib/types";
 import { mapDisplayLocation } from "../lib/map-display-location";
+import { getDb, closeDbForTests } from "./testing/postgres-fixture";
 const user: SessionUser = {
   id: 1,
   name: "Owner",
@@ -37,6 +38,9 @@ const port: NativeIdentityPort = {
 const req = (headers: Record<string, string> = {}) =>
   new Request("https://suqpage.com/api/mobile/v1/owner/home", { headers });
 async function main() {
+  // Identity ports are controlled below; current session fencing still reads
+  // PostgreSQL. Initialize the isolated fixture even when running this suite alone.
+  await getDb();
   for (const failure of ["provider", "storage"]) {
     const calls: string[] = [];
     await assert.rejects(
@@ -184,7 +188,7 @@ async function main() {
     "Mobile contract checks passed: bearer-only access, roles, tenant targets, request limits, origins, map privacy and package boundary.",
   );
 }
-main().catch((e) => {
+main().finally(closeDbForTests).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

@@ -4,7 +4,7 @@ title: Unified products and capabilities experience
 status: done
 related: [FE-041, FE-001, FE-007, FE-008, FE-014, BE-014, DEP-011, DEP-012]
 owners: [product, frontend]
-last_updated: 2026-07-29
+last_updated: 2026-12-06
 change_level: L3
 ---
 
@@ -23,6 +23,10 @@ production supply. Every offering can enter the same inquiry bag, while desired
 quantity is always optional free-form buyer context.
 
 ## Scope
+
+Owner search with no matches must offer clearing the search back to the same
+business catalog. Only an unfiltered empty catalog may say “Add first product”;
+the ordinary Add product action remains available for either state.
 
 ### In scope
 

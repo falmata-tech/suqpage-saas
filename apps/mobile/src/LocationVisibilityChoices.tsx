@@ -30,6 +30,7 @@ export default function LocationVisibilityChoices({
               accessibilityRole="radio"
               accessibilityLabel={choice.description ? `${choice.label}. ${choice.description}` : choice.label}
               accessibilityState={{ checked: selected, disabled: false }}
+              aria-checked={selected}
               onPress={() => onChange(choice.mode)}
               style={({ pressed }) => [styles.choice, selected && styles.selected, pressed && styles.pressed]}
             >

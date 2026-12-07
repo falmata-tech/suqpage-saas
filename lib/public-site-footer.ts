@@ -12,7 +12,7 @@ export const PUBLIC_SITE_FOOTER = {
   company: 'MarketVision Technology',
 } as const;
 
-const WEB_FOOTER_PATHS = ['/about', '/showrooms', '/privacy', '/terms', '/account-deletion'];
+const WEB_FOOTER_PATHS = ['/android', '/about', '/showrooms', '/privacy', '/terms', '/account-deletion'];
 
 export function showPublicSiteFooter(pathname: string): boolean {
   return WEB_FOOTER_PATHS.includes(pathname.replace(/\/+$/, '') || '/');

@@ -86,22 +86,17 @@ test('FE-070/BE-044: brand compatibility follows the scoped credential port and 
   assert.notEqual(local.owner,credentialStorageKeys(true,'http://127.0.0.1:3102','https://other-auth.example.test').owner);
   assert.notEqual(local.transport,credentialStorageKeys(true,'http://127.0.0.1:3112','http://127.0.0.1:54321').transport);
 });
-test('FE-049/FE-070 S154: sign-in entry is role-neutral on web and native',async()=>{
+test('FE-038/FE-070: producer sign-in preserves account-free buyer browsing on web and native',async()=>{
   const {clientMessages}=await import('../lib/i18n/client-messages');
+  const labels=['Sign in to your showroom','For producers and business owners managing their digital showroom.','Buyers can explore showrooms without signing in.'];
   for(const path of ['app/(public)/login/page.tsx','apps/mobile/app/(tabs)/account.tsx']){
     const source=fs.readFileSync(path,'utf8');
-    assert.match(source,/Sign in to AfricMade\./);
-    assert.match(source,/Use your email to sign in or create an account\./);
-    assert.doesNotMatch(source,/Your business\. Your digital showroom\.|Create a showroom for your business story|New business\? Enter your email/);
+    for(const label of labels)assert.ok(source.includes(label),path+': '+label);
   }
-  assert.match(fs.readFileSync('app/(public)/login/page.tsx','utf8'),/Enter your email to get started\./);
-  for(const locale of ['am','om'] as const){
+  assert.match(fs.readFileSync('app/(public)/login/page.tsx','utf8'),/Use your email to start setting up your digital showroom\./);
+  for(const locale of enabledLocales.filter(value=>value!=='en')){
     const t=createUiText(clientMessages(catalogs[locale]));
-    for(const label of ['Sign in to AfricMade.','Use your email to sign in or create an account.']){
-      assert.notEqual(t(label),label,`${locale}: role-neutral native entry is authored`);
-      assert.doesNotMatch(t(label),/ንግድ|daldal|showroom/i,'Entry copy does not restrict account access to business owners');
-    }
-    assert.notEqual(createUiText(catalogs[locale])('Enter your email to get started.'),'Enter your email to get started.');
+    for(const label of labels)assert.notEqual(t(label),label,locale+': producer entry is authored');
   }
 });
 test('FE-070 S146: active account-deletion and staff notices keep AfricMade in Amharic and Afaan Oromo', async () => {

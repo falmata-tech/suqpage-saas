@@ -30,7 +30,7 @@ import { isStaticSeedSvg } from "./static-svg";
 import { useApp, mediaUrl, API, auth } from "./runtime";
 export const colors = {
   ink: "#22282b",
-  muted: "#63737a",
+  muted: "#5e6e75",
   brand: "#c43a00",
   soft: "#fff1e9",
   line: "#dbe2e3",
@@ -75,6 +75,7 @@ export function Icon({
     eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     arrow: "m8 4 8 8-8 8",
     check: "m4 12 5 5L20 5",
+    shield: "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3 M8 12l3 3 5-6",
     plus: "M12 4v16 M4 12h16",
     close: "m5 5 14 14 M19 5 5 19",
     shop: "M4 9v12h16V9 M2 9l3-7h14l3 7H2 M9 21v-8h6v8",
@@ -282,11 +283,13 @@ export function Photo({
   height = 180,
   privateImage = false,
   blurRadius = 0,
+  fit = "cover",
 }: {
   refPath: string;
   height?: number;
   privateImage?: boolean;
   blurRadius?: number;
+  fit?: "cover" | "contain";
 }) {
   const { session } = useApp();
   const privateRef =
@@ -363,7 +366,7 @@ export function Photo({
         borderRadius: 6,
         backgroundColor: colors.line,
       }}
-      resizeMode="cover"
+      resizeMode={fit}
     />
   );
 }

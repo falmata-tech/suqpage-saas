@@ -29,11 +29,13 @@ import { normalizeProductVideoUrl } from "@/lib/video/product-video";
 import { beginGoogleSignIn } from "@/lib/supabase-auth";
 import {BusinessSettingsError,saveBusinessSettings,type BusinessSettingsWrite} from '@/lib/business-settings-runtime';
 import {productListView,productListHref} from '@/lib/product-workspace-navigation';
+import {reportRelatedParams,relatedReportView} from '@/lib/listing-report-navigation';
 import type {OwnerEditResult} from '@/lib/owner-edit-contract';
 
 const text = (fd:FormData,key:string,max=500) => cleanText(fd.get(key),max);
 const int = (fd:FormData,key:string,fallback=0) => { const value=Number.parseInt(text(fd,key,30),10); return Number.isFinite(value)?value:fallback; };
 const slugify = (value:string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80) || `item-${Date.now()}`;
+function reportOriginParams(form:FormData){return reportRelatedParams(relatedReportView({report_nav_status:form.get('report_nav_status'),report_nav_q:form.get('report_nav_q'),report_nav_page:form.get('report_nav_page')}));}
 const operationalStatuses = new Set(["active","suspended"]);
 
 function go(path:string,params:Record<string,string|number|undefined>={}): never {
@@ -136,12 +138,12 @@ export async function adminUpdateBusinessAction(formData:FormData){
   const businessId=int(formData,"businessId"),returnBusiness=int(formData,"returnBusiness"),status=text(formData,"status",20),business=await runtimeBusinessById(businessId);
   const returnPath=returnBusiness===businessId?(formData.get('returnTo')==='access'?'/dashboard/access':'/dashboard'):"/dashboard/admin/businesses";
   const report = returnPath === '/dashboard/access' ? int(formData,'report') || undefined : undefined;
-  const returnParams=returnBusiness===businessId?{business:businessId,report,error:"Only an established business page can be suspended or restored."}:{error:"Only an established business page can be suspended or restored."};
+  const returnParams=returnBusiness===businessId?{business:businessId,report,...(report?reportOriginParams(formData):{}),error:"Only an established business page can be suspended or restored."}:{error:"Only an established business page can be suspended or restored."};
   if(!business||business.status==="draft"||!operationalStatuses.has(status))go(returnPath,returnParams);
   await runtimeRun("UPDATE businesses SET status=? WHERE id=?",[status,businessId]);
   await audit("admin.business_status_updated",{userId:user.id,businessId,detail:{status}});
   revalidatePath("/");revalidatePath("/dashboard/admin/businesses");revalidatePath("/dashboard");
-  if(returnBusiness===businessId)go(returnPath,{business:businessId,report,saved:"status"});
+  if(returnBusiness===businessId)go(returnPath,{business:businessId,report,...(report?reportOriginParams(formData):{}),saved:"status"});
   go("/dashboard/admin/businesses",{saved:1});
 }
 
@@ -170,6 +172,9 @@ export async function deleteCategoryAction(formData:FormData){return categoryAct
 
 const productFormFields = new Set([
   "report",
+  "report_nav_status",
+  "report_nav_q",
+  "report_nav_page",
   "nav_q",
   "nav_page",
   "optionGroups",
@@ -327,7 +332,7 @@ async function saveBasicProductUpkeep(formData:FormData,focused:boolean):Promise
   revalidatePath("/");
   revalidatePath(`/dashboard/products/${result.productId}`);
   const report = user.access_role==='platform_admin' ? int(formData,'report') : 0;
-  if (focused && report > 0) go(returnPath,{business:businessId,report,saved:1});
+  if (focused && report > 0) go(returnPath,{business:businessId,report,...(report?reportOriginParams(formData):{}),saved:1});
   if(focused)redirect(productListHref(businessId,origin,true));
   go(`/dashboard/products/${result.productId}`,{business:businessId,saved:1,version:result.contentVersion});
 }

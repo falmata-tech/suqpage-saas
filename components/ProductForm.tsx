@@ -1,4 +1,6 @@
 "use client";
+import {reportRelatedParams,type ReportListView} from '@/lib/listing-report-navigation';
+import {productEditorPanels,isProductEditorPanel,type ProductEditorPanel} from "@/lib/workspace-task-hierarchy";
 import { useUiText } from "@/lib/i18n/ui";
 
 
@@ -46,6 +48,7 @@ export default function ProductForm({
   cancelHref = `/dashboard/products?business=${businessId}`,
   listOrigin,
   report,
+  reportOrigin,
 }: {
   catalog: Catalog;
   product?: Product;
@@ -58,9 +61,13 @@ export default function ProductForm({
   cancelHref?:string;
   listOrigin?:{q?:string;page?:string};
   report?:string;
+  reportOrigin?:ReportListView;
 }) {
   const t = useUiText();
   const formRef = useRef<HTMLFormElement>(null);
+  const sectionHeading = useRef<HTMLHeadingElement>(null);
+  const [panel,setPanel] = useState<ProductEditorPanel|"overview">(product?"overview":"details");
+  const changePanel=(next:ProductEditorPanel|"overview")=>{setPanel(next);requestAnimationFrame(()=>{sectionHeading.current?.focus();formRef.current?.scrollIntoView({block:"start"});});};
   const inFlight = useRef(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -89,7 +96,11 @@ export default function ProductForm({
   const [imagePreview, setImagePreview] = useState(product?.image_path || "");
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   return (
-    <form ref={formRef} aria-busy={saving} onSubmit={async event => {
+    <form ref={formRef} aria-busy={saving} onInvalidCapture={event=>{
+      const invalid=formRef.current?.querySelector<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('input:invalid,textarea:invalid,select:invalid');
+      const section=invalid?.closest<HTMLElement>('[data-product-panel]')?.dataset.productPanel;
+      if(isProductEditorPanel(section)&&section!==panel){event.preventDefault();if(event.target===invalid){setPanel(section);requestAnimationFrame(()=>{invalid.focus();invalid.reportValidity();});}}
+    }} onSubmit={async event => {
       event.preventDefault();
       if (inFlight.current) return;
       const formData = new FormData(event.currentTarget);
@@ -104,11 +115,10 @@ export default function ProductForm({
         catch (navigation) { exit.allowExit(); throw navigation; }
         setError("Unable to connect. Please try again.");
       } finally { inFlight.current = false; setSaving(false); }
-    }} className="panel form-grid product-upkeep-form">
-      {error ? <p className="error field full" role="alert">{t(error)}</p> : null}
+    }} className="product-upkeep-form product-workspace-form">
       <ProductFormControls pending={saving}>
       <input type="hidden" name="businessId" value={businessId} />
-      {report&&<input type="hidden" name="report" value={report}/>}
+      {report&&<><input type="hidden" name="report" value={report}/>{Object.entries(reportRelatedParams(reportOrigin)).map(([key,value])=><input key={key} type="hidden" name={key} value={value}/>)}</>}
       <input type="hidden" name="nav_q" value={listOrigin?.q || ""} />
       <input type="hidden" name="nav_page" value={listOrigin?.page || ""} />
       <input
@@ -122,6 +132,36 @@ export default function ProductForm({
         <input type="hidden" name="productId" value={product.id} />
       ) : null}
 
+      <div className="product-task-heading">
+        {panel!=="overview"&&<button type="button" className="task-parent-link" onClick={()=>changePanel('overview')}><span aria-hidden="true">←</span> {t('Back to product')}</button>}
+        <h2 ref={sectionHeading} tabIndex={-1}>{t(panel==='overview'?'Manage':productEditorPanels.find(item=>item.id===panel)!.label)}</h2>
+      </div>
+      <div className="product-task-overview" hidden={panel!=='overview'}>
+      <aside className="field full product-upkeep-preview" aria-live="polite">
+        <div className="product-upkeep-preview-image">
+          {imagePreview ? (
+            <img src={imagePreview} alt="" />
+          ) : (
+            <span aria-hidden="true">◇</span>
+          )}
+        </div>
+        <div>
+          <span className={`badge ${availability}`}>
+            {t(productSupplyLabel(offeringKind, availability))}
+          </span>
+          <strong>{name || t("Name preview")}</strong>
+          {description ? <p>{description}</p> : null}
+          {price ? <strong>ETB {price}</strong> : null}
+          {quantityUnit ? <p>{t("Offered by")}{" "}{quantityUnit}</p> : null}
+          {highlights.trim() ? <ul className="product-upkeep-facts">{highlights.split(/\r?\n/).filter(Boolean).slice(0, 6).map((item) => <li key={item}>{item}</li>)}</ul> : null}
+        </div>
+      </aside>
+
+        <nav aria-label={t('Edit product')} className="task-directory">
+          {productEditorPanels.map(item=><button key={item.id} type="button" className="task-directory-row" onClick={()=>changePanel(item.id)}><span>{t(item.label)}</span><span aria-hidden="true">›</span></button>)}
+        </nav>
+      </div>
+      <section className="product-editor-panel form-grid" data-product-panel="details" hidden={panel!=="details"} aria-label={t(productEditorPanels.find(item=>item.id==="details")!.label)}>
       <div className="field full">
         <label htmlFor="product-name">{t("Name")}</label>
         <input
@@ -135,6 +175,79 @@ export default function ProductForm({
         />
       </div>
 
+      <div className="field">
+        <label htmlFor="product-offering-kind">{t("How is this product supplied?")}</label>
+        <select
+          id="product-offering-kind"
+          name="offeringKind"
+          required
+          value={offeringKind}
+          onChange={(event) => setOfferingKind(event.target.value as OfferingKind)}
+        >
+          <option value="" disabled>{t("Choose a product type")}</option>
+          {activeProductKinds.map((kind) => (
+            <option key={kind} value={kind}>{t(kind === "made_to_order" ? "Made to order" : "Ready to ship")}</option>
+          ))}
+        </select>
+        {!offeringKind ? <small>{t("Choose how this product is supplied before saving.")}</small> : offeringKind === "made_to_order" ? <small>{t("Products are made after the customer orders.")}</small> : null}
+      </div>
+
+      {staffMode ? <>
+      <input type="hidden" name="quantityMode" value="optional" />
+      <div className="field product-quantity-note">
+        <strong>{t("Desired quantity is optional")}</strong>
+        <small>{t("Buyers may add a quantity to their inquiry or leave it open for discussion.")}</small>
+      </div>
+
+      </> : null}
+
+      <div className="field full">
+        <label htmlFor="product-description">{t("Description")}</label>
+        <textarea
+          id="product-description"
+          name="description"
+          required
+          maxLength={3000}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+        />
+      </div>
+
+      <div className="field full">
+        <label htmlFor="product-highlights">{t("Highlights")}{" "}<span className="optional">{t("(optional)")}</span></label>
+        <textarea
+          id="product-highlights"
+          name="highlights"
+          maxLength={485}
+          value={highlights}
+          onChange={(event) => setHighlights(event.target.value)}
+          placeholder={t("One highlight per line Locally serviceable Food-safe stainless steel")}
+        />
+        <small>{t("Up to six highlights, each 80 characters or fewer.")}</small>
+      </div>
+
+      {staffMode ? <>
+      <ProductOptionsFields initial={(product?.option_groups || []).map(group => ({name:group.name,values:group.values.map(value=>value.value)}))} />
+      <div className="field">
+        <label htmlFor="product-category">{t("Category")}</label>
+        <select
+          id="product-category"
+          name="categoryId"
+          defaultValue={product?.category_id || ""}
+        >
+          <option value="">{t("Unassigned")}</option>
+          {catalog.categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      </> : null}
+
+      </section>
+      <section className="product-editor-panel form-grid" data-product-panel="pricing" hidden={panel!=="pricing"} aria-label={t(productEditorPanels.find(item=>item.id==="pricing")!.label)}>
       <div className="field">
         <label htmlFor="product-price">{t("Price in ETB")}{" "}<span className="optional">{t("(optional)")}</span></label>
         <input
@@ -195,19 +308,6 @@ export default function ProductForm({
         </div>}
       </>}
 
-      <div className="field full">
-        <label htmlFor="product-highlights">{t("Highlights")}{" "}<span className="optional">{t("(optional)")}</span></label>
-        <textarea
-          id="product-highlights"
-          name="highlights"
-          maxLength={485}
-          value={highlights}
-          onChange={(event) => setHighlights(event.target.value)}
-          placeholder={t("One highlight per line Locally serviceable Food-safe stainless steel")}
-        />
-        <small>{t("Up to six highlights, each 80 characters or fewer.")}</small>
-      </div>
-
       <div className="field">
         <label htmlFor="product-minimum-order">{t("Minimum order")} <span className="optional">{t("(optional)")}</span></label>
         <input id="product-minimum-order" name="minimumOrderSummary" maxLength={140} value={minimumOrderSummary} onChange={event => setMinimumOrderSummary(event.target.value)} />
@@ -223,44 +323,12 @@ export default function ProductForm({
 
 
 
-      <div className="field">
-        <label htmlFor="product-offering-kind">{t("How is this product supplied?")}</label>
-        <select
-          id="product-offering-kind"
-          name="offeringKind"
-          required
-          value={offeringKind}
-          onChange={(event) => setOfferingKind(event.target.value as OfferingKind)}
-        >
-          <option value="" disabled>{t("Choose a product type")}</option>
-          {activeProductKinds.map((kind) => (
-            <option key={kind} value={kind}>{t(kind === "made_to_order" ? "Made to order" : "Ready to ship")}</option>
-          ))}
-        </select>
-        {!offeringKind ? <small>{t("Choose how this product is supplied before saving.")}</small> : offeringKind === "made_to_order" ? <small>{t("Products are made after the customer orders.")}</small> : null}
-      </div>
+      </section>
+      <section className="product-editor-panel form-grid" data-product-panel="media" hidden={panel!=="media"} aria-label={t(productEditorPanels.find(item=>item.id==="media")!.label)}>
+      <ProductMediaFields exampleVideoRef={exampleVideoRef} staffMode={staffMode} product={product} onFiles={setGalleryFiles} onCover={setImagePreview} />
 
-      {staffMode ? <>
-      <input type="hidden" name="quantityMode" value="optional" />
-      <div className="field product-quantity-note">
-        <strong>{t("Desired quantity is optional")}</strong>
-        <small>{t("Buyers may add a quantity to their inquiry or leave it open for discussion.")}</small>
-      </div>
-
-      </> : null}
-
-      <div className="field full">
-        <label htmlFor="product-description">{t("Description")}</label>
-        <textarea
-          id="product-description"
-          name="description"
-          required
-          maxLength={3000}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </div>
-
+      </section>
+      <section className="product-editor-panel form-grid" data-product-panel="publishing" hidden={panel!=="publishing"} aria-label={t(productEditorPanels.find(item=>item.id==="publishing")!.label)}>
       <div className="field"><label htmlFor="product-visibility">{t("Visibility")}</label><select id="product-visibility" name="isPublished" defaultValue={product?.is_published === 0 ? "0" : "1"}><option value="1">{t("Listed on my page")}</option><option value="0">{t("Hidden from buyers")}</option></select><small>{t("Your business must be published before buyers can see listed products.")}</small></div>
 
       <div className="field">
@@ -283,28 +351,6 @@ export default function ProductForm({
         </select>
       </div>
 
-      {staffMode ? <>
-      <ProductOptionsFields initial={(product?.option_groups || []).map(group => ({name:group.name,values:group.values.map(value=>value.value)}))} />
-      <div className="field">
-        <label htmlFor="product-category">{t("Category")}</label>
-        <select
-          id="product-category"
-          name="categoryId"
-          defaultValue={product?.category_id || ""}
-        >
-          <option value="">{t("Unassigned")}</option>
-          {catalog.categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      </> : null}
-
-      <ProductMediaFields exampleVideoRef={exampleVideoRef} staffMode={staffMode} product={product} onFiles={setGalleryFiles} onCover={setImagePreview} />
-
       {staffMode ? (
         <div className="field full">
           <label htmlFor="service-note">{t("Customer-service note")}</label>
@@ -317,27 +363,9 @@ export default function ProductForm({
           </div>
       ) : null}
 
-      <aside className="field full product-upkeep-preview" aria-live="polite">
-        <div className="product-upkeep-preview-image">
-          {imagePreview ? (
-            <img src={imagePreview} alt="" />
-          ) : (
-            <span aria-hidden="true">◇</span>
-          )}
-        </div>
-        <div>
-          <span className={`badge ${availability}`}>
-            {t(productSupplyLabel(offeringKind, availability))}
-          </span>
-          <strong>{name || t("Name preview")}</strong>
-          {description ? <p>{description}</p> : null}
-          {price ? <strong>ETB {price}</strong> : null}
-          {quantityUnit ? <p>{t("Offered by")}{" "}{quantityUnit}</p> : null}
-          {highlights.trim() ? <ul className="product-upkeep-facts">{highlights.split(/\r?\n/).filter(Boolean).slice(0, 6).map((item) => <li key={item}>{item}</li>)}</ul> : null}
-        </div>
-      </aside>
-
-      <div className="field full inline-actions">
+      </section>
+      <div className="field full inline-actions product-task-actions">
+        {error ? <p className="error" role="alert">{t(error)}</p> : null}
         <button className="btn brand" type="submit" disabled={saving}>
           {saving ? t("Saving...") : product ? t("Save changes") : t("Add item")}
         </button>

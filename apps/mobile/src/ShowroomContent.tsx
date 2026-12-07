@@ -154,7 +154,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
       </View>
       <View accessibilityRole="tablist" accessibilityLabel={t('Showroom sections')} style={v.sections}>
         {showroomSections.map(item => <Pressable key={item} testID={`showroom-section-${item.toLowerCase()}`}
-          accessibilityRole="tab" accessibilityState={{selected: section === item}} onPress={() => setSection(item)}
+          accessibilityRole="tab" accessibilityState={{selected: section === item}} aria-selected={section === item} onPress={() => setSection(item)}
           style={[v.sectionControl, section === item && {backgroundColor:accent?.soft || colors.soft, borderColor:accent?.edge || colors.brand}]}>
           <Text style={[v.sectionLabel, section === item && {color:accent?.ink || colors.brand}]}>{t(item)}</Text>
         </Pressable>)}

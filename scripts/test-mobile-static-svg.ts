@@ -25,7 +25,7 @@ test('FE-053 actual native Photo branch renders SVG without Auth and preserves r
         args.path === 'expo-crypto' ? `export const randomUUID=()=> 'controlled-private-image';` :
         `export const openLink=async()=>{};` }));
     }}] });
-    const mod = { exports: {} as { Photo: (props: {refPath:string; privateImage?:boolean; height?:number}) => Element } };
+    const mod = { exports: {} as { Photo: (props: {refPath:string; privateImage?:boolean; height?:number;fit?:'cover'|'contain'}) => Element } };
     const photoFixture = {state:null as string|null,effects:[] as Array<()=>()=>void>,written:null as Uint8Array|null,deleted:0};
     const requests:Array<{url:string;authorization:string|undefined}> = [];
     vm.runInNewContext(result.outputFiles[0].text, { module: mod, exports: mod.exports, URL, URLSearchParams, Blob, AbortController, setTimeout, clearTimeout, console, photoFixture,
@@ -40,6 +40,8 @@ test('FE-053 actual native Photo branch renders SVG without Auth and preserves r
       assert.ok(svg.props.fallback); assert.equal(svg.props.onError, photo({ refPath: '/uploads/seed/portfolio/afia-botanics/logo.svg' }).props.children!.props.onError, 'stable callback prevents render-driven fetch loops');
     } else assert.equal(logo.type, 'Image');
     assert.equal(photo({ refPath: '/uploads/seed/photo.jpg' }).type, 'Image');
+    assert.equal(photo({ refPath: '/uploads/seed/logo.png',fit:'contain' }).props.resizeMode,'contain','A complete logo fits inside the preview on web and native');
+    assert.equal(photo({ refPath: '/uploads/seed/photo.jpg' }).props.resizeMode,'cover','Product and cover photos preserve their existing fitting');
     assert.equal(photo({ refPath: '/uploads/private/untrusted.svg' }).type, 'Image');
     photoFixture.effects=[];
     const priv = photo({ refPath: '/api/page-drafts/private-photo', privateImage: true });

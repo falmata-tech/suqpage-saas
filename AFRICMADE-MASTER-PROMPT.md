@@ -227,6 +227,11 @@ become fabricated businesses/map records. The carousel gives equal six-second tu
 with Previous/Next/Pause, pauses offscreen/background/during interaction, and starts
 paused for reduced motion. Sponsor spotlights and Featured selection do not change
 that cycle or search ranking. Keep their space separate from business/product cards.
+Mobile showroom sponsor cards stay inside the app and retain Featured on Back;
+external advertisers use the existing website/phone opener.
+Committed sponsor and discovery eligibility saves expire the public sponsor cache.
+Featured lineup saves and their administrator audit commit together; a failed audit
+preserves the previous lineup and the editor selection for retry.
 Agenda, eligibility, overrides and cache invalidation belong in FE-021/FE-024/FE-033
 and BE-029; do not duplicate the whole schedule or claim a sponsored endorsement.
 Use plain application backgrounds, not decorative image backdrops behind text.
@@ -485,6 +490,9 @@ Details: FE-021/FE-033/FE-058/FE-065/FE-071, BE-019/BE-023/BE-054 and ADR-0027.
 
 AfricMade service emails, including Auth codes and enabled transactional alerts,
 use `africmade.support@gmail.com` as the sender.
+Public privacy and account-deletion instructions, web/native deletion composition
+and the Android beta invitation also use that approved support address from the
+shared platform-contact definition. Displayed and composed recipients agree.
 
 Normal sign-in uses managed Supabase email codes. An immutable provider UUID must
 link to one application user; application roles, tenant bindings and suspension
@@ -513,6 +521,12 @@ marker without a “1” count and displays the business name. Handle
 changes retain uniqueness, cooldown,
 historical aliases and actor/version audit under BE-043.
 
+Verified setup on web/native shares three attempts per normalized verified email
+and a separate 250-attempt shared-IP ceiling per hour (BE-070). Check the principal
+first. After an uncertain setup response, read fresh authenticated setup status
+and enter the already-created workspace only when confirmed; retain the form and
+original error otherwise. Preserve identity, tenant and transaction uniqueness.
+
 Verified signup or an individual invitation atomically creates a complete private
 starter business; successful setup opens the populated preview. Starter products,
 media and public examples are editable private content until replaced. New starter
@@ -521,6 +535,8 @@ unchanged starter content. Public demos carry one "Example business" marker. No 
 custom-design request or fabricated project is created merely by signing up.
 Account and public page management stay together under Account but open focused
 tasks. Owners can edit only their linked business and their own private profile.
+Unrecognized native owner tasks show a localized recovery screen with Back to
+account, without loading a private workspace (FE-053).
 
 An owner sign-in email change uses the owner-only dual-mailbox proofs and provider/
 application identity reconciliation in FE-073/BE-061/DEP-050. Staff/admin business
@@ -547,6 +563,9 @@ Current persisted role, tenant, queue scope and any explicit capability decide
 access on every request/transaction, never a navigation hint or stale client role.
 The public producer status exposes only a current approval. Evidence, notes and
 actor history stay private to the authorized verification participants.
+An ineligible support reviewer opening verification receives a private access
+explanation and a usable return to Support. Unexpected backend failures retain
+the normal error boundary; the recovery screen grants no case authority.
 
 ### Administrator
 
@@ -561,8 +580,11 @@ is explicit; it is not an accidental tenant-query bypass or an owner's Auth sess
 ### Owner (client)
 
 An owner manages only their business plus their own private Account settings.
-Account exposes Your page, Products, Inquiries, Business details, Account settings,
-Support and Transport through focused summaries/tasks rather than stacked edit forms.
+Account groups quiet navigation rows under Your showroom, Business information,
+and Account and support, with Your page, Products, Inbox, Business details,
+Producer verification, Account settings and Support. Your page separates Page
+content, Appearance, and Sharing and access. Each destination opens its focused
+summary or task (FE-082).
 Producer verification accepts a description and public production links, shows
 review feedback and supports resubmission on web and native.
 Public contact/profile values and private account/notification values remain separate.
@@ -579,9 +601,13 @@ explicit action to start another. Owners can include an image or PDF with the
 first message or a reply, and unread state updates after a confirmed read.
 
 
-Planned FE-056 native correction: product management uses compact private rows,
-while a product editor keeps one reachable Save/Cancel bar outside its scrolling
-form. Public showroom cards and existing guarded save/discard behavior stay intact.
+Product management uses compact private rows. Existing products open a section
+overview; new products start in Product details. Web and native editors separate
+Product details, Pricing and orders, Photos and videos, and Availability and
+visibility, retaining one draft and Save/Cancel group across all sections. Native
+choice sheets replace long arrays of unit/order/availability buttons. System Back
+closes a sheet, returns a section to the product overview, then uses the existing
+unsaved-exit guard before leaving. Public showroom cards retain their own layout.
 
 ### Operations managers and team members
 
@@ -590,7 +616,12 @@ support. Listing reports and Workload remain in the same workspace navigation.
 Managers with the business grant can open Business workspaces. A waiting
 conversation offers Claim where staff see the reply requirement. Operations
 and assigned reviewers can hand reports to a named administrator for removal
-review, and administrators can return to the precise report from its listing.
+review. The read-only report queue opens a dedicated record with a Decision task
+and secondary Assignment and Platform administrator disclosures. The reviewed
+version stays stable while preparing an action; existing conflict checks reject
+stale commands. Filtered queue context survives report actions and related
+product/business tasks, and legacy report links reach the canonical record. The
+administrator overview separates operational work from platform administration.
 Producer verification has a separate queue. Eligible Support staff can claim a
 case, read its private evidence and recommend approval or request corrections.
 Operations can assign cases. A platform administrator records final approval or
@@ -631,6 +662,8 @@ assignment; the existing bounded alert and admin-email path follows its next
 worker sweep. Unassigned work keeps its ten-minute queue alert and is never
 blamed on an absent agent. These are internal targets, not public response
 promises. Private notes/attachments never enter participant projections.
+Support attachment downloads recheck current case authority and the exact file
+metadata after storage I/O before releasing bytes, on web and mobile (BE-018).
 Only visible incoming-message acknowledgement establishes Read; fetching, opening
 or inspecting another assignee's case does not. Retain original author side and
 assignment epoch so later role changes cannot recast history.
@@ -692,6 +725,12 @@ Phone navigation opens installation instructions and the Play link. Installed
 windows hide the web installation action and keep the existing role-aware shell.
 The worker uses an offline retry screen and public static assets only. See
 FE-034 and DEP-025.
+
+Local review batch, pending publication (FE-038/FE-034): sign-in addresses
+producers and showroom owners, while buyers browse account-free. The normal
+Google Play control opens `/android`, explaining a 100-tester recruitment goal,
+support-mailbox invitation requests and enrollment for already-invited Google
+accounts. This preview does not claim an enrollment count or public distribution.
 
 ## 15. Current technical architecture
 
@@ -761,6 +800,12 @@ services/supervisor; it never adopts a hosted target or changes provider setting
 Read current Next.js guides from the installed package before changing framework
 conventions. Architecture and environment details: BE-027/BE-030/BE-035/BE-044,
 DEP-022/DEP-026/DEP-027 and the linked ADRs.
+
+Public discovery joins identical public reads while they are running, including
+cold default browsing. It retains no completed arbitrary-search result and bounds
+the in-flight key map; personal exclusions, custom read ports and explicit times
+bypass sharing. Set-based category selection preserves the existing taxonomy,
+facets and spelling behavior (BE-054/BE-070).
 
 ## 16. Security requirements
 
@@ -941,12 +986,29 @@ minimum hit areas; public inquiry actions are at least 44px, and larger native t
 handle targets retain their own contracts. Panels/dialogs fit the viewport, use one
 usable scroll region, safe areas, focus containment/restoration and an accessible
 close/back route. Avoid document overflow, clipped buttons and unnecessary vertical
-chrome that steals map/chat space. Respect reduced motion.
+chrome that steals map/chat space. Respect reduced motion. Business setup uses
+a natural-height phone introduction and one Business details form heading. Missing
+web pages and denied private previews retain noindex and show a localized return
+to the public Market without disclosing private records (FE-038/FE-071/BE-070).
+The Expo browser DOM exposes selected/checked/pressed states and slider ranges
+explicitly as well as retaining native accessibility properties. Color sliders
+support arrow keys and Home/End on the web. Named map surfaces have a valid region
+role. Shared muted text meets AA against the warm surface. Queue filters wrap
+with space between controls and visibly distinguish the current view; record
+headers separate references, dates and actions. Assignment dropdowns retain 44px
+touch height within the available width. A product search with no matches
+offers clearing the search in the same business rather than claiming the catalog
+has never had products.
 On short screens with enlarged text, the Market workspace can scroll to a
 usable map instead of compressing its canvas behind fixed actions. Keep the
 language selector inside the header and its touch target at least 44px.
 
 Solve confusion through page structure and interaction before adding more copy.
+Use workspace → list → record → focused task hierarchy. Lists present summary
+and navigation; mutation forms belong to the selected record/task. Secondary
+operations are grouped and revealed when needed, rather than repeated on every
+queue card. Section navigation preserves drafts, files, validation context and
+bounded return destinations; navigation metadata never grants authority (FE-082).
 Related tasks belong together; choices, progress, saved state and recovery should
 be visible where they matter. Text names meaningful choices and communicates
 privacy or consequences, but does not narrate obvious controls or compensate for

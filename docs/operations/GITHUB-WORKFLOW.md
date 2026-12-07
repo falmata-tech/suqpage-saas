@@ -4,13 +4,15 @@ DEP-002 owns this contributor workflow. AGENTS.md retains staging, security and
 authorization rules; DEP-049 owns release admission. These instructions do not
 enable an integration or change provider settings.
 
-The owner's standing instruction in AGENTS.md covers routine task branches,
-commits, normal pushes, PRs, related CI/review fixes, protected merges and normal
-Netlify delivery within the requested scope. Continue those steps without asking
-for approval again. Required checks/reviews and separately guarded destructive,
-credential/Auth, signing, recovery and shared-history actions retain their exact
-controls. An actual access or review block is a concrete blocker, not a reason
-to ask again for authority the owner already supplied.
+The owner’s current workflow bundles related changes and review feedback before
+publication. Implementation requests, “finish” and “continue” authorize local
+implementation, focused tests, previews and local commits, not a release. Keep
+one batch branch and let the owner inspect it. Wait for an explicit request to
+deploy/publish that batch before opening the release PR, starting remote build
+gates or merging production main. Avoid a separate PR/build/deploy for each fix
+or evidence-only update. Once the batch is admitted, carry pushes, required
+checks/reviews, protected merge and delivery through completion without asking
+again. Do not weaken required gates or credential, signing and recovery rules.
 
 ## Branches and commits
 
@@ -124,7 +126,8 @@ cleanup.
 
 DEP-052 now governs ordinary web publication through the existing Netlify Git
 connection to protected `main`. The initial current-main build is qualified and
-published; successful future main builds publish automatically. Existing GitHub
+published; successful future main builds publish automatically. Admit changes
+to main only after the owner explicitly asks to publish the reviewed batch. Existing GitHub
 checks protect source integration; Netlify build/runtime results remain separate
 evidence. PR/branch previews stay disabled until an isolated backend exists.
 Do not add a parallel Actions/CLI publisher, production migration or Auth write.

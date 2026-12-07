@@ -1,3 +1,5 @@
+import ChoiceField from './ChoiceField';
+import {productEditorPanels,type ProductEditorPanel} from '../../../lib/workspace-task-hierarchy';
 import { SUPPLY_UNITS } from "../../../lib/offering-terms";
 import {OWNER_PAGE_TASKS,type OwnerPageTask} from '../../../lib/owner-page-tasks';
 import {publicContactFields} from '../../../lib/business-profile-contacts';
@@ -17,9 +19,9 @@ import StorefrontAccentPicker from "./StorefrontAccentPicker";
 import { ShowroomContent } from "./ShowroomContent";
 import {useOwnerEditGuard} from './owner-edit-navigation';
 import OwnerEditConfirmation from './OwnerEditConfirmation';
-import React, { useEffect, useRef, useState } from "react";
-import { View, ScrollView, Platform,Pressable,Text } from "react-native";
-import { router } from "expo-router";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { View, ScrollView, Platform,Pressable,Text,BackHandler } from "react-native";
+import { router, useFocusEffect } from "expo-router";
 import * as Crypto from "expo-crypto";
 import * as ImagePicker from "expo-image-picker";
 import type { OwnerHome, Profile, Media, Offering } from "@africmade/contracts";
@@ -191,7 +193,14 @@ export function Setup() {
               ...(locationMode==='storefront'&&point?{latitude:point.latitude,longitude:point.longitude}:{}),
               consent,
               idempotencyKey: key,
-            }); } catch (error) { setHandleReady(false); setHandleRevision(v => v + 1); throw error; }
+            }); } catch (error) {
+              // A lost response may have committed. Check the verified actor
+              // before asking them to choose a different handle and resubmit.
+              const status = await ownerRequest<{ setupRequired: boolean }>("session").catch(() => null);
+              if (!status || status.setupRequired !== false) {
+                setHandleReady(false); setHandleRevision(v => v + 1); throw error;
+              }
+            }
             router.replace({
               pathname: "/owner/[section]",
               params: { section: "page", view: "preview" },
@@ -319,6 +328,14 @@ export function ProductEditor({
 }) {
   const { t, ownerRequest } = useApp(),
     action = useAction();
+  const [panel,setPanel]=useState<ProductEditorPanel|'overview'>(id?'overview':'details');
+  const scroll=useRef<ScrollView>(null), heading=useRef<React.ElementRef<typeof Text>>(null);
+  const changePanel=useCallback((next:ProductEditorPanel|'overview')=>{setPanel(next);scroll.current?.scrollTo({y:0,animated:false});if(Platform.OS==='web')requestAnimationFrame(()=>heading.current?.focus());},[]);
+  useFocusEffect(useCallback(()=>{
+    if(Platform.OS==='web'||panel==='overview')return;
+    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{changePanel('overview');return true;});
+    return ()=>subscription.remove();
+  },[panel,changePanel]));
   const product = home.shop.products.find((p) => p.id === Number(id));
   const [name, setName] = useState(product?.name || ""),
     [description, setDescription] = useState(product?.description || ""),
@@ -354,10 +371,11 @@ export function ProductEditor({
   const save = () => {
     void action.run(async () => {
       const checkpoint=guard.checkpoint();
-      if(!kind)throw Error('Choose Ready to ship or Made to order before saving.');
+      if(!kind){changePanel('details');throw Error('Choose Ready to ship or Made to order before saving.');}
       const value = price.trim() === "" ? null : Number(price);
-      if (value !== null && (!Number.isFinite(value) || value < 0))
-        throw Error("Enter a valid price.");
+      if (value !== null && (!Number.isFinite(value) || value < 0)){
+        changePanel("pricing");throw Error("Enter a valid price.");
+      }
       const form = new FormData();
       form.append(
         "details",
@@ -386,11 +404,12 @@ export function ProductEditor({
         }),
       );
       for (const asset of assets) await addAsset(form, "images", asset);
-      await ownerRequest(
-        "owner/products" + (id ? "/" + id : ""),
-        undefined,
-        form,
-      );
+      try {
+        await ownerRequest("owner/products" + (id ? "/" + id : ""), undefined, form);
+      } catch (error) {
+        if(error instanceof Error && /^Product (name|description) is required\./.test(error.message))changePanel('details');
+        throw error;
+      }
       baseline.current=values;
       guard.complete(onSaved,signature,checkpoint);
     });
@@ -398,8 +417,17 @@ export function ProductEditor({
   if (id && !product) return <Copy>{t("Product not found.")}</Copy>;
   return (
     <View style={{flex:1,minHeight:0}}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.screen}>
-      <Copy big heading>{t(product ? "Edit product" : "Add product")}</Copy>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={s.screen}>
+      {panel==='overview'?<>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Products')} onPress={()=>guard.requestLeave(onCancel)} style={{minHeight:44,flexDirection:'row',gap:8,alignItems:'center'}}><Icon name="back"/><Copy>{t('Products')}</Copy></Pressable>
+        <Text ref={heading} accessibilityRole="header" tabIndex={-1} style={{fontSize:24,fontWeight:'700',color:colors.ink}}>{t(product?'Edit product':'Add product')}</Text>
+        {product&&<Card><Copy heading>{name||product.name}</Copy><ProductSupply kind={kind} availability={availability}/></Card>}
+        <View style={{borderWidth:1,borderColor:colors.line,borderRadius:12,backgroundColor:'white',overflow:'hidden'}}>{productEditorPanels.map((item,index)=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={t(item.label)} disabled={action.busy} onPress={()=>changePanel(item.id)} style={{minHeight:64,padding:16,borderTopWidth:index?1:0,borderColor:colors.line,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}}><Text style={{fontSize:16,lineHeight:23,fontWeight:'600',color:colors.ink,flex:1}}>{t(item.label)}</Text><Icon name="arrow" size={18} color={colors.muted}/></Pressable>)}</View>
+      </>:<>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Back to product')} disabled={action.busy} onPress={()=>changePanel('overview')} style={{minHeight:44,flexDirection:'row',gap:8,alignItems:'center'}}><Icon name="back"/><Copy>{t('Back to product')}</Copy></Pressable>
+        <Text ref={heading} accessibilityRole="header" tabIndex={-1} style={{fontSize:24,fontWeight:'700',color:colors.ink}}>{t(productEditorPanels.find(item=>item.id===panel)!.label)}</Text>
+      </>}
+      <View style={{gap:16,display:panel==="details"?"flex":"none"}} accessibilityElementsHidden={panel!=="details"} importantForAccessibility={panel==="details"?"auto":"no-hide-descendants"}>
       <Field label={t("Name")} value={name} onChangeText={value=>{guard.changed();setName(value);}} editable={!action.busy}/>
       <Copy>{t('How is this product supplied?')}</Copy>
       <View style={s.wrap}>
@@ -418,15 +446,6 @@ export function ProductEditor({
       </View>
       {!kind&&<Copy muted>{t('Choose Ready to ship or Made to order before saving.')}</Copy>}
       {!!kind && !isActiveProductKind(kind) && <Copy muted>{t('The current supply type is kept unless you choose an option.')}</Copy>}
-      <Copy>{t("Order sizes")}</Copy>
-      <View style={s.wrap}>
-        {([
-          ["unspecified", "Ask me about order size"],
-          ["single", "Single items"],
-          ["bulk", "Bulk orders"],
-          ["both", "Single items and bulk orders"],
-        ] as const).map(([value,label]) => <Chip key={value} label={t(label)} selected={orderScope===value} minHeight={48} onPress={()=>{if(!action.isBusy()){guard.changed();setOrderScope(value);}}}/>)}
-      </View>
       <Field
         label={t("Description")}
         value={description}
@@ -434,6 +453,12 @@ export function ProductEditor({
         multiline
         editable={!action.busy}
       />
+      <Field label={t("Highlights")} value={highlights} onChangeText={value=>{guard.changed();setHighlights(value);}} multiline editable={!action.busy} />
+      </View>
+      <View style={{gap:16,display:panel==="pricing"?"flex":"none"}} accessibilityElementsHidden={panel!=="pricing"} importantForAccessibility={panel==="pricing"?"auto":"no-hide-descendants"}>
+      <ChoiceField label={t('Order sizes')} value={orderScope} disabled={action.busy} options={[
+        {value:'unspecified',label:t('Ask me about order size')},{value:'single',label:t('Single items')},{value:'bulk',label:t('Bulk orders')},{value:'both',label:t('Single items and bulk orders')},
+      ]} onChange={value=>{if(!action.isBusy()){guard.changed();setOrderScope(value as typeof orderScope);}}}/>
       <Field
         label={t("Price in ETB")}
         value={price}
@@ -442,12 +467,7 @@ export function ProductEditor({
         editable={!action.busy}
       />
       <Field label={t("Offered by")} value={quantityUnit} onChangeText={value=>{guard.changed();setQuantityUnit(value);}} editable={!action.busy} />
-      <Copy>{t("Supply unit")}</Copy>
-      <View style={s.wrap}>
-        <Chip label={t("Use no supply unit")} selected={!supplyUnit} minHeight={48} onPress={() => {if(!action.isBusy()){guard.changed();setSupplyUnit('');}}}/>
-        {SUPPLY_UNITS.map(([unit,label])=><Chip key={unit} label={t(label)} selected={supplyUnit===unit} minHeight={48}
-          onPress={()=>{if(!action.isBusy()){guard.changed();setSupplyUnit(unit);}}}/>)}
-      </View>
+      <ChoiceField label={t('Supply unit')} value={supplyUnit} disabled={action.busy} options={[{value:'',label:t('Use no supply unit')},...SUPPLY_UNITS.map(([value,label])=>({value,label:t(label)}))]} onChange={value=>{if(!action.isBusy()){guard.changed();setSupplyUnit(value);}}}/>
       {!!supplyUnit && <>
         <Field label={t("Minimum quantity per order")} value={minimumOrderQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setMinimumOrderQuantity(value);}} editable={!action.busy}/>
@@ -457,10 +477,11 @@ export function ProductEditor({
         {price.trim()!=='' && <Field label={t("Quantity covered by the price")} value={priceQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setPriceQuantity(value);}} editable={!action.busy}/>}
       </>}
-      <Field label={t("Highlights")} value={highlights} onChangeText={value=>{guard.changed();setHighlights(value);}} multiline editable={!action.busy} />
       <Field label={t("Minimum order")} value={minimumOrderSummary} onChangeText={value=>{guard.changed();setMinimumOrderSummary(value);}} editable={!action.busy} />
       <Field label={t("Typical lead time")} value={leadTimeSummary} onChangeText={value=>{guard.changed();setLeadTimeSummary(value);}} editable={!action.busy} />
       <Field label={t("Supply capacity")} value={capacitySummary} onChangeText={value=>{guard.changed();setCapacitySummary(value);}} editable={!action.busy} />
+      </View>
+      <View style={{gap:16,display:panel==="media"?"flex":"none"}} accessibilityElementsHidden={panel!=="media"} importantForAccessibility={panel==="media"?"auto":"no-hide-descendants"}>
       <Copy>{t("Photos and videos")}</Copy>
       {media.map((m, i) => (
         <Card key={m.ref}>
@@ -521,31 +542,15 @@ export function ProductEditor({
           }, "")
         }
       />
-      <Copy>{t('Availability')}</Copy>
-      <View style={s.wrap}>
-        {[
-          ["available", "Available"],
-          ["limited", "Limited"],
-          ["unavailable", "Unavailable"],
-          ["coming_soon", "Coming soon"],
-          ["not_listed", "Do not show availability"],
-        ].map(([v, l]) => (
-          <Chip
-            key={v}
-            label={t(l)}
-            selected={availability === v}
-            minHeight={48}
-            onPress={() => {if(!action.isBusy()){guard.changed();setAvailability(v);}}}
-          />
-        ))}
-      </View>
-      <ProductSupply kind={kind} availability={availability}/>
       <Card><Copy muted>{t("TikTok, YouTube, Facebook videos or Instagram Reels")}</Copy><Field label={t("Video link")} value={video} onChangeText={value=>{guard.changed();setVideo(value);}} editable={!action.busy} autoCapitalize="none"/><Button secondary disabled={action.busy||!video.trim()||media.filter(item=>item.kind==='video').length>=4} label={t('Add video')} onPress={()=>void action.run(async()=>{const result=await ownerRequest<{ref:string}>('owner/video-link',{url:video});guard.changed();setMedia(current=>[...current,{kind:'video',ref:result.ref}]);setVideo('');return false;})}/></Card>
-      <Chip
-        label={t("Show on my page")}
-        selected={published}
-        onPress={() => {if(!action.isBusy()){guard.changed();setPublished(!published);}}}
-      />
+      </View>
+      <View style={{gap:16,display:panel==="publishing"?"flex":"none"}} accessibilityElementsHidden={panel!=="publishing"} importantForAccessibility={panel==="publishing"?"auto":"no-hide-descendants"}>
+      <ChoiceField label={t('Availability')} value={availability} disabled={action.busy} options={[
+        {value:'available',label:t('Available')},{value:'limited',label:t('Limited')},{value:'unavailable',label:t('Unavailable')},{value:'coming_soon',label:t('Coming soon')},{value:'not_listed',label:t('Do not show availability')},
+      ]} onChange={value=>{if(!action.isBusy()){guard.changed();setAvailability(value);}}}/>
+      <ProductSupply kind={kind} availability={availability}/>
+      <Pressable accessibilityRole="checkbox" accessibilityLabel={t('Show on my page')} accessibilityState={{checked:published,disabled:action.busy}} aria-checked={published} disabled={action.busy} onPress={()=>{if(!action.isBusy()){guard.changed();setPublished(!published);}}} style={{minHeight:48,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10}}><View style={{height:24,width:24,borderWidth:1,borderRadius:4,borderColor:published?colors.brand:colors.line,backgroundColor:published?colors.brand:'white',alignItems:'center',justifyContent:'center'}}>{published&&<Icon name="check" color="white" size={18}/>}</View><Copy>{t('Show on my page')}</Copy></Pressable>
+      </View>
       </ScrollView>
       <View testID="product-editor-actions" style={{paddingHorizontal:16,paddingVertical:12,borderTopWidth:1,borderColor:colors.line,backgroundColor:'white',gap:8}}>
         <ActionStatus state={action}/>

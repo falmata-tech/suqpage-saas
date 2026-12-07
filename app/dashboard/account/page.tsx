@@ -52,6 +52,6 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <div className="field full"><button className="btn brand">{t("Change password")}</button></div>
       </form>:<section className="panel"><h2>{t('Account security')}</h2><Link className="btn secondary" href="/dashboard/account?edit=password">{t('Change password')}</Link></section>}
     </>}
-    {!passwordEditor&&<section className="panel"><h2>{t('Account security')}</h2><div className="dashboard-head"><form action={logoutAction}><button className="btn secondary" type="submit">{t("Sign out")}</button></form><Link className="btn secondary" href="/account-deletion">{t("Request account deletion")}</Link></div></section>}
+    {!passwordEditor&&<section className="panel"><h2>{t('Account security')}</h2><div className="inline-actions"><form action={logoutAction}><button className="btn secondary" type="submit">{t("Sign out")}</button></form><Link className="btn secondary" href="/account-deletion">{t("Request account deletion")}</Link></div></section>}
   </DashboardShell>;
 }

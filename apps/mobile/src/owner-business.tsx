@@ -91,7 +91,7 @@ function Form({ data, onSaved,onCancel }: { data: Details; onSaved?: () => void;
     <>
       <Copy big heading>{t("Business details")}</Copy>
       <Field label={t("Business name")} value={name} onChangeText={value=>{guard.changed();setName(value);}} editable={!action.busy}/>
-      {!removeLogo&&Boolean(logo?.uri||data.business.logo_path)&&<Photo refPath={logo?.uri||data.business.logo_path} privateImage height={100}/>}
+      {!removeLogo&&Boolean(logo?.uri||data.business.logo_path)&&<Photo refPath={logo?.uri||data.business.logo_path} privateImage height={100} fit="contain"/>}
       <Button secondary disabled={action.busy} label={t("Logo")} onPress={()=>void action.run(async()=>{const picked=await pickImages();if(picked.length){guard.changed();setLogo(picked[0]);setRemoveLogo(false);}},"")}/>
       <Button secondary disabled={action.busy} label={t("Remove logo")} onPress={()=>{if(action.isBusy())return;guard.changed();setLogo(null);setRemoveLogo(true);}}/>
       <Copy>{t("Category")}</Copy>

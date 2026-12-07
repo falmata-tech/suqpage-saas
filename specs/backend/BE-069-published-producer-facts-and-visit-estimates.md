@@ -2,9 +2,9 @@
 id: BE-069
 title: Published producer facts and privacy-preserving visit estimates
 status: in_progress
-related: [BE-017, BE-021, BE-054, BE-068, FE-081, DEP-049]
+related: [BE-070, BE-017, BE-021, BE-054, BE-068, FE-081, DEP-049]
 owners: [backend, privacy, operations]
-last_updated: 2026-12-02
+last_updated: 2026-12-07
 change_level: L3
 ---
 
@@ -49,6 +49,19 @@ stays intact. New network records age out under existing maintenance, and public
 output never carries a network hash.
 
 ## Test plan
+
+Scenario: Retention runs with the actual runtime privilege boundary (BE-070)
+- GIVEN daily network hashes and a runtime role with SELECT, INSERT and DELETE
+  but no UPDATE or broad administrative privilege
+- WHEN the existing scheduled cleanup removes expired hashes
+- THEN remove at most 500 expired rows per call, retain current rows, and allow
+  subsequent cleanup safely without requiring UPDATE privilege for a row lock.
+- Do not broaden grants or expose hashes in public output to repair cleanup.
+
+Reproduce using a disposable local NOLOGIN role scoped to the fixture schema,
+not only the privileged fixture owner. Verify expiry, batch bounds, fresh-row
+preservation and continuing UPDATE denial. Hosted log readback can diagnose the
+failure; correction is bundled code deployment, not a hosted permission change.
 
 Exercise explicit filters and missing values using existing catalog fixtures.
 Verify private visit deduplication, absence of raw addresses, expiry, role grants,

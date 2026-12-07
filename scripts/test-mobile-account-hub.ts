@@ -63,7 +63,7 @@ test('FE-056 actual Settings is read-first and separates profile, notification c
 test('FE-056 actual owner route dispatch preserves focused editor callbacks and denied-session privacy',async()=>{
  const{fixture,render}=await component('[section]');for(const section of ['showroom','business','settings','cover','handle','page']){fixture.params={section,returnTo:'profile',...(section==='page'?{view:'preview'}:{})};const tree=workspaceTree(render);if(section!=='page')assert.ok(button(tree,'Back to account'));if(section==='showroom')assert.ok(tree.some(n=>name(n)==='ShowroomMenu'));if(section==='business')assert.ok(tree.some(n=>name(n)==='BusinessSummary'));if(section==='settings')assert.ok(tree.some(n=>name(n)==='Settings'));if(section==='page'){const editor=tree.find(n=>name(n)==='PageEditor');assert.equal(editor?.props.initialPreview,true);assert.equal(editor?.props.backLabel,'Back to account');(editor!.props.onSaved as()=>void)();assert.equal(fixture.routes.at(-1)!.route,'/account');}}
  fixture.params={section:'business',view:'edit',returnTo:'profile'};let tree=workspaceTree(render);const business=tree.find(n=>name(n)==='BusinessForm');assert.ok(business);(business.props.onCancel as()=>void)();assert.equal(fixture.routes.at(-1)!.route,'/account','The business editor owns its Cancel control and receives the original Account destination');
- fixture.params={section:'product',id:'21',returnTo:'profile'};tree=workspaceTree(render);const product=tree.find(n=>name(n)==='ProductEditor');assert.ok(product);assert.equal(tree.find(n=>name(n)==='Screen')?.props.scroll,false,'Product editor owns the only scrolling body');press(button(tree,'Products')!);const parent={kind:'replace',route:{pathname:'/owner/[section]',params:{section:'products'}}};assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent);(product.props.onCancel as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent);(product.props.onSaved as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent,'Product parent, Cancel and Save consistently return to Products');
+ fixture.params={section:'product',id:'21',returnTo:'profile'};tree=workspaceTree(render);const product=tree.find(n=>name(n)==='ProductEditor');assert.ok(product);assert.equal(tree.find(n=>name(n)==='Screen')?.props.scroll,false,'Product editor owns the only scrolling body');assert.ok(!button(tree,'Products'),'The product editor owns its parent control rather than duplicating it above the task');const parent={kind:'replace',route:{pathname:'/owner/[section]',params:{section:'products'}}};(product.props.onCancel as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent);(product.props.onSaved as()=>void)();assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),parent,'Product parent, Cancel and Save consistently return to Products');
  const previousLoads=fixture.loads.length;fixture.app.session=null as never;tree=render('default');assert.ok(button(tree,'Sign in'));assert.ok(!JSON.stringify(tree).includes('PRIVATE_')&&!JSON.stringify(tree).includes('Fixture Store'));assert.equal(fixture.loads.length,previousLoads);
 });
 test('FE-056 actual main navigation says Account for owners and Login for visitors, with no inquiries tab',async()=>{
@@ -149,4 +149,13 @@ test('FE-019 and FE-075 native communication routes load independently and retur
  fixture.canGoBack=false;
  press(button(render('default'),'Back to support inbox')!);
  assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.pop())),{kind:'replace',route:'/owner/support'});
+});
+
+test('FE-053 unknown owner deep links show a recovery screen without loading a private workspace',async()=>{
+ const{fixture,render}=await component('[section]');fixture.params={section:'not-a-real-section'};
+ const before=fixture.loads.length,tree=render('default');
+ assert.ok(tree.some(n=>name(n)==='Copy'&&n.props.children==='Page not found.'),'Unknown owner task must not produce an empty workspace');
+ press(button(tree,'Back to account')!);
+ assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.pop())),{kind:'replace',route:'/account'});
+ assert.equal(fixture.loads.length,before,'Invalid section does not read owner/home');
 });

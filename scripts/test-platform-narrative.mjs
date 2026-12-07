@@ -100,8 +100,9 @@ assert.match(businessCopy.benefits[2].description,/AfricMade inbox or through th
 assert.match(businessCopy.description,/farm, workshop, factory or shop/);
 assert.doesNotMatch(footer,/transport-partners/);
 for (const file of ['app/(public)/login/page.tsx','apps/mobile/app/(tabs)/account.tsx']) {
-  assert.match(read(file),/Sign in to AfricMade\./);
-  assert.match(read(file),/Use your email to sign in or create an account\./);
+  assert.match(read(file),/Sign in to your showroom/);
+  assert.match(read(file),/For producers and business owners managing their digital showroom\./);
+  assert.match(read(file),/Buyers can explore showrooms without signing in\./);
   assert.doesNotMatch(read(file),/Your business\. Your digital showroom\.|Create a showroom for your business story|New business\? Enter your email/);
   assert.doesNotMatch(read(file),/Give your social media customers an organized store/);
 }
@@ -119,13 +120,14 @@ assert.doesNotMatch(about, /transport arrangements|report a concern|commercial t
 
 assert.match(signup, /Set up your business/);
 assert.match(signup, /name, category, and contact number/);
-assert.match(signup, /Next, add your business details/);
+assert.match(signup, /<h2>\{t\("Business details"\)\}<\/h2>/);
+assert.doesNotMatch(signup, /Next, add your business details|Introduce your business/, "FE-038 uses one form heading without a repeated introduction");
 assert.match(signupForm, />\{t\("Category"\)\}</);
 assert.match(signupForm, /Finish setup/);
 assert.doesNotMatch(signupForm, /requestText/);
 assert.match(login, /Continue with email/);
 assert.doesNotMatch(login, /Continue with Google|Use your Google account/);
-assert.match(login, /Enter your email to get started\./);
+assert.match(login, /Use your email to start setting up your digital showroom\./);
 assert.match(metadata, /t\(MARKET_STOREFRONT_COPY.title\)/);
 assert.match(metadata, /t\(MARKET_STOREFRONT_COPY.description\)/);
 assert.doesNotMatch([publicFrame, home, discovery, support].join('\n'), /<PublicSupportChat|<TransportIntake|Talk to a live transport agent|Need Transport\?/);

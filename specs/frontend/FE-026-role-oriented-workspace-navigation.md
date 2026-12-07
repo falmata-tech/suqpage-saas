@@ -2,9 +2,9 @@
 id: FE-026
 title: Role-oriented workspace navigation
 status: in_progress
-related: [FE-065, BE-032, BE-033, FE-013, FE-017, FE-019, FE-025, FE-029, FE-031, FE-032, FE-033, FE-034, FE-035, FE-053, BE-018, BE-026, BE-028, BE-044, DEP-021, DEP-022, ADR-0013, FE-062, FE-056, FE-047, BE-054, FE-072, BE-060]
+related: [FE-082, FE-065, BE-032, BE-033, FE-013, FE-017, FE-019, FE-025, FE-029, FE-031, FE-032, FE-033, FE-034, FE-035, FE-053, BE-018, BE-026, BE-028, BE-044, DEP-021, DEP-022, ADR-0013, FE-062, FE-056, FE-047, BE-054, FE-072, BE-060]
 owners: [product, frontend, operations, design]
-last_updated: 2026-12-01
+last_updated: 2026-12-07
 change_level: L2
 ---
 
@@ -604,3 +604,39 @@ Focused tests/captures precede visual approval; no permission or billing changes
 ### Administration attention view
 
 GIVEN an administrator opens the platform overview WHEN there is actionable work THEN the view shows overdue business support replies, unassigned and escalated reports, pending owner invitations, and account-access issues with accountable person or role, age, and a link to the relevant case or existing workspace. The projection is administrator-only, intentionally bounded, and does not expose message contents or credentials.
+
+## Shared account security actions on phones
+
+GIVEN an authorized producer or staff member viewing Account security
+WHEN the viewport narrows to 320px/390px or labels wrap in an active language
+THEN Sign out and Request account deletion retain separate non-overlapping hit
+areas of at least 44px high, with a visible gap. Group these related actions
+using the existing wrapping action layout rather than a page-heading container
+whose phone breakpoint removes flex spacing. Role/authentication, sign-out and
+account-deletion behavior remain unchanged. Master §19 already requires these
+reachable, contained touch targets; this repair implements that existing rule.
+
+Test plan: measure actual controls, hit-test their centers, inspect screenshot
+readback at desktop/landscape/phone widths across affected roles and active
+languages, and retain an actual-route browser regression.
+
+GIVEN a link styled as a primary or secondary button before a heading or form
+WHEN it renders at phone or desktop widths THEN its layout box includes its
+painted padding and at least 44px height, and it does not overlap adjacent
+headings or actions. Shared `.btn` and `.small-btn` styling owns this invariant;
+link semantics, destinations and form behavior remain intact. Verify the owner
+Page address back link and representative shared button screens as siblings of
+the Account security repair.
+
+Mapped regressions: `tests/acceptance/app.spec.ts` now exercises actual signed-in
+Account security geometry, hit tests, deletion return and sign-out; a separate
+owner Page address journey verifies styled-link height, heading separation and
+its real return destination at 1440/844/390/320px.
+
+Evidence: [launch challenge review](../../docs/operations/LAUNCH-CHALLENGE-REVIEW.md)
+records the reproduced overlap, shared repair, actual role/language geometry
+and hit tests, explicit short-landscape and keyboard probes, both passing
+production regressions, all 33 acceptance journeys, all 82 quality stages and
+512 UI cases. Frozen runtime/UI digest `5eb66eaabbcb206725ab`; cleanup verified.
+The repair is locally verified and unpublished; existing feature/release
+boundaries remain.

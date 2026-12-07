@@ -24,6 +24,7 @@ async function boot(page:Page,screen:string,kind='made_to_order'){
  await page.addScriptTag({content:`window.fixture={saves:[],changes:[],scope:'products',search:{query:'door',categories:['furniture'],countries:['ET'],cities:['ET:Addis Ababa'],madeToOrder:false,page:4}};`});
  await page.addScriptTag({content:(await bundle).outputFiles[0].text});
  await page.evaluate(({screen,kind})=>(window as unknown as{fixture:Fixture}).fixture.mount(screen,{id:21,name:'QA wooden door',description:'A measured solid wooden door.',availability:'available',offering_kind:kind,price_minor:null,quantity_unit:'',highlights:[],image_path:'',option_groups:[]}),{screen,kind});
+ if(screen==='editor')await page.getByRole('button',{name:'Product details',exact:true}).click();
 }
 
 test('FE-067 web product editor preserves Made to order and requires explicit conversion of retained service records',{timeout:60000},async()=>{

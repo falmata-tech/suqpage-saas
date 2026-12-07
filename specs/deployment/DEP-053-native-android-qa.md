@@ -4,7 +4,7 @@ title: Isolated native Android development testing
 status: done
 related: [FE-079, DEP-042, DEP-044, FE-053, ADR-0033]
 owners: [operations, frontend, security]
-last_updated: 2026-11-14
+last_updated: 2026-12-07
 change_level: L3
 ---
 
@@ -57,6 +57,17 @@ The public repository uses standard runners; no new paid service is provisioned.
   separate check until it is qualified. Cancel superseded runs of the same ref.
 
 ## Scenarios
+
+GIVEN the producer sign-in screen changes WHEN qualifying the Android driver
+THEN run its Login text assertions against the actual rendered Account screen
+locally before CI. Check the producer/owner purpose and account-free buyer
+browsing without restoring retired copy merely to satisfy an older test.
+
+GIVEN a native sponsor opens its showroom WHEN checking Android foreground focus
+THEN query the display diagnostics that contain `mCurrentFocus` on API 35, not
+the windows subsection that omits it. An external browser in foreground fails
+even if the app still has a listed window. Qualify this diagnostic format on
+actual Android and preserve failed screenshots before retrying the driver.
 
 GIVEN root verification commands change WHEN the Android workflow computes its
 cache key THEN the same native build inputs select the same debug APK, and the

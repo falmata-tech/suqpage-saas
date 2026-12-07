@@ -51,6 +51,7 @@ import {handlePublicInquiry,publicInquiryHttpPort,type PublicInquiryHttpPort} fr
 import { hashPrivateValue, requestIpFromHeaders } from "../security";
 import { consumeRuntimeRateLimit } from "../rate-limit-runtime";
 import { createPublicClientWorkspace, SignupError } from "../signup";
+import { consumeSignupAdmission } from "../signup-admission";
 import {
   readOwnerBusiness,
   saveOwnerBusiness,
@@ -253,11 +254,7 @@ async function dispatch(
       "consent",
       "idempotencyKey",
     ]);
-    const limit = await consumeRuntimeRateLimit(
-      `mobile:signup:${hashPrivateValue(identity.id)}`,
-      3,
-      3600000,
-    );
+    const limit = await consumeSignupAdmission(identity.email, requestIpFromHeaders(request.headers));
     if (!limit.allowed) throw new MobileError("Please try again later.", 429);
     return createPublicClientWorkspace(b, {
       providerUserId: identity.id,

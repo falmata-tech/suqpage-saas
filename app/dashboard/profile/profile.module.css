@@ -25,3 +25,12 @@
 .taskGroup{margin:22px 0 0;max-width:1040px}.taskGroup>h2{margin:0 0 10px;color:#61727a;font-size:13px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}.taskGroup .management>a{min-height:64px}
 @media(max-width:700px){.taskGroup .management{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.taskGroup .management>a{grid-template-columns:22px minmax(0,1fr);padding:12px;gap:8px;min-height:76px}.taskGroup .management>a>svg:first-child{width:21px;height:21px}.taskGroup .management>a>svg:last-child{display:none}.taskGroup .management strong{font-size:13px;line-height:1.45}}
 @media(max-width:700px){.identity{padding:14px;gap:12px}.logo{width:48px;height:48px}.brand h2{font-size:18px}.metrics>div{padding:10px 9px}.metrics dt{font-size:11px}.metrics dd{font-size:21px}.management{grid-template-columns:minmax(0,1fr);gap:8px}.management>a{min-height:70px;padding:12px 14px;gap:12px}.management strong{font-size:14px}.management small{font-size:12px}}
+
+/* Task destinations read as a grouped directory rather than competing tiles. */
+.taskGroup{max-width:900px;margin-top:24px}
+.taskGroup>h2{color:var(--mp-ink);font-size:15px}
+.taskGroup .management{display:flex;flex-direction:column;gap:0;border:1px solid var(--mp-line);border-radius:12px;overflow:hidden;background:#fff}
+.taskGroup .management>a{grid-template-columns:26px minmax(0,1fr) 18px;min-height:68px;border:0;border-radius:0;padding:14px 18px;background:transparent}
+.taskGroup .management>a+a{border-top:1px solid var(--mp-line)}
+.taskGroup .management>a>svg:last-child{display:block}
+@media(min-width:1000px){.taskGroup .management{max-width:900px}}
