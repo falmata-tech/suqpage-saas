@@ -1,5 +1,15 @@
 # AfricMade traceability matrix
 
+BE-018 / FE-053 / DEP-002 local integration audit (unpublished):
+`test-support-attachment-read-boundary.ts` covers both adapters;
+`test-support-attachment-revocation.ts` verifies persisted revocation during real
+file I/O; `test-mobile-account-hub.ts` covers invalid-route recovery without a
+workspace read. Actual Chrome/Expo Save/Cancel/database outcomes, source-bound
+visual decisions, full acceptance attempts, the route inventory and qualification
+limits are recorded once in [the workflow audit](../docs/operations/WORKFLOW-AUDIT.md).
+The permanent [verification workflow](../docs/operations/WORKFLOW-VERIFICATION.md)
+separates route evidence, completed jobs, fixtures and independent/native review.
+
 Local review batch (not published): FE-038/FE-034 producer entry and the
 100-tester beta page are covered by `test-localization.ts`,
 `test-platform-narrative.mjs`, PWA/account regressions and

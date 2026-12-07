@@ -4,11 +4,23 @@ title: First-party customer support queue
 status: in_progress
 related: [BE-066, BE-046, BE-044, ADR-0023, FE-019, FE-026, FE-056, BE-002, BE-015, BE-023, BE-024, BE-026, BE-030, BE-031, DEP-015, DEP-026, ADR-0009, ADR-0012, ADR-0014, BE-032, BE-040, BE-042, DEP-039, BE-050, DEP-043, FE-036, FE-053, BE-057, ADR-0031, BE-063]
 owners: [backend, security, customer-support]
-last_updated: 2026-10-23
+last_updated: 2026-12-06
 change_level: L3
 ---
 
 # BE-018 - First-party customer support queue
+
+## Private attachment reads across storage latency
+
+GIVEN an authorized participant requests a Support attachment WHEN the private
+storage read is slow THEN web and native revalidate current conversation/actor
+access after the read before returning bytes. If permission, assignment or
+retirement changes remove the actor's access, or exact stored attachment metadata
+changed, return a private not-found response without bytes or attachment headers. Initial
+denials never access storage; missing files remain not found. Draft/product image
+siblings retain their existing post-read checks. Regression:
+`scripts/test-support-attachment-read-boundary.ts`; actual isolated PostgreSQL/file
+revocation and saved-state readback: `scripts/test-support-attachment-revocation.ts`.
 
 ## S168 — retain a timely live reply across later messages (release-blocking defect)
 

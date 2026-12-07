@@ -521,6 +521,8 @@ unchanged starter content. Public demos carry one "Example business" marker. No 
 custom-design request or fabricated project is created merely by signing up.
 Account and public page management stay together under Account but open focused
 tasks. Owners can edit only their linked business and their own private profile.
+Unrecognized native owner tasks show a localized recovery screen with Back to
+account, without loading a private workspace (FE-053).
 
 An owner sign-in email change uses the owner-only dual-mailbox proofs and provider/
 application identity reconciliation in FE-073/BE-061/DEP-050. Staff/admin business
@@ -631,6 +633,8 @@ assignment; the existing bounded alert and admin-email path follows its next
 worker sweep. Unassigned work keeps its ten-minute queue alert and is never
 blamed on an absent agent. These are internal targets, not public response
 promises. Private notes/attachments never enter participant projections.
+Support attachment downloads recheck current case authority and the exact file
+metadata after storage I/O before releasing bytes, on web and mobile (BE-018).
 Only visible incoming-message acknowledgement establishes Read; fetching, opening
 or inspecting another assignee's case does not. Retain original author side and
 assignment epoch so later role changes cannot recast history.

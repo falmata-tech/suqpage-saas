@@ -25,8 +25,10 @@ async function openProductEditor(page,id){
  await expect(page.getByLabel('Name',{exact:true})).toBeEditable();
 }
 async function saveProductAndReopen(page,id){
+ const saved=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname===`/dashboard/products/${id}`,{timeout:30_000});
  await page.getByRole('button',{name:'Save changes',exact:true}).click();
- await expect(page).toHaveURL(url=>url.pathname==='/dashboard/products'&&url.searchParams.get('saved')==='1');
+ assert.ok((await saved).ok(),'The real product save request succeeds');
+ await expect(page).toHaveURL(url=>url.pathname==='/dashboard/products'&&url.searchParams.get('saved')==='1',{timeout:20_000});
  await expect(page.getByText('Item saved.',{exact:true})).toBeVisible();
  await openProductEditor(page,id);
 }
@@ -133,7 +135,7 @@ try{
  await publicPage.close();
  assert.equal((await anonymous.request.get(`${base}${product.image_path}`)).status(),200);
  const adminEmail=(await pool.query("SELECT u.email FROM users u JOIN user_access_profiles p ON p.user_id=u.id WHERE p.access_role='platform_admin' ORDER BY u.id LIMIT 1")).rows[0].email;
- const adminContext=await cookieContext(adminEmail);const admin=await adminContext.newPage();await admin.setViewportSize({width:1440,height:1000});await admin.goto(`${base}/dashboard/admin`);await capture(admin,'admin-overview');
+ const adminContext=await cookieContext(adminEmail);const admin=await adminContext.newPage();await admin.setViewportSize({width:1440,height:1000});await admin.goto(`${base}/dashboard/admin`);await expect(admin.getByRole('heading',{name:'AfricMade administration',exact:true})).toBeVisible({timeout:20_000});await capture(admin,'admin-overview');
  await expect(admin.getByRole('link',{name:/Page reviews|Location reviews/})).toHaveCount(0);
  for(const route of ['/dashboard/admin/page-reviews',`/dashboard/admin/page-reviews/${businessId}`]){await admin.goto(base+route);await expect(admin).toHaveURL(/\/dashboard\/admin\/businesses$/);}
  // Detailed options/visibility remain staff controls; owners retain the simple form.

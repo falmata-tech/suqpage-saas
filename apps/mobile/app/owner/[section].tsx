@@ -31,6 +31,11 @@ export default function OwnerScreen() {
       </Screen>
     );
   if (screen === "transport" || screen === "transport-history") return <Redirect href="/account"/>;
+  if (!["setup", "producer-verification", "support", "inquiries", "chat", "showroom", "cover", "handle", "page", "business", "settings", "product", "products"].includes(screen))
+    return <Screen>
+      <Copy big heading>{t("Page not found.")}</Copy>
+      <Button secondary label={t("Back to account")} onPress={() => router.replace("/account")} />
+    </Screen>;
   if (screen === "setup") return <Screen><Setup /></Screen>;
   if (screen === 'producer-verification') return <Screen>
     <Button secondary label={t('Back to account')} onPress={()=>router.replace('/account')}/>

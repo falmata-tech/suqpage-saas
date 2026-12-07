@@ -8,6 +8,10 @@ existing release workflow. This
 guide adds no deployment permission and preserves the existing emergency-fix
 exception. A screenshot is supporting evidence, not a completed workflow test.
 
+For whole-platform reviews, apply [workflow verification](WORKFLOW-VERIFICATION.md)
+and retain separate route and saved-outcome ledgers. Do not infer a completed
+job from a working heading or a passing page-load matrix.
+
 ## Prepare a bounded review
 
 1. Record the spec/task IDs, changed source, local URLs, affected roles, expected

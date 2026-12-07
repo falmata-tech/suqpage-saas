@@ -150,3 +150,12 @@ test('FE-019 and FE-075 native communication routes load independently and retur
  press(button(render('default'),'Back to support inbox')!);
  assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.pop())),{kind:'replace',route:'/owner/support'});
 });
+
+test('FE-053 unknown owner deep links show a recovery screen without loading a private workspace',async()=>{
+ const{fixture,render}=await component('[section]');fixture.params={section:'not-a-real-section'};
+ const before=fixture.loads.length,tree=render('default');
+ assert.ok(tree.some(n=>name(n)==='Copy'&&n.props.children==='Page not found.'),'Unknown owner task must not produce an empty workspace');
+ press(button(tree,'Back to account')!);
+ assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.pop())),{kind:'replace',route:'/account'});
+ assert.equal(fixture.loads.length,before,'Invalid section does not read owner/home');
+});

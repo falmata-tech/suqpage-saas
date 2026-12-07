@@ -10,6 +10,20 @@ change_level: L3
 
 # DEP-002 — Reproducible delivery and repository hygiene
 
+## Outcome-driven integration audit
+
+GIVEN a whole-platform audit WHEN preparing tests THEN reconcile every source
+route/screen and identify meaningful role/state/query variants separately from
+jobs that cross screens. Use the current accepted product decisions as the oracle.
+GIVEN an integration defect WHEN repairing it THEN trace all sibling renderers,
+commands and projections, verify authoritative saved/rejected outcomes and replay
+the original job including its parent/other-role readback and return path.
+GIVEN the audit report WHEN closing the local batch THEN distinguish route reads,
+completed jobs, controlled fixtures/mocks, independent review, Expo and installed
+Android. Preserve failures, missing fixtures and unexplored states; a test count
+cannot substitute for completed user outcomes. Follow
+[workflow verification](../../docs/operations/WORKFLOW-VERIFICATION.md).
+
 ## Current batch publication boundary
 
 GIVEN the owner requests implementation or says finish/continue WHEN changes
@@ -54,27 +68,13 @@ local changes. The saved-inquiry check and clone setup are documented in the
 [GitHub workflow](../../docs/operations/GITHUB-WORKFLOW.md). Record a timeout
 separately from a retired control or an incorrect application result.
 
-### Standing authorization for routine follow-through
+### Routine follow-through inside an admitted batch
 
-The owner's 2026-11-12 instruction authorizes agents to finish routine work in
-the requested scope without separate approval for each GitHub step. This includes
-task branches, scoped commits, normal pushes, PR creation/update, related CI and
-review fixes, protected merges after required checks/reviews pass, and ordinary
-Netlify publication through DEP-052. The instruction persists across sessions;
-do not recreate a per-action approval gate in a skill or handoff document.
-
-GIVEN work remains within the owner's requested scope WHEN the next step is a
-routine reversible implementation or qualified GitHub/delivery action THEN
-perform and verify it without another confirmation. GIVEN scope or a consequential
-choice is unresolved, or the operation changes credentials, rewrites shared
-history, destroys retained data, or needs separately guarded Auth/signing/recovery
-admission THEN prepare the exact reviewable result and resolve that boundary.
-Required checks, reviews, tenant/data controls, backups and actual provider
-permissions remain mandatory; never weaken them to avoid a prompt.
-
-Verification: review AGENTS.md and the GitHub workflow for consistent scope and
-exceptions; validate spec links and existing workflow guards. Actual PR/check,
-merge and delivery results are recorded in S189, not inferred from this policy.
+The current batch-publication boundary above supersedes the older per-task
+publication instruction. Continue local fixes, tests and review without repeated
+prompts. After explicit admission to publish the reviewed batch, carry normal
+push/PR/check/protected-merge/delivery actions through completion. Credential,
+signing, recovery and tenant/data boundaries remain separately enforced.
 
 ## S184 — operations fixture waits for permanent PostgreSQL (ready)
 

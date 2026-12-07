@@ -71,6 +71,10 @@ destroying retained data, or rewriting shared history without specific authority
 8. For UI, UX, layout, or navigation work, run focused tests and exercise the
    affected tasks in actual Google Chrome using the mandatory
    [browser workflow review](docs/operations/BROWSER-WORKFLOW-REVIEW.md).
+   For platform/integration audits, follow
+   [workflow verification](docs/operations/WORKFLOW-VERIFICATION.md): inventory
+   routes separately from completed jobs, trace siblings, verify stored outcomes,
+   replay returns and record independent-review and native-coverage limits.
    Cover the affected visitor, owner, staff and admin roles on desktop/phone web
    and the affected Expo mobile preview at localhost:8082. Click, type, navigate,
    save/cancel and verify authoritative local API/database outcomes where
