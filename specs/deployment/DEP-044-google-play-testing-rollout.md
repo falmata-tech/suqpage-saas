@@ -12,17 +12,22 @@ change_level: L4
 
 ## Sponsor / Featured release — Android version 7
 
-The owner admits the combined local release for live web and both internal and
-closed Alpha testing with the same existing consented tester list. Public rollout
-remains unauthorized. Console readback on December 7 confirms uploaded codes
-4, 5 and 6 only, with 6 active on Alpha. The next compiled configuration is 7
-for every profile, overriding stale base configuration. Preserve the package,
-signer, Firebase, API/Auth targets and app links. Qualify the final source and
-tests before one artifact build; inspect that exact AAB and reuse it on both
-tracks. Verify saved track/tester selections and availability independently.
+The owner admitted the combined release for live web and both internal and
+closed Alpha testing, using the same existing consented 12-person list. Version
+7 is available on internal testing; the identical uploaded artifact is submitted
+to closed Alpha and **in Google review** at 100% in the existing two countries.
+Both saved tester selections were independently reloaded and verified. Managed
+publishing remains off; Alpha publishes after approval. Public production and
+open testing remain unauthorized and unchanged.
+
+One local build, zero EAS cloud builds and one Play upload were used. Package,
+signer, Firebase, production API/Auth and app links passed binary inspection.
+Expo's remote Android version counter reads 7. The
+[release review](../../docs/operations/SPONSOR-FEATURED-RELEASE-REVIEW.md) records
+source/artifact identity, terminal CI, live web readbacks and qualification limits.
 Internal opt-in prevents receiving closed tests until the tester opts out; list
 membership alone neither enrolls testers nor starts the closed testing period.
-
+Google approval and genuine tester participation remain external steps.
 
 ## S191 — signed Android version 4 verified locally
 

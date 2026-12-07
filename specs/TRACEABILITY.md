@@ -16,7 +16,14 @@ retains the Android failures and unchanged production build binding.
 `test-native-resource-loading.ts` also executes the driver’s Login assertions
 against the real Account render, rejecting retired copy before another Android run.
 The owner admitted this combined branch to live web and both Android testing
-tracks; publication is pending provider readback.
+tracks. PR #150 merged as `d33dc12b`; all required quality and Android checks
+passed on review head and main. Netlify deployment `6b171d1f03e288ddbdaf8fdb`
+is live with source-bound browser/API/asset/worker readbacks. Android version 7
+is available internally; closed Alpha is submitted and in Google review. Both
+tracks persist the same 12-person list. One local build and upload were reused;
+no EAS cloud build was used. The release review owns exact artifact identity and
+remaining external gates. Earlier unpublished/held statements below describe
+historical qualification checkpoints; their included launch batch is now deployed.
 
 FE-026 shared-button and account-action layout repair is implemented and locally
 verified, unpublished. Two actual-route regressions in
