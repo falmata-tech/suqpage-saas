@@ -156,9 +156,13 @@ def sponsor_tap(label, **kwargs):
 
 def sponsor_adb(*args):
     sponsor_events.append(['adb', *args])
-    if args[:3] == ('shell', 'dumpsys', 'window'):
+    # Actual API35 diagnostics put focus under displays; the windows
+    # subsection lists the app but omits mCurrentFocus entirely.
+    if args == ('shell', 'dumpsys', 'window', 'windows'):
+        return 'WINDOW MANAGER WINDOWS\nWindow #0 com.africmade.qa/Activity'
+    if args == ('shell', 'dumpsys', 'window', 'displays'):
         package = 'com.android.chrome' if sponsor_state['outside'] else 'com.africmade.qa'
-        return 'mCurrentFocus=Window{ u0 ' + package + '/Activity}'
+        return 'WINDOW MANAGER DISPLAY CONTENTS\nmCurrentFocus=Window{ u0 ' + package + '/Activity}\nWindow #0 com.africmade.qa/Activity'
     return ''
 
 
@@ -171,7 +175,7 @@ sponsor_ports['visit_featured_sponsor'](1, 'Fixture producer')
 assert sponsor_events == [
     ['tap', 'Featured'], ['find', 'Next sponsor'], ['tap', 'Pause sponsors'],
     ['tap', 'Next sponsor'], ['adb', 'shell', 'input', 'tap', '50', '20'],
-    ['find', 'Fixture producer'], ['adb', 'shell', 'dumpsys', 'window', 'windows'],
+    ['find', 'Fixture producer'], ['adb', 'shell', 'dumpsys', 'window', 'displays'],
     ['find', 'Search this business'], ['capture', '01-featured-sponsor-showroom'],
     ['adb', 'shell', 'input', 'keyevent', '4'], ['find', 'Next sponsor'],
     ['capture', '01-featured-sponsor-return'], ['tap', 'Market'], ['find', 'Business locations']]

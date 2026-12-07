@@ -173,7 +173,7 @@ def visit_featured_sponsor(business_id, business_name):
     else:
         raise AssertionError('The admitted showroom is absent from the sponsor pool')
     find(business_name, timeout=60)
-    focus = adb('shell', 'dumpsys', 'window', 'windows')
+    focus = adb('shell', 'dumpsys', 'window', 'displays')
     assert any(APP + '/' in line for line in focus.splitlines()
                if 'mCurrentFocus=' in line), 'Sponsor opened outside the native app'
     find('Search this business', scroll=True)

@@ -9,6 +9,10 @@ successful retry, advertiser upload, saved fields and warmed public visibility.
 `native-qa-ui.py` adds the selected showroom sponsor and system Back to Android QA.
 The [release review](../docs/operations/SPONSOR-FEATURED-RELEASE-REVIEW.md) owns
 source-bound layout, API, timing and gate evidence plus native/delivery limits.
+DEP-053 foreground checks now use actual API35 display diagnostics; the
+recording-port regression distinguishes the focus-free windows subsection and
+rejects a browser foreground even with an app window present. The release review
+retains the first Android failure and the unchanged production build binding.
 The owner admitted this combined branch to live web and both Android testing
 tracks; publication is pending provider readback.
 

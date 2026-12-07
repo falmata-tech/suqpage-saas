@@ -72,3 +72,23 @@ testing. Membership does not establish enrollment or start Google's testing
 period. Actual participation and Google's review/testing-period gates remain
 external. Expo/static checks do not prove Android OS behavior or push delivery;
 physical-device testing remains deferred by the owner.
+
+## Android foreground diagnostic correction
+
+The first current-head Android run failed its new foreground assertion. Its
+screenshot and hierarchy show the showroom inside `com.africmade.qa`, with no
+recorded crash. A short owned read-only local API35 emulator session confirmed
+that `dumpsys window windows` omits `mCurrentFocus`, while the display subsection
+contains it. The emulator was closed after this check. The driver now queries
+`dumpsys window displays`; the regression models both actual subsection shapes
+and still rejects Chrome foreground even when an app window remains listed.
+The corrected regression fails against the old query before the repair.
+
+The five required CI jobs passed on `94cea1cc`; Android is being retried with
+only verification/documentation changes. Production app inputs are unchanged.
+The one local unsigned production version7 build succeeded in 14m59s on that
+commit, then passed package, SDK, app-link, production runtime and private-material
+inspection. Preserve that bundle; no native rebuild or EAS build is needed for
+this driver correction. Signing, final Android visual review and delivery remain
+pending the corrected current-head gates. The initial Android evidence and a
+sandbox-denied focused-browser attempt remain retained privately.
