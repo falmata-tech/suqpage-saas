@@ -1,5 +1,17 @@
 # AfricMade traceability matrix
 
+FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
+`test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure
+rollback/retry; the production administrator journey in `tests/acceptance/app.spec.ts`
+checks the same failure against real disposable PostgreSQL, retained selections,
+successful retry, advertiser upload, saved fields and warmed public visibility.
+`test-native-featured-grid.ts` exercises the actual carousel with routing ports;
+`native-qa-ui.py` adds the selected showroom sponsor and system Back to Android QA.
+The [release review](../docs/operations/SPONSOR-FEATURED-RELEASE-REVIEW.md) owns
+source-bound layout, API, timing and gate evidence plus native/delivery limits.
+The owner admitted this combined branch to live web and both Android testing
+tracks; publication is pending provider readback.
+
 FE-026 shared-button and account-action layout repair is implemented and locally
 verified, unpublished. Two actual-route regressions in
 `tests/acceptance/app.spec.ts` exercise geometry, touch reachability and real

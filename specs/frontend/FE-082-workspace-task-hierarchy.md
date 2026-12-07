@@ -113,3 +113,11 @@ all 80 quality stages, 511 UI tests without skips, 31 acceptance journeys and th
 mobile contract/API/render/type/build-safety/export checks. The retained batch
 remains local and unpublished; signed-release and independent-user qualification
 are not implied by these results.
+
+## Sponsor and Featured row fit
+
+GIVEN a sponsor or scheduled business row with a separate edit/workspace action
+WHEN displayed on a narrow phone THEN the complete business name wraps within
+its own area and the action occupies a separate row; neither overlaps the other.
+Desktop uses two columns for these two-part records, without an unused third
+column. Existing three-part business workspace rows retain their structure.

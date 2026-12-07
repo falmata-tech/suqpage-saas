@@ -16,6 +16,17 @@ async function readFeaturedOverride(target:ReturnType<typeof disposableBrowserTa
   }finally{await client.end();}
 }
 
+async function failFeaturedAudit(target:ReturnType<typeof disposableBrowserTarget>){
+  const client=new pg.Client({connectionString:target.connectionString,connectionTimeoutMillis:5000,statement_timeout:5000});
+  await client.connect();let functionCreated=false,triggerCreated=false;
+  const cleanup=async()=>{try{if(triggerCreated)await client.query('DROP TRIGGER acceptance_featured_audit_failure ON audit_logs');if(functionCreated)await client.query('DROP FUNCTION acceptance_featured_audit_failure()');}finally{await client.end();}};
+  try{
+    await client.query("CREATE FUNCTION acceptance_featured_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test audit write unavailable'; END $$");functionCreated=true;
+    await client.query("CREATE TRIGGER acceptance_featured_audit_failure BEFORE INSERT ON audit_logs FOR EACH ROW WHEN (NEW.action='featured_program.day_saved') EXECUTE FUNCTION acceptance_featured_audit_failure()");triggerCreated=true;
+    return cleanup;
+  }catch(error){await cleanup();throw error;}
+}
+
 const mailpitURL = process.env.SUQPAGE_TEST_MAILPIT_URL!;
 let loginAttempt = 0;
 const installControlledVideoFixture = (handle = "selam-weave") =>
@@ -49,6 +60,12 @@ async function loginWithEmailCode(page: Page, email: string, destination: RegExp
   await page.getByLabel("Six-digit code").fill(await latestEmailCode(email));
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(destination);
+  // The entry URL may commit before its server redirect reaches the role's
+  // workspace. Wait for a usable signed-in screen before starting another job.
+  if(new URL(page.url()).pathname.startsWith('/dashboard')){
+    await expect(page.locator('.dashboard > main:visible')).toHaveCount(1);
+    await expect(page.locator('.dashboard > main:visible h1')).toBeVisible();
+  }
 }
 async function signOut(page: Page) {
   const accountSignOut=page.getByRole('main').getByRole('button',{name:'Sign out',exact:true});
@@ -194,6 +211,13 @@ test('administrator and staff remain within workspace permissions',async({page,b
   const fourth=eligible.locator(`input[name="businessId"][value="${candidates[3].id}"]`),fifth=eligible.locator(`input[name="businessId"][value="${candidates[4].id}"]`);
   await expect(fifth).toBeDisabled();await fourth.uncheck();await expect(fifth).toBeEnabled();await fourth.check();await expect(fifth).toBeDisabled();
   for(const [index,business]of candidates.slice(0,4).entries())await eligible.locator(`input[name="position-${business.id}"]`).fill(String(4-index));
+  const removeAuditFault=await failFeaturedAudit(target);
+  try{
+    await page.getByRole('button',{name:'Save lineup',exact:true}).click();
+    await expect(page.locator('.featured-lineup-panel').getByRole('alert')).toHaveText('Could not save the featured business lineup.');
+    await expect(readFeaturedOverride(target,dateIso)).resolves.toEqual({day:[],lineup:[]});
+    await expect(page.locator('.featured-lineup-capacity strong')).toHaveText('4 of 4 selected');
+  }finally{await removeAuditFault();}
   await page.getByRole('button',{name:'Save lineup',exact:true}).click();await expect(page).toHaveURL(new RegExp(`date=${dateIso}&saved=lineup$`));await expect(page.getByText('The lineup was saved and the public timetable recalculated.',{exact:true})).toBeVisible();
   await page.reload();await expect(page.locator('.featured-schedule-summary')).toContainText('Manual lineup');
   const manualOrder=candidates.slice(0,4).reverse();await expect(page.locator('.featured-lineup-panel .compact-business-row strong')).toHaveText(manualOrder.map(business=>business.name));
@@ -201,6 +225,13 @@ test('administrator and staff remain within workspace permissions',async({page,b
   await page.locator('.featured-lineup-panel').getByRole('link',{name:'Edit',exact:true}).click();await page.getByRole('radio',{name:/^Automatic\b/}).check();await page.getByRole('button',{name:'Save lineup',exact:true}).click();await expect(page).toHaveURL(new RegExp(`date=${dateIso}&saved=lineup$`));
   await page.reload();await expect(page.locator('.featured-schedule-summary')).toContainText('Automatic');await expect(readFeaturedOverride(target,dateIso)).resolves.toEqual({day:[],lineup:[]});
   await expect(page.locator('.featured-lineup-panel .compact-business-row')).toHaveCount(4);
+  for(const width of [1440,390,320]){
+    await page.setViewportSize({width,height:844});
+    const separated=await page.locator('.featured-lineup-panel .compact-business-row').evaluateAll(rows=>rows.every(row=>{const name=row.querySelector('strong')!.getBoundingClientRect(),action=row.querySelector('a')!.getBoundingClientRect();return name.right<=action.left+1||name.bottom<=action.top+1;}));
+    expect(separated).toBe(true);
+  }
+
+  await test.step('Sponsor advertiser upload, public cache readback and deactivation',()=>exerciseSponsorLifecycle(page,baseURL));
   await signOut(page);await loginWithEmailCode(page,'team-1@demo.mirtpage.local');
   await page.goto('/dashboard/admin');await expect(page).not.toHaveURL(/\/dashboard\/admin/);
   await page.goto('/dashboard/inquiries');await expect(page).toHaveURL(/\/dashboard$/);
@@ -305,7 +336,8 @@ for (const [name, script] of [
 });
 
 test('FE-026 account security actions remain separate and reachable on phones', async ({page}) => {
-  await loginWithEmailCode(page, 'operations-1@demo.mirtpage.local');
+  await loginWithEmailCode(page, 'operations-1@demo.mirtpage.local', /\/dashboard\/support(?:\?|$)/);
+  await expect(page.getByRole('heading',{name:'Business support',exact:true})).toBeVisible();
   await page.goto('/dashboard/account');
   const main = page.getByRole('main');
   const signOutButton = main.getByRole('button', {name: 'Sign out', exact: true});
@@ -356,3 +388,39 @@ test('FE-026 styled owner back links occupy their full height before headings', 
   }
   await back.click(); await expect(page).toHaveURL(/\/dashboard\/profile\/showroom$/);
 });
+
+async function exerciseSponsorLifecycle(page:Page,baseURL:string|undefined){
+  const target=disposableBrowserTarget(baseURL);
+  const client=new pg.Client({connectionString:target.connectionString,connectionTimeoutMillis:5000,statement_timeout:5000,options:'-c default_transaction_read_only=on'});
+  await client.connect();
+  const name='A launch sponsor with a deliberately long business identity';
+  try{
+    await page.goto('/featured');await expect(page.locator('[data-sponsor-id]:visible')).toHaveCount(1);
+    await page.goto('/dashboard/admin/sponsors');await page.getByRole('link',{name:'Create sponsor ad',exact:true}).click();
+    await page.getByLabel('Business name',{exact:true}).fill(name);
+    await page.getByLabel('Public position',{exact:true}).fill('1');
+    await page.getByLabel('Short details',{exact:true}).fill('Reliable showroom supplies for growing businesses.');
+    await page.getByLabel('Website',{exact:true}).fill('https://example.com/launch-sponsor');
+    await page.getByLabel('Sponsor image',{exact:true}).setInputFiles(path.join(process.cwd(),'public/pwa/icon-512.png'));
+    await page.getByRole('button',{name:'Create sponsor ad',exact:true}).click();await expect(page).toHaveURL(/saved=external/);
+    const stored=(await client.query<{id:string;active:number;position:string;image_path:string;website_url:string}>('SELECT id,active,position,image_path,website_url FROM external_sponsor_ads WHERE name=$1',[name])).rows;
+    expect(stored).toHaveLength(1);expect(Number(stored[0].active)).toBe(1);expect(Number(stored[0].position)).toBe(1);expect(stored[0].image_path).toMatch(/^\/media\//);expect(stored[0].website_url).toBe('https://example.com/launch-sponsor');
+    const id=Number(stored[0].id),row=page.locator('.compact-business-row-action').filter({hasText:name});
+    for(const width of [1440,390,320]){
+      await page.setViewportSize({width,height:844});await expect(row).toBeVisible();
+      const title=await row.locator('strong').boundingBox(),button=await row.getByRole('link',{name:'Edit',exact:true}).boundingBox();expect(title).not.toBeNull();expect(button).not.toBeNull();
+      expect(title!.x+title!.width<=button!.x+1||title!.y+title!.height<=button!.y+1).toBe(true);
+    }
+    await page.goto('/featured');
+    const sponsor=page.locator('[data-sponsor-id="external-'+id+'"]:visible');
+    await expect(page.locator('[data-sponsor-id]:visible')).toHaveCount(1);
+    await expect(sponsor).toBeVisible();
+    await expect(sponsor).toContainText(name);await expect(sponsor).toHaveAttribute('href','https://example.com/launch-sponsor');await expect(sponsor).toHaveAttribute('target','_blank');
+    await page.goto('/dashboard/admin/sponsors?edit=ad-'+id);await page.getByLabel('Active',{exact:true}).uncheck();await page.getByRole('button',{name:'Save sponsor ad',exact:true}).click();await expect(page).toHaveURL(/saved=external/);
+    expect(Number((await client.query('SELECT active FROM external_sponsor_ads WHERE id=$1',[id])).rows[0].active)).toBe(0);
+    await page.goto('/featured');await expect(page.locator('[data-sponsor-id="external-'+id+'"]:visible')).toHaveCount(0);
+    await expect(page.locator('[data-sponsor-id]:visible')).toHaveCount(1);
+    const ids=new Set<string>();for(let turn=0;turn<5;turn++){ids.add(await page.locator('[data-sponsor-id]:visible').getAttribute('data-sponsor-id')||'');await page.getByRole('button',{name:'Next sponsor',exact:true}).click();}
+    expect(ids.has('external-'+id)).toBe(false);
+  }finally{await client.end();}
+}

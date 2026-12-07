@@ -227,6 +227,11 @@ become fabricated businesses/map records. The carousel gives equal six-second tu
 with Previous/Next/Pause, pauses offscreen/background/during interaction, and starts
 paused for reduced motion. Sponsor spotlights and Featured selection do not change
 that cycle or search ranking. Keep their space separate from business/product cards.
+Mobile showroom sponsor cards stay inside the app and retain Featured on Back;
+external advertisers use the existing website/phone opener.
+Committed sponsor and discovery eligibility saves expire the public sponsor cache.
+Featured lineup saves and their administrator audit commit together; a failed audit
+preserves the previous lineup and the editor selection for retry.
 Agenda, eligibility, overrides and cache invalidation belong in FE-021/FE-024/FE-033
 and BE-029; do not duplicate the whole schedule or claim a sponsored endorsement.
 Use plain application backgrounds, not decorative image backdrops behind text.

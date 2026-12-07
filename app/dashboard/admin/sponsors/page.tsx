@@ -66,7 +66,7 @@ export default async function SponsorPlacementsPage({ searchParams }: {
 
     <section className="panel">
       <div className="dashboard-section-head"><div><span className="eyebrow">{t("External ads")}</span><h2>{t("Manage advertiser cards")}</h2><p>{t("Changes update the sponsor card on Featured.")}</p></div></div>
-      {externalAds.items.length ? <div className="compact-business-list">{externalAds.items.map((ad)=><article key={ad.id} className="compact-business-row"><span><strong>{ad.name}</strong><small>{ad.description}</small><small>{ad.active?t('Active · position {value1}',{value1:ad.position}):t('Inactive')}</small></span><Link className="small-btn" href={editHref('ad-'+ad.id)}>{t('Edit')}</Link></article>)}</div> : <div className="empty-state">{t("No external sponsor ads have been created.")}</div>}
+      {externalAds.items.length ? <div className="compact-business-list">{externalAds.items.map((ad)=><article key={ad.id} className="compact-business-row compact-business-row-action"><span><strong>{ad.name}</strong><small>{ad.description}</small><small>{ad.active?t('Active · position {value1}',{value1:ad.position}):t('Inactive')}</small></span><Link className="small-btn" href={editHref('ad-'+ad.id)}>{t('Edit')}</Link></article>)}</div> : <div className="empty-state">{t("No external sponsor ads have been created.")}</div>}
       <PaginationNav result={externalAds} pathname="/dashboard/admin/sponsors" pageParam="adPage" params={{ q: query.q, businessPage: query.businessPage }}/>
     </section>
 

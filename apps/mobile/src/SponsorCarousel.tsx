@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect, type Href } from "expo-router";
+import { incomingAfricMadePath } from "./incoming-link";
 import type { Featured } from "@africmade/contracts";
 import { useSponsorRotation } from "../../../lib/use-sponsor-rotation";
 import { API, useApp } from "./runtime";
@@ -58,7 +59,14 @@ function Carousel({ sponsors, visible }: { sponsors: Featured["sponsors"]; visib
     <View style={s.viewport}>
       <Animated.View style={{ transform: [{ translateX: offset }] }} accessibilityLiveRegion={rotation.running ? "none" : "polite"}>
         <Pressable {...interaction} testID={`sponsor-${sponsor.id}`} accessibilityRole="link" accessibilityLabel={sponsor.name}
-          onPress={() => void openLink(sponsor.href.startsWith("/") ? API + sponsor.href : sponsor.href)} style={s.card}>
+          onPress={() => {
+            const route = incomingAfricMadePath(sponsor.href);
+            if (sponsor.href.startsWith("/@") && route.startsWith("/shop/")) {
+              router.push(route as Href);
+              return;
+            }
+            void openLink(sponsor.href.startsWith("/") ? API + sponsor.href : sponsor.href);
+          }} style={s.card}>
           <View style={{ width: 76 }}><Photo refPath={sponsor.imagePath} height={92} /></View>
           <View style={s.copy}>
             <Text style={s.name}>{sponsor.name}</Text>

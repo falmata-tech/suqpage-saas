@@ -4,11 +4,25 @@ title: Google Play testing and store rollout
 status: draft
 related: [DEP-053, DEP-042, DEP-043, FE-055, FE-063, BE-051, FE-064, BE-052, BE-053, FE-052, FE-049, DEP-046, DEP-049, DEP-051, FE-070, FE-075]
 owners: [product, operations, security]
-last_updated: 2026-11-28
+last_updated: 2026-12-07
 change_level: L4
 ---
 
 # DEP-044 — Google Play testing and store rollout
+
+## Sponsor / Featured release — Android version 7
+
+The owner admits the combined local release for live web and both internal and
+closed Alpha testing with the same existing consented tester list. Public rollout
+remains unauthorized. Console readback on December 7 confirms uploaded codes
+4, 5 and 6 only, with 6 active on Alpha. The next compiled configuration is 7
+for every profile, overriding stale base configuration. Preserve the package,
+signer, Firebase, API/Auth targets and app links. Qualify the final source and
+tests before one artifact build; inspect that exact AAB and reuse it on both
+tracks. Verify saved track/tester selections and availability independently.
+Internal opt-in prevents receiving closed tests until the tester opts out; list
+membership alone neither enrolls testers nor starts the closed testing period.
+
 
 ## S191 — signed Android version 4 verified locally
 

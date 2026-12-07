@@ -80,6 +80,10 @@ export async function updateDiscoveryProfileAction(formData: FormData):Promise<i
     const message = error instanceof DiscoveryAdminError ? error.message : "Could not save the discovery profile.";
     return {error:message};
   }
+  updateTag("public-sponsors");
+  updateTag("public-featured");
+  updateTag("public-marketplace");
+  revalidatePath("/featured");
   revalidatePath("/dashboard/admin/discovery");
   revalidatePath("/");
   revalidatePath("/discover");
@@ -118,6 +122,7 @@ export async function createExternalSponsorAdAction(formData: FormData):Promise<
     await staged?.discard();
     return {error:sponsorAdminError(error)};
   }
+  updateTag("public-sponsors");
   revalidatePath("/featured");
   revalidatePath("/dashboard/admin/sponsors");
   redirect(sponsorSavedPath(formData,'external'));
@@ -142,6 +147,7 @@ export async function updateExternalSponsorAdAction(formData: FormData):Promise<
     await staged?.discard();
     return {error:sponsorAdminError(error)};
   }
+  updateTag("public-sponsors");
   revalidatePath("/featured");
   revalidatePath("/dashboard/admin/sponsors");
   redirect(sponsorSavedPath(formData,'external'));
@@ -158,6 +164,7 @@ export async function setBusinessSponsorshipAction(formData: FormData):Promise<i
   } catch (error) {
     return {error:sponsorAdminError(error)};
   }
+  updateTag("public-sponsors");
   revalidatePath("/featured");
   revalidatePath("/dashboard/admin/sponsors");
   redirect(sponsorSavedPath(formData,'showroom'));
@@ -181,19 +188,21 @@ export async function saveFeaturedProgramDayAction(formData: FormData):Promise<i
       .sort((left, right) => left.position - right.position || left.index - right.index)
       .map((entry) => entry.businessId);
     const mode = cleanText(formData.get("mode"), 20) === "manual" ? "manual" : "automatic";
-    const result = await saveFeaturedProgramDay({
-      dateIso,
-      mode,
-      businessIds: ordered,
-      eligibleBusinessIds: eligible.map((business) => business.id),
-      actorUserId: user.id,
+    await runtimeTransaction(async () => {
+      const result = await saveFeaturedProgramDay({
+        dateIso,
+        mode,
+        businessIds: ordered,
+        eligibleBusinessIds: eligible.map((business) => business.id),
+        actorUserId: user.id,
+      });
+      await audit("featured_program.day_saved", { userId: user.id, detail: {
+        dateIso,
+        mode: result.mode,
+        participantCount: result.participantCount,
+        industryKey: assignment.industry.key,
+      } });
     });
-    await audit("featured_program.day_saved", { userId: user.id, detail: {
-      dateIso,
-      mode: result.mode,
-      participantCount: result.participantCount,
-      industryKey: assignment.industry.key,
-    } });
   } catch (error) {
     const message = error instanceof FeaturedProgramSettingsError ? error.message : "Could not save the featured business lineup.";
     return {error:message};

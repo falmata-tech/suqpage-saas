@@ -2464,3 +2464,18 @@ is explicitly admitted and deployed.
 - [x] Reproduce the Account security overlap and sibling Page address link/heading overlap; update FE-026 before the action-group and shared-button repairs. Replay all 78 web states on the shared styles with zero styled-link/heading collisions, document overflow or main-content Axe violations; inspect repaired states and verify 80 role/language/size layouts, including actual 844×390 landscape.
 - [x] Complete frozen final qualification: all 82 quality stages and 33 production-build acceptance journeys, including two real-route geometry/navigation regressions. Runtime/UI digest `5eb66eaabbcb206725ab`; test-input manifest retained privately. Timed search checks wait for acceptance/cleanup. Earlier 423b snapshot was rejected by the source guard after its 32 passing journeys when the shared repair superseded it.
 - [x] Finish the [challenge report](operations/LAUNCH-CHALLENGE-REVIEW.md), FE-026 evidence and traceability; verify exact fixture cleanup, then save and inspect one scoped local commit with a clean task worktree. Publication remains held; no push, remote CI, deploy, EAS build or Play upload.
+
+## Sponsor / Featured qualification and admitted release
+
+Owner admission: review and repair sponsorship/Featured end to end, then publish
+the combined branch to live web and Android internal plus Closed testing Alpha.
+Use the same existing consented tester group on both tracks until the owner
+provides a separate closed group. Public Android rollout stays unauthorized.
+
+- [x] Trace current sponsor/schedule/admin/public/native contracts and remote/source state; define saved-outcome, privacy, cache, role and UI cases before changes.
+- [x] Exercise actual admin create/edit/activate/order/pause and Featured Manual/Automatic save/reload/public readback; verify browser/Expo timing, future-day privacy, carousel controls and narrow/language layouts. Fix reproduced defects spec-first, restore exact owned local fixtures and reseed only when new data points require it.
+- [ ] Finish native sponsor card routing/Back qualification. Actual Expo and carousel/driver port regressions pass, and all 33 web jobs pass again on the final source; current-head Android execution and screenshot review remain pending.
+- [x] Close the reproduced Featured audit-write rollback/retry gap and freeze Android version 7 with reconciled tests. Runtime `ce1601b6f2a9c25dc3ce` passes all 82 quality stages, 515 UI tests and 33 production browser journeys without skips; mobile types and the isolated production release gate pass, with zero production dependency findings. Actual Android scenario remains a remote gate. One local unsigned compilation may overlap current-head CI; signing/upload waits for qualified source and binary inspection.
+- [ ] Push one bundled PR, resolve required current-head CI/reviews, verify protected merge and automatic Netlify delivery; read back live routes/assets/worker and saved public behavior without customer mutations.
+- [ ] Build one qualified Android artifact with existing identity/signer, inspect it and publish the same artifact to internal and Alpha. Verify both tracks, the same tester selection and actual links; retain Google review/real-enrollment limits and leave public production unchanged.
+- [ ] Record delivery evidence and exact remaining external steps; close only owned emulator/test resources.

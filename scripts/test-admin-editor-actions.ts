@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import {BusinessSettingsError} from '../lib/business-settings-runtime';
 import {canManageBusiness,hasCapability} from '../lib/capabilities';
 import {DiscoveryAdminError} from '../lib/discovery-admin';
+import {SponsorAdminError} from '../lib/sponsor-admin';
+import {FeaturedProgramSettingsError} from '../lib/featured-program-settings';
 import {OwnerPageError} from '../lib/owner-page-domain';
 import {reportRelatedParams,relatedReportView} from '../lib/listing-report-navigation';
 import type {OwnerEditResult} from '../lib/owner-edit-contract';
@@ -23,7 +25,7 @@ test('FE-026 focused category actions preserve expected failures and return succ
   let failure:Error|null=new OwnerPageError('Category access is not available.',403);
   const writes:Record<string,unknown>[]=[];
   const actions=await actionModule('app/actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/security':security,
     '@/lib/owner-page-domain':{OwnerPageError},'@/lib/product-categories':{changeProductCategory:async(_actor:unknown,command:Record<string,unknown>)=>{writes.push(command);if(failure)throw failure;}},
   });
   const form=new FormData();for(const [key,value]of Object.entries({businessId:'7',categoryId:'8',name:'Made for you',slug:'made-for-you',sortOrder:'2',isActive:'on'}))form.set(key,value);
@@ -38,7 +40,7 @@ test('BE-032 actual settings action retains expected errors, cleans staged media
   const writes:Record<string,unknown>[]=[],discarded:string[]=[];
   let failure:Error|null=new BusinessSettingsError('Business details changed. Reload before saving.');
   const actions=await actionModule('app/actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{canManageBusiness,hasCapability},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{canManageBusiness,hasCapability},'@/lib/security':security,
     '@/lib/staff-business-authority':{currentBusinessAuthority:async()=> 'administrator'},
     '@/lib/catalog-runtime':{runtimeBusinessById:async()=>({id:7,handle:'qa-record',logo_path:'/media/old-logo.png',favicon_path:'/media/old-icon.png'})},
     '@/lib/media':{stageUploadedImage:async(_file:unknown,prefix:string)=>({imageRef:'/media/new-'+prefix+'.png',discard:async()=>{discarded.push(prefix);}})},
@@ -54,7 +56,7 @@ test('BE-032 actual settings action retains expected errors, cleans staged media
 test('BE-032 focused settings actions admit only their own fields before media and preserve section return context',async()=>{
   const writes:Record<string,unknown>[]=[],staged:string[]=[];
   const actions=await actionModule('app/actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{canManageBusiness,hasCapability},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{canManageBusiness,hasCapability},'@/lib/security':security,
     '@/lib/staff-business-authority':{currentBusinessAuthority:async()=> 'administrator'},
     '@/lib/catalog-runtime':{runtimeBusinessById:async()=>({id:7,handle:'qa-record',logo_path:'/media/old-logo.png',favicon_path:'/media/old-icon.png'})},
     '@/lib/media':{stageUploadedImage:async(file:unknown,prefix:string)=>{staged.push(prefix);return file?{imageRef:'/media/new-'+prefix+'.png',discard:async()=>{}}:null;}},
@@ -77,7 +79,7 @@ test('BE-032 focused settings actions admit only their own fields before media a
 test('FE-026 scoped sponsor saves return to the same business and reject arbitrary return origins',async()=>{
   const writes:unknown[]=[];
   const actions=await actionModule('app/staff-actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
     '@/lib/runtime-sql':{runtimeTransaction:async(work:()=>Promise<unknown>)=>work()},
     '@/lib/sponsor-admin':{setBusinessSponsorship:async(input:unknown)=>{writes.push(input);return {businessId:7};}},
   });
@@ -90,7 +92,7 @@ test('FE-026 scoped sponsor saves return to the same business and reject arbitra
 
 test('FE-026 owner password recovery returns to Access only for the admitted origin',async()=>{
   const actions=await actionModule('app/actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor,revokeAllUserSessions:async()=>{}},'@/lib/capabilities':{hasCapability},'@/lib/config':{authDriver:()=> 'local'},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>actor,revokeAllUserSessions:async()=>{}},'@/lib/capabilities':{hasCapability},'@/lib/config':{authDriver:()=> 'local'},'@/lib/security':security,
     '@/lib/runtime-sql':{runtimeGet:async()=>({id:8,business_id:7}),runtimeRun:async()=>{}},
     '@/lib/passwords':{isStrongPassword:()=>true},bcryptjs:{hash:async()=> 'hashed'},
   });
@@ -101,9 +103,9 @@ test('FE-026 owner password recovery returns to Access only for the admitted ori
 });
 
 test('FE-026 actual location action delegates omitted fields to locked canonical preservation and forwards explicit geography',async()=>{
-  const writes:Record<string,unknown>[]=[];let failure=false;
+  const writes:Record<string,unknown>[]=[],tags:string[]=[];let failure=false;
   const actions=await actionModule('app/staff-actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:(tag:string)=>{tags.push(tag);}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
     '@/lib/staff-business-authority':{currentBusinessAuthority:async()=> 'administrator'},
     '@/lib/runtime-sql':{runtimeTransaction:async(work:()=>Promise<unknown>)=>work()},
     '@/lib/media':{stageUploadedImage:async()=>null},
@@ -117,13 +119,14 @@ test('FE-026 actual location action delegates omitted fields to locked canonical
   form.set('sponsorPosition','9');await assert.rejects(actions.updateDiscoveryProfileAction(form));assert.equal(writes[2].sponsored,false,'Existing forms with an unchecked sponsorship checkbox retain their original semantics');assert.equal(writes[2].sponsorPosition,'9');
   form.set('visibilityPresent','1');await assert.rejects(actions.updateDiscoveryProfileAction(form));assert.equal(writes[3].excluded,false,'An explicitly unchecked full-form exclusion can be cleared');
   form.set('excluded','on');await assert.rejects(actions.updateDiscoveryProfileAction(form));assert.equal(writes[4].excluded,true);
-  failure=true;assert.deepEqual(JSON.parse(JSON.stringify(await actions.updateDiscoveryProfileAction(form))),{error:'City is required.'});
+  assert.deepEqual(tags.slice(0,3),['public-sponsors','public-featured','public-marketplace']);tags.length=0;
+  failure=true;assert.deepEqual(JSON.parse(JSON.stringify(await actions.updateDiscoveryProfileAction(form))),{error:'City is required.'});assert.deepEqual(tags,[]);
 });
 
 test('BE-054/BE-060 location action denies owners and ungranted staff before upload or geography persistence',async()=>{
   const scopedActor={...actor,access_role:'client'};let staged=0,writes=0;
   const actions=await actionModule('app/staff-actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>scopedActor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>scopedActor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
     '@/lib/staff-business-authority':{currentBusinessAuthority:async()=>null},
     '@/lib/runtime-sql':{runtimeTransaction:async(work:()=>Promise<unknown>)=>work()},
     '@/lib/media':{stageUploadedImage:async()=>{staged++;return null;}},
@@ -138,7 +141,7 @@ test('BE-060 granted staff can save visibility, but forged sponsorship and revok
   const scopedActor={...actor,access_role:'team_member'};
   let revoked=false,staged=0,writes=0,discarded=0,lockedReads=0;
   const actions=await actionModule('app/staff-actions.ts',{
-    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>scopedActor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>scopedActor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
     '@/lib/staff-business-authority':{currentBusinessAuthority:async(_actor:unknown,_businessId:number,lock:boolean)=>{if(lock)lockedReads++;return revoked&&lock?null:'staff';}},
     '@/lib/runtime-sql':{runtimeTransaction:async(work:()=>Promise<unknown>)=>work()},
     '@/lib/media':{stageUploadedImage:async()=>{staged++;return {imageRef:'/media/booth-test.png',discard:async()=>{discarded++;}};}},
@@ -157,9 +160,44 @@ test('BE-060 granted staff can save visibility, but forged sponsorship and revok
 
 test('FE-082 administrator business status preserves bounded report origin after Save',async()=>{
  const writes:unknown[]=[];const actions=await actionModule('app/actions.ts',{
- 'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/security':security,'@/lib/capabilities':{hasCapability},
+ 'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/security':security,'@/lib/capabilities':{hasCapability},
  '@/lib/listing-report-navigation':{reportRelatedParams,relatedReportView},'@/lib/catalog-runtime':{runtimeBusinessById:async()=>({id:7,status:'active'})},'@/lib/runtime-sql':{runtimeRun:async(...args:unknown[])=>writes.push(args)},
  });
  const form=new FormData();for(const[key,value]of Object.entries({businessId:'7',returnBusiness:'7',returnTo:'access',status:'suspended',report:'42',report_nav_status:'unassigned',report_nav_q:'LOCAL report',report_nav_page:'2'}))form.set(key,value);
  await assert.rejects(()=>actions.adminUpdateBusinessAction(form),error=>(error as {url?:string}).url==='/dashboard/access?business=7&report=42&report_nav_status=unassigned&report_nav_q=LOCAL+report&report_nav_page=2&saved=status');assert.equal(writes.length,1);
+});
+
+test('FE-024 committed sponsor saves expire the public pool; rejected writes leave caches intact',async()=>{
+  for(const name of ['createExternalSponsorAdAction','updateExternalSponsorAdAction','setBusinessSponsorshipAction']){
+    const tags:string[]=[],events:string[]=[];let rejected=false;
+    const write=async()=>{events.push('write');if(rejected)throw new Error('private database error');return {id:8,businessId:7};};
+    const actions=await actionModule('app/staff-actions.ts',{
+      'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:(tag:string)=>{events.push('invalidate');tags.push(tag);}},
+      '@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{hasCapability},'@/lib/security':security,
+      '@/lib/runtime-sql':{runtimeTransaction:async(work:()=>Promise<unknown>)=>{const result=await work();events.push('commit');return result;}},
+      '@/lib/media':{stageUploadedImage:async()=>({imageRef:'/media/sponsor.png',discard:async()=>{}})},
+      '@/lib/sponsor-admin':{SponsorAdminError,getExternalSponsorAd:async()=>({id:8,imagePath:'/media/old.png'}),createExternalSponsorAd:write,updateExternalSponsorAd:write,setBusinessSponsorship:write},
+    });
+    const form=new FormData();form.set('id','8');form.set('businessId','7');form.set('position','2');
+    await assert.rejects(actions[name](form),(error:unknown)=>Boolean((error as {url?:string}).url?.startsWith('/dashboard/admin/sponsors')));
+    assert.deepEqual(tags,['public-sponsors']);assert.deepEqual(events,['write','commit','invalidate']);
+    tags.length=0;events.length=0;rejected=true;assert.ok((await actions[name](form))?.error);assert.deepEqual(tags,[]);assert.deepEqual(events,['write']);
+  }
+});
+
+test('BE-029 Featured save and audit share a transaction; audit failure preserves the previous selection',async()=>{
+  let state={mode:'automatic',ids:[] as number[]},failAudit=true,transactions=0;const tags:string[]=[];
+  const actions=await actionModule('app/staff-actions.ts',{
+    'next/navigation':navigation,'next/cache':{revalidatePath:()=>{},updateTag:(tag:string)=>tags.push(tag)},
+    '@/lib/auth':{requireUser:async()=>actor},'@/lib/capabilities':{hasCapability},
+    '@/lib/security':{...security,audit:async()=>{if(failAudit)throw new Error('private audit write error');}},
+    '@/lib/discovery':{featuredProgramAssignment:()=>({industry:{key:'retail'}})},
+    '@/lib/featured-program-settings':{FeaturedProgramSettingsError,listFeaturedProgramEligibleBusinesses:async()=>[{id:7}],saveFeaturedProgramDay:async(input:{mode:string;businessIds:number[]})=>{state={mode:input.mode,ids:[...input.businessIds]};return {mode:input.mode,participantCount:input.businessIds.length};}},
+    '@/lib/runtime-sql':{runtimeTransaction:async(work:()=>Promise<unknown>)=>{transactions++;const before={mode:state.mode,ids:[...state.ids]};try{return await work();}catch(error){state=before;throw error;}}},
+  });
+  const form=new FormData();form.set('dateIso','2026-12-07');form.set('mode','manual');form.set('businessId','7');form.set('position-7','1');
+  assert.deepEqual(JSON.parse(JSON.stringify(await actions.saveFeaturedProgramDayAction(form))),{error:'Could not save the featured business lineup.'});
+  assert.deepEqual(state,{mode:'automatic',ids:[]});assert.deepEqual(tags,[]);assert.equal(transactions,1);
+  failAudit=false;await assert.rejects(actions.saveFeaturedProgramDayAction(form),error=>(error as{url?:string}).url==='/dashboard/admin/featured-schedule?date=2026-12-07&saved=lineup');
+  assert.deepEqual(state,{mode:'manual',ids:[7]});assert.deepEqual(tags,['public-featured','public-marketplace']);assert.equal(transactions,2);
 });
