@@ -1,5 +1,14 @@
 # AfricMade traceability matrix
 
+FE-026 shared-button and account-action layout repair is implemented and locally
+verified, unpublished. Two actual-route regressions in
+`tests/acceptance/app.spec.ts` exercise geometry, touch reachability and real
+Back/deletion/sign-out outcomes. The
+[challenge review](../docs/operations/LAUNCH-CHALLENGE-REVIEW.md) records the
+reproductions, sibling/source trace, 80 role/language/layout cases, fresh web/Expo
+coverage, all 82 quality stages, 512 UI cases, 33 production acceptance journeys,
+exact fixture cleanup and development/native/hosted limits.
+
 BE-070 launch journey resilience is implemented and locally verified, unpublished.
 Mapped real PostgreSQL/public-adapter/native-component regressions qualify
 principal/network quotas, workspace races, safe setup recovery, bounded public

@@ -303,3 +303,56 @@ for (const [name, script] of [
     stdio: 'pipe', timeout: 150_000, maxBuffer: 4 * 1024 * 1024,
   });
 });
+
+test('FE-026 account security actions remain separate and reachable on phones', async ({page}) => {
+  await loginWithEmailCode(page, 'operations-1@demo.mirtpage.local');
+  await page.goto('/dashboard/account');
+  const main = page.getByRole('main');
+  const signOutButton = main.getByRole('button', {name: 'Sign out', exact: true});
+  const deletionLink = main.getByRole('link', {name: 'Request account deletion', exact: true});
+  for (const width of [1440, 844, 390, 320]) {
+    await page.setViewportSize({width, height: 844});
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const first = await signOutButton.boundingBox();
+    const second = await deletionLink.boundingBox();
+    expect(first).not.toBeNull(); expect(second).not.toBeNull();
+    if (!first || !second) throw new Error('Account security actions must be visible.');
+    const overlap = Math.max(0, Math.min(first.x + first.width, second.x + second.width) - Math.max(first.x, second.x))
+      * Math.max(0, Math.min(first.y + first.height, second.y + second.height) - Math.max(first.y, second.y));
+    expect(overlap).toBe(0);
+    expect(first.height).toBeGreaterThanOrEqual(44);
+    expect(second.height).toBeGreaterThanOrEqual(44);
+    for (const control of [signOutButton, deletionLink]) {
+      expect(await control.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      })).toBe(true);
+    }
+  }
+  await deletionLink.click(); await expect(page).toHaveURL(/\/account-deletion$/);
+  await page.goBack(); await expect(page).toHaveURL(/\/dashboard\/account$/);
+  await signOutButton.click(); await expect(page).toHaveURL(/\/login$/);
+  expect((await page.request.get('/api/signup')).status()).toBe(401);
+});
+
+test('FE-026 styled owner back links occupy their full height before headings', async ({page}) => {
+  await loginWithEmailCode(page, 'selam-weave@mirtpage.local');
+  await page.goto('/dashboard/profile/handle?returnTo=showroom');
+  const main = page.getByRole('main');
+  const back = main.getByRole('link', {name: 'Back to your page', exact: true});
+  const heading = main.getByRole('heading', {name: 'Page address', level: 1, exact: true});
+  for (const width of [1440, 844, 390, 320]) {
+    await page.setViewportSize({width, height: 844});
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => scrollTo(0, 0));
+    const actionBox = await back.boundingBox();
+    const headingBox = await heading.boundingBox();
+    expect(actionBox).not.toBeNull(); expect(headingBox).not.toBeNull();
+    if (!actionBox || !headingBox) throw new Error('The return action and page heading must be visible.');
+    expect(actionBox.height).toBeGreaterThanOrEqual(44);
+    expect(actionBox.y + actionBox.height).toBeLessThanOrEqual(headingBox.y + 0.5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+  await back.click(); await expect(page).toHaveURL(/\/dashboard\/profile\/showroom$/);
+});

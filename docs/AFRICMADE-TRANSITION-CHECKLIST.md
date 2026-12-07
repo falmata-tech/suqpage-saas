@@ -2457,3 +2457,10 @@ local commit saved and inspected; final evidence is recorded and the task
 worktree is clean. Publication remains held for the combined review batch.
 Hosted visit cleanup continues using the older published code until this batch
 is explicitly admitted and deployed.
+
+## Challenge pass after launch qualification — FE-026 / BE-070 / DEP-002
+
+- [x] Fresh reverse-order 78-state web sweep, 42 Expo states, 76 API boundaries, 48 cross-adapter search challenges and 258 role/link checks; preserve raw failures and distinguish page reads from completed jobs.
+- [x] Reproduce the Account security overlap and sibling Page address link/heading overlap; update FE-026 before the action-group and shared-button repairs. Replay all 78 web states on the shared styles with zero styled-link/heading collisions, document overflow or main-content Axe violations; inspect repaired states and verify 80 role/language/size layouts, including actual 844×390 landscape.
+- [x] Complete frozen final qualification: all 82 quality stages and 33 production-build acceptance journeys, including two real-route geometry/navigation regressions. Runtime/UI digest `5eb66eaabbcb206725ab`; test-input manifest retained privately. Timed search checks wait for acceptance/cleanup. Earlier 423b snapshot was rejected by the source guard after its 32 passing journeys when the shared repair superseded it.
+- [x] Finish the [challenge report](operations/LAUNCH-CHALLENGE-REVIEW.md), FE-026 evidence and traceability; verify exact fixture cleanup, then save and inspect one scoped local commit with a clean task worktree. Publication remains held; no push, remote CI, deploy, EAS build or Play upload.

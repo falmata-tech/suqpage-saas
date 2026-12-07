@@ -34,7 +34,12 @@ permission. Keep fixes in the existing review batch until explicitly admitted.
    No AI review proves that real users understand a workflow.
    Measure dropdowns and other form controls as well as buttons. Inspect actual
    multiline translated links: a clean Axe result can coexist with an overlapping
-   action or an undersized native select. Complete those checks before broad gates.
+   action or an undersized native select. Measure adjacent action rectangles and
+   styled links against nearby headings: inline padding can overlap another
+   target while page overflow and Axe both pass. Verify actual hit areas and
+   user scrolling, not only a helper’s nearest-scroll alignment under fixed tabs.
+   Keep capture filenames separate for each job and validate the captured route
+   before assembling review sheets. Complete these checks before broad gates.
    For database permission and maintenance checks, exercise the operation under
    the actual runtime role or an isolated role with the same grants/RLS. A
    privileged fixture owner can hide a failing cleanup or protected-file path.
