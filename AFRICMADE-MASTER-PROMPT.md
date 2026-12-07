@@ -485,6 +485,9 @@ Details: FE-021/FE-033/FE-058/FE-065/FE-071, BE-019/BE-023/BE-054 and ADR-0027.
 
 AfricMade service emails, including Auth codes and enabled transactional alerts,
 use `africmade.support@gmail.com` as the sender.
+Public privacy and account-deletion instructions, web/native deletion composition
+and the Android beta invitation also use that approved support address from the
+shared platform-contact definition. Displayed and composed recipients agree.
 
 Normal sign-in uses managed Supabase email codes. An immutable provider UUID must
 link to one application user; application roles, tenant bindings and suspension
@@ -549,6 +552,9 @@ Current persisted role, tenant, queue scope and any explicit capability decide
 access on every request/transaction, never a navigation hint or stale client role.
 The public producer status exposes only a current approval. Evidence, notes and
 actor history stay private to the authorized verification participants.
+An ineligible support reviewer opening verification receives a private access
+explanation and a usable return to Support. Unexpected backend failures retain
+the normal error boundary; the recovery screen grants no case authority.
 
 ### Administrator
 
@@ -952,6 +958,15 @@ handle targets retain their own contracts. Panels/dialogs fit the viewport, use 
 usable scroll region, safe areas, focus containment/restoration and an accessible
 close/back route. Avoid document overflow, clipped buttons and unnecessary vertical
 chrome that steals map/chat space. Respect reduced motion.
+The Expo browser DOM exposes selected/checked/pressed states and slider ranges
+explicitly as well as retaining native accessibility properties. Color sliders
+support arrow keys and Home/End on the web. Named map surfaces have a valid region
+role. Shared muted text meets AA against the warm surface. Queue filters wrap
+with space between controls and visibly distinguish the current view; record
+headers separate references, dates and actions. Assignment dropdowns retain 44px
+touch height within the available width. A product search with no matches
+offers clearing the search in the same business rather than claiming the catalog
+has never had products.
 On short screens with enlarged text, the Market workspace can scroll to a
 usable map instead of compressing its canvas behind fixed actions. Keep the
 language selector inside the header and its touch target at least 44px.

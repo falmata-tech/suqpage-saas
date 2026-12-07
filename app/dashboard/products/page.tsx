@@ -74,9 +74,9 @@ export default async function ProductsPage({
           <p>{query.q ? t("Try another name or category.") : t("Add the first product to your page.")}</p>
           <Link
             className="btn brand"
-            href={productEditorHref('new',business.id,listOrigin)}
+            href={query.q ? `/dashboard/products?business=${business.id}` : productEditorHref('new',business.id,listOrigin)}
           >
-            {t("Add first product")}</Link>
+            {t(query.q ? "Clear search" : "Add first product")}</Link>
         </section>
       )}
     </DashboardShell>

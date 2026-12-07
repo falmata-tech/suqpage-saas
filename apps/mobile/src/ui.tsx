@@ -30,7 +30,7 @@ import { isStaticSeedSvg } from "./static-svg";
 import { useApp, mediaUrl, API, auth } from "./runtime";
 export const colors = {
   ink: "#22282b",
-  muted: "#63737a",
+  muted: "#5e6e75",
   brand: "#c43a00",
   soft: "#fff1e9",
   line: "#dbe2e3",

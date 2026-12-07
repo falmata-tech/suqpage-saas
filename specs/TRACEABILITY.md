@@ -1,5 +1,18 @@
 # AfricMade traceability matrix
 
+FE_BASE / FE-016 / FE-070 / FE-080 / DEP-042 deeper launch review (unpublished):
+`test-launch-accessibility.ts` exercises the installed RNWeb DOM adapter;
+`test-public-support-contact.ts` checks actual web output/native compose recovery;
+`test-producer-review-entry.ts` checks denied access without private actions and
+preserved backend errors. `test-mobile-dependencies.cjs` keeps the exact
+fingerprint consumer and independent hash guard for patched minimatch11.0.10.
+The [launch review](../docs/operations/LAUNCH-READINESS-REVIEW.md) and
+[fresh route ledger](../docs/operations/LAUNCH-REVIEW-ROUTES.md) separate98 web
+entries/42 Expo states/75 HTTP boundaries from saved verification/Support jobs,
+inspected screenshots and installed-Android scenarios. Full frozen-source gates
+and publication/native qualification limits are recorded in that report.
+
+
 BE-018 / FE-053 / DEP-002 local integration audit (unpublished):
 `test-support-attachment-read-boundary.ts` covers both adapters;
 `test-support-attachment-revocation.ts` verifies persisted revocation during real

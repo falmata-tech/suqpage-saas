@@ -362,3 +362,10 @@ html:lang(am) .eyebrow,html:lang(ti) .eyebrow{letter-spacing:normal}
 @media(max-width:900px) {
   .workspace-mobile-header .workspace-brand { --africmade-mark-width: 36px; }
 }
+
+/* Shared queue filters and action rows used by inquiries, reports and review. */
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.toolbar select{min-height:44px;min-width:0;max-width:100%;padding:8px 10px;border:1px solid var(--mp-line-strong);border-radius:6px;background:#fff;color:var(--ink)}
+nav.toolbar{margin:0 0 16px}
+.toolbar .small-btn[aria-current="page"]{border-color:var(--mp-teal);background:var(--mp-teal-soft);color:var(--mp-teal);font-weight:800}
+.record-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}

@@ -1,3 +1,4 @@
+import { PLATFORM_SUPPORT_EMAIL } from '@/lib/platform-contact';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {Mail, Smartphone} from 'lucide-react';
@@ -5,7 +6,7 @@ import {getUiText} from '@/lib/i18n/server';
 import {publicSeoUrl} from '@/lib/public-seo';
 import styles from './page.module.css';
 
-const invitationEmail='mailto:africmade.support@gmail.com?subject=AfricMade%20Android%20beta';
+const invitationEmail=`mailto:${PLATFORM_SUPPORT_EMAIL}?subject=AfricMade%20Android%20beta`;
 const playTest='https://play.google.com/apps/testing/com.africmade.app';
 export async function generateMetadata():Promise<Metadata>{
   const t=await getUiText();
@@ -25,7 +26,7 @@ export default async function AndroidBetaPage(){
         <h2>{t('Request an invitation')}</h2>
         <p>{t('Email us the Google account you use for Google Play. We’ll add you to the tester list and reply when you can join.')}</p>
         <a className="btn brand" href={invitationEmail}>{t('Request an invitation')}</a>
-        <a className={styles.email} href={invitationEmail}>africmade.support@gmail.com</a>
+        <a className={styles.email} href={invitationEmail}>{PLATFORM_SUPPORT_EMAIL}</a>
       </section>
       <section>
         <Smartphone aria-hidden="true" size={28}/>

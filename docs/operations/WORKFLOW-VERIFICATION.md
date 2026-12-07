@@ -32,6 +32,9 @@ permission. Keep fixes in the existing review batch until explicitly admitted.
    stored outcomes, and check adjacent entry points. A separate reviewer is useful
    when available; record whether another person/agent actually reviewed the work.
    No AI review proves that real users understand a workflow.
+   Measure dropdowns and other form controls as well as buttons. Inspect actual
+   multiline translated links: a clean Axe result can coexist with an overlapping
+   action or an undersized native select. Complete those checks before broad gates.
 7. Retain a source-bound route ledger and outcome ledger, counts and limitations
    separately. Screenshots, direct route reads, component mocks, real API/database
    journeys, Expo and installed Android are distinct evidence. A mixed or incomplete
@@ -61,3 +64,19 @@ Use local synthetic map tiles and existing bounded fixtures per
 keyboard/system Back, background/resume and OS notifications need an admitted
 short emulator session when affected; Expo is not installed-native proof. Keep
 the emulator off for routine route/API checks and close only sessions we started.
+
+## Local gate environment
+
+On macOS with Docker Desktop, the disposable acceptance root must be visible as
+the same file types inside Docker. If a temporary encryption-key file appears as
+a directory in the container, retain the failed receipt and retry from a private,
+Docker-shared workspace temp root. Keep that path short enough for child Unix
+sockets (for example, a generated `.local/qa-*` root), scoped to this command with
+`TMPDIR`. Stop/remove only the runner's own stack and created temporary directory.
+Do not change real database keys or weaken service health checks to get a pass.
+The [launch review](LAUNCH-READINESS-REVIEW.md) records both startup failures and
+the qualified retry separately from product outcomes.
+
+A clean install probe using `--ignore-scripts` has not completed this repository's
+normal installation. Apply the reviewed `postinstall` decoder adapter before
+qualifying the real mobile consumer; audit/version resolution alone is insufficient.

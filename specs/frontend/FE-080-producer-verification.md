@@ -4,11 +4,20 @@ title: Producer verification on the map and in account workspaces
 status: in_progress
 related: [BE-068, DEP-049, FE-021, FE-019, FE-072, FE-081]
 owners: [frontend, product, operations]
-last_updated: 2026-12-02
+last_updated: 2026-12-06
 change_level: L3
 ---
 
 # FE-080 — Producer verification
+
+## Reviewer entry recovery
+
+GIVEN a signed-in staff member follows the review link after current eligibility
+is paused or revoked, WHEN the fresh queue read rejects access, THEN render a
+localized account-access explanation and Back to support inbox action without
+case details. Do not treat this expected permission denial as a connectivity
+failure or grant access. Unexpected backend failures keep their error boundary;
+eligible reviewers retain the upload/recommend/approve workflow.
 
 ## Problem
 

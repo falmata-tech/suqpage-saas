@@ -10,6 +10,16 @@ change_level: L2
 
 # FE-070 — AfricMade identity and digital showrooms
 
+## Public support and privacy contact
+
+GIVEN a visitor or account holder requests account deletion or privacy assistance,
+WHEN viewing web/native instructions or composing the deletion email, THEN the
+displayed recipient and mailto destination use the approved
+`africmade.support@gmail.com` mailbox. Privacy translations interpolate that same
+contact rather than embedding a former personal address. The beta invitation
+uses the same public support identity. Existing verification-before-erasure and
+mail-app failure recovery remain; SMTP configuration does not change.
+
 ## Showroom-first public copy (2026-12-02)
 
 Market and its metadata lead with what buyers can explore in the digital

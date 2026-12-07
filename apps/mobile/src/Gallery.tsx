@@ -100,6 +100,7 @@ export default function Gallery({
                   { number: i + 1 },
                 )}
                 accessibilityState={{ selected: index === i }}
+                aria-pressed={index === i}
                 onPress={() => select(i)}
                 style={{
                   width: 62,
