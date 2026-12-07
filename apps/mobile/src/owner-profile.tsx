@@ -1,3 +1,4 @@
+import {ownerTaskGroups} from '../../../lib/workspace-task-hierarchy';
 import {OWNER_ACTIVITY_METRICS} from "../../../lib/i18n/owner-activity-copy";
 import React, {useState} from 'react';
 import {View, Text, Pressable} from 'react-native';
@@ -23,15 +24,10 @@ export function OwnerProfile({home}: {home: OwnerHome}) {
       <Copy muted>{t(home.shop.status==='active'?'Your page is live':home.shop.status==='suspended'?'Suspended':'Private until you publish')}</Copy>
     </Card>
     {activity && <View style={{flexDirection:'row',gap:8}}>{OWNER_ACTIVITY_METRICS.map(({field,label})=><View key={field} style={{flex:1,minWidth:0,backgroundColor:'white',borderWidth:1,borderColor:colors.line,borderRadius:10,padding:10,gap:4}}><Text style={{fontSize:20,fontWeight:'700',color:colors.ink}}>{String(activity[field])}</Text><Text style={{fontSize:11,lineHeight:16,color:colors.muted}}>{t(label)}</Text></View>)}</View>}
-    <View style={{borderWidth:1,borderColor:colors.line,borderRadius:12,overflow:'hidden',backgroundColor:'white'}}>{[
-      {label:'Your page',section:'showroom',icon:'shop',description:'Preview and edit your page.'},
-      {label:'Products',section:'products',icon:'package',description:'Add and update your products.'},
-      {label:'Inbox',section:'inquiries',icon:'chat',description:'Read customer inquiries and follow up.'},
-      {label:'Business details',section:'business',icon:'shop',description:'Name, category and business location.'},
-      {label:'Producer verification',section:'producer-verification',icon:'shop',description:'Submit evidence and follow your review.'},
-      {label:'Account settings',section:'settings',icon:'user',description:'Private details and sign-in.'},
-      {label:'Support',section:'support',icon:'headphones',description:'Chat with the AfricMade support team.'},
-    ].map((item,index)=><Pressable key={item.section} accessibilityRole="button" accessibilityLabel={t(item.label)} onPress={()=>edit(item.section)} style={{minHeight:64,padding:12,flexDirection:'row',alignItems:'center',gap:12,borderTopWidth:index?1:0,borderColor:colors.line}}><Icon name={item.icon} color={colors.brand}/><View style={{flex:1,minWidth:0,gap:3}}><Text style={{fontSize:15,lineHeight:21,fontWeight:'700',color:colors.ink}}>{t(item.label)}</Text><Text style={{fontSize:12,lineHeight:17,color:colors.muted}}>{t(item.description)}</Text></View><Text accessibilityElementsHidden style={{color:colors.muted,fontSize:20}}>›</Text></Pressable>)}</View>
+    {ownerTaskGroups.map(group=><View key={group.label} style={{gap:8,marginTop:8}}>
+      <Copy heading>{t(group.label)}</Copy>
+      <View style={{borderWidth:1,borderColor:colors.line,borderRadius:12,overflow:'hidden',backgroundColor:'white'}}>{group.items.map((item,index)=><Pressable key={item.section} accessibilityRole="button" accessibilityLabel={t(item.label)} onPress={()=>edit(item.section)} style={{minHeight:68,padding:14,flexDirection:'row',alignItems:'center',gap:12,borderTopWidth:index?1:0,borderColor:colors.line}}><Icon name={item.icon} color={colors.muted}/><View style={{flex:1,minWidth:0,gap:3}}><Text style={{fontSize:15,lineHeight:21,fontWeight:'700',color:colors.ink}}>{t(item.label)}</Text><Text style={{fontSize:12,lineHeight:17,color:colors.muted}}>{t(item.description)}</Text></View><Text accessibilityElementsHidden style={{color:colors.muted,fontSize:20}}>›</Text></Pressable>)}</View>
+    </View>)}
   </>;
 }
 
@@ -42,7 +38,7 @@ export function ShowroomMenu() {
     {label:'Page content',items:[{label:'About the business',section:'page',view:'about'},{label:'Cover photo',section:'cover'},{label:'Business video',section:'page',view:'video'}]},
     {label:'Appearance',items:[{label:'Page color',section:'page',view:'color'}]},
     {label:'Sharing and access',items:[{label:'Public contact details',section:'page',view:'contacts'},{label:'Page address',section:'handle'}]},
-  ].map(group=><View key={group.label} style={{gap:8}}><Text style={{fontSize:13,lineHeight:20,fontWeight:'600',color:colors.muted}}>{t(group.label)}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{group.items.map(item=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={t(item.label)} onPress={()=>open(item.section,item.view)} style={{minHeight:76,flexBasis:'47%',flexGrow:1,padding:12,justifyContent:'center',borderWidth:1,borderColor:colors.line,borderRadius:12,backgroundColor:'white'}}><Text style={{fontSize:14,lineHeight:21,fontWeight:'600',color:colors.ink}}>{t(item.label)}</Text></Pressable>)}</View></View>)}</>;
+  ].map(group=><View key={group.label} style={{gap:8}}><Text style={{fontSize:13,lineHeight:20,fontWeight:'600',color:colors.muted}}>{t(group.label)}</Text><View style={{borderWidth:1,borderColor:colors.line,borderRadius:12,overflow:'hidden',backgroundColor:'white'}}>{group.items.map((item,index)=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={t(item.label)} onPress={()=>open(item.section,item.view)} style={{minHeight:60,padding:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,borderTopWidth:index?1:0,borderColor:colors.line}}><Text style={{fontSize:14,lineHeight:21,fontWeight:'600',color:colors.ink}}>{t(item.label)}</Text><Text accessibilityElementsHidden style={{color:colors.muted,fontSize:20}}>›</Text></Pressable>)}</View></View>)}</>;
 }
 
 export function CoverEditor({home,onSaved,onCancel}: {home: OwnerHome;onSaved:()=>void;onCancel?:()=>void}) {

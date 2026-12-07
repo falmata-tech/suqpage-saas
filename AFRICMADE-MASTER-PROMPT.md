@@ -569,8 +569,11 @@ is explicit; it is not an accidental tenant-query bypass or an owner's Auth sess
 ### Owner (client)
 
 An owner manages only their business plus their own private Account settings.
-Account exposes Your page, Products, Inquiries, Business details, Account settings,
-Support and Transport through focused summaries/tasks rather than stacked edit forms.
+Account groups quiet navigation rows under Your showroom, Business information,
+and Account and support, with Your page, Products, Inbox, Business details,
+Producer verification, Account settings and Support. Your page separates Page
+content, Appearance, and Sharing and access. Each destination opens its focused
+summary or task (FE-082).
 Producer verification accepts a description and public production links, shows
 review feedback and supports resubmission on web and native.
 Public contact/profile values and private account/notification values remain separate.
@@ -587,9 +590,13 @@ explicit action to start another. Owners can include an image or PDF with the
 first message or a reply, and unread state updates after a confirmed read.
 
 
-Planned FE-056 native correction: product management uses compact private rows,
-while a product editor keeps one reachable Save/Cancel bar outside its scrolling
-form. Public showroom cards and existing guarded save/discard behavior stay intact.
+Product management uses compact private rows. Existing products open a section
+overview; new products start in Product details. Web and native editors separate
+Product details, Pricing and orders, Photos and videos, and Availability and
+visibility, retaining one draft and Save/Cancel group across all sections. Native
+choice sheets replace long arrays of unit/order/availability buttons. System Back
+closes a sheet, returns a section to the product overview, then uses the existing
+unsaved-exit guard before leaving. Public showroom cards retain their own layout.
 
 ### Operations managers and team members
 
@@ -598,7 +605,12 @@ support. Listing reports and Workload remain in the same workspace navigation.
 Managers with the business grant can open Business workspaces. A waiting
 conversation offers Claim where staff see the reply requirement. Operations
 and assigned reviewers can hand reports to a named administrator for removal
-review, and administrators can return to the precise report from its listing.
+review. The read-only report queue opens a dedicated record with a Decision task
+and secondary Assignment and Platform administrator disclosures. The reviewed
+version stays stable while preparing an action; existing conflict checks reject
+stale commands. Filtered queue context survives report actions and related
+product/business tasks, and legacy report links reach the canonical record. The
+administrator overview separates operational work from platform administration.
 Producer verification has a separate queue. Eligible Support staff can claim a
 case, read its private evidence and recommend approval or request corrections.
 Operations can assign cases. A platform administrator records final approval or
@@ -972,6 +984,11 @@ usable map instead of compressing its canvas behind fixed actions. Keep the
 language selector inside the header and its touch target at least 44px.
 
 Solve confusion through page structure and interaction before adding more copy.
+Use workspace → list → record → focused task hierarchy. Lists present summary
+and navigation; mutation forms belong to the selected record/task. Secondary
+operations are grouped and revealed when needed, rather than repeated on every
+queue card. Section navigation preserves drafts, files, validation context and
+bounded return destinations; navigation metadata never grants authority (FE-082).
 Related tasks belong together; choices, progress, saved state and recovery should
 be visible where they matter. Text names meaningful choices and communicates
 privacy or consequences, but does not narrate obvious controls or compensate for

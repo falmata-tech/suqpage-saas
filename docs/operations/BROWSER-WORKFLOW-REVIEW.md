@@ -45,7 +45,7 @@ job from a working heading or a passing page-load matrix.
 
 ## Exercise the task as its user
 
-For interface changes, also follow the [AfricMade interface-design skill](../../.agents/skills/africmade-interface-design/SKILL.md). At affected phone widths, inspect real active-language labels and content—not just English—with equal attention to meaning, fit and whether the main task stays visible. Catalog/key parity is not evidence of natural wording; record when qualified language review remains outstanding.
+For interface changes, also follow the [AfricMade interface-design skill](../../.agents/skills/africmade-interface-design/SKILL.md). At affected phone widths, inspect real active-language labels and content—not just English—with equal attention to meaning, fit and whether the main task stays visible. Regenerate and check derived catalogs successfully before reviewing changed languages; confirm the changed labels appear in the chosen language. Stop dependent commands after a failed generation rather than reviewing an older generated artifact. Catalog/key parity is not evidence of natural wording; record when qualified language review remains outstanding.
 
 Cover every affected role below; an unaffected role need not repeat an unrelated
 workflow. Shared navigation changes require the affected role entry/exit paths.

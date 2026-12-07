@@ -47,7 +47,7 @@ async function main(){
   const staffUser:SessionUser={id:staff.id,email:'video-review@example.test',name:'Video review staff',role:'admin',access_role:'operations_manager',business_id:null,must_change_password:0};
   mark('agent setup');await updateSupportAgentSetting(staffUser,{userId:staff.id,enabled:true,maxOpenConversations:1,queueScope:'support'});
   for(const width of [1440,390]){
-   mark(`owner editor ${width}`);await owner.page.setViewportSize({width,height:900});await owner.page.goto(`${base}/dashboard/products/${productId}`);
+   mark(`owner editor ${width}`);await owner.page.setViewportSize({width,height:900});await owner.page.goto(`${base}/dashboard/products/${productId}`);await owner.page.getByRole('button',{name:'Photos and videos',exact:true}).click();
    await expect(owner.page.locator('.product-media-video input')).toBeEditable();
    await expect(owner.page.getByRole('button',{name:'Add video',exact:true})).toBeVisible();
    await owner.page.locator('.product-media-editor').scrollIntoViewIfNeeded();await owner.page.screenshot({path:`${dir}/product-${width}.png`,style:'nextjs-portal {visibility:hidden}'});
@@ -116,7 +116,7 @@ async function main(){
     await visitor.setViewportSize({width,height:900});await gallery.getByRole('button',{name:'Video 2',exact:true}).click();await gallery.getByRole('button',{name:'Play video 2',exact:true}).click();
     assert.ok(await visitor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await gallery.scrollIntoViewIfNeeded();await visitor.screenshot({path:`${dir}/web-inline-${width}.png`,style:'nextjs-portal {visibility:hidden}'});await gallery.getByRole('button',{name:'Photo 1',exact:true}).click();
    }
-   mark('retained product editor');await owner.page.goto(`${base}/dashboard/products/${productId}`);await expect(owner.page.getByRole('textbox',{name:'Video link 2',exact:true})).toHaveValue('https://www.tiktok.com/player/v1/6718335390845095173');
+   mark('retained product editor');await owner.page.goto(`${base}/dashboard/products/${productId}`);await owner.page.getByRole('button',{name:'Photos and videos',exact:true}).click();await expect(owner.page.getByRole('textbox',{name:'Video link 2',exact:true})).toHaveValue('https://www.tiktok.com/player/v1/6718335390845095173');
    mark('Expo inline provider fixture');const context=await fixtureContext({viewport:{width:390,height:844}}),mobile=await context.newPage();mobile.setDefaultTimeout(30000);mobile.setDefaultNavigationTimeout(60000);
    await context.route('https://www.tiktok.com/player/v1/**',route=>route.fulfill({contentType:'text/html',body:providerFixture}));
    await mobile.goto(`http://localhost:8082/product?handle=${handle}&id=${productId}`);await expect(mobile.getByRole('button',{name:'Inquire about this item only',exact:true})).toBeVisible({timeout:30000});

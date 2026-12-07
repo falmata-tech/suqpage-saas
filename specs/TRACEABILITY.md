@@ -1,5 +1,15 @@
 # AfricMade traceability matrix
 
+FE-082 workspace hierarchy is implemented and locally verified, unpublished.
+`test-listing-report-navigation.ts` / `test-listing-report-workspace.ts` cover
+canonical records, bounded related-task origins, stable reviewed versions and
+role/terminal boundaries. Product/editor/action regressions cover retained files,
+options, all selling summaries, validation, choice focus and guarded exits.
+The [hierarchy review](../docs/operations/WORKSPACE-HIERARCHY-REVIEW.md) records
+real Chrome/Expo/Android Save/Cancel/moderation readbacks, inspected translated
+states, fixture cleanup, all 80 quality stages, 511 UI tests, 31 acceptance journeys
+and mobile gates with source and qualification limits. Publication remains held.
+
 FE_BASE / FE-016 / FE-070 / FE-080 / DEP-042 deeper launch review (unpublished):
 `test-launch-accessibility.ts` exercises the installed RNWeb DOM adapter;
 `test-public-support-contact.ts` checks actual web output/native compose recovery;

@@ -49,12 +49,18 @@ const settle=(page:Page,kind:'error'|'reject'|'success')=>page.evaluate(kind=>(w
 const dirtyUnload=(page:Page)=>page.evaluate(()=>{const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;});
 const remount=(page:Page,screen='product',staff=false)=>page.evaluate(({screen,staff})=>(window as unknown as{fixture:Harness}).fixture.mount(screen,staff),{screen,staff});
 
+async function productPanel(page:Page,label:string){
+ if(await page.getByRole('heading',{name:label,exact:true}).isVisible())return;
+ const back=page.getByRole('button',{name:/Back to product/});if(await back.isVisible())await back.click();
+ await page.getByRole('button',{name:label,exact:true}).click();await page.getByRole('heading',{name:label,exact:true}).waitFor();
+}
+
 test('FE-047/BE-032 owner product controls submit explicit listing state and bounded list hints, with staff-only fields kept private',{timeout:45000},async()=>{
  const browser=await chromium.launch({timeout:20000});try{const{page,errors}=await start(browser);
   assert.equal(await page.getByLabel('Availability',{exact:true}).inputValue(),'limited');
   assert.equal(await page.getByLabel('Visibility',{exact:true}).inputValue(),'0');
   assert.equal(await page.getByLabel('Category',{exact:true}).count(),0);assert.equal(await page.getByText('Product choices',{exact:true}).count(),0);assert.equal(await page.getByLabel('Customer-service note',{exact:true}).count(),0);
-  await page.getByLabel('Availability',{exact:true}).selectOption('unavailable');await page.getByLabel('Visibility',{exact:true}).selectOption('1');
+  await productPanel(page,'Availability and visibility');await page.getByLabel('Availability',{exact:true}).selectOption('unavailable');await page.getByLabel('Visibility',{exact:true}).selectOption('1');
   await page.getByRole('button',{name:'Save changes',exact:true}).click();await page.waitForFunction(()=>(window as unknown as{fixture:Harness}).fixture.saves.length===1);
   const saved=(await saves(page))[0].fields;assert.equal(saved.availability,'unavailable');assert.equal(saved.isPublished,'1');assert.equal(saved.offeringKind,'made_to_order');assert.equal(saved.nav_q,'door');assert.equal(saved.nav_page,'3');
   assert.equal(saved.optionGroups,undefined);assert.equal(saved.categoryId,undefined);assert.equal(saved.serviceNote,undefined);
@@ -64,9 +70,9 @@ test('FE-047/BE-032 owner product controls submit explicit listing state and bou
 
 test('FE-026/BE-032 rejected product saves retain files, order and inputs, fence duplicate submits and offer an explicit retry',{timeout:45000},async()=>{
  const browser=await chromium.launch({timeout:20000});try{const{page,errors}=await start(browser);
-  await page.getByLabel('Name',{exact:true}).fill('Measured wooden door');await page.getByLabel('Description',{exact:true}).fill('A retained product description.');
-  await page.getByLabel('Add photos',{exact:true}).setInputFiles({name:'door-new.png',mimeType:'image/png',buffer:Buffer.from('qa-image')});
-  await page.getByRole('button',{name:'Move media right',exact:true}).first().click();
+  await productPanel(page,'Product details');await page.getByLabel('Name',{exact:true}).fill('Measured wooden door');await page.getByLabel('Description',{exact:true}).fill('A retained product description.');
+  await productPanel(page,'Photos and videos');await page.getByLabel('Add photos',{exact:true}).setInputFiles({name:'door-new.png',mimeType:'image/png',buffer:Buffer.from('qa-image')});
+  await productPanel(page,'Photos and videos');await page.getByRole('button',{name:'Move media right',exact:true}).first().click();
   const order=await page.locator('input[name=mediaOrder]').inputValue();
   await page.getByRole('button',{name:'Save changes',exact:true}).click();
   assert.equal(await page.getByLabel('Name',{exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'Cancel',exact:true}).isDisabled(),true);
@@ -78,15 +84,15 @@ test('FE-026/BE-032 rejected product saves retain files, order and inputs, fence
   await page.getByRole('button',{name:'Save changes',exact:true}).click();await settle(page,'reject');await page.getByRole('alert').filter({hasText:'Unable to connect. Please try again.'}).waitFor();
   assert.equal(await page.getByText('private provider credential').count(),0);assert.equal(await page.locator('input[name=mediaOrder]').inputValue(),order);assert.deepEqual((await saves(page)).map(save=>save.files),[[{name:'door-new.png',size:8}],[{name:'door-new.png',size:8}]]);
   await page.getByRole('button',{name:'Save changes',exact:true}).click();await settle(page,'success');await page.waitForFunction(()=>document.querySelector('form')!.getAttribute('aria-busy')==='false');assert.equal(await dirtyUnload(page),false,'Compatibility actions returning success clear the saved draft baseline');
-  await page.getByLabel('Name',{exact:true}).fill('Another unsaved change');assert.equal(await dirtyUnload(page),true,'Editing after success creates a new protected draft');assert.deepEqual(errors,[]);
+  await productPanel(page,'Product details');await page.getByLabel('Name',{exact:true}).fill('Another unsaved change');assert.equal(await dirtyUnload(page),true,'Editing after success creates a new protected draft');assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 });
 
 test('FE-056 Cancel and app navigation preserve dirty edits until Discard, while reverted controls leave without a false warning',{timeout:45000},async()=>{
  const browser=await chromium.launch({timeout:20000});try{const{page,errors}=await start(browser);
-  await page.getByLabel('Name',{exact:true}).fill('Temporary name');await page.getByLabel('Name',{exact:true}).fill('Wooden door');assert.equal(await dirtyUnload(page),false);
+  await productPanel(page,'Product details');await page.getByLabel('Name',{exact:true}).fill('Temporary name');await productPanel(page,'Product details');await page.getByLabel('Name',{exact:true}).fill('Wooden door');assert.equal(await dirtyUnload(page),false);
   await page.getByRole('button',{name:'Cancel',exact:true}).click();assert.deepEqual(await routes(page),['/dashboard/products?q=door&page=3']);assert.equal(await page.getByRole('dialog').count(),0);
-  await remount(page);await page.getByLabel('Name',{exact:true}).fill('Keep this name');await page.getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('dialog',{name:'Unsaved changes'}).waitFor();
+  await remount(page);await productPanel(page,'Product details');await page.getByLabel('Name',{exact:true}).fill('Keep this name');await page.getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('dialog',{name:'Unsaved changes'}).waitFor();
   await page.getByRole('button',{name:'Keep editing',exact:true}).click();assert.equal(await page.getByLabel('Name',{exact:true}).inputValue(),'Keep this name');assert.deepEqual(await routes(page),[]);
   await page.getByRole('link',{name:'Account',exact:true}).click();await page.getByRole('dialog',{name:'Unsaved changes'}).waitFor();assert.equal(await page.url(),'http://localhost:31999/dashboard/products/21/edit');
   await page.getByRole('button',{name:'Discard changes',exact:true}).click();assert.deepEqual(await routes(page),['/dashboard/profile']);assert.equal((await saves(page)).length,0,'Discard never submits or auto-saves the draft');assert.deepEqual(errors,[]);
@@ -96,11 +102,11 @@ test('FE-056 Cancel and app navigation preserve dirty edits until Discard, while
 test('FE-047/056 media reorder/removal, unadded video drafts and option-only edits all participate in exit protection',{timeout:45000},async()=>{
  const browser=await chromium.launch({timeout:20000});try{const{page,errors}=await start(browser);
   const verify=async()=>{assert.equal(await dirtyUnload(page),true);await page.getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('dialog',{name:'Unsaved changes'}).waitFor();await page.getByRole('button',{name:'Keep editing',exact:true}).click();assert.deepEqual(await routes(page),[]);};
-  await page.getByRole('button',{name:'Move media right',exact:true}).first().click();await verify();
+  await productPanel(page,'Photos and videos');await page.getByRole('button',{name:'Move media right',exact:true}).first().click();await verify();
   await page.getByRole('button',{name:'Move media left',exact:true}).last().click();assert.equal(await dirtyUnload(page),false,'Returning media to the saved order is clean');
   await page.getByRole('button',{name:'Remove media 1',exact:true}).click();await verify();
-  await remount(page);await page.getByLabel('Video link',{exact:true}).fill('https://www.youtube.com/watch?v=aqz-KE-bpKQ');await verify();
-  await remount(page,'product',true);assert.equal(await page.getByLabel('Category',{exact:true}).count(),1);assert.equal(await page.getByLabel('Customer-service note',{exact:true}).count(),1);await page.getByRole('button',{name:'Add option',exact:true}).click();await verify();
+  await remount(page);await productPanel(page,'Photos and videos');await page.getByLabel('Video link',{exact:true}).fill('https://www.youtube.com/watch?v=aqz-KE-bpKQ');await verify();
+  await remount(page,'product',true);assert.equal(await page.getByLabel('Category',{exact:true}).count(),1);assert.equal(await page.getByLabel('Customer-service note',{exact:true}).count(),1);await productPanel(page,'Product details');await page.getByRole('button',{name:'Add option',exact:true}).click();await verify();
   await page.getByRole('button',{name:'Remove option 1',exact:true}).click();assert.equal(await dirtyUnload(page),false,'Removing an untouched new option returns to the saved draft');assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 });
@@ -115,5 +121,21 @@ test('FE-056 Business details places Cancel beside Save and protects name/logo/l
   await save.click();await page.evaluate(()=>document.querySelector('form')!.requestSubmit());assert.equal((await saves(page)).length,1);assert.equal(await page.getByLabel('Business name',{exact:true}).isDisabled(),true);
   await settle(page,'error');await page.getByRole('alert').waitFor();assert.equal(await page.getByLabel('Business name',{exact:true}).inputValue(),'Retained workshop');assert.equal(await page.getByLabel('Business logo',{exact:true}).evaluate((node:HTMLInputElement)=>node.files?.[0]?.name),'logo.png');
   await cancel.click();await page.getByRole('button',{name:'Discard changes',exact:true}).click();assert.deepEqual(await routes(page),['/dashboard/business']);assert.equal((await saves(page)).length,1);assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+});
+
+
+test('FE-082 focused sections retain fields/files and reveal required staff validation before sending',{timeout:45000},async()=>{
+ const browser=await chromium.launch({timeout:20000});try{const{page,errors}=await start(browser,'product',true);
+  assert.equal(await page.getByLabel('Name',{exact:true}).isVisible(),false);assert.equal(await page.getByLabel(/Price in ETB/).isVisible(),false);
+  await page.getByRole('button',{name:'Save changes',exact:true}).click();await page.getByLabel('Customer-service note',{exact:true}).waitFor();
+  await page.waitForFunction(()=>document.activeElement?.id==='service-note');assert.equal((await saves(page)).length,0,'Required hidden fields open their task before any write');
+  await page.getByLabel('Customer-service note',{exact:true}).fill('LOCAL reviewed field changes.');
+  await productPanel(page,'Product details');await page.getByLabel('Name',{exact:true}).fill('Retained section draft');
+  await productPanel(page,'Pricing and orders');await page.getByLabel(/Price in ETB/).fill('240');
+  await productPanel(page,'Photos and videos');await page.getByLabel('Add photos',{exact:true}).setInputFiles({name:'section.png',mimeType:'image/png',buffer:Buffer.from('qa-image')});
+  await productPanel(page,'Product details');assert.equal(await page.getByLabel('Name',{exact:true}).inputValue(),'Retained section draft');
+  await page.getByRole('button',{name:'Save changes',exact:true}).click();await page.waitForFunction(()=>(window as unknown as{fixture:Harness}).fixture.saves.length===1);
+  const saved=(await saves(page))[0];assert.equal(saved.fields.priceEtb,'240');assert.equal(saved.fields.name,'Retained section draft');assert.equal(saved.fields.serviceNote,'LOCAL reviewed field changes.');assert.equal(saved.files[0]?.name,'section.png');await settle(page,'success');assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 });

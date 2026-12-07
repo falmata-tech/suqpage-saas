@@ -11,11 +11,12 @@ import {
   Headphones,
   UserCog,
   CalendarClock,
+  Flag,
+  ShieldCheck,
 } from "lucide-react";
 import DashboardShell from "@/components/DashboardShell";
 import { requireUser } from "@/lib/auth";
 import { hasCapability } from "@/lib/capabilities";
-import { getDashboardAttention } from "@/lib/dashboard-attention";
 import { producerCasesRequiringDecision } from '@/lib/producer-verification-postgres';
 import { getPlatformCounts } from "@/lib/scalable-queries";
 
@@ -39,8 +40,8 @@ export default async function AdminOverview({
     redirect(`${destination}${next.size ? `?${next}` : ""}`);
   }
 
-  const [counts,attention,work,locale,producerCases] = await Promise.all([
-    getPlatformCounts(),getDashboardAttention(user),getPlatformAdminAttention(user),getLocale(),producerCasesRequiringDecision(user),
+  const [counts,work,locale,producerCases] = await Promise.all([
+    getPlatformCounts(),getPlatformAdminAttention(user),getLocale(),producerCasesRequiringDecision(user),
   ]);
   const now = Date.now();
   const relative = new Intl.RelativeTimeFormat(locale,{numeric:'auto'});
@@ -60,7 +61,7 @@ export default async function AdminOverview({
       href: "/dashboard/admin/businesses",
       label: t("Businesses"),
       value: counts.businesses,
-      detail: `${attention.newAccounts || 0} draft account${attention.newAccounts === 1 ? "" : "s"} being set up`,
+      detail: "",
       icon: Building2,
     },
     {
@@ -74,14 +75,14 @@ export default async function AdminOverview({
       href: "/dashboard/admin/staff",
       label: t("Staff"),
       value: counts.staff,
-      detail: "Individual roles and sign-in readiness",
+      detail: "",
       icon: UserCog,
     },
     {
       href: "/dashboard/admin/featured-schedule",
       label: t("Featured schedule"),
-      value: "Daily",
-      detail: "Automatic timing and date-specific lineups",
+      value: null,
+      detail: "",
       icon: CalendarClock,
     },
 
@@ -94,7 +95,6 @@ export default async function AdminOverview({
           <span className="eyebrow">{t("Platform overview")}</span>
           <h1>{t("AfricMade administration")}</h1>
         </div>
-        <Link className="btn brand" href="/dashboard/clients/new">{t("Add business")}</Link>
       </div>
       <section className="panel" aria-labelledby="platform-attention-heading">
         <h2 id="platform-attention-heading">{t('Needs attention')}</h2>
@@ -106,22 +106,23 @@ export default async function AdminOverview({
           </li>)}</ul>
         </div>) : <p>{t('No issues in these queues.')}</p>}
       </section>
-      <section className="admin-command-grid" aria-label={t("Platform work areas")}>
-        {destinations.map(({ icon: Icon, ...destination }) => (
-          <Link className="admin-command" href={destination.href} key={destination.href}>
-            <Icon aria-hidden="true" size={20}/>
-            <span><strong>{destination.label}</strong><small>{destination.detail}</small></span>
-            <b>{destination.value===null?<ArrowRight aria-hidden="true" size={19}/>:destination.value}</b>
-          </Link>
-        ))}
-      </section>
-      <section className="admin-quick-actions" aria-labelledby="admin-quick-title">
-        <div><span className="eyebrow">{t("Common actions")}</span><h2 id="admin-quick-title">{t("Keep work moving")}</h2></div>
-        <div>
-          <Link className="small-btn" href="/dashboard/admin/businesses">{t("Manage businesses")}</Link>
-          <Link className="small-btn" href="/dashboard/support/agents">{t("Workload & availability")}</Link>
-        </div>
-      </section>
+      <div className={styles.workAreas}>
+        {[
+          {label:t('Manage'),items:[destinations[1],
+            {href:'/dashboard/reports',label:t('Listing reports'),value:null,detail:'',icon:Flag},
+            {href:'/dashboard/verification',label:t('Producer verification'),value:null,detail:'',icon:ShieldCheck},
+            {href:'/dashboard/support/agents',label:t('Workload & availability'),value:null,detail:'',icon:UserCog},
+          ]},
+          {label:t('Administration'),items:[destinations[0],destinations[2],destinations[3]]},
+        ].map(group=><section key={group.label} aria-label={group.label}>
+          <h2>{group.label}</h2><nav className="task-directory" aria-label={group.label}>
+            {group.items.map(({icon:Icon,...destination})=><Link className="task-directory-row" href={destination.href} key={destination.href}>
+              <Icon aria-hidden="true" size={21}/><span className={styles.destination}><strong>{destination.label}</strong>{destination.detail&&<small>{destination.detail}</small>}</span>
+              {destination.value===null?<ArrowRight aria-hidden="true" size={18}/>:<b>{destination.value}</b>}
+            </Link>)}
+          </nav>
+        </section>)}
+      </div>
     </DashboardShell>
   );
 }

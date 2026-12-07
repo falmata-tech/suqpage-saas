@@ -2,9 +2,9 @@
 id: FE-026
 title: Role-oriented workspace navigation
 status: in_progress
-related: [FE-065, BE-032, BE-033, FE-013, FE-017, FE-019, FE-025, FE-029, FE-031, FE-032, FE-033, FE-034, FE-035, FE-053, BE-018, BE-026, BE-028, BE-044, DEP-021, DEP-022, ADR-0013, FE-062, FE-056, FE-047, BE-054, FE-072, BE-060]
+related: [FE-082, FE-065, BE-032, BE-033, FE-013, FE-017, FE-019, FE-025, FE-029, FE-031, FE-032, FE-033, FE-034, FE-035, FE-053, BE-018, BE-026, BE-028, BE-044, DEP-021, DEP-022, ADR-0013, FE-062, FE-056, FE-047, BE-054, FE-072, BE-060]
 owners: [product, frontend, operations, design]
-last_updated: 2026-12-01
+last_updated: 2026-12-07
 change_level: L2
 ---
 

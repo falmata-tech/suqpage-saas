@@ -2,9 +2,9 @@
 id: FE-063
 title: Listing reports and business blocking
 status: in_progress
-related: [BE-051, DEP-044, FE-049, FE-053]
+related: [FE-082, BE-051, DEP-044, FE-049, FE-053]
 owners: [product, frontend, security]
-last_updated: 2026-12-01
+last_updated: 2026-12-07
 change_level: L2
 ---
 

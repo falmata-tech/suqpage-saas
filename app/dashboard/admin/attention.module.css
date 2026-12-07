@@ -33,3 +33,5 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.workAreas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}.workAreas h2{font-size:18px;margin:0 0 12px}.destination{display:grid;gap:5px;flex:1;min-width:0}.destination small{font-size:12px;color:var(--mp-muted);font-weight:400}.workAreas :global(.task-directory-row){min-height:72px}.workAreas :global(.task-directory-row)>:last-child{font-size:16px}@media(max-width:850px){.workAreas{grid-template-columns:minmax(0,1fr)}}

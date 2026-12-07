@@ -6,6 +6,7 @@ import {ProductUpkeepError} from '../lib/product-upkeep-domain';
 import {readOrderScope} from '../lib/order-scope';
 import {parseOfferingHighlightsJson} from '../lib/offering-presentation';
 import {productListView,productListHref} from '../lib/product-workspace-navigation';
+import {reportRelatedParams,relatedReportView} from '../lib/listing-report-navigation';
 import type {OwnerEditResult} from '../lib/owner-edit-contract';
 
 async function actionFixture(){
@@ -19,6 +20,7 @@ async function actionFixture(){
     '@/lib/order-scope':{readOrderScope},
     '@/lib/offering-presentation':{parseOfferingHighlightsJson},
     '@/lib/product-workspace-navigation':{productListView,productListHref},
+    '@/lib/listing-report-navigation':{reportRelatedParams,relatedReportView},
     '@/lib/product-media':{MAX_PRODUCT_UPLOAD_BYTES:5*1024*1024},
     '@/lib/tenant-product-media':{stageTenantProductImage:async()=>state.staged?{imageRef:'/media/test-private-18.png',digest:'fixture',discard:async()=>{state.discarded++;}}:null},
     '@/lib/catalog-runtime':{runtimeBusinessById:async()=>({id:18,handle:'test-business'})},
@@ -64,4 +66,10 @@ test('BE-032 S122 focused action keeps expected failures inline, redacts unknown
   state.failure=new Error('Use a supported video link.');assert.deepEqual(JSON.parse(JSON.stringify(await actions.basicProductUpkeepEditAction(data))),{error:'Use a supported video link.'});
   state.failure=null;const forged=form();forged.set('returnTo','https://foreign.invalid');const writes=state.writes.length;assert.deepEqual(JSON.parse(JSON.stringify(await actions.basicProductUpkeepEditAction(forged))),{error:'The product form contains unsupported fields.'});assert.equal(state.writes.length,writes);
   const empty=form();empty.set('nav_page','9999999');empty.set('nav_q','');await assert.rejects(()=>actions.basicProductUpkeepEditAction(empty),error=>(error as {url?:string}).url==='/dashboard/products?business=18&saved=1');
+});
+
+test('FE-082 admitted report origin survives staff product Save and remains inert for owners',async()=>{
+ const {state,actions,form}=await actionFixture();const data=form();for(const [key,value]of Object.entries({report:'42',report_nav_status:'unassigned',report_nav_q:'LOCAL record',report_nav_page:'2'}))data.set(key,value);
+ state.actor.access_role='platform_admin';await assert.rejects(()=>actions.basicProductUpkeepEditAction(data),error=>(error as {url?:string}).url==='/dashboard/products/74?business=18&report=42&report_nav_status=unassigned&report_nav_q=LOCAL+record&report_nav_page=2&saved=1');
+ state.actor.access_role='client';await assert.rejects(()=>actions.basicProductUpkeepEditAction(data),error=>!(error as {url?:string}).url?.includes('report='));
 });

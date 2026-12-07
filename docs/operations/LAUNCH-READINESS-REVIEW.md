@@ -1,5 +1,9 @@
 # Launch UI and workflow review
 
+The later [workspace hierarchy review](WORKSPACE-HIERARCHY-REVIEW.md) addresses
+the owner’s Reports screenshot and structural UX feedback; the evidence below
+remains bound to this earlier source.
+
 Reviewed locally on December 6, 2026, on
 `feat/fe-038-owner-entry-and-beta-invitation`, following `88c921cc`.
 This is a second, deeper pass after [the integration audit](WORKFLOW-AUDIT.md).

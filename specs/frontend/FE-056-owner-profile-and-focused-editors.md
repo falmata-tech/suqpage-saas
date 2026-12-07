@@ -2,9 +2,9 @@
 id: FE-056
 title: Owner Profile and focused editing
 status: in_progress
-related: [FE-074, FE-026, FE-036, FE-066, FE-034, FE-032, FE-040, FE-051, FE-053, FE-059, FE-019, BE-018, BE-032, BE-038, BE-041, BE-044, BE-045, DEP-042, FE-067, FE-047, FE-072, BE-060, FE-073, FE-075]
+related: [FE-082, FE-074, FE-026, FE-036, FE-066, FE-034, FE-032, FE-040, FE-051, FE-053, FE-059, FE-019, BE-018, BE-032, BE-038, BE-041, BE-044, BE-045, DEP-042, FE-067, FE-047, FE-072, BE-060, FE-073, FE-075]
 owners: [product, frontend, backend, security]
-last_updated: 2026-10-21
+last_updated: 2026-12-07
 change_level: L2
 ---
 

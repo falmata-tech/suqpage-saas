@@ -2429,3 +2429,13 @@ privacy and data integrity remain mandatory; a digest is not hosted approval.
 Final evidence: [launch review](operations/LAUNCH-READINESS-REVIEW.md), [fresh route ledger](operations/LAUNCH-REVIEW-ROUTES.md). Runtime/UI digest `098cfbfc9b02875bedb96`; all 80 quality stages, 499/499 shared UI cases, 31/31 full browser journeys, mobile contracts/API/rendering/types/build safety and Android export pass. Installed QA scenarios, independent-review limits, startup failures and scoped cleanup are recorded in the report. No publication is admitted.
 
 Known intentional boundaries: retain the community map tile provider and current Gmail SMTP arrangement; no provider migration/configuration change. Respect the paused ongoing monitor, deferred physical-device/iOS work, closed-testing-only Play policy and reviewed-batch publication hold. These are not excuses to ignore an unrelated app defect. Other historical deferrals require evidence before they are classified as accepted.
+
+
+## Clear sections and focused tasks — FE-082, same unpublished batch
+
+- [x] Reproduce the hierarchy problem in actual producer/operator screens and record the new workspace → list → record → task contract before code. Master §§13/19 affected.
+- [x] Implement grouped web/mobile owner navigation and focused product subviews with complete retained drafts, one Save/Cancel group and correct validation/Back.
+- [x] Separate moderation queues from record operations and retain bounded return context, current role/tenant checks and saved outcomes; simplify administration hierarchy.
+- [x] Inspect sibling public, verification, staff and account screens for the same structural problem; fix reproduced cases rather than indiscriminately add pages.
+- [x] Exercise real Chrome/Expo desktop/phone/languages and the changed native Back/keyboard scenarios; inspect screenshots and verify authoritative Save/Cancel/moderation outcomes.
+- [x] Final commit: frozen visual review, all 80 quality stages, 511 UI tests, 31 acceptance journeys, mobile gates and fixture cleanup passed; evidence/master/traceability updated in the [hierarchy review](operations/WORKSPACE-HIERARCHY-REVIEW.md). Scoped local commit saved and inspected with a clean tree and the staged-scope guard. Publication stays held.

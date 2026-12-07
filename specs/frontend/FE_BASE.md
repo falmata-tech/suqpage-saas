@@ -2,9 +2,9 @@
 id: FE_BASE
 title: Frontend base architecture
 status: done
-related: [FE-053, BE_BASE, DEP_BASE]
+related: [FE-082, FE-053, BE_BASE, DEP_BASE]
 owners: [product, frontend]
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 ---
 
 # Frontend base architecture

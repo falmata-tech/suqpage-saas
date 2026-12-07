@@ -1,0 +1,20 @@
+.queue{border:1px solid var(--mp-line);border-radius:12px;overflow:hidden;background:#fff}
+.row{padding:20px}.row+.row{border-top:1px solid var(--mp-line)}
+.rowTop,.rowBottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+.reference,.row time{color:var(--mp-muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.row h2{margin:10px 0 5px;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.row p{margin:0 0 10px;color:var(--mp-muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.status{display:inline-block;padding:5px 9px;border-radius:5px;background:var(--mp-teal-soft);color:var(--mp-teal);font-size:12px;font-weight:650;line-height:1.5}
+.open{display:inline-flex;gap:10px;align-items:center;min-height:44px;color:var(--mp-teal);font-size:14px;font-weight:700;text-decoration:none}
+.open:hover{text-decoration:underline}
+.record{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:24px;align-items:start}
+.summary h2{margin:16px 0 8px;font-size:24px;line-height:1.35;overflow-wrap:anywhere}
+.summary time{font-size:13px;color:var(--mp-muted)}
+.summary dl{border-top:1px solid var(--mp-line);padding-top:16px;margin-top:20px}
+.summary dt{font-size:12px;color:var(--mp-muted)}.summary dd{margin:5px 0;font-weight:650}
+.description{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:24px 0}
+.management{display:grid;gap:16px}.task{margin:0}.task h2{margin:0 0 16px;font-size:18px}.task form+form{margin-top:18px;border-top:1px solid var(--mp-line);padding-top:18px}
+.task summary{min-height:44px;font-weight:650;cursor:pointer;line-height:1.5;display:list-item;list-style-position:inside;padding:10px 0;overflow-wrap:anywhere}.task[open] summary{margin-bottom:12px}
+.task .form-grid{grid-template-columns:minmax(0,1fr)}
+.task :is(select,button){min-height:44px;max-width:100%}
+@media(max-width:1000px){.record{grid-template-columns:minmax(0,1fr)}.row{padding:16px}}

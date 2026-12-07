@@ -2,9 +2,9 @@
 id: FE-080
 title: Producer verification on the map and in account workspaces
 status: in_progress
-related: [BE-068, DEP-049, FE-021, FE-019, FE-072, FE-081]
+related: [FE-082, BE-068, DEP-049, FE-021, FE-019, FE-072, FE-081]
 owners: [frontend, product, operations]
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 change_level: L3
 ---
 

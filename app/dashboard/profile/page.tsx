@@ -1,3 +1,4 @@
+import {ownerTaskGroups} from '@/lib/workspace-task-hierarchy';
 import {OWNER_ACTIVITY_METRICS} from "@/lib/i18n/owner-activity-copy";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
@@ -24,8 +25,12 @@ export default async function ProfilePage({searchParams}:{searchParams:Promise<{
       <div className={styles.brand}><h2>{home.shop.name}</h2><p>@{home.shop.handle}</p><span className={styles.status}>{t(home.shop.status==='active'?'Your page is live':home.shop.status==='suspended'?'Suspended':'Private until you publish')}</span></div>
     </section>
     {activity && <dl className={styles.metrics}>{OWNER_ACTIVITY_METRICS.map(({field,label})=><div key={field}><dt>{t(label)}</dt><dd>{activity[field]}</dd></div>)}</dl>}
-    <section className={styles.management} aria-label={t('Manage your business')}>
-      {[{href:'/dashboard/profile/showroom',label:'Your page',description:'Preview and edit your page.',icon:Store},{href:'/dashboard/products',label:'Products',description:'Add and update your products.',icon:Package},{href:'/dashboard/inquiries',label:'Inbox',description:'Read customer inquiries and follow up.',icon:Inbox},{href:'/dashboard/business',label:'Business details',description:'Name, category and business location.',icon:Building2},{href:'/dashboard/producer-verification',label:'Producer verification',description:'Submit evidence and follow your review.',icon:ShieldCheck},{href:'/dashboard/account',label:'Account settings',description:'Private details and sign-in.',icon:Settings},{href:'/dashboard/support',label:'Support',description:'Chat with the AfricMade support team.',icon:Headphones}].map(({href,label,description,icon:Icon})=><Link href={href} key={href}><Icon aria-hidden="true"/><span><strong>{t(label)}</strong><small>{t(description)}</small></span><ArrowRight aria-hidden="true"/></Link>)}
-    </section>
+    {ownerTaskGroups.map(group=><section key={group.label} className={styles.taskGroup} aria-label={t(group.label)}>
+      <h2>{t(group.label)}</h2>
+      <div className={styles.management}>{group.items.map(item=>{
+        const Icon=item.section==='products'?Package:item.section==='inquiries'?Inbox:item.section==='business'?Building2:item.section==='producer-verification'?ShieldCheck:item.section==='settings'?Settings:item.section==='support'?Headphones:Store;
+        return <Link href={item.href} key={item.href}><Icon aria-hidden="true"/><span><strong>{t(item.label)}</strong><small>{t(item.description)}</small></span><ArrowRight aria-hidden="true"/></Link>;
+      })}</div>
+    </section>)}
   </DashboardShell>;
 }

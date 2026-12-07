@@ -6,6 +6,7 @@ import {BusinessSettingsError} from '../lib/business-settings-runtime';
 import {canManageBusiness,hasCapability} from '../lib/capabilities';
 import {DiscoveryAdminError} from '../lib/discovery-admin';
 import {OwnerPageError} from '../lib/owner-page-domain';
+import {reportRelatedParams,relatedReportView} from '../lib/listing-report-navigation';
 import type {OwnerEditResult} from '../lib/owner-edit-contract';
 
 async function actionModule(entry:string,ports:Record<string,unknown>){
@@ -152,4 +153,13 @@ test('BE-060 granted staff can save visibility, but forged sponsorship and revok
   assert.deepEqual(JSON.parse(JSON.stringify(await actions.updateDiscoveryProfileAction(form))),{error:'Business management access changed. Reload before saving.'});
   assert.equal(writes,1,'A grant revoked after initial authorization is checked again under the transaction lock');
   assert.equal(discarded,1,'Staged media is discarded after a revoked edit');
+});
+
+test('FE-082 administrator business status preserves bounded report origin after Save',async()=>{
+ const writes:unknown[]=[];const actions=await actionModule('app/actions.ts',{
+ 'next/navigation':navigation,'next/cache':{revalidatePath:()=>{}},'@/lib/auth':{requireUser:async()=>actor},'@/lib/security':security,'@/lib/capabilities':{hasCapability},
+ '@/lib/listing-report-navigation':{reportRelatedParams,relatedReportView},'@/lib/catalog-runtime':{runtimeBusinessById:async()=>({id:7,status:'active'})},'@/lib/runtime-sql':{runtimeRun:async(...args:unknown[])=>writes.push(args)},
+ });
+ const form=new FormData();for(const[key,value]of Object.entries({businessId:'7',returnBusiness:'7',returnTo:'access',status:'suspended',report:'42',report_nav_status:'unassigned',report_nav_q:'LOCAL report',report_nav_page:'2'}))form.set(key,value);
+ await assert.rejects(()=>actions.adminUpdateBusinessAction(form),error=>(error as {url?:string}).url==='/dashboard/access?business=7&report=42&report_nav_status=unassigned&report_nav_q=LOCAL+report&report_nav_page=2&saved=status');assert.equal(writes.length,1);
 });

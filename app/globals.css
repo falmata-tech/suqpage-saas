@@ -369,3 +369,26 @@ html:lang(am) .eyebrow,html:lang(ti) .eyebrow{letter-spacing:normal}
 nav.toolbar{margin:0 0 16px}
 .toolbar .small-btn[aria-current="page"]{border-color:var(--mp-teal);background:var(--mp-teal-soft);color:var(--mp-teal);font-weight:800}
 .record-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* A record owns its focused editing tasks; navigation is not a mutation button. */
+.product-workspace-form{max-width:1000px;scroll-margin-top:100px}
+.product-task-heading{display:grid;gap:8px;margin-bottom:16px}
+.product-task-heading h2{margin:0;font-size:22px;line-height:1.35;outline-offset:4px}
+.task-parent-link{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;width:fit-content;padding:0;border:0;background:transparent;color:var(--mp-teal);font-weight:650;text-align:start}
+.task-directory{display:flex;flex-direction:column;border:1px solid var(--mp-line);border-radius:12px;background:#fff;overflow:hidden}
+.task-directory-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:16px 18px;border:0;background:transparent;color:var(--mp-ink);text-align:start;font-weight:650;line-height:1.4}
+.task-directory-row+.task-directory-row{border-top:1px solid var(--mp-line)}
+.task-directory-row>:last-child{flex:none;color:var(--mp-muted);font-size:22px}
+.task-directory-row:hover{background:var(--mp-teal-soft)}
+.product-task-overview{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.product-task-overview[hidden],.product-editor-panel[hidden]{display:none}
+.product-task-overview .product-upkeep-preview{grid-column:auto;margin:0}
+.product-task-overview .product-upkeep-preview-image{height:150px;aspect-ratio:auto;min-height:0;align-self:center}
+.product-task-overview .product-upkeep-preview>div:last-child{padding:12px}
+.product-task-overview .product-upkeep-preview p,.product-task-overview .product-upkeep-facts{display:none}
+.product-editor-panel{padding:22px;border:1px solid var(--mp-line);border-radius:12px;background:#fff}
+.product-task-actions{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;padding:16px 0;margin-top:18px;border-top:1px solid var(--mp-line);background:var(--mp-canvas)}
+.product-task-actions>.btn{flex:1;max-width:240px}
+.product-task-actions>.error{flex-basis:100%;margin:0}
+@media(max-width:900px){.product-task-actions{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:650px){.product-task-overview{grid-template-columns:minmax(0,1fr)}.product-task-overview .product-upkeep-preview{display:flex;gap:12px;padding:12px;align-items:center}.product-task-overview .product-upkeep-preview>div:last-child{padding:0}.product-task-overview .product-upkeep-preview-image{width:76px;height:76px;flex:none}.product-task-overview .product-upkeep-preview-image img{height:100%;width:100%;object-fit:cover}.product-editor-panel{padding:16px}.product-task-actions>.btn{max-width:none}.product-workspace-form{padding-bottom:12px}}

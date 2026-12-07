@@ -15,7 +15,7 @@ const bundled=build({entryPoints:['components/OwnerPageEditor.tsx','apps/mobile/
  b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'js',contents:
   a.path==='react'?`export const useState=initial=>fixture.state(initial),useRef=initial=>fixture.ref(initial),useEffect=(fn,deps)=>fixture.effect(fn,deps),useMemo=(fn,deps)=>fixture.memo(fn,deps),useDeferredValue=value=>value,useCallback=fn=>fn,createContext=()=>({}),useContext=()=>null;export default {};`
   :a.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
-  :a.path==='react-native'?`export const View='View',Text='Text',Pressable='Pressable',ScrollView='ScrollView',Platform={OS:'web'},Alert={alert(){throw Error('Unexpected native alert');}};`
+  :a.path==='react-native'?`export const BackHandler={addEventListener:()=>({remove(){}})},View='View',Text='Text',Pressable='Pressable',ScrollView='ScrollView',Platform={OS:'web'},Alert={alert(){throw Error('Unexpected native alert');}};`
   :a.path==='lucide-react'?`export const Eye='Eye',Pencil='Pencil',Save='Save',LoaderCircle='LoaderCircle',Check='Check',Upload='Upload',Globe='Globe',Undo2='Undo2',ExternalLink='ExternalLink',Palette='Palette',ArrowLeft='ArrowLeft';`
   :a.path==='@/lib/i18n/ui'?`export const useUiText=()=>s=>s;`
   :a.path==='next/navigation'?`export const useRouter=()=>({push:path=>fixture.routes.push(path),refresh:()=>fixture.refreshes++});`
