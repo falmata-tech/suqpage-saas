@@ -244,7 +244,7 @@ test('DEP-044 Play icon, current package and saved-listing audit match AfricMade
  const screenshotRoot='docs/play-store/africmade/screenshots/';
  const captures=JSON.parse(fs.readFileSync(screenshotRoot+'manifest.json','utf8'));
  assert.equal(captures.captureKind,'genuine_native_android_qa');
- assert.equal(captures.status,'review_candidates_not_uploaded');
+ assert.equal(captures.status,'qualified_native_ui_for_listing');
  assert.equal(captures.images.length,5);
  for(const [file,digest] of Object.entries(captures.reviewedUiSources)) {
    assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),digest,file+' changed; review screenshot parity before release');

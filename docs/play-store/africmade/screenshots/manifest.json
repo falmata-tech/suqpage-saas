@@ -1,5 +1,5 @@
 {
-  "status": "review_candidates_not_uploaded",
+  "status": "qualified_native_ui_for_listing",
   "captureKind": "genuine_native_android_qa",
   "captureSource": "2ef0b0272c1ad7c82c7f4634282ec836fab53c6b",
   "releaseArtifactSource": "94cea1cc2fe4ade3d1a46f2002435edd1577cf81",
@@ -7,7 +7,7 @@
   "ciRun": "https://github.com/falmata-tech/suqpage-saas/actions/runs/47913955597",
   "nativeUiInputsUnchanged": true,
   "data": "Isolated example-business fixtures; no personal account or tester information.",
-  "qualification": "Current native UI comparison and review candidates; not a claim of a Google-signed installation or fresh production-APK capture. Qualify final upload under DEP-044 before Console submission.",
+  "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture.",
   "images": [
     {
       "file": "01-digital-showroom.png",

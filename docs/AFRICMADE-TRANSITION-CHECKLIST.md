@@ -2510,3 +2510,16 @@ Evidence and later-release boundary: [distribution review](operations/DEMO-MAP-D
 Evidence: [branding batch](play-store/africmade/NARRATIVE-REFRESH.md). The expanded English text is saved as an unpublished Console draft; the public support email is published and independently reloaded. Graphics/PWA changes are local, with native image candidates explicitly marked for final upload qualification.
 
 - [ ] On later store-release admission: finalize native image upload qualification, upload/reload/verify the graphic set, submit the combined listing once, and deploy the admitted web batch. No new Android binary solely for listing assets.
+
+## Admitted combined showroom and store release
+
+The owner explicitly admits the current local batch for push, required checks,
+protected integration, web delivery, six exact production demo moves and one
+Google Play listing submission. Public Android production remains unauthorized.
+
+- [ ] Freeze complete branch/base scope; qualify the five genuine native images against unchanged version 7 UI, check current provider identity and preserve saved listing/data before-images.
+- [ ] Run source-bound local quality/release/browser gates once; resolve actual failures and reuse unchanged native inputs without a new paid binary build.
+- [ ] Push the bundled PR, verify all current-head checks/protection/reviews and merge normally; verify exact automatic Netlify source and live routes/assets/functions.
+- [ ] Rehearse a drift-bound six-demo production transaction, then apply and read back web/mobile city filters and stable showroom links. Preserve other businesses, products, accounts and verification decisions.
+- [ ] Upload and independently verify the new banner and five qualified native images with the saved English draft; submit only this listing batch. Check internal/Alpha remain version 7 and public production stays inactive.
+- [ ] Record final delivery/readback states without a docs-only redeploy, reconcile local main and remote, and leave a clean next-batch branch/worktree. Retain frozen artifact/evidence refs and external Google review/testing limits.
