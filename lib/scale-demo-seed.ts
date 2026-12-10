@@ -93,6 +93,17 @@ const locations: readonly SeededMarketplaceProfile[] = [
   { industryKeys: [], city: "Arba Minch", zone: "Gamo", region: "South Ethiopia", latitude: 6.036, longitude: 37.55 },
 ];
 
+// Location-neutral examples deliberately occupy separate catalog towns. Keep
+// their existing handles/media and the dense/shared-address examples unchanged.
+export const STANDALONE_DEMO_LOCATIONS: Readonly<Record<string, Omit<SeededMarketplaceProfile, "industryKeys">>> = {
+  "demo-muna-botanical-studio": {city: "Asosa", zone: "Asosa", region: "Benishangul Gumuz", latitude: 10.06464, longitude: 34.5437},
+  "demo-liya-soap-kitchen": {city: "Gode", zone: "Shabelle", region: "Somali", latitude: 5.9527, longitude: 43.55223},
+  "demo-sena-home-textiles": {city: "Dessie", zone: "South Wollo", region: "Amhara", latitude: 11.1226, longitude: 39.63498},
+  "demo-sora-workwear-studio": {city: "Semera", zone: "Awsi", region: "Afar", latitude: 11.79231, longitude: 41.00892},
+  "demo-biftu-leather-goods": {city: "Jijiga", zone: "Fafan", region: "Somali", latitude: 9.35085, longitude: 42.80038},
+  "demo-netsa-hygiene-products": {city: "Mek'elē", zone: "Mekelle", region: "Tigray", latitude: 13.49666, longitude: 39.47683},
+};
+
 const locationPlans: Record<string, readonly number[]> = {
   electronics: [0, 0, 0, 2, 2, 2, 6, 7],
   "beauty-wellness": [0, 0, 0, 9, 9, 9, 5, 7],
@@ -399,7 +410,7 @@ function foundationReason(style: StyleKey) {
   return `${profile.tokenPack} supplies the typography, spacing, geometry, and media behavior because the brief fits ${style.replace("_", " ")} content anatomy; the palette is independently authored from the brand direction.`;
 }
 
-function spreadDemoCoordinate(location: SeededMarketplaceProfile, groupIndex: number, index: number) {
+function spreadDemoCoordinate(location: Pick<SeededMarketplaceProfile, "city" | "latitude" | "longitude">, groupIndex: number, index: number) {
   const slot = groupIndex * 11 + index * 5 + 1;
   const ring = slot % 5;
   const radius = location.city === "Addis Ababa"
@@ -420,9 +431,10 @@ export const SCALE_DEMO_BUSINESSES: readonly ScaleDemoBusiness[] = [...clientGro
       ? "agriculture-growers"
       : industryKey;
     const reviewedGrower = AGRICULTURE_CORRECTION_TARGETS.some(target => target.handle === handle);
-    const location = locations[locationPlans[industryKey][index]];
+    const standalone = STANDALONE_DEMO_LOCATIONS[handle];
+    const location = standalone ?? locations[locationPlans[industryKey][index]];
     const sharedWorkshopAddress = groupIndex === 0 && index < 2;
-    const coordinates = sharedWorkshopAddress
+    const coordinates = standalone || sharedWorkshopAddress
       ? { latitude: location.latitude, longitude: location.longitude }
       : spreadDemoCoordinate(location, groupIndex, index);
     const customPalette = palette(raw);

@@ -4,6 +4,7 @@ import { inquiryHandoffs } from '../lib/product-inquiry';
 import assert from 'node:assert/strict';
 import { getDb, seedFixture, closeDbForTests } from './testing/postgres-fixture';
 import { SEEDED_MARKETPLACE_PROFILES } from '../lib/marketplace-seed';
+import { STANDALONE_DEMO_LOCATIONS } from '../lib/scale-demo-seed';
 import { demoShowroomAbout } from '../lib/demo-showroom-stories';
 import { parseShopPageContent } from '../lib/owner-page-domain';
 import { PUBLISHED_DEMO_VIDEO_TARGETS } from '../lib/published-demo-video-targets';
@@ -40,12 +41,18 @@ async function main() {
     assert.ok(locations.every(p => p.location_mode === 'area' && p.area_latitude === null && p.area_longitude === null));
     for (const location of locations) {
       const expected = SEEDED_MARKETPLACE_PROFILES[location.handle];
+      assert.equal(location.city, expected.city, `${location.handle} retains its assigned city`);
       assert.equal(location.latitude, expected.latitude, `${location.handle} retains its distinct area-level map latitude`);
       assert.equal(location.longitude, expected.longitude, `${location.handle} retains its distinct area-level map longitude`);
     }
     const addis = locations.filter(location => location.city === 'Addis Ababa');
-    assert.ok(addis.length >= 20);
-    assert.ok(new Set(addis.map(location => `${location.latitude},${location.longitude}`)).size >= 20,
+    const standalone = locations.filter(location => location.handle in STANDALONE_DEMO_LOCATIONS);
+    assert.equal(standalone.length, 6);
+    assert.equal(new Set(standalone.map(location => location.city)).size, 6);
+    // Six prior Addis examples move to their own towns. Preserve the former
+    // minimum twenty distinct Addis positions, less those six deliberate moves.
+    assert.ok(addis.length >= 14);
+    assert.ok(new Set(addis.map(location => `${location.latitude},${location.longitude}`)).size >= 14,
       'Addis demo showrooms keep the distinct approximate map positions supplied by their fixtures instead of one city-center stack');
     const pages = await db.prepare(`
       SELECT b.handle, b.is_demo, p.content_json, d.content_json AS draft_json

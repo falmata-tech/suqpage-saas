@@ -4,7 +4,7 @@ title: Complete demo showroom portfolio
 status: in_progress
 related: [FE-014, FE-022, FE-024, BE-013, BE-022, DEP-011, DEP-019]
 owners: [product, frontend, design]
-last_updated: 2026-09-21
+last_updated: 2026-12-09
 change_level: L2
 ---
 
@@ -212,3 +212,13 @@ No real external email was sent and no authenticated hosted account was used
 for testing; those admission checks remain separate from local provider evidence.
 Demo contact destinations are examples, not verified delivery channels.
 See docs/SUQPAGE-RELEASE-2026-09-21.md for backup, rollback and limitations.
+
+## Standalone map examples
+
+BE-022 owns the six catalog-town assignments and safe fixture correction. The
+public map retains both dense numbered groups and standalone example showrooms
+at ordinary country/region zooms. Standalone markers open the same existing
+showroom links on web and mobile; city filters and showroom location agree.
+No names, handles or map clustering behavior change merely to force visibility.
+Actual Chrome desktop/phone and Expo map review uses synthetic tiles; that proves
+application layout and interactions, not public tile-provider availability.

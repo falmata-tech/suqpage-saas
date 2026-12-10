@@ -2480,3 +2480,13 @@ provides a separate closed group. Public Android rollout stays unauthorized.
 - [x] Compile once locally, inspect/sign version 7 with existing identity, upload once and reuse on internal and closed Alpha. Internal is available; Alpha is submitted at 100% and in Google review. Both saved tester selections contain the same existing 12-person list. Expo remote counter reads 7; zero EAS cloud builds. Public production is unchanged.
 - [x] Record delivery evidence and external steps in the [release review](operations/SPONSOR-FEATURED-RELEASE-REVIEW.md), PR and DEP-044. Keep readback documentation local for the next code batch, avoiding a documentation-only deployment. Close only owned test resources; user previews stay running.
 - [ ] External: Google approval before Alpha version 7 becomes available; managed publishing is off, so no further agent publication step is required after approval. Genuine tester opt-in and participation remain external, and internal testers must leave internal testing to receive closed builds. Physical-device checks remain deferred.
+
+## Standalone demo showroom geography — local review batch
+
+- [x] Inventory canonical demo points and cluster rules; select six Addis examples with location-neutral names and preserve all handles, media, products, account identities and real businesses.
+- [x] Define BE-022/FE-023 standalone geography contract and author six catalog-backed town assignments. Keep dense groups and existing same-address examples intact.
+- [x] Rehearse and apply a before-image/drift-checked correction only to the six marked local examples, updating discovery and reviewed owner location together without reset.
+- [x] Verify stored city/region/points, city filters, stable showroom links and actual desktop/phone/Expo map interactions with synthetic tiles. Inspect source-bound screenshots; record cluster/singleton visibility and limits.
+- [x] Run focused geography/fixture/type/spec checks, retain local evidence and commit the coherent review batch. Production data changes, deployment and Android builds remain held until owner admission.
+
+Evidence and later-release boundary: [distribution review](operations/DEMO-MAP-DISTRIBUTION-REVIEW.md). Production and remote builds remain held.

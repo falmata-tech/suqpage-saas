@@ -1,5 +1,12 @@
 # AfricMade traceability matrix
 
+BE-022 / FE-023 standalone demo geography (local review batch): six catalog-town
+assignments retain existing identities and links while preserving dense groups.
+Five focused screen-space/catalog contracts, existing map regressions, the
+66-demo PostgreSQL fixture, actual web/mobile city filters and Chrome/Expo
+search→preview→showroom→Back journeys pass. The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md) owns locations, saved outcomes, visual decision,
+source evidence and hosted-correction/publication limits. Production is unchanged.
+
 FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
 `test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure
 rollback/retry; the production administrator journey in `tests/acceptance/app.spec.ts`
