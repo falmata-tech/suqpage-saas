@@ -74,20 +74,17 @@ Scenario: A pull request has no isolated preview backend
   AND production credentials are not copied to preview contexts
 ```
 
-## CI-only follow-up to the December 9 batch
+## Gallery and Android-QA follow-up to the December 9 batch
 
-The DEP-053 covered-tap repair changes only the Android test driver, its
-regressions and release/specification records. All web/native application,
-configuration, package/lock, assets and build inputs remain identical to the
-published PR151 source 0cbb3172. Preserve automatic Git delivery; no provider
-setting changes. Its protected merge may carry Netlify's documented
-`[skip netlify]` token to avoid a redundant web deploy, while all five required
-GitHub jobs and source-bound Android QA still run normally. Do not use
-`[skip ci]`, bypass required checks or claim the older deployed commit equals a
-new full tree. Record deployed web source and current repository source
-separately, with explicit runtime-input equivalence. Any application-input change
-requires ordinary admitted Netlify delivery.
-[Netlify deploy skipping](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#skip-a-deploy)
+FE-050's resize/scroll gallery correction changes the web application. Bundle it
+with DEP-053's covered-tap driver repair and completed store-readback records in
+one protected follow-up. Every required current-head quality check and real
+Android QA still applies. Use ordinary automatic Netlify publication for this
+application change; no deploy-skip token on the final merge. Verify its new web
+source and live gallery outcome. The earlier test-only skip plan is superseded.
+Native UI/dependency/asset inputs are unchanged and do not require a new signed
+Android build; retain source-qualified version7 and the same internal/closed
+12-person list. No public rollout, credentials or production reseed is included.
 
 ## Test plan
 

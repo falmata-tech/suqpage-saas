@@ -917,5 +917,7 @@ package/certificate registry; no new physical/Play-installed qualification is
 claimed. The optional SVG parser security patch has identical before/after
 production Android bytecode and no bundled parser modules, so version7 is retained.
 Web/API deploy6b1a3331a0e504dd30c1cfc2 and exact six-demo moves are live;
-post-merge CI driver touch handling is a separate DEP-053 repair, with every
-required GitHub check retained and no further web/Android build required.
+post-merge driver handling is a DEP-053 repair. Its browser gate also identified
+a web-only FE-050 gallery race, so the combined follow-up uses normal Netlify
+publication with every required GitHub check retained. Native app inputs remain
+unchanged and no new signed Android build is required.
