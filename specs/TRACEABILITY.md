@@ -2126,3 +2126,15 @@ Desktop/390/320 owner/buyer gallery captures inspected with an agent visual pass
 Native input equivalence confirms no signed-app rebuild. Current-head checks and
 final publication outcome are recorded on
 [PR152](https://github.com/falmata-tech/suqpage-saas/pull/152).
+
+DEP-053 sponsor viewport regression: main807ebfca Android attempt1 failed at a
+UIAutomator command (exit255); attempt2's screenshot/hierarchy showed visible
+carousel controls with the card entirely below the viewport, so five ID checks
+falsely reported a missing sponsor. The actual driver journey now scrolls an
+enabled sponsor resource into visible bounds before exact target selection.
+The new controlled whole-journey regression reproduces the original absent-pool
+assertion, then passes with one scroll for both bare/qualified IDs; permanent
+absence still fails within12seconds/eight swipes. Existing native focus, Back,
+covered-footer and saved-inquiry assertions remain unchanged. Application/native/
+package/asset inputs are identical to published807ebfca; DEP-052 permits a narrow
+Netlify-only skip while every required GitHub/native gate runs on the new head.

@@ -4,7 +4,7 @@ title: Isolated native Android development testing
 status: done
 related: [FE-079, DEP-042, DEP-044, FE-053, ADR-0033]
 owners: [operations, frontend, security]
-last_updated: 2026-12-09
+last_updated: 2026-12-10
 change_level: L3
 ---
 
@@ -139,6 +139,28 @@ with an unclassified fatal exception; the current driver now retains only bounde
 public process/exception/method identifiers for future failures. Exact sources,
 runs and the retained failure are in [S191 traceability](../TRACEABILITY.md#s191-android-release-preparation).
 This qualifies the QA app's current source, not a signed v4 artifact or device.
+
+## Sponsor card visibility follow-up — December 10
+
+PR152's post-merge run exposed a driver assumption: at1080×1920, Next sponsor
+was visible while the actual sponsor card was entirely below the viewport.
+Cycling five controls then falsely reported an absent sponsor. The retained
+screenshot/hierarchy proves the position; an earlier independent attempt had a
+UIAutomator exit255 and remains unclassified beyond that device-command failure.
+
+GIVEN sponsor controls are visible but the card is below the viewport WHEN the
+journey inspects the admitted sponsor pool THEN scroll until an actual enabled
+sponsor-card resource ID has nonempty visible bounds before matching its ID.
+Accept bare/qualified Android IDs, reject zero-area/disabled/other IDs, retain
+finite swipe/time limits, and still fail an absent pool, external handoff or
+wrong showroom. Keep business identity, native foreground focus, Back and saved
+inquiry/database assertions unchanged.
+
+This follow-up changes the test driver/regressions and documentation only.
+Application/native/package/assets remain identical to published807ebfca. Every
+required current-head quality job and actual Android QA still runs before a
+protected merge and again on main. DEP-052's narrow CI-only deploy exception
+avoids a redundant Netlify build; no new signed app or hosted data write.
 
 ## Remaining coverage
 
