@@ -900,3 +900,22 @@ closed-v5-published-access-verified,closed-v5-publication-overview-verified,
 closed-v5-published-dashboard}.json. Updated private tester instructions and
 handoff reflect publication; initial In review receipts are retained unchanged.
 Only this status record changes; no additional Google submission or app build.
+
+### Showroom narrative/store listing publication — December 9, 2026
+
+PR151 integrates the admitted batch as 0cbb3172. The fuller English description,
+new showroom-first banner and five genuine version-7-compatible native images
+passed saved-state and decoded-pixel checks, Google quick checks and review.
+Fresh provider reloads independently show the default listing Live, no drafts,
+matching English fields/order and the same seven verified image identities.
+Internal and closed Alpha remain version7, available to the same selected
+12-person AfricMade Closed Test list. No tester invitations/membership change,
+new signed artifact/cloud build or public production rollout occurred. Console
+explicitly denies production access. Public support remains
+`africmade.support@gmail.com`. Current live app associations match the reviewed
+package/certificate registry; no new physical/Play-installed qualification is
+claimed. The optional SVG parser security patch has identical before/after
+production Android bytecode and no bundled parser modules, so version7 is retained.
+Web/API deploy6b1a3331a0e504dd30c1cfc2 and exact six-demo moves are live;
+post-merge CI driver touch handling is a separate DEP-053 repair, with every
+required GitHub check retained and no further web/Android build required.

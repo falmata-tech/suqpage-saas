@@ -2519,8 +2519,8 @@ Google Play listing submission. Public Android production remains unauthorized.
 
 - [x] Freeze complete branch/base scope; qualify the five genuine native images against unchanged version 7 UI, check current provider identity and preserve saved listing/data before-images.
 - [x] Run source-bound local quality/release/browser gates once; resolve actual failures and reuse unchanged native inputs without a new paid binary build.
-- [ ] Push the bundled PR, verify all current-head checks/protection/reviews and merge normally; verify exact automatic Netlify source and live routes/assets/functions.
-- [ ] Rehearse a drift-bound six-demo production transaction, then apply and read back web/mobile city filters and stable showroom links. Preserve other businesses, products, accounts and verification decisions.
+- [x] Push the bundled PR, verify all current-head checks/protection/reviews and merge normally; verify exact automatic Netlify source and live routes/assets/functions.
+- [x] Rehearse a drift-bound six-demo production transaction, then apply and read back web/mobile city filters and stable showroom links. Preserve other businesses, products, accounts and verification decisions.
 - [x] Upload and independently verify the new banner and five qualified native images with the saved English draft; submit only this listing batch. Check internal/Alpha remain version 7 and public production stays inactive.
 - [ ] Record final delivery/readback states without a docs-only redeploy, reconcile local main and remote, and leave a clean next-batch branch/worktree. Retain frozen artifact/evidence refs and external Google review/testing limits.
 
@@ -2530,7 +2530,7 @@ verify real selector compatibility, bounded adversarial inputs and production
 bundle parity before resuming protected delivery. The original 82-stage/33-journey
 qualification remains evidence for unchanged UI inputs, not a clean final audit.
 
-- [ ] Apply the exact-parent parser patch and regression tests; verify clean audit,
+- [x] Apply the exact-parent parser patch and regression tests; verify clean audit,
       Android export parity and final source-bound release/remote checks.
 
 Local qualification: 82 quality stages and 33 production-browser journeys pass
@@ -2556,3 +2556,41 @@ traces pass privacy checks, production build/database/security/integration gates
 pass, and production audit reports zero vulnerabilities. No waived advisories.
 The subsequent delivery-documentation update changes no runtime/test inputs.
 Final protected CI, Netlify delivery and six-demo apply/readback remain next.
+
+## Post-publication Android driver touch correction
+
+Release PR151 is merged; web/API and Google listing are published. The automatic
+main Android run reached the inquiry list when its driver intended Report
+business. Retain that screenshot/hierarchy and reproduce with the existing QA
+client on disposable data. DEP-053 controls this test-only follow-up.
+
+- [x] Confirm footer touch coverage and distinguish actual app reachability from
+      the driver accepting a covered center point; use a short owned emulator.
+- [x] Reject covered coordinates, prove scroll recovery/finite failure and direct
+      dock taps with controlled regressions, then replay actual native outcomes.
+- [ ] Push one CI-only repair PR, run every required check and Android QA, merge
+      normally and monitor main to terminal. Preserve unchanged runtime inputs
+      and use only Netlify's documented skip token to avoid a redundant web build.
+- [ ] Close the owned emulator/services, retain final source-bound evidence and
+      reconcile a clean current main. Update the published release readback here
+      alongside this repair, rather than another documentation-only deploy.
+
+Local Android reproduction confirms the exact failure: Report business bounds
+[506,1515]–[802,1641] have center (654,1578), covered by the inquiry dock
+[524,1542]–[1049,1668]. Old coordinates open the inquiry list. The guarded driver
+scrolls clear, opens Send report and cancels back on unchanged actual app code.
+The existing QA debug client was reused for this observation, not presented as a
+new production or exact current-native-input artifact qualification. Full repair
+CI owns that later source-bound qualification. Screenshots/hierarchies and
+before/after outcomes are retained privately. Local emulator5560 used a read-only
+AVD instance, then was closed; only owned QA Metro/backend were stopped.
+Python geometry/driver regressions, 10 focused UI pre-push cases, eight branding
+contracts and 244 specification validations pass. The first local Chrome attempt
+was sandbox-blocked; the same check passes with its required OS permission.
+
+The store readback is now published, not pending: Google approved all three
+listing changes; all English fields and seven verified image identities match.
+Internal/Alpha version7 and the same 12-person list persist; production access is
+explicitly denied. Web deploy6b1a3331a0e504dd30c1cfc2 remains the published source
+0cbb3172. This CI-only follow-up uses `[skip netlify]` under DEP-052 with unchanged
+runtime inputs, preserves every GitHub gate and requires no new mobile build.

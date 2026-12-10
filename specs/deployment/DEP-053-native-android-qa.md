@@ -4,7 +4,7 @@ title: Isolated native Android development testing
 status: done
 related: [FE-079, DEP-042, DEP-044, FE-053, ADR-0033]
 owners: [operations, frontend, security]
-last_updated: 2026-12-07
+last_updated: 2026-12-09
 change_level: L3
 ---
 
@@ -57,6 +57,19 @@ The public repository uses standard runners; no new paid service is provisioned.
   separate check until it is qualified. Cancel superseded runs of the same ref.
 
 ## Scenarios
+
+GIVEN the observed native inquiry-list dock overlaps another control's center
+WHEN the Android driver intends to tap that underlying control
+THEN reject the covered coordinates and scroll until an uncovered target is
+observed. Do not tap a different action or accept a successful page load as the
+expected transition. The dock itself remains tappable when explicitly requested.
+GIVEN coverage never clears THEN fail within the existing deadline and retain
+failure evidence. Bare and package-qualified native test IDs behave identically.
+This changes only the test driver; public layout, native dependency/ABI inputs,
+release artifacts and application behavior stay unchanged. Verify controlled
+geometry regressions and actual emulator report-sheet/inquiry outcomes. A CI-only
+repair retains all required GitHub checks but does not require another Netlify or
+signed Android build; any Netlify-only skip must identify unchanged app inputs.
 
 GIVEN the producer sign-in screen changes WHEN qualifying the Android driver
 THEN run its Login text assertions against the actual rendered Account screen

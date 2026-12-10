@@ -86,7 +86,22 @@ def bounds(node):
     return values if len(values) == 4 else [0, 0, 0, 0]
 
 
-def find(label, timeout=40, scroll=False, widget=None):
+def covered_by_inquiry_dock(node, hierarchy):
+    """A visible accessibility node can still sit behind the fixed action dock."""
+    x1, y1, x2, y2 = bounds(node)
+    center_x, center_y = (x1 + x2) // 2, (y1 + y2) // 2
+    for other in hierarchy.iter('node'):
+        # Android may expose either bare React testIDs or qualified resource IDs.
+        identity = other.get('resource-id', '').split(':id/')[-1]
+        if other is node or identity != 'public-inquiry-list':
+            continue
+        left, top, right, bottom = bounds(other)
+        if left <= center_x < right and top <= center_y < bottom:
+            return True
+    return False
+
+
+def find(label, timeout=40, scroll=False, widget=None, for_tap=False):
     deadline = time.monotonic() + timeout
     swipes = 0
     while time.monotonic() < deadline:
@@ -97,7 +112,8 @@ def find(label, timeout=40, scroll=False, widget=None):
             continue
         matches = [n for n in nodes.iter('node') if label in (n.get('text'), n.get('content-desc'))
                    and n.get('enabled') == 'true' and bounds(n)[2] > bounds(n)[0] and bounds(n)[3] - bounds(n)[1] > 1
-                   and (widget is None or n.get('class') == widget)]
+                   and (widget is None or n.get('class') == widget)
+                   and (not for_tap or not covered_by_inquiry_dock(n, nodes))]
         if matches:
             matches.sort(key=lambda n: n.get('clickable') != 'true')
             return matches[0]
@@ -112,7 +128,7 @@ def find(label, timeout=40, scroll=False, widget=None):
 
 
 def tap(label, **kwargs):
-    x1, y1, x2, y2 = bounds(find(label, **kwargs))
+    x1, y1, x2, y2 = bounds(find(label, for_tap=True, **kwargs))
     adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
 
 

@@ -2088,3 +2088,22 @@ process. Scoped css-what 8.1.0 keeps react-native-svg 15.15.4 unchanged. The
 production Android exports are byte-identical and omit both optional parser
 modules; version 7 does not require replacement for this patch. Final hosted/CI
 readbacks remain in the admitted delivery checklist and release PR.
+
+DEP-053 covered native taps: scripts/native-qa-ui.py checks the observed center
+against the named floating inquiry-list dock before an action, scrolls for a
+clear target and keeps the finite timeout/gesture cap. Actual driver regressions
+in scripts/test-native-qa-ui.py cover observed 1080×1920 dock geometry, bare and
+qualified IDs, explicit dock taps, disabled/zero-area docks and permanent coverage.
+This follows retained main-run48476902890 evidence: Report business was followed
+by the inquiry list rather than the report sheet. Production UI/native build
+inputs are unchanged; actual emulator replay and final repair CI remain recorded
+in the current delivery checklist and repair PR, separately from initial source
+PR151/Google listing publication and the earlier launcher ANR retry.
+
+DEP-053 local before/after confirmation: the observed Report business center
+(654,1578) lies inside the actual floating dock rectangle; tapping it reproduces
+the unexpected inquiry route. Guarded scroll/tap opens the report sheet and
+Cancel restores the showroom. The owned read-only emulator and QA services were
+closed. Local driver geometry, existing pre-push UI (10), branding (8) and spec
+(244) checks pass; exact repair-head CI remains required. DEP-052 records the
+narrow Netlify-only skip for this runtime-identical CI/doc follow-up.

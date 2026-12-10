@@ -30,7 +30,7 @@ if sys.argv[1:2] == ['--inquiry-steps']:
 
 selected = [n for n in source.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
             and n.name in {'UiHierarchyNotReady', 'tree', 'bounds', 'find', 'dismiss_keyboard',
-                           'public_crash_summary'}]
+                           'public_crash_summary', 'covered_by_inquiry_dock'}]
 code = compile(ast.Module(body=selected, type_ignores=[]), 'actual-native-driver', 'exec')
 xml = '<hierarchy><node text="Business locations" enabled="true" clickable="true" bounds="[0,0][100,40]"/></hierarchy>'
 
@@ -187,3 +187,74 @@ except AssertionError as error:
 else:
     raise AssertionError('An external browser handoff passed the native sponsor check')
 print('PASS actual sponsor journey checks native app focus, card identity and Back return; browser handoff fails.')
+
+# A native node can be visible/enabled while the fixed inquiry action owns its
+# center point. These independently chosen coordinates model the real CI dock
+# [524,1542][1049,1668], which intercepted the intended footer tap.
+for dock_id in ['public-inquiry-list', 'com.africmade.qa:id/public-inquiry-list']:
+    state = {'time': 0, 'swipes': 0}
+    def observed_tree():
+        y = 1500 if state['swipes'] == 0 else 1100
+        return ET.fromstring('<hierarchy><node content-desc="Report business" class="android.widget.Button" '
+            'enabled="true" clickable="true" bounds="[400,%d][800,%d]"/>' % (y, y + 126)
+            + '<node resource-id="' + dock_id + '" content-desc="View inquiry list (1)" '
+            'class="android.widget.Button" enabled="true" clickable="true" bounds="[524,1542][1049,1668]"/></hierarchy>')
+    def observed_adb(*args, **kwargs):
+        if args == ('shell', 'wm', 'size'):
+            return 'Physical size: 1080x1920'
+        if args[:3] == ('shell', 'input', 'swipe'):
+            state['swipes'] += 1
+        return ''
+    scope = {'tree': observed_tree, 'adb': observed_adb, 'ET': ET, 're': re,
+             'time': SimpleNamespace(monotonic=lambda: state['time'],
+                 sleep=lambda n: state.update(time=state['time'] + n))}
+    exec(code, scope)
+    scope['tree'] = observed_tree
+    assert scope['find']('Report business').get('bounds') == '[400,1500][800,1626]'
+    assert state['swipes'] == 0, 'Reading a label must not scroll or dismiss anything'
+    target = scope['find']('Report business', scroll=True, for_tap=True)
+    assert state['swipes'] == 1 and target.get('bounds') == '[400,1100][800,1226]'
+    assert scope['find']('View inquiry list (1)', for_tap=True).get('resource-id') == dock_id
+    assert state['swipes'] == 1, 'Explicit dock navigation stays directly tappable'
+
+# Permanent coverage is a real failure: no forced click, hidden success or
+# unbounded gesture loop is allowed. Disabled but visible docks must not be assumed to allow taps through them.
+state = {'time': 0, 'swipes': 0}
+fixed_tree = ET.fromstring('<hierarchy><node content-desc="Report business" enabled="true" '
+    'clickable="true" bounds="[400,1500][800,1626]"/><node resource-id="public-inquiry-list" '
+    'enabled="true" clickable="true" bounds="[524,1542][1049,1668]"/></hierarchy>')
+scope = {'tree': lambda: fixed_tree, 'adb': observed_adb, 'ET': ET, 're': re,
+         'time': SimpleNamespace(monotonic=lambda: state['time'],
+             sleep=lambda n: state.update(time=state['time'] + n))}
+exec(code, scope)
+scope['tree'] = lambda: fixed_tree
+try:
+    scope['find']('Report business', timeout=12, scroll=True, for_tap=True)
+except AssertionError as error:
+    assert str(error) == 'Missing native control: Report business'
+else:
+    raise AssertionError('Permanently covered target was accepted')
+assert state['time'] == 12 and state['swipes'] == 8
+fixed_tree[1].set('enabled', 'false')
+try:
+    scope['find']('Report business', timeout=2, for_tap=True)
+except AssertionError:
+    pass
+else:
+    raise AssertionError('A disabled but still visible dock was treated as transparent')
+fixed_tree[1].set('bounds', '[0,0][0,0]')
+assert scope['find']('Report business', for_tap=True) is fixed_tree[0]
+
+# Exercise the actual action entry point so a later tap implementation cannot
+# silently stop requesting the coverage check while these geometry tests pass.
+tap_definition = next(node for node in source.body if isinstance(node, ast.FunctionDef) and node.name == 'tap')
+actions = []
+def guarded_find(label, **kwargs):
+    assert label == 'Report business' and kwargs == {'for_tap': True, 'scroll': True}
+    return ET.fromstring('<node bounds="[400,1100][800,1226]"/>')
+tap_scope = {'find': guarded_find, 'bounds': scope['bounds'],
+             'adb': lambda *args: actions.append(args)}
+exec(compile(ast.Module(body=[tap_definition], type_ignores=[]), 'actual-guarded-tap', 'exec'), tap_scope)
+tap_scope['tap']('Report business', scroll=True)
+assert actions == [('shell', 'input', 'tap', '600', '1163')]
+print('PASS native taps scroll covered footer targets clear of the inquiry dock; explicit dock taps and bounded failure remain enforced.')

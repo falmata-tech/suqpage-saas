@@ -4,7 +4,7 @@ title: Git-connected Netlify delivery and verified environment readiness
 status: in_progress
 related: [DEP-054, DEP-002, DEP-026, DEP-049, DEP-029, BE-065, ADR-0032]
 owners: [operations, security]
-last_updated: 2026-12-06
+last_updated: 2026-12-09
 change_level: L3
 ---
 
@@ -73,6 +73,21 @@ Scenario: A pull request has no isolated preview backend
   THEN branch and pull-request deploys stay disabled
   AND production credentials are not copied to preview contexts
 ```
+
+## CI-only follow-up to the December 9 batch
+
+The DEP-053 covered-tap repair changes only the Android test driver, its
+regressions and release/specification records. All web/native application,
+configuration, package/lock, assets and build inputs remain identical to the
+published PR151 source 0cbb3172. Preserve automatic Git delivery; no provider
+setting changes. Its protected merge may carry Netlify's documented
+`[skip netlify]` token to avoid a redundant web deploy, while all five required
+GitHub jobs and source-bound Android QA still run normally. Do not use
+`[skip ci]`, bypass required checks or claim the older deployed commit equals a
+new full tree. Record deployed web source and current repository source
+separately, with explicit runtime-input equivalence. Any application-input change
+requires ordinary admitted Netlify delivery.
+[Netlify deploy skipping](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#skip-a-deploy)
 
 ## Test plan
 

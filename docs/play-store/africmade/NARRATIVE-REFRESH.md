@@ -78,3 +78,19 @@ independently confirmed unchanged. The optional parser security patch produces
 identical Android bytecode, so there is no new AAB or cloud build for this batch.
 See [current readback](../CURRENT-LISTING-REVIEW.md); the earlier paragraphs are
 pre-admission preparation history.
+
+## Published readback — December 9, 2026
+
+Google subsequently approved and published the three listing changes. Fresh
+Publishing overview and default-listing reloads show publication on December 9,
+Live status and no drafts. English fields, ordered seven image identities and
+prior decoded-pixel comparisons match. Internal and closed Alpha remain version
+7, with only the same 12-person AfricMade Closed Test list selected; no invitations
+or membership writes. Public production access is explicitly denied in Console.
+Web/API deploy 6b1a3331a0e504dd30c1cfc2 serves protected merge 0cbb3172 with
+all six exact demo moves independently verified in database and web/mobile
+business/product filters, stable details and shared clustering. Desktop/phone
+map→showroom→Back/reload and Featured/login/beta layouts pass. All visible
+Featured photos finish loading; initial early captures are not the settled review.
+The post-merge Android driver touch correction is tracked in DEP-053 and the
+active checklist; it changes no published app inputs or signed artifact.
