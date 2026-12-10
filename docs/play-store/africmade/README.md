@@ -5,6 +5,15 @@ developer account. This handoff is for the AfricMade closed test. Use the
 [AfricMade release record](../../GOOGLE-PLAY-RELEASE.md) for account selection,
 signing and Console readback.
 
+## Current listing review
+
+The saved English description and icon match the app. The saved phone images
+still match the older version 4 captures; banner messaging and public support
+contact also need the next bundled update. See the
+[current listing review](../CURRENT-LISTING-REVIEW.md) for exact evidence and
+remaining capture/upload steps. The local listing metadata now records verified
+uploaded version 7 rather than the retired proposed version 4.
+
 ## Listing and graphics
 
 - Use the English title, short description and full description in
@@ -15,9 +24,9 @@ signing and Console readback.
   [feature-graphic.png](feature-graphic.png) as the feature graphic. It is a
   1024 × 500 opaque PNG with the AfricMade wordmark and campaign line.
   The listing file records the byte counts and SHA-256 digests.
-- Prepare four unframed 1080 × 1920 Android phone screenshots with sample
-  data and no personal details. Use Market, product discovery, a product
-  detail, and a business workspace with support or Inbox. Retain source and
+- Prepare current unframed 1080 × 1920 Android phone screenshots with sample
+  data and no personal details. Follow the showroom-first order in
+  [marketing-en-US.md](marketing-en-US.md). Retain source and
   build identity. Verify the final set against the admitted release before
   uploading. [Google Play preview asset specifications](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
 - Use [the closed-test release notes](closed-test-notes-en-US.txt) with
@@ -32,7 +41,7 @@ signing and Console readback.
 | Account deletion | In Android, open Account → Account settings → Delete account. The public entry point is [Request account deletion](https://africmade.com/account-deletion). |
 | App access | Discovery is public. Use a dedicated, restricted reviewer account for authenticated business screens. Test its repeatable sign-in and provide credentials in Play Console’s restricted App access field. Keep credentials in the approved store and out of the repository and testing instructions. |
 | Data safety | Review the final app and compiled SDKs. Start with business account identity and contact, product/gallery images and text, inquiry contact and messages, support messages and attachments, public map location chosen by the business, and push registration if enabled. Confirm purposes, retention, optional fields, and provider data handling against the final binary and policy. |
-| Content rating and moderation | The public catalog contains business-submitted showrooms, images, descriptions and video links. Review the rating answers and the working report and block flows on the final build. |
+| Content rating and moderation | The public catalog contains business-submitted showrooms, images, descriptions and video links. Review the rating answers and current report flows on the final build; do not advertise a visitor account or blocking workflow. |
 | Ads, target audience and distribution | Confirm these choices in the intended app record before saving the applicable declarations. |
 
 [Prepare an app for review](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en)
@@ -62,6 +71,7 @@ signing and Console readback.
    Keep the feedback and the changes made during testing for the
    application. [Google Play’s closed-testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
 
-The Play upload and closed-test enrollment are reserved for the publishing
-stage. The previously signed local bundle predates these workflow fixes. The
-final bundle and listing screenshot acceptance need to match the current source.
+Version 7 has been uploaded to internal and closed Alpha testing; DEP-044 owns
+track availability and external testing gates. The saved store images were not
+refreshed with that release. Capture/verify replacements against the admitted
+artifact and bundle their Console update separately from the binary.

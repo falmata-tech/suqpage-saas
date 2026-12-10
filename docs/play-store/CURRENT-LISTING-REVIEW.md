@@ -1,0 +1,61 @@
+# AfricMade saved Google Play listing review
+
+Verified December 9, 2026 in the existing MarketVision account, developer
+`5256539403314542898`, app `4973191750628656067`, package `com.africmade.app`.
+This was a read-only Console review: no fields saved, assets uploaded, release
+submitted or build triggered. Closed Alpha version **7** is now independently
+confirmed **Available to selected testers**, released December 7.
+
+## What matches
+
+The default English title, short description and full description exactly match
+`africmade/listing-draft.json`: AfricMade (9 characters), short text (67/80), full
+text (694/4000). The description leads with digital showrooms and explains
+account-free discovery/inquiries, stories, optional prices/availability/capacity/
+quantities, inquiry lists and producer accounts. No checkout or purchase guarantee
+is claimed. It remains suitable for version 7.
+
+The saved 512×512 icon exactly matches the approved local Play icon, SHA-256
+`496ee620cd15c28b7dfca2711384df9c1fdf614f5f5d40764111f3d2572ae3f8`.
+Website is `https://africmade.com`; Shopping remains consistent with discovery of
+producer goods. Only English is configured as a listing language. Additional
+localized listing copy remains a draft, separate from supported app languages.
+Optional promo video is empty; no new video or localization is required by this audit.
+
+## Corrections needed in the next store batch
+
+| Saved item | Finding | Required correction |
+| --- | --- | --- |
+| Market screenshot | Old “Discover African farmers…” headline and earlier product cards, without the current quick-add layout | Capture the current native screen and showroom narrative |
+| About screenshot | Old opening text, For sellers/For buyers ordering and “Create your page” CTA | Replace with the current buyers/producers screen or prioritize a real showroom |
+| Product screenshot | Earlier product presentation, without the current View showroom action and newer unit-price presentation | Capture current product detail with authentic example values |
+| Featured screenshot | Still depicts a supported section, but belongs to the older capture set and past schedule | Refresh as part of a consistent current-native set; don't present a past event as current |
+| Screenshot order | Market → About → product → Featured; no digital showroom or inquiry-list view | Use the showroom-first order in `africmade/marketing-en-US.md` |
+| Feature banner | Saved banner says “Discover African farmers, manufacturers and artisans.” | Keep the current brand and replace the line with “Explore Africa’s digital showrooms.” |
+| Public support address | `marketvision.tech@gmail.com` is still saved | Change to the previously requested `africmade.support@gmail.com` in the same admitted batch; keep the developer sign-in account unchanged |
+
+The four saved phone images are 1080×1920 PNGs and within the Console's displayed
+file limits, but their decoded pixels exactly match the retained version 4
+captures under the `6162b6f` artifact record. They were not refreshed for version
+7. The differences above were compared with inspected native QA images from
+final review head `2ef0b027` (runtime inputs identical to the version 7 production
+artifact). QA screenshots are comparison evidence, not automatically approved
+production listing replacements. The provider's banner also differs from the
+locally drafted banner; don't mistake the local file for the saved graphic.
+
+## Prepared locally and remaining work
+
+Local campaign copy and screenshot order now follow the showroom-first narrative.
+The handoff and listing metadata no longer claim this is an unuploaded version 4
+draft. Eight focused branding/listing contracts pass; limits and source asset
+integrity remain checked. Private provider snapshots, downloaded assets and pixel
+comparisons are retained under `.local/play-listing-current-review/`.
+
+Before the next authorized store submission: use the existing admitted version 7
+artifact to capture clean, settled native screens without private data; qualify
+source/hash provenance and sample labels; prepare the banner; review the ordered
+set; save it with the corrected public support contact; independently reload and
+verify the served assets/text and submit that single listing batch. A new AAB or
+EAS cloud build is unnecessary solely for these store changes. No emulator was
+needed to identify the mismatch because qualified native comparison evidence
+already existed. Keep this correction separate from Gmail SMTP configuration.

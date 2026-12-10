@@ -203,17 +203,17 @@ test('FE-070 web, email, PWA and native configuration point to current artwork',
  assert.ok(platformAssetRewrites.some(route=>route.source==='/brand/suqpage-mark.svg'&&route.destination===PLATFORM_BRAND.assets.mark),'Old bookmarked asset URL resolves to the current mark');
 });
 
-test('DEP-044 S188 Play icon and package match the next AfricMade build',async()=>{
+test('DEP-044 Play icon, current package and saved-listing audit match AfricMade',async()=>{
  const listing=JSON.parse(fs.readFileSync('docs/play-store/africmade/listing-draft.json','utf8')) as {
-  targetPackage:string;currentLocalBuildPackage:string;expectedNextVersionCode:number;
+  targetPackage:string;currentLocalBuildPackage:string;lastVerifiedUploadedVersionCode:number;
   status:string;providerWrites:number;media:{icon:string;featureGraphic:string};
   mainListing:{appName:string;shortDescription:string;fullDescription:string};
   localizedDrafts:Record<string,{appName:string;shortDescription:string;fullDescription:string}>;
  };
  assert.equal(listing.targetPackage,'com.africmade.app');
  assert.equal(listing.currentLocalBuildPackage,listing.targetPackage);
- assert.equal(listing.expectedNextVersionCode,4);
- assert.equal(listing.status,'draft_not_uploaded');
+ assert.equal(listing.lastVerifiedUploadedVersionCode,7);
+ assert.equal(listing.status,'english_saved_assets_need_refresh');
  assert.equal(listing.providerWrites,0);
  for (const copy of [listing.mainListing, ...Object.values(listing.localizedDrafts)]) {
    assert.equal(copy.appName,'AfricMade');

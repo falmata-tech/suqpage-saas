@@ -1,9 +1,8 @@
 {
-  "status": "draft_not_uploaded",
-  "source": "DEP-044, FE-070 and FE-075. Draft text follows the current AfricMade interface.",
+  "status": "english_saved_assets_need_refresh",
+  "source": "DEP-044, FE-070 and FE-075. English copy independently matches the saved AfricMade listing on 2026-12-09; screenshot/banner refresh remains pending.",
   "packageDecision": "com.africmade.app_standalone_firebase_registered_play_draft_created",
   "currentLocalBuildPackage": "com.africmade.app",
-  "expectedNextVersionCode": 4,
   "targetPackage": "com.africmade.app",
   "mainListing": {
     "locale": "en-US",
@@ -29,5 +28,7 @@
     "featureGraphic": "feature-graphic.png: 1024x500 opaque PNG, current AfricMade wordmark and “Grown, crafted and built in Africa.” SHA-256 6bd2fce8ca2eda058bdd30af66293848b4db66c084c12b999512fc2d5ab0c6de",
     "phoneScreenshots": "capture from admitted native artifact; no old Suqpage or MirtPage screenshots"
   },
-  "providerWrites": 0
+  "providerWrites": 0,
+  "lastVerifiedUploadedVersionCode": 7,
+  "savedListingAudit": "../CURRENT-LISTING-REVIEW.md"
 }

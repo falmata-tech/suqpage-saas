@@ -2479,7 +2479,8 @@ provides a separate closed group. Public Android rollout stays unauthorized.
 - [x] Merge bundled PR #150 through protection as `d33dc12b`; verify all five main quality jobs and Android QA terminal success. Netlify deployment `6b171d1f03e288ddbdaf8fdb` is live; actual browser, source identity, route/API/asset and worker registration readbacks pass without customer mutations.
 - [x] Compile once locally, inspect/sign version 7 with existing identity, upload once and reuse on internal and closed Alpha. Internal is available; Alpha is submitted at 100% and in Google review. Both saved tester selections contain the same existing 12-person list. Expo remote counter reads 7; zero EAS cloud builds. Public production is unchanged.
 - [x] Record delivery evidence and external steps in the [release review](operations/SPONSOR-FEATURED-RELEASE-REVIEW.md), PR and DEP-044. Keep readback documentation local for the next code batch, avoiding a documentation-only deployment. Close only owned test resources; user previews stay running.
-- [ ] External: Google approval before Alpha version 7 becomes available; managed publishing is off, so no further agent publication step is required after approval. Genuine tester opt-in and participation remain external, and internal testers must leave internal testing to receive closed builds. Physical-device checks remain deferred.
+- [x] External Google approval: December 9 readback confirms Alpha version 7 Available to selected testers, released December 7.
+- [ ] External: genuine tester opt-in and participation remain; internal testers must leave internal testing to receive closed builds. Physical-device checks remain deferred.
 
 ## Standalone demo showroom geography — local review batch
 
@@ -2490,3 +2491,10 @@ provides a separate closed group. Public Android rollout stays unauthorized.
 - [x] Run focused geography/fixture/type/spec checks, retain local evidence and commit the coherent review batch. Production data changes, deployment and Android builds remain held until owner admission.
 
 Evidence and later-release boundary: [distribution review](operations/DEMO-MAP-DISTRIBUTION-REVIEW.md). Production and remote builds remain held.
+
+## Saved Play listing parity review — December 9
+
+- [x] Read the actual AfricMade listing and closed Alpha; verify version 7 is available to selected testers. Read saved text, images, ordering, language inventory, category and public contact without provider writes.
+- [x] Download only the six current public listing assets; compare image pixels to retained version 4 captures and inspect differences against qualified version 7 native evidence. Confirm current English copy/icon and identify outdated screenshots, banner and support email.
+- [x] Correct local handoff/campaign/version metadata and reconcile its old test contract; eight focused tests pass. Record exact findings in [current listing review](play-store/CURRENT-LISTING-REVIEW.md). No app changes, new build or deployment.
+- [ ] Next admitted store batch: capture and qualify current native screenshots, prepare showroom-first banner/order, save corrected public support email, then verify served assets after normal reload and submit the bundled listing. No fresh AAB needed solely for listing changes.
