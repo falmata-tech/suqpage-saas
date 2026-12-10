@@ -2,7 +2,8 @@
 
 BE-022/FE-023 govern the fictional fixture changes; map geometry and navigation
 remain unchanged. The six production location moves were applied and verified
-in the admitted PR151 release. The December10 About-story correction is applied and database-verified; its
+in the admitted PR151 release. The December10 About-story correction is applied
+and independently verified through database/public web/mobile readback. Its
 authored source follows the protected release gates.
 
 | Existing showroom | New city | Region |
@@ -12,7 +13,7 @@ authored source follows the protected release gates.
 | Sena Home Textiles | Dessie | Amhara |
 | Sora Workwear Studio | Semera | Afar |
 | Biftu Leather Goods | Jijiga | Somali |
-| Netsa Care Goods Workshop | Mek’elē | Tigray |
+| Netsa Hygiene Products | Mek’elē | Tigray |
 
 These six location-neutral Addis examples retain names, handles, media, offerings,
 accounts and verification decisions. Their identity/brief content contains no old-city reference. Final media review
@@ -88,5 +89,9 @@ baseline/hash values match the saved stories. Accounts, products, media, locatio
 and the operator pause remain unchanged. Historical payloads stay on the server;
 read-only yes/no comparisons prove predecessor hashes without exporting history.
 The installed mobile app consumes these public stories and locations and needs
-no new binary solely for this correction. Final source gates and ordinary Netlify
-publication remain the release dependency.
+no new binary solely for this correction. Frozen source qualification passes
+all 82 quality stages, 517 shared UI cases and 33 production-browser journeys.
+Settled Chrome captures for all six stories and representative 1440/390/320
+layouts were inspected with a visual pass; phone returns preserve Products.
+The release PR owns protected integration, final production-release qualification
+and ordinary Netlify source/deploy readback.

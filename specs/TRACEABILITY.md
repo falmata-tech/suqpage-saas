@@ -15,7 +15,10 @@ and hash match the saved content. Names, handles, accounts, products, locations
 and the operator pause are preserved. Historical content remains server-side;
 six read-only comparisons prove predecessor hashes without exporting history.
 The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md) owns
-evidence and limits. Final source gates and protected Netlify publication remain.
+evidence and limits. On the frozen source, all 82 quality stages, 517 shared UI
+cases and 33 production-browser journeys pass; settled six-story desktop/phone Chrome
+captures pass agent visual review. The release PR owns final production-release
+qualification, protected integration and ordinary Netlify source/deploy readback.
 
 FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
 `test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure

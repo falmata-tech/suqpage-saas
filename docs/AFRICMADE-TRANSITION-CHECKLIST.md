@@ -2665,8 +2665,11 @@ preserve immutable history, versions, identities and unrelated data.
 
 - [x] Update authored stories and independent destination assertions.
 - [x] Verify hosted before-images, baseline/hash consistency and a rollback rehearsal.
-- [ ] Apply the exact demo-only correction, verify public web/mobile stories and
-      retain final current-head checks before protected publication.
+- [x] Apply the exact demo-only correction and independently verify all six
+      public web/mobile stories, matching baselines/hashes and ordinary audits.
+- [x] Freeze the source and pass all 82 quality stages, 517 shared UI cases and
+      all 33 production-browser journeys. Inspect settled six-story Chrome
+      captures and phone Products returns, including 1440/390/320 layouts.
 
 The owner approved the narrowed six-demo snapshot. Both the actual page-publisher
 rehearsal and exact SQL rollback/apply pass in disposable PostgreSQL. Hosted
@@ -2675,6 +2678,8 @@ production correction saved six ordinary versioned publications, content events,
 audits and matching simulator baselines/hashes. Historical revisions remain
 unchanged; identities, products, locations and the operator pause are preserved.
 Historical payload export was declined; server-only content/hash comparisons
-prove all six predecessors without exporting historical content. The final
-source batch now needs its frozen gates, protected merge and ordinary Netlify
-publication. This data-only correction requires no new Android binary.
+prove all six predecessors without exporting historical content. The release PR
+owns final production-release qualification, protected current-head checks,
+merge and ordinary Netlify source/deploy readback. This data-only correction
+requires no new Android binary; fresh Play readback confirms version 7 active
+on internal/closed with the same sole 12-person list and public production off.
