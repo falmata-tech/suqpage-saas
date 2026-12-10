@@ -2088,3 +2088,41 @@ process. Scoped css-what 8.1.0 keeps react-native-svg 15.15.4 unchanged. The
 production Android exports are byte-identical and omit both optional parser
 modules; version 7 does not require replacement for this patch. Final hosted/CI
 readbacks remain in the admitted delivery checklist and release PR.
+
+DEP-053 covered native taps: scripts/native-qa-ui.py checks the observed center
+against the named floating inquiry-list dock before an action, scrolls for a
+clear target and keeps the finite timeout/gesture cap. Actual driver regressions
+in scripts/test-native-qa-ui.py cover observed 1080×1920 dock geometry, bare and
+qualified IDs, explicit dock taps, disabled/zero-area docks and permanent coverage.
+This follows retained main-run48476902890 evidence: Report business was followed
+by the inquiry list rather than the report sheet. Production UI/native build
+inputs are unchanged; actual emulator replay and final repair CI remain recorded
+in the current delivery checklist and repair PR, separately from initial source
+PR151/Google listing publication and the earlier launcher ANR retry.
+
+DEP-053 local before/after confirmation: the observed Report business center
+(654,1578) lies inside the actual floating dock rectangle; tapping it reproduces
+the unexpected inquiry route. Guarded scroll/tap opens the report sheet and
+Cancel restores the showroom. The owned read-only emulator and QA services were
+closed. Local driver geometry, existing pre-push UI (10), branding (8) and spec
+(244) checks pass; exact repair-head CI remains required. DEP-052 records the
+initial CI-only plan; the FE-050 application finding below supersedes it and
+requires ordinary Netlify delivery for the combined follow-up.
+
+FE-050 resize/scroll selection: scripts/test-gallery-resize-selection.ts uses the
+actual React component/CSS in Chrome with controlled observer ordering. Original
+code fails visibly (270 instead of0); synchronous selection observation and
+latest-selection keyboard/arrow handling preserve track/thumbnail/inert state.
+Repeated shrink/grow and rapid reversal pass alongside existing FE-057 portrait
+geometry/replay checks. Existing capture-launch-wiring 320px position assertions
+remain unchanged. The combined PR152 now includes a real web application fix;
+DEP-052 requires normal Netlify publication, superseding its initial CI-only skip
+plan. Native app/gallery source is unchanged.
+
+Final FE-050 follow-up local qualification: all82 quality stages and all33
+production browser journeys pass on frozen source53d5ab8ab335bd1b9c3d; isolated
+production release qualification passes with zero production vulnerabilities.
+Desktop/390/320 owner/buyer gallery captures inspected with an agent visual pass.
+Native input equivalence confirms no signed-app rebuild. Current-head checks and
+final publication outcome are recorded on
+[PR152](https://github.com/falmata-tech/suqpage-saas/pull/152).

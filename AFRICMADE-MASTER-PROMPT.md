@@ -316,7 +316,10 @@ retained-dialog stage and centers its complete 9:16 player over static image
 fill. Returning to a photo restores the regular gallery height and stops the
 player. Replay focus keeps an active portrait player selected; a short gallery
 scroll settles on that video, while a complete gallery scroll, thumbnail or
-arrow stops it. Touch input inside an external iframe may stay with the provider.
+arrow stops it. Web gallery resizing preserves the most recently observed or
+control-selected slide: visible media, thumbnail selection and interactive state
+stay aligned when scroll and resize delivery overlap. Touch input inside an
+external iframe may stay with the provider.
 Provider playback for a specific external clip still needs its own
 source-bound review under FE-057 and FE-061.
 The S197 first-party fictional-demo MP4 examples are published for reviewed

@@ -9,13 +9,14 @@ signing and Console readback.
 
 The admitted expanded English description, new banner and five qualified native
 screenshots are saved and independently verified in Console. Exactly those three
-listing changes have been sent for Google review; provider checks/approval remain
-external. Internal and closed Alpha remain version 7 with the same 12-person
+listing changes have passed Google review and are published. A fresh Console
+reload shows Live, with matching fields/order and all seven pixel-verified image
+identities. Internal and closed Alpha remain version 7 with the same 12-person
 AfricMade Closed Test list. No new AAB is needed: the scoped security dependency
 patch leaves production Android bytecode identical. Public support contact is
 published as `africmade.support@gmail.com`. See the [current provider readback](../CURRENT-LISTING-REVIEW.md)
 and [branding batch](NARRATIVE-REFRESH.md). Earlier draft metadata is historical
-preparation evidence, not a claim that a provider review has completed.
+preparation evidence; the linked current readback records completed publication.
 
 ## Listing and graphics
 

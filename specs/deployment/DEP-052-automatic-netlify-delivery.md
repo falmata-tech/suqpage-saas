@@ -4,7 +4,7 @@ title: Git-connected Netlify delivery and verified environment readiness
 status: in_progress
 related: [DEP-054, DEP-002, DEP-026, DEP-049, DEP-029, BE-065, ADR-0032]
 owners: [operations, security]
-last_updated: 2026-12-06
+last_updated: 2026-12-09
 change_level: L3
 ---
 
@@ -73,6 +73,18 @@ Scenario: A pull request has no isolated preview backend
   THEN branch and pull-request deploys stay disabled
   AND production credentials are not copied to preview contexts
 ```
+
+## Gallery and Android-QA follow-up to the December 9 batch
+
+FE-050's resize/scroll gallery correction changes the web application. Bundle it
+with DEP-053's covered-tap driver repair and completed store-readback records in
+one protected follow-up. Every required current-head quality check and real
+Android QA still applies. Use ordinary automatic Netlify publication for this
+application change; no deploy-skip token on the final merge. Verify its new web
+source and live gallery outcome. The earlier test-only skip plan is superseded.
+Native UI/dependency/asset inputs are unchanged and do not require a new signed
+Android build; retain source-qualified version7 and the same internal/closed
+12-person list. No public rollout, credentials or production reseed is included.
 
 ## Test plan
 

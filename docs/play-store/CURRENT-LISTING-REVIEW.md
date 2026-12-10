@@ -6,9 +6,11 @@ The owner admitted the combined release. The expanded English description, new
 banner and five genuine version-7-compatible native screenshots are saved and
 independently verified: all seven selected images decode pixel-identically to
 the admitted originals, and saved text/order match. The Console now shows
-exactly three listing changes in review (full description, Phone screenshots,
-Feature graphic), with managed publishing off and provider quick checks running.
-Google approval remains external; this is not a claim that the new listing is live.
+all three listing changes published (full description, Phone screenshots,
+Feature graphic). Google quick checks and review completed, and a fresh provider
+reload independently confirms the default listing is Live with no draft changes.
+The exact English fields/order and all seven image identities match the prior
+pixel-verified assets. No Google review remains pending.
 Internal and closed Alpha independently remain version 7, available to testers,
 with the same selected AfricMade Closed Test list of 12. No membership or public
 track changes occurred. The public support email is already published.

@@ -4,7 +4,7 @@ title: Product media gallery
 status: in_progress
 related: [FE-061, BE-049, FE-060, BE-048, FE-041, FE-047, BE-042, DEP-039, FE-057, BE-046]
 owners: [product, frontend, backend, operations]
-last_updated: 2026-10-19
+last_updated: 2026-12-09
 change_level: L3
 ---
 
@@ -58,6 +58,25 @@ five-entry gallery count.
   and newly staged objects are discarded. Duplicate commands do not duplicate assets.
 - GIVEN media reconciliation WHEN inspecting live or retained snapshots THEN all
   gallery image references remain protected from accidental cleanup.
+
+## Resize/scroll ordering correction — December 9, 2026
+
+A source-bound browser acceptance run observed Photo 2 returning after a visitor
+returned to Photo 1 at 320px. A real-component Chrome regression reproduces the
+race deterministically: deliver a resize observation while React's scroll state
+update is queued; the old callback restores scrollLeft270 instead of0.
+GIVEN the most recent control or observed scroll selects media0 WHEN a delayed
+resize callback runs before React commits THEN preserve media0 in track position,
+thumbnail selection and inert/interactive state. Update the synchronous observed
+selection before scheduling state or changing track geometry. Repeated shrink/
+grow, rapid control reversal and photo return after video must remain aligned;
+video teardown, portrait replay, provider containment and privacy stay unchanged.
+This is a web-only correctness fix. Native Gallery/app inputs and signed version7
+remain unchanged. Master §8's media-selection contract is clarified, with no new
+product workflow. Test actual component/CSS in Chrome with controlled observer
+ordering plus real resize/control cycles and the complete saved-owner/buyer job.
+Regression: scripts/test-gallery-resize-selection.ts; existing social-player
+geometry/replay and full capture-launch-wiring assertions remain mandatory.
 
 ## Test plan
 
