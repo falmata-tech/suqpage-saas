@@ -6,14 +6,16 @@ support is africmade.support@gmail.com. Version7 remains internal/closed only
 with the same 12-person tester list. The [Google Play release record](../docs/GOOGLE-PLAY-RELEASE.md)
 owns the qualified source, saved provider readback and delivery limits.
 
-BE-022 / FE-023 standalone geography: the six reviewed locations are applied and
-verified on production, with unchanged names/handles/products and appropriate
-zoom aggregation. Final media review found old-city references in their About
-stories. Local/published story fixtures are corrected and independently checked
-against the six destination names; hosted story/simulator correction awaits
-exact snapshot approval and guarded rehearsal. The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md)
-owns location evidence; this pending story correction is separate from the
-fully-qualified ee72a94c gallery/driver release.
+BE-022 / FE-023 standalone geography: the six reviewed locations and current
+About-story corrections are applied and independently database-verified. Actual
+page-publisher replay, disposable SQL rollback/apply, hosted forced rollback and
+unchanged-before-image readback pass. Six new ordinary publication revisions,
+content events and audit receipts retain historical versions; simulator baseline
+and hash match the saved content. Names, handles, accounts, products, locations
+and the operator pause are preserved. Historical content remains server-side;
+six read-only comparisons prove predecessor hashes without exporting history.
+The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md) owns
+evidence and limits. Final source gates and protected Netlify publication remain.
 
 FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
 `test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure

@@ -2612,7 +2612,7 @@ Master §8 and FE-050 describe the same intended selection invariant.
       player teardown and inspect web gallery at desktop/390/320 with rapid resize.
 - [x] Run focused gallery/portrait/driver regressions, types/specs and appropriate
       frozen quality/full saved-owner/buyer acceptance gates on the final batch.
-- [ ] Update the existing repair PR around its final application+driver scope;
+- [x] Update the existing repair PR around its final application+driver scope;
       require every current-head check, merge normally, verify the new automatic
       Netlify web source, and monitor final main CI before clean handoff.
 
@@ -2642,12 +2642,12 @@ controls were visible but the card was below the screen. No third blind retry.
       offscreen sponsor resource; preserve exact identity/focus/Back outcomes.
 - [x] Scroll the actual sponsor resource into view with finite existing bounds,
       then match the admitted business. Run focused driver/pre-push/spec checks.
-- [ ] One CI-only repair PR; every current-head quality/native check and protected
+- [x] One CI-only repair PR; every current-head quality/native check and protected
       merge, then monitor exact main to terminal. Apply DEP-052's narrow Netlify
       skip only after proving application/native/package/assets unchanged.
-- [ ] Recheck the still-published web source, preserve both failed attempts and
-      finish a clean synced main. Keep the separately tested BE-022 story fix on
-      its local branch pending snapshot approval; do not export rejected data.
+- [x] Recheck the still-published web source, preserve both failed attempts and
+      finish a clean synced main. PR153 merged as c178d55e with all quality/native
+      checks passed; web/API807ebfca remains published.
 
 The before/after controlled whole sponsor journey reproduces the same missing-
 pool assertion, then passes after one scroll. Both native resource-ID forms and
@@ -2664,13 +2664,17 @@ list. Inspect hosted simulator/publication state before changing current stories
 preserve immutable history, versions, identities and unrelated data.
 
 - [x] Update authored stories and independent destination assertions.
-- [ ] Verify hosted before-images, baseline/hash consistency and a rollback rehearsal.
+- [x] Verify hosted before-images, baseline/hash consistency and a rollback rehearsal.
 - [ ] Apply the exact demo-only correction, verify public web/mobile stories and
       retain final current-head checks before protected publication.
 
-The six-demo hosted snapshot is awaiting exact owner approval after automatic
-approval review rejected broad production page/simulator export. No user/Auth
-records, provider identities or passwords are requested in the narrowed plan.
-No hosted story write has occurred. The independently qualified gallery/driver
-release proceeds from ee72a94c; this correction remains on a separate local
-BE-022 branch until its guarded rehearsal/apply can finish.
+The owner approved the narrowed six-demo snapshot. Both the actual page-publisher
+rehearsal and exact SQL rollback/apply pass in disposable PostgreSQL. Hosted
+forced rollback and independent unchanged-before-image readback pass. The atomic
+production correction saved six ordinary versioned publications, content events,
+audits and matching simulator baselines/hashes. Historical revisions remain
+unchanged; identities, products, locations and the operator pause are preserved.
+Historical payload export was declined; server-only content/hash comparisons
+prove all six predecessors without exporting historical content. The final
+source batch now needs its frozen gates, protected merge and ordinary Netlify
+publication. This data-only correction requires no new Android binary.

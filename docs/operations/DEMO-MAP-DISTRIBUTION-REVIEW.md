@@ -2,8 +2,8 @@
 
 BE-022/FE-023 govern the fictional fixture changes; map geometry and navigation
 remain unchanged. The six production location moves were applied and verified
-in the admitted PR151 release. The December10 About-story follow-up is local
-only pending its separate snapshot/rehearsal gate.
+in the admitted PR151 release. The December10 About-story correction is applied and database-verified; its
+authored source follows the protected release gates.
 
 | Existing showroom | New city | Region |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ only pending its separate snapshot/rehearsal gate.
 
 These six location-neutral Addis examples retain names, handles, media, offerings,
 accounts and verification decisions. Their identity/brief content contains no old-city reference. Final media review
-found six authored About stories still named Addis Ababa; the local follow-up
+found six authored About stories still named Addis Ababa; the follow-up
 corrects both local/published rosters and independently asserts each town. Each destination uses its committed Ethiopian place anchor
 with matching city, zone, region and country. Dense clusters and the intentional
 same-address examples remain. The fresh portfolio also uses these assignments.
@@ -31,7 +31,7 @@ independent field-by-field/public web/mobile readback. No reset or non-demo writ
 
 ## Verified outcomes
 
-- Five focused geography contracts pass: catalog integrity and neutral copy,
+- Six focused geography/story contracts pass: catalog integrity and neutral copy,
   six standalone showrooms at normalized regional zoom 7, complete ID conservation
   through zoom/return, horizontal and vertical fractional-zoom thresholds, and
   singleton-to-dense-circle collision behavior.
@@ -80,11 +80,13 @@ public tile requests. Tile-provider availability remains the agreed separate
 concern. No native layout or OS behavior changed, so no emulator or Android build
 was needed; this is not new installed-Android evidence.
 
-The six hosted moves are complete. Their published About stories still need the
-local correction applied through a guarded page/simulator update, preserving
-history and baseline/hash consistency. Automatic approval review rejected the
-six-demo snapshot because it contains production business/page/baseline fields;
-exact owner approval is pending for a narrowed private snapshot excluding all
-production user/Auth records, provider IDs and passwords. No hosted story write
-has occurred. The installed mobile app consumes the public stories and locations
-and needs no new binary solely for this correction.
+The six hosted moves and current About-story corrections are complete. Owner-
+approved before-images, actual application publication/replay, disposable SQL
+rollback/apply, hosted forced rollback and independent database after-image
+checks pass. Six new publication revisions preserve prior history; simulator
+baseline/hash values match the saved stories. Accounts, products, media, locations
+and the operator pause remain unchanged. Historical payloads stay on the server;
+read-only yes/no comparisons prove predecessor hashes without exporting history.
+The installed mobile app consumes these public stories and locations and needs
+no new binary solely for this correction. Final source gates and ordinary Netlify
+publication remain the release dependency.
