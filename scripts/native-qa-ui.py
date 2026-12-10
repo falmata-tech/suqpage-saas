@@ -101,7 +101,7 @@ def covered_by_inquiry_dock(node, hierarchy):
     return False
 
 
-def find(label, timeout=40, scroll=False, widget=None, for_tap=False):
+def find(label, timeout=40, scroll=False, widget=None, for_tap=False, resource_prefix=None):
     deadline = time.monotonic() + timeout
     swipes = 0
     while time.monotonic() < deadline:
@@ -110,7 +110,9 @@ def find(label, timeout=40, scroll=False, widget=None, for_tap=False):
         except UiHierarchyNotReady:
             time.sleep(1)
             continue
-        matches = [n for n in nodes.iter('node') if label in (n.get('text'), n.get('content-desc'))
+        matches = [n for n in nodes.iter('node') if
+                   (n.get('resource-id', '').split(':id/')[-1].startswith(resource_prefix)
+                    if resource_prefix is not None else label in (n.get('text'), n.get('content-desc')))
                    and n.get('enabled') == 'true' and bounds(n)[2] > bounds(n)[0] and bounds(n)[3] - bounds(n)[1] > 1
                    and (widget is None or n.get('class') == widget)
                    and (not for_tap or not covered_by_inquiry_dock(n, nodes))]
@@ -175,6 +177,9 @@ def visit_featured_sponsor(business_id, business_name):
     if any('Pause sponsors' in (node.get('text'), node.get('content-desc'))
            for node in tree().iter('node')):
         tap('Pause sponsors')
+    # Seeing carousel controls does not prove the card below them is on screen.
+    # UIAutomator omits fully clipped cards, so settle an actual card first.
+    find('Sponsored showroom', resource_prefix='sponsor-showroom-', scroll=True, timeout=20)
     target_id = 'sponsor-showroom-' + str(business_id)
     for _ in range(5):
         target = next((node for node in tree().iter('node')
