@@ -2517,9 +2517,35 @@ The owner explicitly admits the current local batch for push, required checks,
 protected integration, web delivery, six exact production demo moves and one
 Google Play listing submission. Public Android production remains unauthorized.
 
-- [ ] Freeze complete branch/base scope; qualify the five genuine native images against unchanged version 7 UI, check current provider identity and preserve saved listing/data before-images.
+- [x] Freeze complete branch/base scope; qualify the five genuine native images against unchanged version 7 UI, check current provider identity and preserve saved listing/data before-images.
 - [ ] Run source-bound local quality/release/browser gates once; resolve actual failures and reuse unchanged native inputs without a new paid binary build.
 - [ ] Push the bundled PR, verify all current-head checks/protection/reviews and merge normally; verify exact automatic Netlify source and live routes/assets/functions.
 - [ ] Rehearse a drift-bound six-demo production transaction, then apply and read back web/mobile city filters and stable showroom links. Preserve other businesses, products, accounts and verification decisions.
 - [ ] Upload and independently verify the new banner and five qualified native images with the saved English draft; submit only this listing batch. Check internal/Alpha remain version 7 and public production stays inactive.
 - [ ] Record final delivery/readback states without a docs-only redeploy, reconcile local main and remote, and leave a clean next-batch branch/worktree. Retain frozen artifact/evidence refs and external Google review/testing limits.
+
+The final moderate production audit blocks the admitted batch on three css-what
+advisories. Current repair: scoped optional SVG parser override under DEP-042;
+verify real selector compatibility, bounded adversarial inputs and production
+bundle parity before resuming protected delivery. The original 82-stage/33-journey
+qualification remains evidence for unchanged UI inputs, not a clean final audit.
+
+- [ ] Apply the exact-parent parser patch and regression tests; verify clean audit,
+      Android export parity and final source-bound release/remote checks.
+
+Local qualification: 82 quality stages and 33 production-browser journeys pass
+on 71788eda (runtime digest bc2c5123b631d410767d). The subsequent security
+patch changes only the optional css-what lock entry, adds exact-parent override
+and regression coverage, and preserves every product/UI source input. Real SVG
+selectors, escaped rule delimiters, 10,000-level parse/serialization and the mobile
+build-safety checks pass. Production Android exports before/after are byte-identical:
+SHA-256 3585944ada4d597166e11f52163dec4ff2af22a52aba815c615cedc201d97c49,
+4,217,336 bytes, 1,723 sources, no optional CSS parser modules. No new Android
+binary is needed; version 7 artifact qualification is retained. Final remote
+checks and live readbacks remain required before calling delivery complete.
+
+Hosted six-demo forced-rollback rehearsal passed and an independent fresh
+inventory exactly matched all six before-images. The guarded apply is prepared
+but has not run. Seven selected Play assets match the admitted originals pixel
+for pixel, English fields/order are independently saved and read back; publication
+is tracked separately from this preparation evidence.

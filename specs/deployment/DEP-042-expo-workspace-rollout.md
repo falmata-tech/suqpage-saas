@@ -4,7 +4,7 @@ title: Expo workspace rollout
 status: in_progress
 related: [DEP-053, FE-061, BE-049, ADR-0025, FE-060, BE-048, FE-059, BE-047, FE-058, FE-056, DEP-026, FE-055, DEP-027, FE-053, BE-044, DEP_BASE, ADR-0023, FE-057, BE-046, ADR-0024, DEP-043, DEP-044, DEP-045, DEP-046, DEP-047]
 owners: [product, frontend, backend, security]
-last_updated: 2026-12-06
+last_updated: 2026-12-09
 change_level: L3
 ---
 
@@ -22,6 +22,25 @@ each new MirtPage AAB, run the full locked-workspace
 review its exact source, lockfile, advisories and artifact scope. Any exception
 requires a new explicit owner approval for that one AAB under DEP-044/DEP-049;
 previous Suqpage build exceptions are consumed.
+
+## Optional SVG CSS parser security (2026-12-09)
+
+The admitted release gate found GHSA-4x64-245j-54h4,
+GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff in the optional
+react-native-svg 15.15.4 → css-select 5 dependency. Scope a css-what 8.1.0
+override to that exact parent; preserve Expo and the native SVG ABI. Do not
+suppress the moderate audit threshold or downgrade the native package.
+
+Acceptance: real css-select queries must preserve ordinary SVG selectors;
+structural delimiters must be rejected or safely escaped; excessive parser and
+serializer nesting must complete iteratively or return controlled errors, never
+stack overflow.
+Run adversarial inputs in bounded child processes. Verify the complete production
+audit and before/after production Android exports. Reuse version 7 only when
+source maps exclude this optional parser and compiled bytecode is identical.
+Otherwise qualify a new Android artifact. No master product behavior changes.
+Regression: scripts/test-mobile-dependencies.cjs. Rollback holds publication;
+it must not reinstate a vulnerable dependency in a claimed qualified release.
 
 ## Ready: MirtPage successor default
 

@@ -2080,3 +2080,11 @@ optional production, supply and license information to the existing owner
 publication and catalog flows. The network visit endpoint uses the hosting
 provider's connection context. The PostgreSQL regression covers tenant-scoped
 hashes, daily deduplication, retention, privilege boundaries and invalid sources.
+
+DEP-042 optional SVG parser security: scripts/test-mobile-dependencies.cjs
+exercises real css-select selectors, escaped CSS structural delimiters and
+independently constructed 10,000-level parser/serializer inputs in a bounded
+process. Scoped css-what 8.1.0 keeps react-native-svg 15.15.4 unchanged. The
+production Android exports are byte-identical and omit both optional parser
+modules; version 7 does not require replacement for this patch. Final hosted/CI
+readbacks remain in the admitted delivery checklist and release PR.
