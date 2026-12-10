@@ -1,7 +1,9 @@
 # Standalone example showroom geography
 
-Local review batch, December 9, 2026. BE-022/FE-023 govern the fictional fixture
-changes; map geometry and navigation remain unchanged. Production is untouched.
+BE-022/FE-023 govern the fictional fixture changes; map geometry and navigation
+remain unchanged. The six production location moves were applied and verified
+in the admitted PR151 release. The December10 About-story follow-up is local
+only pending its separate snapshot/rehearsal gate.
 
 | Existing showroom | New city | Region |
 | --- | --- | --- |
@@ -13,8 +15,9 @@ changes; map geometry and navigation remain unchanged. Production is untouched.
 | Netsa Care Goods Workshop | Mek’elē | Tigray |
 
 These six location-neutral Addis examples retain names, handles, media, offerings,
-accounts and verification decisions. Their fixture content contains no Addis or
-Finfinne reference. Each destination uses its committed Ethiopian place anchor
+accounts and verification decisions. Their identity/brief content contains no old-city reference. Final media review
+found six authored About stories still named Addis Ababa; the local follow-up
+corrects both local/published rosters and independently asserts each town. Each destination uses its committed Ethiopian place anchor
 with matching city, zone, region and country. Dense clusters and the intentional
 same-address examples remain. The fresh portfolio also uses these assignments.
 
@@ -23,7 +26,8 @@ The local existing-data correction retained private before-images, verified
 updated discovery and owner location in one transaction. Final independent
 readback verifies names/IDs, city/region/zone, place IDs/anchors, coordinates and
 reviewed proposal versions. All other business discovery/owner location rows
-retain the exact before-image hash. There was no reset or hosted data write.
+retain the exact before-image hash. The admitted production apply subsequently used exact fresh before-images and
+independent field-by-field/public web/mobile readback. No reset or non-demo write.
 
 ## Verified outcomes
 
@@ -76,8 +80,11 @@ public tile requests. Tile-provider availability remains the agreed separate
 concern. No native layout or OS behavior changed, so no emulator or Android build
 was needed; this is not new installed-Android evidence.
 
-Keep this branch local for owner review. On later release admission, qualify the
-combined batch once and prepare an exact hosted demo-only correction with fresh
-inventory, before-images, drift checks and readback. Deployment alone does not
-rewrite existing database locations. The installed mobile app consumes the same
-public locations and does not need a new binary solely for these data moves.
+The six hosted moves are complete. Their published About stories still need the
+local correction applied through a guarded page/simulator update, preserving
+history and baseline/hash consistency. Automatic approval review rejected the
+six-demo snapshot because it contains production business/page/baseline fields;
+exact owner approval is pending for a narrowed private snapshot excluding all
+production user/Auth records, provider IDs and passwords. No hosted story write
+has occurred. The installed mobile app consumes the public stories and locations
+and needs no new binary solely for this correction.

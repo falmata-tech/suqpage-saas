@@ -77,11 +77,11 @@ const demoShowroomStories: Readonly<Record<string, readonly [string, string]>> =
     `We make a mini size for guest rooms, where the label has to do all the explaining. That has made us pay closer attention to the directions on the full sizes too. The ingredient list and the way the product is meant to be applied are both worth knowing before you pick a bottle.`,
   ],
   "demo-muna-botanical-studio": [
-    `We came to body oils by paying attention to how much people actually pour into their palms. With a face oil or hair drops, a little extra can change the whole feel. At our studio in Addis Ababa we keep the blends separate and think just as carefully about the way they dispense as the ingredients inside.`,
+    `We came to body oils by paying attention to how much people actually pour into their palms. With a face oil or hair drops, a little extra can change the whole feel. At our studio in Asosa we keep the blends separate and think just as carefully about the way they dispense as the ingredients inside.`,
     `The body serum gives us room to work with a different texture from the evening face oil. The gift quartet is a way to give several small bottles to someone who likes trying things in their own time. Each one has its own directions, so there's no need to guess which bottle is meant for which part of the routine.`,
   ],
   "demo-liya-soap-kitchen": [
-    `When we cut a loaf of soap in Addis Ababa, we can already tell which tray it belongs on. The oat bar has a quieter texture, the coffee scrub feels grainier and the citrus bar is the one we keep by the kitchen sink. Those differences are what keep a small range interesting to make and useful to have around the house.`,
+    `When we cut a loaf of soap in Gode, we can already tell which tray it belongs on. The oat bar has a quieter texture, the coffee scrub feels grainier and the citrus bar is the one we keep by the kitchen sink. Those differences are what keep a small range interesting to make and useful to have around the house.`,
     `We cut, cure and wrap the bars in separate batches. Guest soaps take a little extra attention at the wrapping table because someone may be setting one out in every room. It's worth talking through the bar and wrapper before we put together a run.`,
   ],
   "demo-biftu-natural-oils": [
@@ -193,7 +193,7 @@ const demoShowroomStories: Readonly<Record<string, readonly [string, string]>> =
     `We take the same approach to small office fit-outs. Before getting into timber and finish, we make sure we understand where people sit, what they need within reach and which pieces have to fit around existing corners. A photo from the doorway and the rough dimensions are enough to get a conversation going. Before cutting the work, we want to know what the tape says in the room itself.`,
   ],
   "demo-sena-home-textiles": [
-    `We usually lay a few lengths of cloth across a chair or table before deciding what they'll become. Some make better throws because of how they fold. A cushion face can take a stronger texture, and a runner needs to lie flat with things sitting on it. That's how we work through the cloth at our Addis Ababa studio.`,
+    `We usually lay a few lengths of cloth across a chair or table before deciding what they'll become. Some make better throws because of how they fold. A cushion face can take a stronger texture, and a runner needs to lie flat with things sitting on it. That's how we work through the cloth at our Dessie studio.`,
     `We make small sets for guest rooms as well as pieces people can pick up on their own. For a room set, we like to see the fabrics in the same light and check how they look together when the bed is made. One cloth can carry the stronger pattern while the others sit quietly around it.`,
   ],
   "demo-dara-art-studio": [
@@ -205,7 +205,7 @@ const demoShowroomStories: Readonly<Record<string, readonly [string, string]>> =
     `A pair of pots gives us room to keep the forms related while letting the firing leave its own marks. On a café tableware run, we spend more time getting the pieces to stack. We like to look at a piece of the proposed set on its own and then see how it sits with the others.`,
   ],
   "demo-sora-workwear-studio": [
-    `We cut workwear by thinking about a shift. A shirt needs room to reach across a bench. An apron needs to sit comfortably when somebody leans over it, and service trousers have to work for a person who's on their feet and moving between tables. We draft the pieces separately for those jobs at our Addis Ababa studio.`,
+    `We cut workwear by thinking about a shift. A shirt needs room to reach across a bench. An apron needs to sit comfortably when somebody leans over it, and service trousers have to work for a person who's on their feet and moving between tables. We draft the pieces separately for those jobs at our Semera studio.`,
     `For a team run, we spend time on the first size sample and where a logo will sit when the garment is worn. We keep the agreed details together. When someone new joins the team, there's a fit and a placement to go back to without starting over.`,
   ],
   "demo-liya-textile-house": [
@@ -214,7 +214,7 @@ const demoShowroomStories: Readonly<Record<string, readonly [string, string]>> =
   ],
   "demo-biftu-leather-goods": [
     `A work tote and a crossbody get carried differently, even when they're made from the same leather. We look at where the tote strap pulls against the body of the bag and where the crossbody rests when you walk. A card wallet gives us a smaller version of the same problem. The seam has to stay out of the way of the thing you're always reaching for.`,
-    `At our Addis Ababa workbench, we make everyday carry pieces as well as sets for staff. For a set, we look first at what people need to carry on the job and which piece they'll actually use. The choice of mark and where to put it can come after that.`,
+    `At our Jijiga workbench, we make everyday carry pieces as well as sets for staff. For a set, we look first at what people need to carry on the job and which piece they'll actually use. The choice of mark and where to put it can come after that.`,
   ],
   "demo-meda-uniform-works": [
     `We make uniforms in Hawassa and do some of our most useful work between orders. That's when the size notes, the fabric choice and the finished sample need to be put somewhere we can find them again. The school sweater that has to match next term and the clinic tunic a new staff member needs both depend on that bit of housekeeping.`,
@@ -241,7 +241,7 @@ const demoShowroomStories: Readonly<Record<string, readonly [string, string]>> =
     `We assemble distribution boards, motor control panels and labeled harnesses, and we make sheet-metal enclosures to suit a build. Projects are easiest to discuss with a drawing and the incoming component details together. They help us see which parts of a previous build can be repeated and which need a fresh look.`,
   ],
   "demo-netsa-hygiene-products": [
-    `A cloth can look finished on the table and feel quite different after a wash. At our sewing room in Addis Ababa, we look at what happens to the edges of a baby cloth and how the layers of a reusable pad sit against each other. Each piece has to fold and dry in a way that suits how it will be used.`,
+    `A cloth can look finished on the table and feel quite different after a wash. At our sewing room in Mek'elē, we look at what happens to the edges of a baby cloth and how the layers of a reusable pad sit against each other. Each piece has to fold and dry in a way that suits how it will be used.`,
     `We make up sets as well as individual cloth goods. For a custom pack, we lay out what goes inside before deciding how it should be folded and labeled. That leaves room for clear care directions and makes it easier to see exactly what comes in the pack.`,
   ],
   "demo-tena-pasta-works": [

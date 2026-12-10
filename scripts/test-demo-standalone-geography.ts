@@ -4,6 +4,7 @@ import {SCALE_DEMO_BUSINESSES, STANDALONE_DEMO_LOCATIONS} from '../lib/scale-dem
 import {SEEDED_MARKETPLACE_PROFILES} from '../lib/marketplace-seed';
 import {findKnownPlaceByName} from '../lib/place-catalog';
 import {mapClusterIndex, mapClusterMarkers, normalizeNativeMapZoom, type MapClusterBounds} from '../lib/map/map-clustering';
+import {demoShowroomAbout} from '../lib/demo-showroom-stories';
 const world: MapClusterBounds = [-180,-85,180,85];
 const entries = Object.entries(SEEDED_MARKETPLACE_PROFILES);
 const index = mapClusterIndex(entries.map(([,profile],i)=>({id:i+1,...profile})));
@@ -69,5 +70,24 @@ test('north/south towns respect the full named-marker height across fractional z
     const sine=Math.sin(Math.PI/180);
     const distance=256*2**zoom*Math.log((1+sine)/(1-sine))/(4*Math.PI);
     assert.equal(mapClusterMarkers(pair,world,zoom).length,distance<106?1:2,'Vertical separation '+distance+'px');
+  }
+});
+
+// Reviewed destinations are explicit here so the fixture and its test cannot
+// agree on the same stale story-location assumption.
+test('moved local and published About stories name their actual destination, never the former city',()=>{
+  const destinations={
+    'demo-muna-botanical-studio':'Asosa',
+    'demo-liya-soap-kitchen':'Gode',
+    'demo-sena-home-textiles':'Dessie',
+    'demo-sora-workwear-studio':'Semera',
+    'demo-biftu-leather-goods':'Jijiga',
+    'demo-netsa-hygiene-products':"Mek'elē",
+  };
+  for(const [handle,city] of Object.entries(destinations))for(const roster of ['local','published'] as const){
+    const about=demoShowroomAbout(handle,roster);
+    assert.ok(about.includes(city),handle+' '+roster+' story names '+city);
+    assert.doesNotMatch(about,/Addis Ababa|Finfinne/i);
+    assert.equal(STANDALONE_DEMO_LOCATIONS[handle as keyof typeof STANDALONE_DEMO_LOCATIONS].city,city);
   }
 });

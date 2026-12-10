@@ -1,19 +1,19 @@
 # AfricMade traceability matrix
 
-FE-070 / DEP-044 current showroom narrative: expanded English Play description
-is persisted as an unpublished draft; the approved public support email is
-published and independently reloaded. Local banner/campaign/PWA text and five
-unedited native review candidates have source/hash and focused parity checks.
-The [branding batch](../docs/play-store/africmade/NARRATIVE-REFRESH.md) owns actual
-Chrome evidence, current-native provenance, saved outcomes and final upload/
-release boundaries. No app build or deployment accompanies these changes.
+FE-070 / DEP-044 current showroom narrative: Google approved and published the
+English description, feature graphic and five current native screenshots; public
+support is africmade.support@gmail.com. Version7 remains internal/closed only
+with the same 12-person tester list. The [Google Play release record](../docs/GOOGLE-PLAY-RELEASE.md)
+owns the qualified source, saved provider readback and delivery limits.
 
-BE-022 / FE-023 standalone demo geography (local review batch): six catalog-town
-assignments retain existing identities and links while preserving dense groups.
-Five focused screen-space/catalog contracts, existing map regressions, the
-66-demo PostgreSQL fixture, actual web/mobile city filters and Chrome/Expo
-search→preview→showroom→Back journeys pass. The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md) owns locations, saved outcomes, visual decision,
-source evidence and hosted-correction/publication limits. Production is unchanged.
+BE-022 / FE-023 standalone geography: the six reviewed locations are applied and
+verified on production, with unchanged names/handles/products and appropriate
+zoom aggregation. Final media review found old-city references in their About
+stories. Local/published story fixtures are corrected and independently checked
+against the six destination names; hosted story/simulator correction awaits
+exact snapshot approval and guarded rehearsal. The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md)
+owns location evidence; this pending story correction is separate from the
+fully-qualified ee72a94c gallery/driver release.
 
 FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
 `test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure

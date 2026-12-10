@@ -2630,3 +2630,23 @@ inspected with an agent visual pass; no independent human review is claimed.
 Final protected merge, main CI and live-source readback are recorded on
 [PR152](https://github.com/falmata-tech/suqpage-saas/pull/152), which owns the
 publication result without a separate documentation-only deploy.
+
+### Six moved-example story references
+
+Final PR152 media captures exposed stale Addis Ababa references in the six
+otherwise-correct moved profiles. Correct only those authored city references
+and prove local/published story parity against the independently reviewed town
+list. Inspect hosted simulator/publication state before changing current stories;
+preserve immutable history, versions, identities and unrelated data.
+
+- [x] Update authored stories and independent destination assertions.
+- [ ] Verify hosted before-images, baseline/hash consistency and a rollback rehearsal.
+- [ ] Apply the exact demo-only correction, verify public web/mobile stories and
+      retain final current-head checks before protected publication.
+
+The six-demo hosted snapshot is awaiting exact owner approval after automatic
+approval review rejected broad production page/simulator export. No user/Auth
+records, provider identities or passwords are requested in the narrowed plan.
+No hosted story write has occurred. The independently qualified gallery/driver
+release proceeds from ee72a94c; this correction remains on a separate local
+BE-022 branch until its guarded rehearsal/apply can finish.
