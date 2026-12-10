@@ -1,5 +1,13 @@
 # AfricMade traceability matrix
 
+FE-070 / DEP-044 current showroom narrative: expanded English Play description
+is persisted as an unpublished draft; the approved public support email is
+published and independently reloaded. Local banner/campaign/PWA text and five
+unedited native review candidates have source/hash and focused parity checks.
+The [branding batch](../docs/play-store/africmade/NARRATIVE-REFRESH.md) owns actual
+Chrome evidence, current-native provenance, saved outcomes and final upload/
+release boundaries. No app build or deployment accompanies these changes.
+
 BE-022 / FE-023 standalone demo geography (local review batch): six catalog-town
 assignments retain existing identities and links while preserving dense groups.
 Five focused screen-space/catalog contracts, existing map regressions, the

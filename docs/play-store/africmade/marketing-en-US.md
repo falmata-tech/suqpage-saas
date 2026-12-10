@@ -30,11 +30,15 @@ follow up on buying inquiries.
    never substitute a synthetic basemap as proof of production map coverage.
 3. **Product detail** — Current showroom link, listed price/unit when supplied,
    availability and inquiry actions. Values remain example merchant data.
-4. **Inquiry list** — Products grouped by business and clear buying-inquiry action.
+4. **For buyers and producers** — Current About opening explains digital
+   showrooms and keeps the buyer journey first.
 5. **Producer entry** — Current showroom sign-in with account-free buyer browsing
    explained. Do not show private credentials or imply visitors need to register.
-6. **Featured** — Current public lineup and sponsor area, with authentic sample
-   data and no claim that a past schedule is today's live event.
+
+The five current native review candidates and exact provenance are in
+[screenshots/manifest.json](screenshots/manifest.json). Inquiry-list and Featured
+images can join a later set after clean current capture; a past schedule is not
+presented as today’s event.
 
 Capture genuine, settled views from the admitted Android version 7 artifact;
 QA screenshots are comparison evidence until release provenance is independently

@@ -7,9 +7,12 @@ signing and Console readback.
 
 ## Current listing review
 
-The saved English description and icon match the app. The saved phone images
-still match the older version 4 captures; banner messaging and public support
-contact also need the next bundled update. See the
+The saved English description and icon match the app’s existing narrative. A
+fuller showroom-first English description is saved as an unpublished Console
+draft; the matching banner and five native screenshot review candidates are local
+for the next batch. The saved phone images still match the older version
+4 captures and need replacement. Public support contact is published as `africmade.support@gmail.com`.
+See [the completed branding batch](NARRATIVE-REFRESH.md) for exact states. See the
 [current listing review](../CURRENT-LISTING-REVIEW.md) for exact evidence and
 remaining capture/upload steps. The local listing metadata now records verified
 uploaded version 7 rather than the retired proposed version 4.

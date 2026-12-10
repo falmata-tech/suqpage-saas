@@ -2,18 +2,21 @@
 
 Verified December 9, 2026 in the existing MarketVision account, developer
 `5256539403314542898`, app `4973191750628656067`, package `com.africmade.app`.
-This was a read-only Console review: no fields saved, assets uploaded, release
-submitted or build triggered. Closed Alpha version **7** is now independently
+The initial audit was read-only. The subsequent owner-requested branding batch
+published the corrected public support email and saved an expanded English
+description as a draft. No assets were uploaded or review submitted; no build
+was triggered. See [the branding batch](africmade/NARRATIVE-REFRESH.md). Closed Alpha version **7** is now independently
 confirmed **Available to selected testers**, released December 7.
 
 ## What matches
 
-The default English title, short description and full description exactly match
-`africmade/listing-draft.json`: AfricMade (9 characters), short text (67/80), full
+At the initial audit, the default English title, short description and full
+description matched the then-current draft: AfricMade (9 characters), short text (67/80), full
 text (694/4000). The description leads with digital showrooms and explains
 account-free discovery/inquiries, stories, optional prices/availability/capacity/
 quantities, inquiry lists and producer accounts. No checkout or purchase guarantee
-is claimed. It remains suitable for version 7.
+is claimed. It was suitable for version 7; the subsequent fuller description is saved as an
+unpublished draft and is now the local listing source.
 
 The saved 512×512 icon exactly matches the approved local Play icon, SHA-256
 `496ee620cd15c28b7dfca2711384df9c1fdf614f5f5d40764111f3d2572ae3f8`.
@@ -32,7 +35,7 @@ Optional promo video is empty; no new video or localization is required by this 
 | Featured screenshot | Still depicts a supported section, but belongs to the older capture set and past schedule | Refresh as part of a consistent current-native set; don't present a past event as current |
 | Screenshot order | Market → About → product → Featured; no digital showroom or inquiry-list view | Use the showroom-first order in `africmade/marketing-en-US.md` |
 | Feature banner | Saved banner says “Discover African farmers, manufacturers and artisans.” | Keep the current brand and replace the line with “Explore Africa’s digital showrooms.” |
-| Public support address | `marketvision.tech@gmail.com` is still saved | Change to the previously requested `africmade.support@gmail.com` in the same admitted batch; keep the developer sign-in account unchanged |
+| Public support address | Initially `marketvision.tech@gmail.com`; corrected under the subsequent owner instruction | `africmade.support@gmail.com` is published and independently verified on a fresh settings page; developer sign-in is unchanged |
 
 The four saved phone images are 1080×1920 PNGs and within the Console's displayed
 file limits, but their decoded pixels exactly match the retained version 4
@@ -45,7 +48,9 @@ locally drafted banner; don't mistake the local file for the saved graphic.
 
 ## Prepared locally and remaining work
 
-Local campaign copy and screenshot order now follow the showroom-first narrative.
+Local campaign copy, a newly rendered banner and five unedited native review
+candidates now follow the showroom-first narrative. Their source-bound manifest
+requires final upload qualification under DEP-044; no screenshots were uploaded.
 The handoff and listing metadata no longer claim this is an unuploaded version 4
 draft. Eight focused branding/listing contracts pass; limits and source asset
 integrity remain checked. Private provider snapshots, downloaded assets and pixel
@@ -54,7 +59,7 @@ comparisons are retained under `.local/play-listing-current-review/`.
 Before the next authorized store submission: use the existing admitted version 7
 artifact to capture clean, settled native screens without private data; qualify
 source/hash provenance and sample labels; prepare the banner; review the ordered
-set; save it with the corrected public support contact; independently reload and
+set; save the remaining graphic changes; independently reload and
 verify the served assets/text and submit that single listing batch. A new AAB or
 EAS cloud build is unnecessary solely for these store changes. No emulator was
 needed to identify the mismatch because qualified native comparison evidence

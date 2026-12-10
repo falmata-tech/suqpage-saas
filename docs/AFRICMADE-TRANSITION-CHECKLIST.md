@@ -2498,3 +2498,15 @@ Evidence and later-release boundary: [distribution review](operations/DEMO-MAP-D
 - [x] Download only the six current public listing assets; compare image pixels to retained version 4 captures and inspect differences against qualified version 7 native evidence. Confirm current English copy/icon and identify outdated screenshots, banner and support email.
 - [x] Correct local handoff/campaign/version metadata and reconcile its old test contract; eight focused tests pass. Record exact findings in [current listing review](play-store/CURRENT-LISTING-REVIEW.md). No app changes, new build or deployment.
 - [ ] Next admitted store batch: capture and qualify current native screenshots, prepare showroom-first banner/order, save corrected public support email, then verify served assets after normal reload and submit the bundled listing. No fresh AAB needed solely for listing changes.
+
+## Current showroom narrative and support branding batch
+
+- [x] Establish current buyer-first digital-showroom narrative, producer sign-in purpose and approved public support mailbox across runtime, listing and campaign sources. Keep legacy-package history out of current upload inputs.
+- [x] Update English store description and current launch/campaign copy; retain accurate optional supply facts, account-free inquiry, producer management and direct agreement with businesses.
+- [x] Prepare current showroom-first feature graphic using existing approved artwork; preserve native identity and qualify dimensions, provenance, readability and source hashes.
+- [x] Change the exact Google Play public support field to africmade.support@gmail.com and independently reload it; do not change developer sign-in or SMTP.
+- [x] Validate copy/assets, inspect previews and map new active materials to the current release. Keep app deployment and listing review submission bundled and held until admission.
+
+Evidence: [branding batch](play-store/africmade/NARRATIVE-REFRESH.md). The expanded English text is saved as an unpublished Console draft; the public support email is published and independently reloaded. Graphics/PWA changes are local, with native image candidates explicitly marked for final upload qualification.
+
+- [ ] On later store-release admission: finalize native image upload qualification, upload/reload/verify the graphic set, submit the combined listing once, and deploy the admitted web batch. No new Android binary solely for listing assets.

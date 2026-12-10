@@ -1,6 +1,6 @@
 {
-  "status": "english_saved_assets_need_refresh",
-  "source": "DEP-044, FE-070 and FE-075. English copy independently matches the saved AfricMade listing on 2026-12-09; screenshot/banner refresh remains pending.",
+  "status": "description_draft_saved_graphics_for_review",
+  "source": "FE-070 and DEP-044. Current showroom-first English refresh prepared locally on 2026-12-09; Console text and graphic submission remain bundled.",
   "packageDecision": "com.africmade.app_standalone_firebase_registered_play_draft_created",
   "currentLocalBuildPackage": "com.africmade.app",
   "targetPackage": "com.africmade.app",
@@ -8,7 +8,7 @@
     "locale": "en-US",
     "appName": "AfricMade",
     "shortDescription": "Browse digital showrooms from African producers. No account needed.",
-    "fullDescription": "Explore digital showrooms from African farms, workshops and factories. You can browse the map, search for producers, view products and send a buying inquiry without creating an account. Visit a showroom to see the producer’s story and any prices, availability, production capacity or order quantities they share.\n\nSave products to an inquiry list and ask about one item or several. Confirm prices, availability and order terms with the business. If the business lists WhatsApp or Telegram, you can also contact them there.\n\nRun a business? Create an account to publish and manage your showroom, share your products and production process, and reply to buying inquiries from your business Inbox."
+    "fullDescription": "Explore digital showrooms from Africa’s producers. Get to know farms, workshops and factories through their stories, products and production processes. You can browse the map, search for producers, view products and send a buying inquiry without creating an account.\n\nEXPLORE THE SHOWROOM\nSee what a producer makes, how they work and where they are based. Browse photos and videos when shared, explore their product range and check any displayed verification badges.\n\nFIND THE DETAILS THAT MATTER\nReview the information each producer chooses to publish: price and unit, availability, minimum order, supply quantities, lead time and production capacity. Ask the business to confirm the details and agree order terms directly.\n\nASK ABOUT AN ORDER\nSave products to an inquiry list and ask about one item or several. Send your buying inquiry to the relevant business. If the business lists WhatsApp or Telegram, you can also contact them there.\n\nFOR PRODUCERS AND BUSINESS OWNERS\nCreate an account to publish and manage your showroom. Tell your story, show your products and production, choose which supply details to display, and share your showroom link with buyers. Follow up on buying inquiries from your business Inbox.\n\nUse AfricMade in English, Amharic, Afaan Oromo or Somali.\n\nNeed help? Contact africmade.support@gmail.com."
   },
   "localizedDrafts": {
     "am": {
@@ -25,10 +25,12 @@
   },
   "media": {
     "icon": "icon.png: 512x512 PNG, 62,001 bytes, generated from the same approved white-background mark as the native 1024px icon; SHA-256 496ee620cd15c28b7dfca2711384df9c1fdf614f5f5d40764111f3d2572ae3f8",
-    "featureGraphic": "feature-graphic.png: 1024x500 opaque PNG, current AfricMade wordmark and “Grown, crafted and built in Africa.” SHA-256 6bd2fce8ca2eda058bdd30af66293848b4db66c084c12b999512fc2d5ab0c6de",
-    "phoneScreenshots": "capture from admitted native artifact; no old Suqpage or MirtPage screenshots"
+    "featureGraphic": "feature-graphic.png: 1024x500 opaque PNG rendered from feature-graphic.html using the unchanged approved AfricMade wordmark and “Explore Africa’s digital showrooms.” SHA-256 88ca38360021eca22c35b9d4a565d3dbc090fe0402d9446678ae31dba8041549",
+    "phoneScreenshots": "Five unedited current-native review candidates in screenshots/manifest.json, tied to version 7 UI inputs; final upload qualification and Console submission remain pending."
   },
-  "providerWrites": 0,
+  "providerWrites": 1,
   "lastVerifiedUploadedVersionCode": 7,
-  "savedListingAudit": "../CURRENT-LISTING-REVIEW.md"
+  "savedListingAudit": "../CURRENT-LISTING-REVIEW.md",
+  "publicSupportEmail": "africmade.support@gmail.com",
+  "providerWriteScope": "One English full-description Save as draft; independent fresh-page readback matches. No image upload or review submission. Public support contact was published separately under the current branding checklist."
 }
