@@ -64,3 +64,17 @@ Console draft; the support-contact correction is published. Final graphic upload
 qualification, one combined store submission and the later admitted web release
 remain separate. No AAB upload, EAS build, app deployment, social post, campaign
 spend, Auth/SMTP change or public Android rollout occurred.
+
+## Admitted submission — December 9, 2026
+
+The owner subsequently admitted the combined web/demo/store release. The five
+native images were source-qualified, uploaded with the banner, saved, reloaded
+and independently matched pixel for pixel against all seven selected originals.
+The English description and image order match. Appropriate AI-assisted asset
+labels were saved; Console shows exactly three listing changes in review with
+managed publishing off. Google quick checks/approval remain external. Internal
+and Alpha version 7 availability and the same selected 12-person list are
+independently confirmed unchanged. The optional parser security patch produces
+identical Android bytecode, so there is no new AAB or cloud build for this batch.
+See [current readback](../CURRENT-LISTING-REVIEW.md); the earlier paragraphs are
+pre-admission preparation history.

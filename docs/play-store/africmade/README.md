@@ -7,15 +7,15 @@ signing and Console readback.
 
 ## Current listing review
 
-The saved English description and icon match the app’s existing narrative. A
-fuller showroom-first English description is saved as an unpublished Console
-draft; the matching banner and five native screenshot review candidates are local
-for the next batch. The saved phone images still match the older version
-4 captures and need replacement. Public support contact is published as `africmade.support@gmail.com`.
-See [the completed branding batch](NARRATIVE-REFRESH.md) for exact states. See the
-[current listing review](../CURRENT-LISTING-REVIEW.md) for exact evidence and
-remaining capture/upload steps. The local listing metadata now records verified
-uploaded version 7 rather than the retired proposed version 4.
+The admitted expanded English description, new banner and five qualified native
+screenshots are saved and independently verified in Console. Exactly those three
+listing changes have been sent for Google review; provider checks/approval remain
+external. Internal and closed Alpha remain version 7 with the same 12-person
+AfricMade Closed Test list. No new AAB is needed: the scoped security dependency
+patch leaves production Android bytecode identical. Public support contact is
+published as `africmade.support@gmail.com`. See the [current provider readback](../CURRENT-LISTING-REVIEW.md)
+and [branding batch](NARRATIVE-REFRESH.md). Earlier draft metadata is historical
+preparation evidence, not a claim that a provider review has completed.
 
 ## Listing and graphics
 

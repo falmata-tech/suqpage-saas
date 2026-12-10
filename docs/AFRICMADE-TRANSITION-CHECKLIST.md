@@ -2518,10 +2518,10 @@ protected integration, web delivery, six exact production demo moves and one
 Google Play listing submission. Public Android production remains unauthorized.
 
 - [x] Freeze complete branch/base scope; qualify the five genuine native images against unchanged version 7 UI, check current provider identity and preserve saved listing/data before-images.
-- [ ] Run source-bound local quality/release/browser gates once; resolve actual failures and reuse unchanged native inputs without a new paid binary build.
+- [x] Run source-bound local quality/release/browser gates once; resolve actual failures and reuse unchanged native inputs without a new paid binary build.
 - [ ] Push the bundled PR, verify all current-head checks/protection/reviews and merge normally; verify exact automatic Netlify source and live routes/assets/functions.
 - [ ] Rehearse a drift-bound six-demo production transaction, then apply and read back web/mobile city filters and stable showroom links. Preserve other businesses, products, accounts and verification decisions.
-- [ ] Upload and independently verify the new banner and five qualified native images with the saved English draft; submit only this listing batch. Check internal/Alpha remain version 7 and public production stays inactive.
+- [x] Upload and independently verify the new banner and five qualified native images with the saved English draft; submit only this listing batch. Check internal/Alpha remain version 7 and public production stays inactive.
 - [ ] Record final delivery/readback states without a docs-only redeploy, reconcile local main and remote, and leave a clean next-batch branch/worktree. Retain frozen artifact/evidence refs and external Google review/testing limits.
 
 The final moderate production audit blocks the admitted batch on three css-what
@@ -2549,3 +2549,10 @@ inventory exactly matched all six before-images. The guarded apply is prepared
 but has not run. Seven selected Play assets match the admitted originals pixel
 for pixel, English fields/order are independently saved and read back; publication
 is tracked separately from this preparation evidence.
+
+Final isolated release gate passes on 61007d5d after a clean locked install and
+restoring the exact locked local SWC optional binary omitted by npm. All 111 build
+traces pass privacy checks, production build/database/security/integration gates
+pass, and production audit reports zero vulnerabilities. No waived advisories.
+The subsequent delivery-documentation update changes no runtime/test inputs.
+Final protected CI, Netlify delivery and six-demo apply/readback remain next.
