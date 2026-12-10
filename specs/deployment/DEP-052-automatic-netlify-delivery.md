@@ -86,6 +86,19 @@ Native UI/dependency/asset inputs are unchanged and do not require a new signed
 Android build; retain source-qualified version7 and the same internal/closed
 12-person list. No public rollout, credentials or production reseed is included.
 
+## CI-only sponsor driver follow-up
+
+After PR152 published the web gallery fix, DEP-053 found a separate sponsor-card
+visibility assumption in its Android driver. This finite follow-up changes only
+driver/regressions/specification records, with application, native, package/lock
+and assets unchanged from published807ebfca. Keep the Git connection and all
+GitHub checks intact. Its explicit squash message may use only Netlify's
+`[skip netlify]` token to avoid a redundant deployment; never skip GitHub checks.
+Record current repository head separately from the still-published807ebfca and
+prove complete application-input equivalence. Any application-input change
+withdraws the exception and requires normal admitted delivery.
+[Netlify deployment skip contract](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#skip-a-deploy)
+
 ## Test plan
 
 - Existing workflow, Node-baseline, web-install, Netlify/image-routing and

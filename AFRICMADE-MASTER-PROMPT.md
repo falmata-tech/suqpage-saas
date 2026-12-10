@@ -1160,7 +1160,10 @@ independent evidence and current device availability/authorization.
 DEP-053 provides an isolated native Android QA workflow. Its initial English
 emulator smoke passes navigation, keyboard, Back, an already-open demo product
 update, local inquiry submission and independent tenant/product persistence
-verification. It uses a separate development app,
+verification. Sponsor QA scrolls an actual enabled card into view before
+matching the admitted business; visible carousel controls alone do not prove
+card visibility. Existing finite gesture/time bounds and native focus/Back
+assertions remain mandatory. It uses a separate development app,
 disposable local API/PostgreSQL data, synthetic map and actual Android controls/
 screenshots. This test path never admits production signing, Auth/push or Play
 release and does not substitute for physical-device evidence.

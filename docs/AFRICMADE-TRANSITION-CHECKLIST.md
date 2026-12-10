@@ -2631,6 +2631,30 @@ Final protected merge, main CI and live-source readback are recorded on
 [PR152](https://github.com/falmata-tech/suqpage-saas/pull/152), which owns the
 publication result without a separate documentation-only deploy.
 
+### Native QA sponsor-card visibility follow-up
+
+Web/API807ebfca is published and passes live gallery, map returns, public data,
+settled images and all5 main quality jobs. Native main attempt1 failed at
+UIAutomator dump255; the single retry exposed an actual driver failure: sponsor
+controls were visible but the card was below the screen. No third blind retry.
+
+- [x] Add a controlled before/after regression with visible controls and absent
+      offscreen sponsor resource; preserve exact identity/focus/Back outcomes.
+- [x] Scroll the actual sponsor resource into view with finite existing bounds,
+      then match the admitted business. Run focused driver/pre-push/spec checks.
+- [ ] One CI-only repair PR; every current-head quality/native check and protected
+      merge, then monitor exact main to terminal. Apply DEP-052's narrow Netlify
+      skip only after proving application/native/package/assets unchanged.
+- [ ] Recheck the still-published web source, preserve both failed attempts and
+      finish a clean synced main. Keep the separately tested BE-022 story fix on
+      its local branch pending snapshot approval; do not export rejected data.
+
+The before/after controlled whole sponsor journey reproduces the same missing-
+pool assertion, then passes after one scroll. Both native resource-ID forms and
+finite permanent absence pass. Existing pre-push10 UI cases, all7 Python driver
+groups,244 specs and workflow script checks pass. Runtime source digest remains
+53d5ab8ab335bd1b9c3d, exactly the already-published807ebfca application.
+
 ### Six moved-example story references
 
 Final PR152 media captures exposed stale Addis Ababa references in the six

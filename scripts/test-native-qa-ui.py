@@ -174,7 +174,7 @@ exec(compile(ast.Module(body=[sponsor_journey], type_ignores=[]), 'android-spons
 sponsor_ports['visit_featured_sponsor'](1, 'Fixture producer')
 assert sponsor_events == [
     ['tap', 'Featured'], ['find', 'Next sponsor'], ['tap', 'Pause sponsors'],
-    ['tap', 'Next sponsor'], ['adb', 'shell', 'input', 'tap', '50', '20'],
+    ['find', 'Sponsored showroom'], ['tap', 'Next sponsor'], ['adb', 'shell', 'input', 'tap', '50', '20'],
     ['find', 'Fixture producer'], ['adb', 'shell', 'dumpsys', 'window', 'displays'],
     ['find', 'Search this business'], ['capture', '01-featured-sponsor-showroom'],
     ['adb', 'shell', 'input', 'keyevent', '4'], ['find', 'Next sponsor'],
@@ -258,3 +258,56 @@ exec(compile(ast.Module(body=[tap_definition], type_ignores=[]), 'actual-guarded
 tap_scope['tap']('Report business', scroll=True)
 assert actions == [('shell', 'input', 'tap', '600', '1163')]
 print('PASS native taps scroll covered footer targets clear of the inquiry dock; explicit dock taps and bounded failure remain enforced.')
+
+# Independent observed failure: controls are visible at the bottom of the
+# viewport, while UIAutomator omits the sponsor card entirely until one more
+# scroll. Exercise the actual complete sponsor journey and actual find logic.
+for prefix in ['', 'com.africmade.qa:id/']:
+    state = {'time': 0, 'swipes': 0, 'current': 2, 'opened': None, 'captures': []}
+    def viewport_tree():
+        card = ('<node resource-id="' + prefix + 'sponsor-showroom-' + str(state['current'])
+                + '" enabled="true" bounds="[50,900][1030,1450]"/>') if state['swipes'] else ''
+        return ET.fromstring('<hierarchy><node content-desc="Next sponsor" enabled="true" '
+            'bounds="[900,1550][1000,1650]"/><node content-desc="Pause sponsors"/>' + card + '</hierarchy>')
+    def viewport_adb(*args, **kwargs):
+        if args == ('shell', 'wm', 'size'):
+            return 'Physical size: 1080x1920'
+        if args[:3] == ('shell', 'input', 'swipe'):
+            state['swipes'] += 1
+        if args[:3] == ('shell', 'input', 'tap'):
+            assert state['swipes'] == 1 and state['current'] == 1
+            state['opened'] = 1
+        if args == ('shell', 'dumpsys', 'window', 'displays'):
+            return 'mCurrentFocus=Window{ u0 com.africmade.qa/Activity}'
+        return ''
+    scope = {'APP':'com.africmade.qa','adb':viewport_adb,'ET':ET,'re':re,
+             'time':SimpleNamespace(monotonic=lambda:state['time'],
+                 sleep=lambda n:state.update(time=state['time']+n))}
+    exec(code, scope)
+    scope['tree'] = viewport_tree
+    actual_find = scope['find']
+    def journey_find(label, **kwargs):
+        if label in ['Next sponsor', 'Sponsored showroom']:
+            return actual_find(label, **kwargs)
+        if label in ['Fixture producer', 'Search this business']:
+            assert state['opened'] == 1
+    def journey_tap(label, **kwargs):
+        if label == 'Next sponsor':
+            state['current'] = state['current'] % 5 + 1
+    scope.update(find=journey_find, tap=journey_tap,
+                 capture=lambda name:state['captures'].append(name))
+    exec(compile(ast.Module(body=[sponsor_journey], type_ignores=[]), 'observed-sponsor-viewport', 'exec'), scope)
+    assert actual_find('Next sponsor', scroll=True) is not None
+    assert state['swipes'] == 0, 'A visible carousel control does not prove its card is visible'
+    scope['visit_featured_sponsor'](1, 'Fixture producer')
+    assert state['opened'] == 1 and state['swipes'] == 1
+    assert state['captures'] == ['01-featured-sponsor-showroom','01-featured-sponsor-return']
+    state.update(time=0,swipes=0)
+    scope['tree'] = lambda:ET.fromstring('<hierarchy><node resource-id="unrelated-showroom-1" enabled="true" bounds="[50,900][1030,1450]"/></hierarchy>')
+    try:
+        actual_find('Sponsored showroom', resource_prefix='sponsor-showroom-', scroll=True, timeout=12)
+        raise AssertionError('An absent sponsor card was accepted')
+    except AssertionError as error:
+        assert str(error) == 'Missing native control: Sponsored showroom'
+    assert state['swipes'] == 8 and state['time'] == 12
+print('PASS observed sponsor controls/card viewport gap, bare/qualified IDs, exact showroom/Back and finite absent-card failure.')
