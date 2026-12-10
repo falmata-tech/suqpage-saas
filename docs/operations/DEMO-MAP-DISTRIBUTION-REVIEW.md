@@ -1,7 +1,10 @@
 # Standalone example showroom geography
 
-Local review batch, December 9, 2026. BE-022/FE-023 govern the fictional fixture
-changes; map geometry and navigation remain unchanged. Production is untouched.
+BE-022/FE-023 govern the fictional fixture changes; map geometry and navigation
+remain unchanged. The six production location moves were applied and verified
+in the admitted PR151 release. The December10 About-story correction is applied
+and independently verified through database/public web/mobile readback. Its
+authored source follows the protected release gates.
 
 | Existing showroom | New city | Region |
 | --- | --- | --- |
@@ -10,11 +13,12 @@ changes; map geometry and navigation remain unchanged. Production is untouched.
 | Sena Home Textiles | Dessie | Amhara |
 | Sora Workwear Studio | Semera | Afar |
 | Biftu Leather Goods | Jijiga | Somali |
-| Netsa Care Goods Workshop | Mek’elē | Tigray |
+| Netsa Hygiene Products | Mek’elē | Tigray |
 
 These six location-neutral Addis examples retain names, handles, media, offerings,
-accounts and verification decisions. Their fixture content contains no Addis or
-Finfinne reference. Each destination uses its committed Ethiopian place anchor
+accounts and verification decisions. Their identity/brief content contains no old-city reference. Final media review
+found six authored About stories still named Addis Ababa; the follow-up
+corrects both local/published rosters and independently asserts each town. Each destination uses its committed Ethiopian place anchor
 with matching city, zone, region and country. Dense clusters and the intentional
 same-address examples remain. The fresh portfolio also uses these assignments.
 
@@ -23,11 +27,12 @@ The local existing-data correction retained private before-images, verified
 updated discovery and owner location in one transaction. Final independent
 readback verifies names/IDs, city/region/zone, place IDs/anchors, coordinates and
 reviewed proposal versions. All other business discovery/owner location rows
-retain the exact before-image hash. There was no reset or hosted data write.
+retain the exact before-image hash. The admitted production apply subsequently used exact fresh before-images and
+independent field-by-field/public web/mobile readback. No reset or non-demo write.
 
 ## Verified outcomes
 
-- Five focused geography contracts pass: catalog integrity and neutral copy,
+- Six focused geography/story contracts pass: catalog integrity and neutral copy,
   six standalone showrooms at normalized regional zoom 7, complete ID conservation
   through zoom/return, horizontal and vertical fractional-zoom thresholds, and
   singleton-to-dense-circle collision behavior.
@@ -76,8 +81,17 @@ public tile requests. Tile-provider availability remains the agreed separate
 concern. No native layout or OS behavior changed, so no emulator or Android build
 was needed; this is not new installed-Android evidence.
 
-Keep this branch local for owner review. On later release admission, qualify the
-combined batch once and prepare an exact hosted demo-only correction with fresh
-inventory, before-images, drift checks and readback. Deployment alone does not
-rewrite existing database locations. The installed mobile app consumes the same
-public locations and does not need a new binary solely for these data moves.
+The six hosted moves and current About-story corrections are complete. Owner-
+approved before-images, actual application publication/replay, disposable SQL
+rollback/apply, hosted forced rollback and independent database after-image
+checks pass. Six new publication revisions preserve prior history; simulator
+baseline/hash values match the saved stories. Accounts, products, media, locations
+and the operator pause remain unchanged. Historical payloads stay on the server;
+read-only yes/no comparisons prove predecessor hashes without exporting history.
+The installed mobile app consumes these public stories and locations and needs
+no new binary solely for this correction. Frozen source qualification passes
+all 82 quality stages, 517 shared UI cases and 33 production-browser journeys.
+Settled Chrome captures for all six stories and representative 1440/390/320
+layouts were inspected with a visual pass; phone returns preserve Products.
+The release PR owns protected integration, final production-release qualification
+and ordinary Netlify source/deploy readback.

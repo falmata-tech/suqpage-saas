@@ -2612,7 +2612,7 @@ Master §8 and FE-050 describe the same intended selection invariant.
       player teardown and inspect web gallery at desktop/390/320 with rapid resize.
 - [x] Run focused gallery/portrait/driver regressions, types/specs and appropriate
       frozen quality/full saved-owner/buyer acceptance gates on the final batch.
-- [ ] Update the existing repair PR around its final application+driver scope;
+- [x] Update the existing repair PR around its final application+driver scope;
       require every current-head check, merge normally, verify the new automatic
       Netlify web source, and monitor final main CI before clean handoff.
 
@@ -2642,15 +2642,44 @@ controls were visible but the card was below the screen. No third blind retry.
       offscreen sponsor resource; preserve exact identity/focus/Back outcomes.
 - [x] Scroll the actual sponsor resource into view with finite existing bounds,
       then match the admitted business. Run focused driver/pre-push/spec checks.
-- [ ] One CI-only repair PR; every current-head quality/native check and protected
+- [x] One CI-only repair PR; every current-head quality/native check and protected
       merge, then monitor exact main to terminal. Apply DEP-052's narrow Netlify
       skip only after proving application/native/package/assets unchanged.
-- [ ] Recheck the still-published web source, preserve both failed attempts and
-      finish a clean synced main. Keep the separately tested BE-022 story fix on
-      its local branch pending snapshot approval; do not export rejected data.
+- [x] Recheck the still-published web source, preserve both failed attempts and
+      finish a clean synced main. PR153 merged as c178d55e with all quality/native
+      checks passed; web/API807ebfca remains published.
 
 The before/after controlled whole sponsor journey reproduces the same missing-
 pool assertion, then passes after one scroll. Both native resource-ID forms and
 finite permanent absence pass. Existing pre-push10 UI cases, all7 Python driver
 groups,244 specs and workflow script checks pass. Runtime source digest remains
 53d5ab8ab335bd1b9c3d, exactly the already-published807ebfca application.
+
+### Six moved-example story references
+
+Final PR152 media captures exposed stale Addis Ababa references in the six
+otherwise-correct moved profiles. Correct only those authored city references
+and prove local/published story parity against the independently reviewed town
+list. Inspect hosted simulator/publication state before changing current stories;
+preserve immutable history, versions, identities and unrelated data.
+
+- [x] Update authored stories and independent destination assertions.
+- [x] Verify hosted before-images, baseline/hash consistency and a rollback rehearsal.
+- [x] Apply the exact demo-only correction and independently verify all six
+      public web/mobile stories, matching baselines/hashes and ordinary audits.
+- [x] Freeze the source and pass all 82 quality stages, 517 shared UI cases and
+      all 33 production-browser journeys. Inspect settled six-story Chrome
+      captures and phone Products returns, including 1440/390/320 layouts.
+
+The owner approved the narrowed six-demo snapshot. Both the actual page-publisher
+rehearsal and exact SQL rollback/apply pass in disposable PostgreSQL. Hosted
+forced rollback and independent unchanged-before-image readback pass. The atomic
+production correction saved six ordinary versioned publications, content events,
+audits and matching simulator baselines/hashes. Historical revisions remain
+unchanged; identities, products, locations and the operator pause are preserved.
+Historical payload export was declined; server-only content/hash comparisons
+prove all six predecessors without exporting historical content. The release PR
+owns final production-release qualification, protected current-head checks,
+merge and ordinary Netlify source/deploy readback. This data-only correction
+requires no new Android binary; fresh Play readback confirms version 7 active
+on internal/closed with the same sole 12-person list and public production off.

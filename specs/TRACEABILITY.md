@@ -1,19 +1,24 @@
 # AfricMade traceability matrix
 
-FE-070 / DEP-044 current showroom narrative: expanded English Play description
-is persisted as an unpublished draft; the approved public support email is
-published and independently reloaded. Local banner/campaign/PWA text and five
-unedited native review candidates have source/hash and focused parity checks.
-The [branding batch](../docs/play-store/africmade/NARRATIVE-REFRESH.md) owns actual
-Chrome evidence, current-native provenance, saved outcomes and final upload/
-release boundaries. No app build or deployment accompanies these changes.
+FE-070 / DEP-044 current showroom narrative: Google approved and published the
+English description, feature graphic and five current native screenshots; public
+support is africmade.support@gmail.com. Version7 remains internal/closed only
+with the same 12-person tester list. The [Google Play release record](../docs/GOOGLE-PLAY-RELEASE.md)
+owns the qualified source, saved provider readback and delivery limits.
 
-BE-022 / FE-023 standalone demo geography (local review batch): six catalog-town
-assignments retain existing identities and links while preserving dense groups.
-Five focused screen-space/catalog contracts, existing map regressions, the
-66-demo PostgreSQL fixture, actual web/mobile city filters and Chrome/Expo
-search→preview→showroom→Back journeys pass. The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md) owns locations, saved outcomes, visual decision,
-source evidence and hosted-correction/publication limits. Production is unchanged.
+BE-022 / FE-023 standalone geography: the six reviewed locations and current
+About-story corrections are applied and independently database-verified. Actual
+page-publisher replay, disposable SQL rollback/apply, hosted forced rollback and
+unchanged-before-image readback pass. Six new ordinary publication revisions,
+content events and audit receipts retain historical versions; simulator baseline
+and hash match the saved content. Names, handles, accounts, products, locations
+and the operator pause are preserved. Historical content remains server-side;
+six read-only comparisons prove predecessor hashes without exporting history.
+The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md) owns
+evidence and limits. On the frozen source, all 82 quality stages, 517 shared UI
+cases and 33 production-browser journeys pass; settled six-story desktop/phone Chrome
+captures pass agent visual review. The release PR owns final production-release
+qualification, protected integration and ordinary Netlify source/deploy readback.
 
 FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
 `test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure

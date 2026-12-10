@@ -166,8 +166,11 @@ normalized to the web 256px world, preserving the same screen-space boundary. Zo
 is expected and must not be disabled to force single markers.
 
 GIVEN a moved example WHEN filtering its new city and opening its unchanged link
-THEN its published showroom and owner location agree with the new geography
+THEN its published showroom, authored local/published About story and owner location agree with the new geography
 AND its old-city filter no longer includes it.
+The six stories must name their reviewed destination rather than Addis Ababa.
+Hosted correction preserves publication history and the simulator baseline/hash;
+rehearse with exact before-images and reject unrelated or unexpected drift.
 
 Tests: `scripts/test-demo-standalone-geography.ts`, existing map group and fixture
 checks, bounded local database readback and real web/Expo navigation. Deployment
