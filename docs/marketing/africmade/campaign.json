@@ -1,0 +1,21 @@
+{
+  "brand": "AfricMade",
+  "status": "local_review_not_published",
+  "website": "https://africmade.com",
+  "publicSupportEmail": "africmade.support@gmail.com",
+  "primaryAudience": "Buyers exploring digital showrooms from Africa’s producers.",
+  "secondaryAudience": "Producers and business owners presenting their story, products and production.",
+  "campaignLine": "Explore Africa’s digital showrooms.",
+  "buyerCaption": "Meet Africa’s producers through their digital showrooms. Discover their stories, explore what they make and check the supply details they choose to share. Ask about an order without creating an account. Explore at africmade.com.",
+  "producerCaption": "Give your farm, workshop or factory a digital showroom. Tell your story, showcase products and production, and choose which prices, availability, capacity and quantities to share. Give buyers one link to explore your business and send inquiries. Start at africmade.com.",
+  "shortBio": "Digital showrooms from Africa’s producers. Explore at africmade.com",
+  "androidAvailability": "Closed testing; eligible testers must opt in. Public Android launch has not been announced.",
+  "androidClosedTestUrl": "https://play.google.com/apps/testing/com.africmade.app",
+  "releaseRules": [
+    "Use current AfricMade artwork and source-qualified native screens.",
+    "Keep example-business labels visible.",
+    "Publish English copy first; review localized campaign drafts before use.",
+    "Do not announce public Android availability or guaranteed stock, sales, delivery or verification.",
+    "Social posting and store review submission remain separate admitted actions."
+  ]
+}

@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import {test} from 'node:test';
 import sharp from 'sharp';
 import {PLATFORM_BRAND} from '../lib/brand';
+import {PLATFORM_SUPPORT_EMAIL} from '../lib/platform-contact';
 import {platformAssetRewrites} from '../lib/platform-assets';
 
 const require=createRequire(import.meta.url);
@@ -203,18 +204,31 @@ test('FE-070 web, email, PWA and native configuration point to current artwork',
  assert.ok(platformAssetRewrites.some(route=>route.source==='/brand/suqpage-mark.svg'&&route.destination===PLATFORM_BRAND.assets.mark),'Old bookmarked asset URL resolves to the current mark');
 });
 
-test('DEP-044 S188 Play icon and package match the next AfricMade build',async()=>{
+test('DEP-044 Play icon, current package and saved-listing audit match AfricMade',async()=>{
  const listing=JSON.parse(fs.readFileSync('docs/play-store/africmade/listing-draft.json','utf8')) as {
-  targetPackage:string;currentLocalBuildPackage:string;expectedNextVersionCode:number;
-  status:string;providerWrites:number;media:{icon:string;featureGraphic:string};
+  targetPackage:string;currentLocalBuildPackage:string;lastVerifiedUploadedVersionCode:number;
+  status:string;providerWrites:number;publicSupportEmail:string;media:{icon:string;featureGraphic:string};
   mainListing:{appName:string;shortDescription:string;fullDescription:string};
   localizedDrafts:Record<string,{appName:string;shortDescription:string;fullDescription:string}>;
  };
  assert.equal(listing.targetPackage,'com.africmade.app');
  assert.equal(listing.currentLocalBuildPackage,listing.targetPackage);
- assert.equal(listing.expectedNextVersionCode,4);
- assert.equal(listing.status,'draft_not_uploaded');
- assert.equal(listing.providerWrites,0);
+ assert.equal(listing.lastVerifiedUploadedVersionCode,7);
+ assert.equal(listing.status,'description_draft_saved_graphics_for_review');
+ assert.equal(listing.providerWrites,1);
+ assert.equal(listing.publicSupportEmail,PLATFORM_SUPPORT_EMAIL);
+ assert.ok(listing.mainListing.fullDescription.includes(PLATFORM_SUPPORT_EMAIL));
+ const campaign=JSON.parse(fs.readFileSync('docs/marketing/africmade/campaign.json','utf8'));
+ assert.equal(campaign.brand,PLATFORM_BRAND.name);
+ assert.equal(campaign.publicSupportEmail,PLATFORM_SUPPORT_EMAIL);
+ assert.equal(campaign.website,'https://africmade.com');
+ assert.match(campaign.buyerCaption,/digital showrooms/);
+ assert.match(campaign.androidAvailability,/Closed testing/);
+ assert.doesNotMatch(JSON.stringify(campaign),/suqpage|mirtpage|marketvision\.tech@gmail\.com|Android app coming soon/i);
+ const manifest=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
+ assert.match(manifest.description,/digital showrooms/);
+ assert.equal(manifest.shortcuts[0].name,'Explore showrooms');
+ assert.equal(manifest.shortcuts[2].name,'Producer sign-in');
  for (const copy of [listing.mainListing, ...Object.values(listing.localizedDrafts)]) {
    assert.equal(copy.appName,'AfricMade');
    assert.ok(copy.shortDescription.length>0 && copy.shortDescription.length<=80);
@@ -227,6 +241,20 @@ test('DEP-044 S188 Play icon and package match the next AfricMade build',async()
  assert.match(listing.mainListing.fullDescription,/browse the map.*send a buying inquiry without creating an account/);
  assert.match(listing.mainListing.fullDescription,/inquiry list and ask about one item or several/);
  assert.match(listing.mainListing.fullDescription,/Create an account to publish and manage your showroom/);
+ const screenshotRoot='docs/play-store/africmade/screenshots/';
+ const captures=JSON.parse(fs.readFileSync(screenshotRoot+'manifest.json','utf8'));
+ assert.equal(captures.captureKind,'genuine_native_android_qa');
+ assert.equal(captures.status,'qualified_native_ui_for_listing');
+ assert.equal(captures.images.length,5);
+ for(const [file,digest] of Object.entries(captures.reviewedUiSources)) {
+   assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),digest,file+' changed; review screenshot parity before release');
+ }
+ for(const image of captures.images) {
+   const bytes=fs.readFileSync(screenshotRoot+image.file),metadata=await sharp(bytes).metadata();
+   assert.equal(createHash('sha256').update(bytes).digest('hex'),image.sha256);
+   assert.equal(metadata.width,1080);assert.equal(metadata.height,1920);
+   assert.ok(bytes.length<8*1024*1024);assert.equal(image.edited,false);
+ }
  const graphic=fs.readFileSync('docs/play-store/africmade/feature-graphic.png');
  const graphicMetadata=await sharp(graphic).metadata();
  assert.equal(graphicMetadata.format,'png');

@@ -2474,8 +2474,85 @@ provides a separate closed group. Public Android rollout stays unauthorized.
 
 - [x] Trace current sponsor/schedule/admin/public/native contracts and remote/source state; define saved-outcome, privacy, cache, role and UI cases before changes.
 - [x] Exercise actual admin create/edit/activate/order/pause and Featured Manual/Automatic save/reload/public readback; verify browser/Expo timing, future-day privacy, carousel controls and narrow/language layouts. Fix reproduced defects spec-first, restore exact owned local fixtures and reseed only when new data points require it.
-- [ ] Finish native sponsor card routing/Back qualification. Actual Expo and carousel/driver port regressions pass, and all 33 web jobs pass again on the final source; the first Android run reached the native showroom but its foreground query used the wrong Android subsection. Actual local API35 diagnostics and the regression reproduce/correct it; the owned emulator is closed. The corrected run passed sponsor/Back and the native inquiry receipt, then exposed a stale final Login sentence. Reconcile that assertion against the actual Account render and replay current-head Android to terminal success. Representative native screenshots pass visual review. Preserve the version7 unsigned bundle compiled from `94cea1cc`, whose production inputs are unchanged by the verification-only correction.
-- [x] Close the reproduced Featured audit-write rollback/retry gap and freeze Android version 7 with reconciled tests. Runtime `ce1601b6f2a9c25dc3ce` passes all 82 quality stages, 515 UI tests and 33 production browser journeys without skips; mobile types and the isolated production release gate pass, with zero production dependency findings. Actual Android scenario remains a remote gate. One local unsigned compilation may overlap current-head CI; signing/upload waits for qualified source and binary inspection.
-- [ ] Push one bundled PR, resolve required current-head CI/reviews, verify protected merge and automatic Netlify delivery; read back live routes/assets/worker and saved public behavior without customer mutations.
-- [ ] Build one qualified Android artifact with existing identity/signer, inspect it and publish the same artifact to internal and Alpha. Verify both tracks, the same tester selection and actual links; retain Google review/real-enrollment limits and leave public production unchanged.
-- [ ] Record delivery evidence and exact remaining external steps; close only owned emulator/test resources.
+- [x] Finish current-head native sponsor routing/Back, search, showroom, moderation and inquiry qualification. Final review-head and merged-main Android CI passed, including independent persisted inquiry readback and no fatal exception. Inspect representative screenshots; preserve both corrected harness failures and unchanged production input binding. The owned emulator is closed.
+- [x] Close the Featured audit-write rollback/retry gap and freeze Android version 7. Runtime `ce1601b6f2a9c25dc3ce` passes all 82 quality stages, 515 baseline UI tests and 33 production browser journeys; the 10 affected native entry/resource cases also pass. Mobile types, isolated production release and zero-finding production audit passed.
+- [x] Merge bundled PR #150 through protection as `d33dc12b`; verify all five main quality jobs and Android QA terminal success. Netlify deployment `6b171d1f03e288ddbdaf8fdb` is live; actual browser, source identity, route/API/asset and worker registration readbacks pass without customer mutations.
+- [x] Compile once locally, inspect/sign version 7 with existing identity, upload once and reuse on internal and closed Alpha. Internal is available; Alpha is submitted at 100% and in Google review. Both saved tester selections contain the same existing 12-person list. Expo remote counter reads 7; zero EAS cloud builds. Public production is unchanged.
+- [x] Record delivery evidence and external steps in the [release review](operations/SPONSOR-FEATURED-RELEASE-REVIEW.md), PR and DEP-044. Keep readback documentation local for the next code batch, avoiding a documentation-only deployment. Close only owned test resources; user previews stay running.
+- [x] External Google approval: December 9 readback confirms Alpha version 7 Available to selected testers, released December 7.
+- [ ] External: genuine tester opt-in and participation remain; internal testers must leave internal testing to receive closed builds. Physical-device checks remain deferred.
+
+## Standalone demo showroom geography — local review batch
+
+- [x] Inventory canonical demo points and cluster rules; select six Addis examples with location-neutral names and preserve all handles, media, products, account identities and real businesses.
+- [x] Define BE-022/FE-023 standalone geography contract and author six catalog-backed town assignments. Keep dense groups and existing same-address examples intact.
+- [x] Rehearse and apply a before-image/drift-checked correction only to the six marked local examples, updating discovery and reviewed owner location together without reset.
+- [x] Verify stored city/region/points, city filters, stable showroom links and actual desktop/phone/Expo map interactions with synthetic tiles. Inspect source-bound screenshots; record cluster/singleton visibility and limits.
+- [x] Run focused geography/fixture/type/spec checks, retain local evidence and commit the coherent review batch. Production data changes, deployment and Android builds remain held until owner admission.
+
+Evidence and later-release boundary: [distribution review](operations/DEMO-MAP-DISTRIBUTION-REVIEW.md). Production and remote builds remain held.
+
+## Saved Play listing parity review — December 9
+
+- [x] Read the actual AfricMade listing and closed Alpha; verify version 7 is available to selected testers. Read saved text, images, ordering, language inventory, category and public contact without provider writes.
+- [x] Download only the six current public listing assets; compare image pixels to retained version 4 captures and inspect differences against qualified version 7 native evidence. Confirm current English copy/icon and identify outdated screenshots, banner and support email.
+- [x] Correct local handoff/campaign/version metadata and reconcile its old test contract; eight focused tests pass. Record exact findings in [current listing review](play-store/CURRENT-LISTING-REVIEW.md). No app changes, new build or deployment.
+- [ ] Next admitted store batch: capture and qualify current native screenshots, prepare showroom-first banner/order, save corrected public support email, then verify served assets after normal reload and submit the bundled listing. No fresh AAB needed solely for listing changes.
+
+## Current showroom narrative and support branding batch
+
+- [x] Establish current buyer-first digital-showroom narrative, producer sign-in purpose and approved public support mailbox across runtime, listing and campaign sources. Keep legacy-package history out of current upload inputs.
+- [x] Update English store description and current launch/campaign copy; retain accurate optional supply facts, account-free inquiry, producer management and direct agreement with businesses.
+- [x] Prepare current showroom-first feature graphic using existing approved artwork; preserve native identity and qualify dimensions, provenance, readability and source hashes.
+- [x] Change the exact Google Play public support field to africmade.support@gmail.com and independently reload it; do not change developer sign-in or SMTP.
+- [x] Validate copy/assets, inspect previews and map new active materials to the current release. Keep app deployment and listing review submission bundled and held until admission.
+
+Evidence: [branding batch](play-store/africmade/NARRATIVE-REFRESH.md). The expanded English text is saved as an unpublished Console draft; the public support email is published and independently reloaded. Graphics/PWA changes are local, with native image candidates explicitly marked for final upload qualification.
+
+- [ ] On later store-release admission: finalize native image upload qualification, upload/reload/verify the graphic set, submit the combined listing once, and deploy the admitted web batch. No new Android binary solely for listing assets.
+
+## Admitted combined showroom and store release
+
+The owner explicitly admits the current local batch for push, required checks,
+protected integration, web delivery, six exact production demo moves and one
+Google Play listing submission. Public Android production remains unauthorized.
+
+- [x] Freeze complete branch/base scope; qualify the five genuine native images against unchanged version 7 UI, check current provider identity and preserve saved listing/data before-images.
+- [x] Run source-bound local quality/release/browser gates once; resolve actual failures and reuse unchanged native inputs without a new paid binary build.
+- [ ] Push the bundled PR, verify all current-head checks/protection/reviews and merge normally; verify exact automatic Netlify source and live routes/assets/functions.
+- [ ] Rehearse a drift-bound six-demo production transaction, then apply and read back web/mobile city filters and stable showroom links. Preserve other businesses, products, accounts and verification decisions.
+- [x] Upload and independently verify the new banner and five qualified native images with the saved English draft; submit only this listing batch. Check internal/Alpha remain version 7 and public production stays inactive.
+- [ ] Record final delivery/readback states without a docs-only redeploy, reconcile local main and remote, and leave a clean next-batch branch/worktree. Retain frozen artifact/evidence refs and external Google review/testing limits.
+
+The final moderate production audit blocks the admitted batch on three css-what
+advisories. Current repair: scoped optional SVG parser override under DEP-042;
+verify real selector compatibility, bounded adversarial inputs and production
+bundle parity before resuming protected delivery. The original 82-stage/33-journey
+qualification remains evidence for unchanged UI inputs, not a clean final audit.
+
+- [ ] Apply the exact-parent parser patch and regression tests; verify clean audit,
+      Android export parity and final source-bound release/remote checks.
+
+Local qualification: 82 quality stages and 33 production-browser journeys pass
+on 71788eda (runtime digest bc2c5123b631d410767d). The subsequent security
+patch changes only the optional css-what lock entry, adds exact-parent override
+and regression coverage, and preserves every product/UI source input. Real SVG
+selectors, escaped rule delimiters, 10,000-level parse/serialization and the mobile
+build-safety checks pass. Production Android exports before/after are byte-identical:
+SHA-256 3585944ada4d597166e11f52163dec4ff2af22a52aba815c615cedc201d97c49,
+4,217,336 bytes, 1,723 sources, no optional CSS parser modules. No new Android
+binary is needed; version 7 artifact qualification is retained. Final remote
+checks and live readbacks remain required before calling delivery complete.
+
+Hosted six-demo forced-rollback rehearsal passed and an independent fresh
+inventory exactly matched all six before-images. The guarded apply is prepared
+but has not run. Seven selected Play assets match the admitted originals pixel
+for pixel, English fields/order are independently saved and read back; publication
+is tracked separately from this preparation evidence.
+
+Final isolated release gate passes on 61007d5d after a clean locked install and
+restoring the exact locked local SWC optional binary omitted by npm. All 111 build
+traces pass privacy checks, production build/database/security/integration gates
+pass, and production audit reports zero vulnerabilities. No waived advisories.
+The subsequent delivery-documentation update changes no runtime/test inputs.
+Final protected CI, Netlify delivery and six-demo apply/readback remain next.

@@ -4,7 +4,7 @@ title: AfricMade identity and supplier-focused digital showroom experience
 status: in_progress
 related: [BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029, FE-081]
 owners: [product, frontend, localization]
-last_updated: 2026-12-06
+last_updated: 2026-12-09
 change_level: L2
 ---
 
@@ -16,7 +16,9 @@ GIVEN a visitor or account holder requests account deletion or privacy assistanc
 WHEN viewing web/native instructions or composing the deletion email, THEN the
 displayed recipient and mailto destination use the approved
 `africmade.support@gmail.com` mailbox. Privacy translations interpolate that same
-contact rather than embedding a former personal address. The beta invitation
+contact rather than embedding a former personal address. Google Play’s public
+store-support contact and current campaign materials use the same mailbox; the
+developer sign-in account and managed SMTP are separate. The beta invitation
 uses the same public support identity. Existing verification-before-erasure and
 mail-app failure recovery remain; SMTP configuration does not change.
 
@@ -36,6 +38,19 @@ Locations, prices, stock and quantities are only described as listed or
 discussed with the producer. Merchant copy and public visibility rules stay
 with their existing owners. Verify active-language copy, route metadata,
 the homepage producer link and both About paths.
+
+## Current store and campaign narrative
+
+Buyers see digital showrooms from Africa’s producers first: their story, products,
+production and any supply information they choose to share. Explain account-free
+browsing and buying inquiries. Producer copy explains creating and managing a
+showroom, choosing which information is public and following up on inquiries.
+Prices, quantities, capacity, minimums and lead times are optional listed facts;
+confirm terms with the producer rather than promising stock, checkout or delivery.
+Current store graphics and launch-copy sources follow this meaning. Retired-brand
+campaign material remains historical, never current upload input. Record genuine
+native screenshot provenance separately from text/graphic qualification. English
+store copy does not imply that localized listing drafts have been published.
 
 ## About and the former listing form (2026-11-20)
 

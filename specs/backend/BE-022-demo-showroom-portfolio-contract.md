@@ -4,7 +4,7 @@ title: Demo showroom portfolio contract
 status: in_progress
 related: [DEP-041, FE-023, BE-013, BE-021, BE-023, DEP-019, DEP-045, BE-056, DEP-046]
 owners: [backend, design-systems]
-last_updated: 2026-09-21
+last_updated: 2026-12-09
 change_level: L2
 ---
 
@@ -141,3 +141,35 @@ No real external email was sent and no authenticated hosted account was used
 for testing; those admission checks remain separate from local provider evidence.
 Demo contact destinations are examples, not verified delivery channels.
 See docs/SUQPAGE-RELEASE-2026-09-21.md for backup, rollback and limitations.
+
+## Standalone example geography
+
+Selected fictional examples may move from the dense Addis portfolio into six
+distinct, previously unoccupied catalog towns. Use committed Ethiopian place
+anchors and consistent city/zone/region and approximate public coordinates.
+Only examples whose names and copy do not imply the old city are eligible;
+preserve their public handles, account identities, media, products and links.
+Keep dense city clusters and the deliberate shared-address examples intact.
+The same assignments feed clean fixtures and the bounded existing-data correction.
+
+Existing-data corrections admit explicit handles with `is_demo=1`, retain private
+before-images, reject changed predecessors and update discovery plus reviewed
+owner location atomically. Never reset the database, rewrite non-demo tenants,
+change verification decisions or silently publish a hosted correction.
+
+GIVEN the complete example portfolio WHEN clustered at regional zoom
+(normalized zoom 7) THEN isolated town examples render as single showroom markers alongside
+numbered dense clusters; counts conserve every example. Fractional zoom uses
+actual 102px showroom frames and circle/showroom combined footprints: joining
+must cease as soon as projected markers have room. Native 512dp zoom is
+normalized to the web 256px world, preserving the same screen-space boundary. Zoomed-out aggregation
+is expected and must not be disabled to force single markers.
+
+GIVEN a moved example WHEN filtering its new city and opening its unchanged link
+THEN its published showroom and owner location agree with the new geography
+AND its old-city filter no longer includes it.
+
+Tests: `scripts/test-demo-standalone-geography.ts`, existing map group and fixture
+checks, bounded local database readback and real web/Expo navigation. Deployment
+is a later admitted batch and requires a separately drift-checked demo data apply;
+a code deploy alone does not rewrite existing locations.

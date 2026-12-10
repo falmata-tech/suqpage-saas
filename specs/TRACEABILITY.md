@@ -1,5 +1,20 @@
 # AfricMade traceability matrix
 
+FE-070 / DEP-044 current showroom narrative: expanded English Play description
+is persisted as an unpublished draft; the approved public support email is
+published and independently reloaded. Local banner/campaign/PWA text and five
+unedited native review candidates have source/hash and focused parity checks.
+The [branding batch](../docs/play-store/africmade/NARRATIVE-REFRESH.md) owns actual
+Chrome evidence, current-native provenance, saved outcomes and final upload/
+release boundaries. No app build or deployment accompanies these changes.
+
+BE-022 / FE-023 standalone demo geography (local review batch): six catalog-town
+assignments retain existing identities and links while preserving dense groups.
+Five focused screen-space/catalog contracts, existing map regressions, the
+66-demo PostgreSQL fixture, actual web/mobile city filters and Chrome/Expo
+search→preview→showroom→Back journeys pass. The [distribution review](../docs/operations/DEMO-MAP-DISTRIBUTION-REVIEW.md) owns locations, saved outcomes, visual decision,
+source evidence and hosted-correction/publication limits. Production is unchanged.
+
 FE-024 / FE-033 / FE-053 / FE-082 / BE-029 sponsor and Featured qualification:
 `test-admin-editor-actions.ts` exercises committed cache expiry and audit-failure
 rollback/retry; the production administrator journey in `tests/acceptance/app.spec.ts`
@@ -16,7 +31,14 @@ retains the Android failures and unchanged production build binding.
 `test-native-resource-loading.ts` also executes the driver’s Login assertions
 against the real Account render, rejecting retired copy before another Android run.
 The owner admitted this combined branch to live web and both Android testing
-tracks; publication is pending provider readback.
+tracks. PR #150 merged as `d33dc12b`; all required quality and Android checks
+passed on review head and main. Netlify deployment `6b171d1f03e288ddbdaf8fdb`
+is live with source-bound browser/API/asset/worker readbacks. Android version 7
+is available internally; closed Alpha is submitted and in Google review. Both
+tracks persist the same 12-person list. One local build and upload were reused;
+no EAS cloud build was used. The release review owns exact artifact identity and
+remaining external gates. Earlier unpublished/held statements below describe
+historical qualification checkpoints; their included launch batch is now deployed.
 
 FE-026 shared-button and account-action layout repair is implemented and locally
 verified, unpublished. Two actual-route regressions in
@@ -2058,3 +2080,11 @@ optional production, supply and license information to the existing owner
 publication and catalog flows. The network visit endpoint uses the hosting
 provider's connection context. The PostgreSQL regression covers tenant-scoped
 hashes, daily deduplication, retention, privilege boundaries and invalid sources.
+
+DEP-042 optional SVG parser security: scripts/test-mobile-dependencies.cjs
+exercises real css-select selectors, escaped CSS structural delimiters and
+independently constructed 10,000-level parser/serializer inputs in a bounded
+process. Scoped css-what 8.1.0 keeps react-native-svg 15.15.4 unchanged. The
+production Android exports are byte-identical and omit both optional parser
+modules; version 7 does not require replacement for this patch. Final hosted/CI
+readbacks remain in the admitted delivery checklist and release PR.

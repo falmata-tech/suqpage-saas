@@ -46,7 +46,7 @@ The layout and carousel evidence remains applicable to unchanged UI inputs:
 - Actual carousel-source regression exercises Android/web internal routing and
   external website/phone destinations. The Android driver checks exact sponsor
   identity, foreground package and system Back; its recording-port tests reject
-  an external browser handoff. Actual current-head Android execution is pending.
+  an external browser handoff. Final current-head Android execution and persisted inquiry readback pass.
 
 Retained failed traces exposed harness readiness assumptions: early role redirects,
 hidden streamed copies, an eager carousel count and unnecessary extra sign-ins.
@@ -57,15 +57,49 @@ the corrected probe reproduced the actual partial commit before the repair.
 A sandbox-denied final attempt stopped before application tests and was rerun
 with access to the disposable local backend. Failures remain in private evidence.
 
-Delivery qualification is separate from these local outcomes. Version 7 is the
-next configured candidate; fresh Console inventory contained versions 4–6, with
-6 available on Alpha. Preserve signer, Firebase and production API/Auth targets.
-Build one qualified artifact and reuse it on both tracks. The internal track's
-previously empty tester selection is now saved and verified after reload as the
-same AfricMade list selected on Alpha; membership and invitations are unchanged.
-At source freeze, protected CI/merge, Netlify readback, exact binary inspection
-and both Play release readbacks remain pending; the release PR records delivery.
-No schema migration or production reseed is required.
+## Delivery readback — December 7, 2026
+
+[PR #150](https://github.com/falmata-tech/suqpage-saas/pull/150) merged through
+protected main as `d33dc12bcbbe93fb31622eb75a15f52a5c51f4c9`. All five quality
+jobs and Android QA passed on both the final review head and merged main
+([main quality](https://github.com/falmata-tech/suqpage-saas/actions/runs/47916853665),
+[main Android](https://github.com/falmata-tech/suqpage-saas/actions/runs/47916853317)).
+The final Android job verified sponsor routing/Back, the persisted inquiry and
+unchanged unrelated businesses, with no fatal exception. The initial quality
+browser job stopped during disposable backend startup; its failed-only retry
+passed on the same source. Earlier native harness failures are retained below.
+
+Automatic Netlify deployment `6b171d1f03e288ddbdaf8fdb` is published from that
+exact main commit. Live health/source identity, public routes, guest boundaries,
+Featured API privacy, optimized images and all eight CSS assets passed readback.
+Actual Chrome Featured, Login and Android beta pages passed nine desktop/phone
+states at 1440/390/320 pixels, carousel controls and anonymous admin redirection.
+Four functions are registered, including the scheduled attention and demo workers;
+no worker was manually invoked. No migration, production reseed or Auth/SMTP
+configuration change was required. The retired Vercel Git connection stays off.
+
+One local production compilation from `94cea1cc` produced version 7. Only seven
+verification/documentation files differ from the final review head; production
+inputs are identical. The signed AAB SHA-256 is
+`c931fa661bdca5ccbb9ac688c6dfcb7034dfe78ef49e741cdfa603b9e300d2bc`.
+Independent inspection passed package, pinned signer, SDK36, production API/Auth,
+Firebase binding, app links, four ABIs and 16 KB alignment. APK admission against
+version 6 passed with the pinned SDK36 tools. No EAS cloud build was used; the
+verified Expo remote Android counter is now 7.
+
+Google accepted the artifact once. Version 7 is **available to internal testers**;
+the same artifact is submitted to **closed Alpha, in Google review**, at 100%
+rollout in the existing two countries. Both tracks persist only the existing
+12-person AfricMade list. No membership or invitation changes were made. Managed
+publishing remains off, so Alpha publication follows approval. Public Android
+production and open testing remain untouched. Google's generic mapping warning
+is nonblocking: R8 is disabled for this build, so there is no mapping to upload.
+
+- Internal: https://play.google.com/apps/internaltest/4701421255935951831
+- Closed Alpha: https://play.google.com/apps/testing/com.africmade.app
+
+This documentation readback is retained locally for the next code batch; it does
+not trigger a separate deployment. Provider receipts and artifacts stay private.
 
 Internal opt-in prevents receiving closed tests until that tester leaves internal
 testing. Membership does not establish enrollment or start Google's testing
@@ -84,13 +118,13 @@ contains it. The emulator was closed after this check. The driver now queries
 and still rejects Chrome foreground even when an app window remains listed.
 The corrected regression fails against the old query before the repair.
 
-The five required CI jobs passed on `94cea1cc`; Android is being retried with
-only verification/documentation changes. Production app inputs are unchanged.
+The five required CI jobs passed on `94cea1cc`; subsequent Android retries
+changed only verification/documentation inputs. Production app inputs are unchanged.
 The one local unsigned production version7 build succeeded in 14m59s on that
 commit, then passed package, SDK, app-link, production runtime and private-material
-inspection. Preserve that bundle; no native rebuild or EAS build is needed for
-this driver correction. Signing, final Android visual review and delivery remain
-pending the corrected current-head gates. The initial Android evidence and a
+inspection. That same bundle was retained through signing and delivery after the corrected
+current-head gates passed; no native rebuild or EAS build was needed for this
+driver correction. The initial Android evidence and a
 sandbox-denied focused-browser attempt remain retained privately.
 
 The next Android run passed sponsor open/Back, search, product details, showroom
@@ -103,7 +137,5 @@ against the actual rendered Account component; it reproduces the old mismatch
 before correction. Representative native sponsor return, showroom, receipt and
 producer entry screenshots were inspected: visual checkpoint passes. Auth/push
 are still outside the isolated QA profile. All 10 affected native Account/resource cases, the inquiry/driver gate, types and
-spec validation pass after the correction. Independent Android database readback
-still awaits the final full native run. Production inputs and the existing
-unsigned bundle remain unchanged; the corrected final current-head gates remain
-required before delivery.
+spec validation pass after the correction. The final full native run passed independent database readback. Production
+inputs and the retained bundle stayed unchanged through qualification and delivery.

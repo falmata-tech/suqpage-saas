@@ -251,7 +251,13 @@ Details: FE-029/FE-036/FE-040/FE-053/FE-054/FE-056 and the relevant current spec
 Marked fictional demo businesses exercise varied product counts, industries,
 optional categories, media and supply types. They are fixtures, not real clients
 or authority for merchant facts, and intentionally demonstrate the range of
-businesses AfricMade serves to first-time visitors. Keep examples clearly marked
+businesses AfricMade serves to first-time visitors. The local example geography
+also includes six location-neutral showrooms in distinct catalog towns alongside
+dense city groups (BE-022/FE-023). Their names and links stay stable. Existing
+screen-footprint clustering combines them only as zoom makes markers overlap;
+no special always-separate marker rule applies. Hosted location changes require
+an admitted demo-only correction; a code deployment does not move existing data.
+Keep examples clearly marked
 with one “Example business” badge per page; the story, product description and
 simulated status text state useful facts directly instead of repeating that label.
 Never present them as real merchants or as factual availability, capacity or

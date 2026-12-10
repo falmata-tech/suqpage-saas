@@ -2,7 +2,7 @@
   "id": "/",
   "name": "AfricMade",
   "short_name": "AfricMade",
-  "description": "Explore African-made goods and supplier pages. Ask about single items or bulk orders directly.",
+  "description": "Explore digital showrooms from Africa’s producers. See their stories, products and supply details, then send a buying inquiry.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -17,8 +17,8 @@
     { "src": "/pwa/africmade-maskable-v4-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Explore products", "short_name": "Market", "url": "/", "icons": [{"src": "/pwa/africmade-icon-v4-192.png", "sizes": "192x192"}] },
+    { "name": "Explore showrooms", "short_name": "Showrooms", "url": "/", "icons": [{"src": "/pwa/africmade-icon-v4-192.png", "sizes": "192x192"}] },
     { "name": "Daily Featured", "short_name": "Featured", "url": "/featured", "icons": [{"src": "/pwa/africmade-icon-v4-192.png", "sizes": "192x192"}] },
-    { "name": "Your account", "short_name": "Account", "url": "/login", "icons": [{"src": "/pwa/africmade-icon-v4-192.png", "sizes": "192x192"}] }
+    { "name": "Producer sign-in", "short_name": "Producers", "url": "/login", "icons": [{"src": "/pwa/africmade-icon-v4-192.png", "sizes": "192x192"}] }
   ]
 }

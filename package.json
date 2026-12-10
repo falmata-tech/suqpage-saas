@@ -98,7 +98,7 @@
     "test:blueprint": "tsx scripts/test-showroom-blueprint.ts",
     "test:fitness": "tsx scripts/test-showroom-fitness.ts",
     "test:benchmarks": "tsx scripts/test-showroom-benchmarks.ts",
-    "test:demo-portfolio": "tsx scripts/test-demo-grower-seed.ts && tsx scripts/test-demo-client-portfolio.ts",
+    "test:demo-portfolio": "node --import tsx --test scripts/test-demo-standalone-geography.ts && tsx scripts/test-demo-grower-seed.ts && tsx scripts/test-demo-client-portfolio.ts",
     "materialize:demo-portfolio": "tsx scripts/materialize-demo-client-portfolio.ts",
     "verify:published-demo-videos": "tsx scripts/verify-published-demo-videos.ts",
     "sync:demo-videos": "tsx scripts/apply-demo-process-videos.ts",
@@ -228,6 +228,11 @@
     "node-forge": "1.4.4",
     "@expo/fingerprint@0.20.16": {
       "minimatch": "11.0.10"
+    },
+    "react-native-svg@15.15.4": {
+      "css-select": {
+        "css-what": "8.1.0"
+      }
     },
     "uuid": "11.1.1",
     "shell-quote": "1.12.0",

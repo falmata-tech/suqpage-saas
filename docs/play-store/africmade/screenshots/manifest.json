@@ -1,0 +1,62 @@
+{
+  "status": "qualified_native_ui_for_listing",
+  "captureKind": "genuine_native_android_qa",
+  "captureSource": "2ef0b0272c1ad7c82c7f4634282ec836fab53c6b",
+  "releaseArtifactSource": "94cea1cc2fe4ade3d1a46f2002435edd1577cf81",
+  "androidVersionCode": 7,
+  "ciRun": "https://github.com/falmata-tech/suqpage-saas/actions/runs/47913955597",
+  "nativeUiInputsUnchanged": true,
+  "data": "Isolated example-business fixtures; no personal account or tester information.",
+  "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture.",
+  "images": [
+    {
+      "file": "01-digital-showroom.png",
+      "sourceCapture": "01-featured-sponsor-showroom.png",
+      "sha256": "b02ad779a52d3f2e9648d784ed7d78b345f346d90cabbac99047869a1030e012",
+      "alt": "Explore the digital showroom of an example producer.",
+      "edited": false
+    },
+    {
+      "file": "02-find-producers-products.png",
+      "sourceCapture": "02-product-search.png",
+      "sha256": "d250a3371b87727a66c8bb0e028236b36aa9d4e729d5821fcede7a090ffd2504",
+      "alt": "Browse products and return to the producer’s showroom.",
+      "edited": false
+    },
+    {
+      "file": "03-product-and-inquiry.png",
+      "sourceCapture": "04-showroom-explicit-details.png",
+      "sha256": "c4fba48c7cdb25603d6debb2073eda388a29d86e03c303745a14cee2a67eff0b",
+      "alt": "Review listed product information and start a buying inquiry.",
+      "edited": false
+    },
+    {
+      "file": "04-for-buyers-and-producers.png",
+      "sourceCapture": "09-about.png",
+      "sha256": "5358d0d20713776454ee51d8b0a41f9f90577783924d10f890263c9c49ff35ce",
+      "alt": "Learn how AfricMade connects producers and buyers through digital showrooms.",
+      "edited": false
+    },
+    {
+      "file": "05-producer-sign-in.png",
+      "sourceCapture": "10-login-entry.png",
+      "sha256": "d433fd72ad3385ec7c355a833fe86e667f9530d0356159b25ab817bda61285b2",
+      "alt": "Producer sign-in explains that buyers can browse without an account.",
+      "edited": false
+    }
+  ],
+  "reviewedUiSources": {
+    "apps/mobile/app/shop/[handle].tsx": "96886cbcc9e26a6ce76d52b6422788d935653ad19444d9388105f3ffcb12e95c",
+    "apps/mobile/src/ShowroomContent.tsx": "a5e07e6504a19661b1eb5821c1316e14d430c0119d24e0b7e10dea34d0b81f04",
+    "apps/mobile/app/product.tsx": "3ff0f6cdfd505460477b72808718595a474eeb516924a11d8eb36a07658b5e06",
+    "apps/mobile/app/(tabs)/index.tsx": "4d394164bcfe68288320b6fe4f713107d4d9318938310d60a0ac6848c10c1a7f",
+    "apps/mobile/app/(tabs)/about.tsx": "5092fc177d977c382e952397cf3e549e805277affad401de2d9ece1414de491e",
+    "apps/mobile/app/(tabs)/account.tsx": "643710ed092db2e7a0b1e5024da97b4496bad4658a4130c4f01ca3747269a834",
+    "apps/mobile/src/chrome.tsx": "ce3635fc19766710682200d74a7e5c98c49b3d9990c714453dec22e5b4edcad8",
+    "apps/mobile/src/ui.tsx": "7d47fc6ebf6f4f65c14419180259f36875e175e454dc316d12a065af47229595",
+    "apps/mobile/src/MarketSearchControls.tsx": "febe61eea1289029399e92eece93ebfaa34e74a54f953b709a31690f3def31c8",
+    "lib/storefront-copy.ts": "0e55439b1cb601acaa518af95bc11bcf741182f16c4309a1b518666b58666847",
+    "lib/offering-presentation.ts": "b05a29ce68f3c978055a26e12e4342c735c6f49ca0fc74fb5fba5fd34de7101d",
+    "lib/offering-terms.ts": "fd950c9231eb731d1795c4de5825ab4a293b69e895e5e211ff984681a0222663"
+  }
+}

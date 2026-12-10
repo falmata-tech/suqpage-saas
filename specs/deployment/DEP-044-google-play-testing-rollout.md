@@ -4,7 +4,7 @@ title: Google Play testing and store rollout
 status: draft
 related: [DEP-053, DEP-042, DEP-043, FE-055, FE-063, BE-051, FE-064, BE-052, BE-053, FE-052, FE-049, DEP-046, DEP-049, DEP-051, FE-070, FE-075]
 owners: [product, operations, security]
-last_updated: 2026-12-07
+last_updated: 2026-12-09
 change_level: L4
 ---
 
@@ -12,17 +12,26 @@ change_level: L4
 
 ## Sponsor / Featured release — Android version 7
 
-The owner admits the combined local release for live web and both internal and
-closed Alpha testing with the same existing consented tester list. Public rollout
-remains unauthorized. Console readback on December 7 confirms uploaded codes
-4, 5 and 6 only, with 6 active on Alpha. The next compiled configuration is 7
-for every profile, overriding stale base configuration. Preserve the package,
-signer, Firebase, API/Auth targets and app links. Qualify the final source and
-tests before one artifact build; inspect that exact AAB and reuse it on both
-tracks. Verify saved track/tester selections and availability independently.
+The owner admitted the combined release for live web and both internal and
+closed Alpha testing, using the same existing consented 12-person list. Version
+7 is available on internal testing; December 9 Console readback confirms the
+identical artifact on closed Alpha is **Available to selected testers**, released
+December 7 at 100% in the existing two countries.
+Both saved tester selections were independently reloaded and verified. Managed
+publishing remains off; Alpha publishes after approval. Public production and
+open testing remain unauthorized and unchanged.
+
+One local build, zero EAS cloud builds and one Play upload were used. Package,
+signer, Firebase, production API/Auth and app links passed binary inspection.
+Expo's remote Android version counter reads 7. The
+[release review](../../docs/operations/SPONSOR-FEATURED-RELEASE-REVIEW.md) records
+source/artifact identity, terminal CI, live web readbacks and qualification limits.
 Internal opt-in prevents receiving closed tests until the tester opts out; list
 membership alone neither enrolls testers nor starts the closed testing period.
-
+Google approval is complete for version 7; genuine tester participation remains
+an external step. The [saved listing review](../../docs/play-store/CURRENT-LISTING-REVIEW.md)
+identifies older phone captures/banner and the public support-contact correction
+for a later bundled store update; the current English description and icon match.
 
 ## S191 — signed Android version 4 verified locally
 

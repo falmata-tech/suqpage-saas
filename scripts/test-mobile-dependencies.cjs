@@ -88,3 +88,45 @@ async function verifyFingerprint() {
   }
 }
 void verifyFingerprint().catch(error => { console.error(error); process.exitCode = 1; });
+
+// DEP-042: exercise the actual optional SVG consumer after its scoped major
+// parser override, rather than trusting an audit/version-only assertion.
+const svgRequire = createRequire(require.resolve('react-native-svg/package.json'));
+assert.equal(svgRequire('./package.json').version, '15.15.4');
+const selectorRequire = createRequire(svgRequire.resolve('css-select'));
+const cssWhat = selectorRequire('css-what');
+assert.equal(selectorRequire('css-what/package.json').version, '8.1.0');
+const {Element} = selectorRequire('domhandler');
+const first = new Element('path', {id: 'leaf', class: 'green', fill: 'red'});
+const second = new Element('path', {id: 'stem', class: 'brown'});
+const group = new Element('g', {class: 'scene'}, [first, second]);
+first.parent = second.parent = group; first.next = second; second.prev = first;
+const select = svgRequire('css-select');
+for (const [query, expected] of [
+  ['g > path.green', [first]], ['path[fill="red"]', [first]],
+  ['path:not(.green)', [second]], ['#leaf, #stem', [first, second]],
+  ['g.scene > path:first-child', [first]],
+]) assert.deepEqual(select.selectAll(query, [group], {xmlMode: true}), expected, query);
+// GHSA-4x64-245j-54h4: scope delimiters must retain their escaping on output.
+const escaped = '.scope\\{\\} body';
+assert.equal(cssWhat.stringify(cssWhat.parse(escaped)), escaped);
+assert.throws(() => cssWhat.parse('.scope }body{color:red}x'), /Unmatched selector/);
+// GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff: independent deep AST
+// construction ensures serialization isn't accidentally tested only behind a
+// parser error. A bounded process fails on stack overflow, timeout or bad output.
+execFileSync(process.execPath, ['--max-old-space-size=96', '-e', `
+  const assert = require('node:assert/strict');
+  const css = require(${JSON.stringify(selectorRequire.resolve('css-what'))});
+  const depth = 10000;
+  const selector = ':not('.repeat(depth) + 'a' + ')'.repeat(depth);
+  const parsed = css.parse(selector);
+  let cursor = parsed;
+  for (let i = 0; i < depth; i++) {
+    assert.equal(cursor[0][0].name, 'not'); cursor = cursor[0][0].data;
+  }
+  assert.equal(cursor[0][0].name, 'a');
+  let ast = [[{type: 'tag', name: 'a', namespace: null}]];
+  for (let i = 0; i < depth; i++) ast = [[{type: 'pseudo', name: 'not', data: ast}]];
+  assert.equal(css.stringify(ast), selector);
+`], {timeout: 5000, stdio: 'pipe'});
+console.log('SVG optional CSS compatibility/security passed: real selectors, escaped delimiters and 10,000-level parsing/serialization.');

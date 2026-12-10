@@ -1,23 +1,24 @@
 # Store declarations and remaining readiness work
 
-The files in this directory that name SuqPage are historical material for the
-older app. They are not AfricMade upload inputs. The current AfricMade text
-candidate is [the local listing draft](africmade/listing-draft.json) under DEP-044
-S188. The `com.africmade.app` package has its own standalone Firebase project
-and a verified Free/App draft in the MarketVision Play account. The signed v4
-bundle and universal APK passed local inspection under DEP-044 S191.
-Native screenshots, physical-device and push checks, Amharic language review
-and Console declarations still need qualification. The draft includes a
-1024 × 500 feature graphic with the current AfricMade wordmark.
-[Google lists Amharic as a store listing language](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en).
-The app also offers Afaan Oromo and Somali. The AfricMade Play release is pending.
+Current AfricMade package: `com.africmade.app`. Version 7 is available on internal
+and closed Alpha testing; this is not public Android production publication.
+The current [listing review](CURRENT-LISTING-REVIEW.md) separates saved Console
+assets from the next local batch. The [current copy and graphic](africmade/README.md)
+lead with digital showrooms from Africa’s producers. The expanded English
+description is saved as an unpublished Console draft; campaign copy, banner and
+five source-matched native review candidates are local. Final native upload
+qualification is required before the combined listing submission. No new AAB is needed solely for store text/images.
 
-For the next release, qualify the signed artifact from the selected source on
-a physical Android phone using [mobile testing](../MOBILE-TESTING.md). Record
-the package, version, signer, device and install channel. Exercise an AfricMade
-product link into the app, owner sign-in, notification receipt and tap-through,
-and the example product and practice inquiry path. Confirm the same candidate on
-the approved Play testing track before promoting it.
+The approved public support mailbox is `africmade.support@gmail.com`. Google Play
+contact publication/readback is recorded with the current branding batch; this is
+separate from the developer login and deferred SMTP work. The app’s existing
+native identity, APIs, account permissions and verification rules are unchanged.
+Physical-device testing remains deferred by the owner; genuine closed-test opt-in
+and participation remain external. Use [mobile testing](../MOBILE-TESTING.md) for
+scoped native checks, and qualify localized listing drafts before publishing them.
+
+Files naming SuqPage or MirtPage below and in retained campaign sources are
+historical evidence, not upload inputs for AfricMade.
 
 The remainder of this worksheet is historical SuqPage evidence, not the current
 AfricMade submission plan. Last verified October 12, 2026: SuqPage package
