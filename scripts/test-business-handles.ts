@@ -9,6 +9,8 @@ import {HANDLE_CHANGE_INTERVAL_MS,nextHandleChangeAt,parseBusinessHandle} from '
 import {findPlaceSuggestions} from '../lib/place-catalog';
 
 async function main(){
+ assert.throws(()=>parseBusinessHandle(undefined),error=>error instanceof Error&&error.message==='Enter a page handle.','Preserve the API error key known to installed native clients');
+ assert.throws(()=>parseBusinessHandle('africmade'),error=>error instanceof Error&&error.message==='This handle is not available.','Reserved-name errors retain their translated wire key');
  for (const platformHandle of ['africmade','suqpage','mirtpage']) {
   assert.throws(()=>parseBusinessHandle(platformHandle),/not available/,`${platformHandle} must remain reserved as a platform or legacy address`);
  }

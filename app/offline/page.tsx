@@ -14,11 +14,11 @@ export default function OfflinePage() {
   const t = useUiText();
   return <main className="pwa-offline" aria-labelledby="offline-title">
     <div className="pwa-offline-panel">
-      <AfricMadeBrand className="pwa-offline-brand" /><LanguageSelector />
+      <div className="pwa-offline-header"><AfricMadeBrand className="pwa-offline-brand" /><LanguageSelector /></div>
       <span>{t("You are offline")}</span>
       <h1 id="offline-title">{t("AfricMade cannot reach the network.")}</h1>
       <p>{t("Reconnect to refresh AfricMade pages, inquiries, and workspace information.")}</p>
-      <Link href="/">{t("Try the marketplace again")}</Link>
+      <Link href="/">{t("Try again")}</Link>
     </div>
   </main>;
 }

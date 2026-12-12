@@ -71,7 +71,7 @@ export default async function DashboardShell({ user, business, children, support
   const clientGroups = [
     group('Your business',[
       {href:'/dashboard/profile',label:'Account',icon:'account'},
-      {href:'/dashboard/profile/showroom',label:'Your page',icon:'pageEditor',activePaths:['/dashboard/page-editor','/dashboard/profile/cover','/dashboard/profile/handle']},
+      {href:'/dashboard/profile/showroom',label:'Your showroom',icon:'pageEditor',activePaths:['/dashboard/page-editor','/dashboard/profile/cover','/dashboard/profile/handle']},
       {href:'/dashboard/products',label:'Products',icon:'offerings',activePaths:['/dashboard/catalog']},
       {href:'/dashboard/inquiries',label:'Inbox',icon:'support'},
       {href:'/dashboard/support',label:'Support',icon:'support'},
@@ -108,7 +108,7 @@ export default async function DashboardShell({ user, business, children, support
   const groups = client ? clientGroups : queueAgent ? agentGroups : globalGroups || [...operationsGroups,...staffHomeGroups];
   const businessLinks:BusinessWorkspaceLink[]=business&&!client&&businessAuthority?[
     {href:`/dashboard${query}`,label:t('Overview')},
-    ...(pageEditor?[{href:`/dashboard/page-editor${query}&view=preview`,label:t('Your page')}]:[]),
+    ...(pageEditor?[{href:`/dashboard/page-editor${query}&view=preview`,label:t('Your showroom')}]:[]),
     ...(canMaintainProducts?[{href:`/dashboard/products${query}`,label:t('Products'),activePaths:['/dashboard/catalog']}]:[]),
     {href:`/dashboard/inquiries${query}`,label:t('Inbox')},
     ...(platformAdmin||businessAuthority==='staff'?[

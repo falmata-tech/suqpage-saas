@@ -94,3 +94,14 @@ map→showroom→Back/reload and Featured/login/beta layouts pass. All visible
 Featured photos finish loading; initial early captures are not the settled review.
 The post-merge Android driver touch correction is tracked in DEP-053 and the
 active checklist; it changes no published app inputs or signed artifact.
+
+
+December12 local clarity batch: the five local native screenshot candidates now
+show the current Showrooms navigation and the current showroom/product, About
+and producer-entry screens. All five genuine1080×1920 frames were inspected;
+shared bottom navigation is now part of the manifest source bindings. The
+manifest distinguishes cached QA/current-Metro captures from the historical
+version7 release evidence. Native cold-start warnings and recovery are retained
+privately, so these frames do not establish production cold-start performance.
+These replacement files remain local; no new listing upload or signed build is
+authorized by the clarity review.

@@ -111,3 +111,11 @@ require actual evidence beyond the emulator smoke.
 References: [Expo development workflows](https://docs.expo.dev/develop/development-builds/development-workflows/),
 [GitHub runner capabilities](https://docs.github.com/en/actions/reference/runners/github-hosted-runners),
 [Android ADB](https://developer.android.com/tools/adb).
+
+
+For local visual review, give emulator startup a quiet slot after heavy browser
+matrices and compilation. Retain OS/app loading warnings as failed attempts;
+record any recovery or warm retry separately from successful interaction checks.
+Do not treat development-client frames as signed-release cold-start evidence.
+Disable the Expo Tools overlay through its SDK setting or the existing QA
+launcher options before genuine listing captures; never edit it out of images.

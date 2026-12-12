@@ -28,7 +28,7 @@ export default function RouteRecovery({retry, missing}: RecoveryProps) {
       <h1 id="recovery-title" style={{fontSize: 25, lineHeight: 1.3}}>{t(missing ? "Page not found." : "Unable to connect. Please try again.")}</h1>
       <div style={{display: "flex", gap: 12, flexWrap: "wrap"}}>
         {!missing && <button type="button" style={{...action, border: "1px solid #be3d00", background: "#be3d00", color: "white"}} onClick={retry}>{t("Try again")}</button>}
-        <a style={{...action, border: "1px solid #d9e1e3", color: "#963200"}} href="/">{t("Back to Market")}</a>
+        <a style={{...action, border: "1px solid #d9e1e3", color: "#963200"}} href="/">{t("Back to Showrooms")}</a>
       </div>
     </section>
   </main>;

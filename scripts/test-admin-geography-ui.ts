@@ -58,7 +58,7 @@ test('FE-026/FE-072 location editor requires current business authority and keep
   }}]});
   const module={exports:{} as {default:(p:Record<string,unknown>)=>Promise<React.ReactNode>}};vm.runInNewContext(built.outputFiles[0].text,{module,exports:module.exports,fixture,place,Number,require:createRequire(import.meta.url)});
   const render=async(edit='profile')=>renderToStaticMarkup(await module.exports.default({params:Promise.resolve({businessId:'18'}),searchParams:Promise.resolve({edit})}));
-  let html=await render();assert.ok(html.indexOf('Edit discovery profile')<html.indexOf('Visibility summary'));assert.match(html,/&quot;countryCode&quot;:&quot;KE&quot;/);assert.match(html,/&quot;id&quot;:&quot;nairobi&quot;/);
+  let html=await render();assert.ok(html.indexOf('Edit discovery profile')<html.indexOf('Discovery setup'));assert.match(html,/&quot;countryCode&quot;:&quot;KE&quot;/);assert.match(html,/&quot;id&quot;:&quot;nairobi&quot;/);
   assert.doesNotMatch(html,/Owner location:/,'Reviewed historical proposal must not be presented as the current owner location');
   assert.doesNotMatch(html,/name="(?:city|zone|region|existingBoothImagePath)"/);assert.match(html,/href="\/dashboard\/admin\/discovery\/18">Cancel/);assert.match(html,/<dt>Country<\/dt><dd>Kenya/);
   fixture.pending=true;html=await render();assert.match(html,/&quot;countryCode&quot;:&quot;ZA&quot;/);assert.match(html,/&quot;id&quot;:&quot;cape&quot;/);assert.match(html,/name="latitude"[^>]*value="-33.92"/);assert.match(html,/Owner location:/,'An unreviewed owner draft keeps its context');

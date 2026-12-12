@@ -4,11 +4,29 @@ title: Five-language interface
 status: in_progress
 related: [FE-078, BE-058, DEP-048, FE-069, FE-066, FE-019, FE-055, FE-053, FE-052, FE-051, FE_BASE, BE_BASE, DEP_BASE, ADR-0022, FE-041, FE-062, DEP-044, FE-065, FE-067, FE-063, FE-068, FE-076, FE-075, FE-070, DEP-051]
 owners: [product, frontend]
-last_updated: 2026-11-24
+last_updated: 2026-12-12
 change_level: L2
 ---
 
 # FE-049 — Five-language interface
+
+## December 12 clarity review (locally verified; publication held)
+
+GIVEN a visitor moves between web and Expo WHEN browsing the public catalog
+THEN navigation consistently names Showrooms, with natural task-based Amharic,
+Afaan Oromo and Somali wording. Recovery links name their destination. A
+showroom's remembered return may be Showrooms or Featured; its Back control
+must not promise a different destination. The shared footer Showrooms entry opens the same root discovery workspace, including native in-app navigation. Administrator business creation calls the invited person the owner and uses Link name for the public address name. User-entered names and stories remain
+literal. Catalog parity is not independent language review.
+
+GIVEN an owner edits the public presence WHEN moving among account, showroom
+and focused tasks THEN shared labels distinguish the showroom, its link, story,
+media, appearance and public contacts from private account details. Keep short
+labels, real grouping and one task action group instead of explanatory walls.
+
+Verify affected actual Chrome/Expo journeys and all four active-language phone
+layouts; record untested routes and language-review limits separately.
+
 
 ## Somali as the fourth interface language
 
@@ -500,3 +518,13 @@ coverage does not certify native-speaker fluency. `scripts/test-localization.ts`
 checks active supply choices, honest unavailable statuses and native conditional
 Add product/Edit product labels in clientMessages. Existing branding, literal
 merchant data, interpolation, server-message privacy and payload bounds remain.
+
+
+December12 local qualification: all82 manifest quality stages have passing
+receipts, including all523 UI regression tests. The fresh production-mode
+Google Chrome suite passes all33 journeys without skips or retries. Mobile
+types, rendering/build/dependency/link/media checks and Android Hermes export
+pass. Changed active-language states and saved outcomes were inspected. Five
+current genuine Android listing frames are source-bound and visually checked;
+publication and signed-build/native-coverage limits are recorded in
+[Traceability](../TRACEABILITY.md). No deployment or provider publication.

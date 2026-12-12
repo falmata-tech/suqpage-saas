@@ -46,7 +46,7 @@ export default async function StaffAccountPage({params,searchParams}:{params:Pro
           <label className="field full check-field"><input type="checkbox" name="confirmOffboard" value="1" required/>
             <span>{t('Disable sign-in and return this staff member’s open cases to the queue.')}</span>
           </label>
-        </FocusedEditForm> : <Link className="small-btn" href={returnHref+'?edit=offboard'}>{t('Offboard staff member')}</Link>}
+        </FocusedEditForm> : <Link className="small-btn" href={returnHref+'?edit=offboard'}>{t('Disable staff sign-in')}</Link>}
     </section>
   </DashboardShell>;
 }

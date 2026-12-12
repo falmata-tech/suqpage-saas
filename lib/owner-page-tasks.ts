@@ -3,7 +3,7 @@ export const OWNER_PAGE_TASKS = [
   {key: 'about', label: 'About the business'},
   {key: 'cover', label: 'Cover photo'},
   {key: 'video', label: 'Business video'},
-  {key: 'color', label: 'Page color'},
+  {key: 'color', label: 'Showroom color'},
   {key: 'contacts', label: 'Public contact details'},
 ] as const;
 export type OwnerPageTask = typeof OWNER_PAGE_TASKS[number]['key'];

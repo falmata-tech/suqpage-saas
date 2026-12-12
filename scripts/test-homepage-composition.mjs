@@ -195,7 +195,7 @@ assert.doesNotMatch(discoveryUi, /emphasizedFit|phoneMinimum/);
 assert.match(showroomUi, /router\.back\(\)/);
 assert.match(showroomUi, /suqpage:last-marketplace-url:v1/);
 assert.match(showroomUi, /validPublicWorkspaceReturn/);
-assert.match(showroomUi, /Back to Market/);
+assert.match(showroomUi, /aria-label=\{t\("Back"\)\}/);
 assert.match(showroomCss, /\.showroom-host-bar-shell\{position:sticky;top:0/);
 assert.match(showroomUi, /if \(destination\) \{[\s\S]*router\.push\(destination\)/);
 assert.match(nextConfig, /geolocation=\(self\)/);

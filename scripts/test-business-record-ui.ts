@@ -53,7 +53,7 @@ test('FE-026 categories are read-first with one selected Add/Edit or explicit re
 
 test('FE-026 selected business overview shows saved status/activity without a duplicate full menu or editor',async()=>{
   const {render,fixture}=await page('app/dashboard/page.tsx');let html=await render({business:'18'});
-  assert.match(html,/<h1>Overview/);assert.match(html,/Preview page/);assert.match(html,/Page visits/);assert.match(html,/QA Owner/);assert.doesNotMatch(html,/<form|<details|client-workspace-actions|Edit page|Owner sign-in.*<input/);
+  assert.match(html,/<h1>Overview/);assert.match(html,/Preview showroom/);assert.match(html,/Page visits/);assert.match(html,/QA Owner/);assert.doesNotMatch(html,/<form|<details|client-workspace-actions|Edit page|Owner sign-in.*<input/);
   for(const href of ['/dashboard/products?business=18','/dashboard/settings?business=18','/dashboard/admin/discovery/18','/dashboard/access?business=18'])assert.ok(html.includes(`href="${href}"`),href);
   fixture.actor.access_role='team_member';html=await render({business:'18'});
   assert.match(html,/href="\/dashboard\/products\?business=18"/);

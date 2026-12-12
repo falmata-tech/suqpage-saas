@@ -21,7 +21,7 @@ export function OwnerProfile({home}: {home: OwnerHome}) {
         <View style={{width:48}}><Photo refPath={home.shop.logo || ""} height={48} privateImage /></View>
         <View style={{flex:1,minWidth:0}}><Text style={{fontSize:20,lineHeight:26,fontWeight:'700',color:colors.ink}}>{home.shop.name}</Text><Copy muted>@{home.shop.handle}</Copy></View>
       </View>
-      <Copy muted>{t(home.shop.status==='active'?'Your page is live':home.shop.status==='suspended'?'Suspended':'Private until you publish')}</Copy>
+      <Copy muted>{t(home.shop.status==='active'?'Your showroom is live':home.shop.status==='suspended'?'Suspended':'Private until you publish')}</Copy>
     </Card>
     {activity && <View style={{flexDirection:'row',gap:8}}>{OWNER_ACTIVITY_METRICS.map(({field,label})=><View key={field} style={{flex:1,minWidth:0,backgroundColor:'white',borderWidth:1,borderColor:colors.line,borderRadius:10,padding:10,gap:4}}><Text style={{fontSize:20,fontWeight:'700',color:colors.ink}}>{String(activity[field])}</Text><Text style={{fontSize:11,lineHeight:16,color:colors.muted}}>{t(label)}</Text></View>)}</View>}
     {ownerTaskGroups.map(group=><View key={group.label} style={{gap:8,marginTop:8}}>
@@ -34,10 +34,10 @@ export function OwnerProfile({home}: {home: OwnerHome}) {
 export function ShowroomMenu() {
   const {t}=useApp();
   function open(section:string,view?:string){router.push({pathname:'/owner/[section]',params:{section,returnTo:'showroom',...(view?{view}:{})}});}
-  return <><Copy big heading>{t('Your page')}</Copy><Button secondary label={t('Preview page')} icon="eye" onPress={()=>open('page','preview')}/>{[
-    {label:'Page content',items:[{label:'About the business',section:'page',view:'about'},{label:'Cover photo',section:'cover'},{label:'Business video',section:'page',view:'video'}]},
-    {label:'Appearance',items:[{label:'Page color',section:'page',view:'color'}]},
-    {label:'Sharing and access',items:[{label:'Public contact details',section:'page',view:'contacts'},{label:'Page address',section:'handle'}]},
+  return <><Copy big heading>{t('Your showroom')}</Copy><Button secondary label={t('Preview showroom')} icon="eye" onPress={()=>open('page','preview')}/>{[
+    {label:'Story and media',items:[{label:'About the business',section:'page',view:'about'},{label:'Cover photo',section:'cover'},{label:'Business video',section:'page',view:'video'}]},
+    {label:'Appearance',items:[{label:'Showroom color',section:'page',view:'color'}]},
+    {label:'Contact and sharing',items:[{label:'Public contact details',section:'page',view:'contacts'},{label:'Showroom link',section:'handle'}]},
   ].map(group=><View key={group.label} style={{gap:8}}><Text style={{fontSize:13,lineHeight:20,fontWeight:'600',color:colors.muted}}>{t(group.label)}</Text><View style={{borderWidth:1,borderColor:colors.line,borderRadius:12,overflow:'hidden',backgroundColor:'white'}}>{group.items.map((item,index)=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={t(item.label)} onPress={()=>open(item.section,item.view)} style={{minHeight:60,padding:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,borderTopWidth:index?1:0,borderColor:colors.line}}><Text style={{fontSize:14,lineHeight:21,fontWeight:'600',color:colors.ink}}>{t(item.label)}</Text><Text accessibilityElementsHidden style={{color:colors.muted,fontSize:20}}>›</Text></Pressable>)}</View></View>)}</>;
 }
 

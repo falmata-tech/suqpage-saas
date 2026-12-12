@@ -364,7 +364,7 @@ test('FE-065 queued router state cannot let local persistence overwrite incoming
 
 test('FE-065 S143 no information overlay and About return preserves criteria and switching carries them',async t=>{
  const {page,errors}=await boot(t,{url:'/?view=map&b.q=Workshop&p.q=Cup'});
- await expect(page.getByRole('heading',{name:'AfricMade Market',exact:true})).toHaveClass('sr-only');
+ await expect(page.getByRole('heading',{name:'AfricMade Showrooms',exact:true})).toHaveClass('sr-only');
  const businesses=page.getByRole('button',{name:'Business locations',exact:true}),products=page.getByRole('button',{name:'Product listings',exact:true});
  await expect(businesses).toHaveAttribute('aria-pressed','true');await expect(products).toBeVisible();
  await expect(page.getByRole('button',{name:'About AfricMade',exact:true})).toHaveCount(0);await expect(page.locator('dialog')).toHaveCount(0);
@@ -397,7 +397,7 @@ test('FE-065 S128 aborting a pending search back to its resolved key clears the 
  const {page,errors}=await boot(t,{url:'/?view=map&b.q=Addis',serverParams:'view=map&b.q=Addis',holdBusiness:true,ignoreAbort:true,withShops:true});
  const search=page.getByRole('searchbox',{name:'Search businesses',exact:true});await search.fill('Other');
  await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.pendingReads.length)).toBe(1);
- await expect(page.getByRole('status').filter({hasText:'Updating Market results'})).toHaveCount(1);await search.fill('Addis');await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.abortedReads)).toBe(1);
+ await expect(page.getByRole('status').filter({hasText:'Updating showrooms'})).toHaveCount(1);await search.fill('Addis');await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.abortedReads)).toBe(1);
  await expect(page.locator('.africmade-loading')).toHaveCount(0);const saved=await page.evaluate(key=>sessionStorage.getItem(key),DISCOVERY_KEY);await releaseBusinessReads(page);await page.waitForTimeout(50);await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','0');assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),DISCOVERY_KEY),saved,'A late aborted response cannot replace the cached projection or write return memory');assert.deepEqual(errors,[]);
 });
 
@@ -415,7 +415,7 @@ test('FE-074 web product updates retain canonical cards and scroll until a match
  await expect(page.locator('.discovery-product-card')).toHaveCount(1);
  await expect(page.locator('.discovery-product-link')).toHaveAttribute('href',/@fixture-shop\?product=101/);
  await expect(page.locator('.discovery-search-workspace')).toHaveAttribute('data-snapshot-current','false');
- await expect(page.getByRole('status').filter({hasText:'Updating Market results'})).toHaveCount(1);
+ await expect(page.getByRole('status').filter({hasText:'Updating showrooms'})).toHaveCount(1);
  await expect(page.locator('.africmade-loading')).toHaveCount(0);
  await expect(page.getByText("You've seen all the results.",{exact:true})).toHaveCount(0);
  assert.equal(await page.evaluate(()=>(window as unknown as{fixture:{scrolls:number}}).fixture.scrolls),0,'Typing does not reset the displayed result list');

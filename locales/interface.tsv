@@ -1267,7 +1267,7 @@ Login	ይግቡ	Seenaa	Gal	እቶ
 Account settings	የመለያ ቅንብሮች	Qindaaʼina herregaa	Dejinta akoonka	ቅንብራት መለያ
 Manage your business	ንግድዎን ያስተዳድሩ	Daldala kee bulchi	Maamul ganacsigaaga	ንግድኻ ኣመሓድር
 Manage your page, products and customer inquiries.	የንግድ ገጽዎን፣ ምርቶችዎንና የደንበኞችን ጥያቄዎች ከዚህ ያስተዳድሩ።	Fuula daldalaa, oomishaalee fi gaaffii maamiltootaa asitti bulchi.	Halkan ka maamul boggaaga, alaabtaada iyo weydiimaha macaamiisha.	ገጽካ፣ ፍርያትካን ሕቶታት ዓማዊልካን ካብዚ ኣመሓድር።
-Preview and edit your showroom.	ገጽዎ እንዴት እንደሚታይ ይመልከቱና ያስተካክሉ።	Fuulli kee akkam akka mulʼatu ilaali; yoo barbaadde gulaali.	Eeg sida boggaagu u muuqdo, waxna ka beddel.	ገጽካ ከመይ ከም ዝርአ ርአ፣ ኣስተኻኽሎ እውን።
+Preview and edit your showroom.	ማሳያ ገጽዎን ይመልከቱና ያስተካክሉ።	Fuula agarsiisaa kee ilaali, gulaali.	Eeg oo wax ka beddel boggaaga bandhigga.	ገጽካ ከመይ ከም ዝርአ ርአ፣ ኣስተኻኽሎ እውን።
 Add and update your offerings.	ምርቶችንና አገልግሎቶችን ይጨምሩ፤ ዝርዝራቸውንም ያዘምኑ።	Oomishaa fi tajaajila dabali; odeeffannoo isaanii haaromsi.	Ku dar alaab iyo adeegyo, faahfaahintoodana cusboonaysii.	ፍርያትን ኣገልግሎታትን ወስኽ፣ ሓበሬታኦም እውን ኣሐድስ።
 Read and follow up on customer inquiries.	የደንበኞችን ጥያቄዎች ያንብቡና ምላሽ ይስጡ።	Gaaffii maamiltootaa dubbisi; deebii kennuun hordofi.	Akhri weydiimaha macaamiisha oo la xiriir.	ሕቶታት ዓማዊል ኣንብብ፣ መልሲ ንምሃብ ተኸታተሎም።
 Back to dashboard	ወደ ስራ ገጽ ይመለሱ	Gara fuula hojii deebiʼi	Ku noqo bogga maamulka	ናብ ገጽ ስራሕ ተመለስ
@@ -1316,7 +1316,7 @@ Business not found.	ንግዱ አልተገኘም።	Daldalli hin argamne.	Ganacs
 Back to account	ወደ መለያዎ ይመለሱ	Gara herrega keetti deebiʼi	Ku noqo akoonka	ናብ መለያኻ ተመለስ
 Name, category and business location.	የንግድዎ ስም፣ ዘርፍና አድራሻ።	Maqaa, ramaddii fi bakka daldalaa.	Magaca, nooca iyo goobta ganacsigaaga.	ስም፣ ዓውድን ቦታን ንግድኻ።
 Private details and sign-in.	የግል መረጃዎና ወደ መለያዎ መግባት።	Odeeffannoo dhuunfaa fi seensa herregaa.	Xogtaada gaarka ah iyo gelitaanka akoonka.	ናይ ብሕቲ ሓበሬታኻን ናብ መለያ ምእታውን።
-See your showroom as customers see it.	ደንበኞችዎ እንደሚያዩት ገጽዎን ይመልከቱ።	Fuula kee akkuma maamiltoonni arganitti ilaali.	Boggaaga u eeg sida macaamiishu u arkaan.	ዓማዊልካ ከም ዝርእይዎ ገጽካ ርአ።
+See your showroom as customers see it.	ደንበኞች ማሳያ ገጽዎን እንዴት እንደሚያዩት ይመልከቱ።	Fuula agarsiisaa kee akka maamiltoonni arganitti ilaali.	U eeg boggaaga bandhigga sida ay macaamiishu u arkaan.	ዓማዊልካ ከም ዝርእይዎ ገጽካ ርአ።
 Update your showroom and social links.	የገጽዎን ይዘትና የማኅበራዊ ሚዲያ ሊንኮች ያስተካክሉ።	Qabiyyee fuula keetii fi liinkiiwwan miidiyaa hawaasaa haaromsi.	Wax ka beddel boggaaga iyo xiriirrada baraha bulshada.	ትሕዝቶ ገጽካን መላግቦታት ማሕበራዊ ሚድያን ኣስተኻኽል።
 Choose the photo at the top of your page.	በገጽዎ አናት ላይ የሚታየውን ፎቶ ይምረጡ።	Suuraa gubbaa fuula keetii irratti mulʼatu filadhu.	Dooro sawirka ka muuqda qaybta sare ee boggaaga.	ኣብ ላዕሊ ገጽካ ዝርአ ስእሊ ምረጽ።
 Your page handle and shareable link.	የገጽዎ @ስምና ለሌሎች የሚልኩት ሊንክ።	Maqaa @ fuula keetii fi liinkii warra kaaniif qooddu.	Magaca @ ee boggaaga iyo xiriirka aad dadka la wadaagayso.	ናይ ገጽካ @ስምን ንሰባት እተካፍሎ መላግቦን።
@@ -2183,7 +2183,7 @@ If you submit a photo to verify your business location, business license or iden
 Install to desktop	በኮምፒውተር ላይ ጫን	Kompiitara irratti fe’i	Ku rakib kombiyuutarka	ኣብ ኮምፒዩተር ጽዓን
 Get it on Google Play	ከGoogle Play ያውርዱ	Google Play irraa buufadhu	Ka soo degso Google Play	ካብ Google Play ኣውርድ
 Get it on	ከዚህ ያውርዱ	Irraa buufadhu	Ka soo degso	ካብዚ ኣውርድ
-Showrooms	ማሳያ ክፍሎች	Galma agarsiisaa	Goobaha bandhigga	ክፍልታት ምርኢት
+Showrooms	ማሳያዎች	Agarsiisota	Bandhigyada	ክፍልታት ምርኢት
 Producer sign-in	የአምራቾች መግቢያ	Seensa oomishtootaa	Gelitaanka soo-saarayaasha	መእተዊ ኣፍረይቲ
 Sign in to your showroom	ወደ ማሳያ ገጽዎ ይግቡ	Fuula agarsiisaa keetti seeni	Soo gal boggaaga bandhigga	ናብ ገጽ ምርኢትካ እቶ
 For producers and business owners managing their digital showroom.	ዲጂታል ማሳያ ገጻቸውን ለሚያስተዳድሩ አምራቾችና የንግድ ባለቤቶች።	Oomishtootaa fi abbootii daldalaa fuula agarsiisaa dijitaalaa isaanii bulchaniif.	Waxaa loogu talagalay soo-saarayaasha iyo milkiilayaasha ganacsiga ee maamula boggooda bandhigga dijitaalka ah.	ንገጽ ምርኢቶም ዘመሓድሩ ኣፍረይትን ወነንቲ ንግድን።
@@ -2214,3 +2214,37 @@ Decision	ውሳኔ	Murtii	Go’aan	ውሳነ
 Choose a decision	ውሳኔ ይምረጡ	Murtii filadhu	Dooro go’aan	ውሳነ ምረጹ
 Assigned to	የተመደበለት ሰው	Nama itti ramadame	Loo xilsaaray	ዝተመደበሉ
 Limited	ውስን	Murtaa’aa	Xaddidan	ውሱን
+Back to your showroom	ወደ ማሳያ ገጽዎ ይመለሱ	Gara fuula agarsiisaa keetti deebi’i	Ku noqo boggaaga bandhigga	Back to your showroom
+Your showroom is live	ማሳያ ገጽዎ ለሁሉም ክፍት ነው	Fuulli agarsiisaa kee namootaaf banaadha	Boggaaga bandhigga waa la arki karaa	Your showroom is live
+Showroom link	የማሳያ ገጽ ሊንክ	Liinkii fuula agarsiisaa	Xiriirka bogga bandhigga	Showroom link
+Link name	የሊንኩ ስም	Maqaa liinkii	Magaca xiriirka	Link name
+Current link	አሁን ያለው ሊንክ	Liinkii ammaa	Xiriirka hadda jira	Current link
+Save link	ሊንኩን ያስቀምጡ	Liinkii olkaa’i	Kaydi xiriirka	Save link
+Showroom color	የማሳያ ገጽ ቀለም	Halluu fuula agarsiisaa	Midabka bogga bandhigga	Showroom color
+Story and media	ታሪክ፣ ፎቶና ቪዲዮ	Seenaa, suuraa fi viidiyoo	Sheekada, sawirrada iyo fiidyowga	Story and media
+Contact and sharing	መገናኛና ማጋሪያ	Quunnamtii fi qoodinsa	Xiriirka iyo wadaagista	Contact and sharing
+Preview showroom	ማሳያ ገጹን ቀድመው ይመልከቱ	Fuula agarsiisaa dursee ilaali	Hore u eeg bogga bandhigga	Preview showroom
+Back to Showrooms	ወደ ማሳያዎች ይመለሱ	Gara agarsiisotaatti deebi’i	Ku noqo bandhigyada	Back to Showrooms
+AfricMade Showrooms	የAfricMade ማሳያዎች	Agarsiisota AfricMade	Bandhigyada AfricMade	AfricMade Showrooms
+Updating showrooms	ማሳያዎች እየታደሱ ነው	Agarsiisonni haaromaa jiru	Bandhigyada waa la cusboonaysiinayaa	Updating showrooms
+Showroom and inquiries	ማሳያ ገጽና የደንበኞች ጥያቄዎች	Fuula agarsiisaa fi gaaffilee	Bogga bandhigga iyo weydiimaha	Showroom and inquiries
+Manage public contact details	ለደንበኞች የሚታዩ መገናኛዎችን ያስተካክሉ	Odeeffannoo quunnamtii maamiltoonni argan gulaali	Maamul xiriirrada ay macaamiishu arkaan	Manage public contact details
+Enter a link name.	የሊንኩን ስም ያስገቡ።	Maqaa liinkii galchi.	Geli magaca xiriirka.	Enter a link name.
+This link name is not available.	ይህን ስም ለሊንኩ መጠቀም አይቻልም።	Maqaa kana liinkiif fayyadamuu hin dandeessu.	Magacan xiriirka lama isticmaali karo.	This link name is not available.
+This link name is already in use. Choose another.	ይህ የሊንክ ስም ተወስዷል። ሌላ ስም ይምረጡ።	Maqaan liinkii kun duraan qabameera. Kan biraa filadhu.	Magacan xiriirka waa la qaatay. Dooro magac kale.	This link name is already in use. Choose another.
+Could not check this link name. Try again.	የሊንኩን ስም ማረጋገጥ አልተቻለም። እንደገና ይሞክሩ።	Maqaa liinkii mirkaneessuu hin dandeenye. Irra deebi’i.	Magaca xiriirka lama hubin karin. Mar kale isku day.	Could not check this link name. Try again.
+You can change your link once every 30 days.	የሊንኩን ስም በ30 ቀናት አንድ ጊዜ መቀየር ይችላሉ።	Maqaa liinkii guyyoota 30 keessatti al tokko jijjiiruu dandeessa.	Magaca xiriirka hal mar ayaad beddeli kartaa 30 maalmood kasta.	You can change your link once every 30 days.
+You can change your link once every 30 days. Contact support for help.	የሊንኩን ስም በ30 ቀናት አንድ ጊዜ መቀየር ይችላሉ። እርዳታ ከፈለጉ ድጋፍ ይጠይቁ።	Maqaa liinkii guyyoota 30 keessatti al tokko jijjiiruu dandeessa. Gargaarsaaf garee deeggarsaa quunnami.	Magaca xiriirka hal mar ayaad beddeli kartaa 30 maalmood kasta. La xiriir taageerada haddii aad caawimo u baahan tahay.	You can change your link once every 30 days. Contact support for help.
+Discovery setup	የፍለጋ ዝግጅት	Qophii barbaachaa	Diyaarinta raadinta	Discovery setup
+Showroom status	የማሳያ ገጽ ሁኔታ	Haala fuula agarsiisaa	Xaaladda bogga bandhigga	Showroom status
+Public	ለሁሉም ክፍት	Namootaaf banaa	La arki karo	Public
+Private	የግል	Dhuunfaa	Gaar ah	Private
+Live status	የቀጥታ ስርጭት ሁኔታ	Haala tamsaasa kallattii	Xaaladda baahinta tooska ah	Live status
+Search and sharing	ፍለጋና ማጋራት	Barbaacha fi qoodinsa	Raadinta iyo wadaagista	Search and sharing
+Enable business management	የንግድ ማስተዳደር ፈቃድ ይስጡ	Daldala bulchuuf hayyami	Oggolow maamulka ganacsiyada	Enable business management
+Any reply status	ማንኛውም የምላሽ ሁኔታ	Haala deebii kamiyyuu	Xaalad kasta oo jawaabta ah	Any reply status
+Send your request from the email you use to sign in. Include your showroom link, if you have one.	ጥያቄዎን ለመግባት ከሚጠቀሙበት ኢሜይል ይላኩ። ካለዎት የማሳያ ገጽዎን ሊንክ ያክሉ።	Gaaffii kee imeelii ittiin seentu irraa ergi. Yoo qabaatte, liinkii fuula agarsiisaa kee dabali.	Codsiga ka soo dir iimaylka aad ku gasho. Ku dar xiriirka boggaaga bandhigga, haddii aad leedahay.	Send your request from the email you use to sign in. Include your showroom link, if you have one.
+Owner name	የንግዱ ባለቤት ስም	Maqaa abbaa daldalaa	Magaca milkiilaha	Owner name
+Owner email	የንግዱ ባለቤት ኢሜይል	Imeelii abbaa daldalaa	Iimaylka milkiilaha	Owner email
+Business, link name or owner email	የንግዱ ስም፣ የሊንኩ ስም ወይም የባለቤቱ ኢሜይል	Maqaa daldalaa, maqaa liinkii ykn imeelii abbaa daldalaa	Ganacsiga, magaca xiriirka ama iimaylka milkiilaha	Business, link name or owner email
+The owner can add products and edit their showroom after accepting the invitation.	ባለቤቱ ግብዣውን ከተቀበለ በኋላ ምርቶችን ማከልና ማሳያ ገጹን ማስተካከል ይችላል።	Abbaan daldalaa affeerraa erga fudhatee booda oomisha dabaluu fi fuula agarsiisaa isaa gulaaluu danda’a.	Milkiiluhu wuxuu ku dari karaa badeecooyin, waxna ka beddeli karaa bogga bandhigga marka uu aqbalo casuumaadda.	The owner can add products and edit their showroom after accepting the invitation.

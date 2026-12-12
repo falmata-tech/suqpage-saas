@@ -44,15 +44,15 @@ const press=(node:Node)=>{assert.ok(node);(node.props.onPress as()=>void)();};
 
 test('FE-056 actual native Account hub exposes six scoped destinations and only authoritative compact metrics',async()=>{
  for(const messages of [{},am,om,so,ti]){const{fixture,render}=await component('owner-profile');fixture.app.t=createUiText(messages);const t=fixture.app.t,tree=render('OwnerProfile',{home});
-  const destinations=[['Your page','showroom'],['Products','products'],['Inbox','inquiries'],['Business details','business'],['Account settings','settings'],['Support','support']];
+  const destinations=[['Your showroom','showroom'],['Products','products'],['Inbox','inquiries'],['Business details','business'],['Account settings','settings'],['Support','support']];
   for(const[label,section]of destinations){const node=button(tree,t(label))!;assert.ok(node);assert.ok(Number((node.props.style as Record<string,unknown>).minHeight)>=48);press(node);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'push',route:{pathname:'/owner/[section]',params:{section,returnTo:'profile'}}});}
   const rendered=JSON.stringify(tree),visible=tree.map(node=>text(node.props.children)).join('\n');assert.ok(visible.includes(home.shop.name)&&visible.includes('@'+home.shop.handle));for(const value of ['137','19','7'])assert.ok(visible.includes(value));for(const value of ['PRIVATE_NAME','PRIVATE_EMAIL','PRIVATE_PHONE','PUBLIC_PHONE','999'])assert.ok(!rendered.includes(value),'Hub must not dump private/public contact fields or retired inquiry metrics');
-  assert.ok(!button(tree,t('Preview page'))&&!button(tree,t('Edit page'))&&!button(tree,t('Edit account details')));
+  assert.ok(!button(tree,t('Preview showroom'))&&!button(tree,t('Edit page'))&&!button(tree,t('Edit account details')));
  }
 });
-test('FE-056 actual showroom menu opens eight focused tasks with Your page return semantics',async()=>{
- const{fixture,render}=await component('owner-profile'),tree=render('ShowroomMenu');for(const[label,section,view]of [['Preview page','page','preview'],['About the business','page','about'],['Cover photo','cover',undefined],['Business video','page','video'],['Page color','page','color'],['Public contact details','page','contacts'],['Page address','handle',undefined]]){press(button(tree,label!)!);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'push',route:{pathname:'/owner/[section]',params:{section,returnTo:'showroom',...(view?{view}:{})}}});}
- assert.ok(!button(tree,'Edit page')&&!button(tree,'Allow team editing'));for(const heading of ['Page content','Appearance','Sharing and access'])assert.ok(tree.some(node=>text(node.props.children)===heading));
+test('FE-056 actual showroom menu opens eight focused tasks with Your showroom return semantics',async()=>{
+ const{fixture,render}=await component('owner-profile'),tree=render('ShowroomMenu');for(const[label,section,view]of [['Preview showroom','page','preview'],['About the business','page','about'],['Cover photo','cover',undefined],['Business video','page','video'],['Showroom color','page','color'],['Public contact details','page','contacts'],['Showroom link','handle',undefined]]){press(button(tree,label!)!);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'push',route:{pathname:'/owner/[section]',params:{section,returnTo:'showroom',...(view?{view}:{})}}});}
+ assert.ok(!button(tree,'Edit page')&&!button(tree,'Allow team editing'));for(const heading of ['Story and media','Appearance','Contact and sharing'])assert.ok(tree.some(node=>text(node.props.children)===heading));
 });
 test('FE-056 actual Settings is read-first and separates profile, notification controls and safe sign-out',async()=>{
  const{fixture,render}=await component('owner-business');let tree=render('Settings',{home});assert.equal(tree.some(n=>name(n)==='Field'),false);assert.ok(JSON.stringify(tree).includes('PRIVATE_EMAIL'));assert.ok(!button(tree,'Blocked businesses'),'Anonymous catalog preferences do not belong in business Account settings');press(button(tree,'Edit account details')!);assert.equal((fixture.routes.at(-1)!.route as {params:{view:string}}).params.view,'profile');press(button(tree,'Notifications')!);assert.equal((fixture.routes.at(-1)!.route as {params:{view:string}}).params.view,'notifications');
@@ -68,9 +68,9 @@ test('FE-056 actual owner route dispatch preserves focused editor callbacks and 
 });
 test('FE-056 actual main navigation says Account for owners and Login for visitors, with no inquiries tab',async()=>{
  const{fixture,render}=await component('main-navigation');let tree=render('default');assert.ok(button(tree,'Account'));assert.ok(!button(tree,'Dashboard')&&!button(tree,'Inquiries'));fixture.app.session=null as never;tree=render('default');assert.ok(button(tree,'Login'));assert.ok(!button(tree,'Account'));
- for(const session of[null,{user:{id:'owner'}}])for(const[current,label]of[['/','Market'],['/shop/fixture','Market'],['/product','Market'],['/featured','Featured'],['/about','About'],['/account',session?'Account':'Login'],['/owner/products',session?'Account':'Login']]){
+ for(const session of[null,{user:{id:'owner'}}])for(const[current,label]of[['/','Showrooms'],['/shop/fixture','Showrooms'],['/product','Showrooms'],['/featured','Featured'],['/about','About'],['/account',session?'Account':'Login'],['/owner/products',session?'Account':'Login']]){
   fixture.app.session=session as never;fixture.path=current!;tree=render('default');const tabs=tree.filter(node=>node.props.accessibilityRole==='tab');assert.equal(tabs.length,4);
-  const market=tabs.find(tab=>tab.props.accessibilityLabel==='Market')!;assert.ok(nodes(market).some(node=>name(node)==='Icon'&&node.props.name==='shop'),'Market uses the existing storefront icon across both discovery views');
+  const market=tabs.find(tab=>tab.props.accessibilityLabel==='Showrooms')!;assert.ok(nodes(market).some(node=>name(node)==='Icon'&&node.props.name==='shop'),'Market uses the existing storefront icon across both discovery views');
   for(const tab of tabs){const selected=tab.props.accessibilityLabel===label;assert.equal((tab.props.accessibilityState as{selected:boolean}).selected,selected);assert.equal(tab.props['aria-selected'],selected,'Explicit DOM state agrees with native selected state');}
   press(market);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'navigate',route:'/'});
  }
@@ -87,7 +87,7 @@ test('FE-053 actual main navigation exposes selected tab state through installed
    :a.path==='./AttentionAlerts'?`export const useOwnerAlertCount=()=>0;`
    :`export const useOwnerNavigation=()=>leave=>leave;`}));
  }}]});
- for(const messages of[{},am,om])for(const session of[null,{user:{id:'owner'}}])for(const[current,label]of[['/','Market'],['/shop/fixture','Market'],['/product','Market'],['/featured','Featured'],['/about','About'],['/account',session?'Account':'Login'],['/owner/products',session?'Account':'Login']]){
+ for(const messages of[{},am,om])for(const session of[null,{user:{id:'owner'}}])for(const[current,label]of[['/','Showrooms'],['/shop/fixture','Showrooms'],['/product','Showrooms'],['/featured','Featured'],['/about','About'],['/account',session?'Account':'Login'],['/owner/products',session?'Account':'Login']]){
   const fixture={t:createUiText(messages),session,path:current},module={exports:{} as{default:unknown}};vm.runInNewContext(output.outputFiles[0].text,{module,exports:module.exports,require,fixture});const markup=renderToStaticMarkup(React.createElement(module.exports.default));
   const tabs=[...markup.matchAll(/<[^>]+role="tab"[^>]*>/g)].map(match=>match[0]);const escapedLabel=fixture.t(label!).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');assert.equal(tabs.length,4);assert.equal(tabs.filter(tab=>tab.includes('aria-selected="true"')).length,1);assert.equal(tabs.filter(tab=>tab.includes('aria-selected="false"')).length,3);assert.ok(tabs.find(tab=>tab.includes('aria-selected="true"'))!.includes(`aria-label="${escapedLabel}"`),`Selected tab matches ${current}`);
  }

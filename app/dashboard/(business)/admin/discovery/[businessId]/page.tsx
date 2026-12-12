@@ -84,8 +84,8 @@ export default async function DiscoveryProfilePage({ params, searchParams }: {
         </FocusedEditForm>
       </section>:null}
       <section className="panel">
-        <h2>{t("Visibility summary")}</h2>
-        <p><span className={`badge ${profile.excluded ? "cancelled" : profile.approved ? "active" : "limited"}`}>{profile.excluded ? t("excluded") : profile.approved ? t("discoverable") : t("incomplete")}</span></p>
+        <h2>{t("Discovery setup")}</h2>
+        <p><span className={`badge ${profile.excluded ? "cancelled" : profile.approved ? "active" : "limited"}`}>{profile.excluded ? t("excluded") : profile.approved ? t("Ready") : t("Setup needed")}</span></p>
         <dl className={recordStyles.facts}><dt>{t("Industries")}</dt><dd>{profile.industryKeys.map((key) => t(industryLabels.get(key) || key)).join(", ") || t("Not assigned")}</dd><dt>{t("Country")}</dt><dd>{countryName(profile.countryCode,locale)||t("Not set")}</dd><dt>{t("Origin")}</dt><dd>{[profile.city, profile.zone, profile.region].filter(Boolean).join(", ") || t("Not set")}</dd>{isAdministrator?<><dt>{t("Sponsored")}</dt><dd>{profile.sponsored ? t("Yes · position {value1}", { value1: profile.sponsorPosition }) : t("No")}</dd></>:null}</dl>
         {query.edit!=='profile'&&<><dl className={recordStyles.facts}><dt>{t('Production scale')}</dt><dd>{t(profile.productionScale==='growing_factory'?'Growing factory':'Workshop / supplier')}</dd><dt>{t('Latitude')}</dt><dd>{profile.latitude??t('Not set')}</dd><dt>{t('Longitude')}</dt><dd>{profile.longitude??t('Not set')}</dd></dl>{profile.boothImagePath&&<img src={profile.boothImagePath} alt={t('{value1} booth',{value1:profile.businessName})} width={240} style={{maxWidth:'100%'}}/>}{isAdministrator?<p><Link href={`/dashboard/admin/sponsors?business=${profile.businessId}`}>{t('Manage sponsors')}</Link></p>:null}</>}
       </section>

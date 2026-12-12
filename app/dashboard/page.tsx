@@ -49,7 +49,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{bu
   const canEditCatalog=Boolean(authority&&canMaintainBasicProducts(user,business.id,authority==='staff'));
   const pageStatus=business.status==='active'?'Live':business.status==='suspended'?'Suspended':'Private draft';
   return <DashboardShell user={user} business={business}>
-    <div className="dashboard-head standard-page-heading"><div><h1>{t('Overview')}</h1><p>{t('Business workspace')}</p></div><Link className="btn brand" href={editable?`/dashboard/page-editor?business=${business.id}&view=preview`:`/preview/@${business.handle}`}>{t('Preview page')}</Link></div>
+    <div className="dashboard-head standard-page-heading"><div><h1>{t('Overview')}</h1><p>{t('Business workspace')}</p></div><Link className="btn brand" href={editable?`/dashboard/page-editor?business=${business.id}&view=preview`:`/preview/@${business.handle}`}>{t('Preview showroom')}</Link></div>
     {params.error?<p className="error">{t(params.error)}</p>:null}{params.saved?<p className="notice">{t('Changes saved.')}</p>:null}
     <div className="cards">
       <article className="metric"><span>{t('Page status')}</span><strong>{t(pageStatus)}</strong></article>
@@ -58,7 +58,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{bu
     </div>
     {admin?<section className="panel"><h2>{t('Business details')}</h2><dl className={facts.facts}>
       <dt>{t('Business name')}</dt><dd>{business.name}<Link className={facts.taskLink} href={`/dashboard/settings?business=${business.id}`}>{t('Business details')}</Link></dd>
-      <dt>{t('Page address')}</dt><dd>@{business.handle}</dd>
+      <dt>{t('Showroom link')}</dt><dd>@{business.handle}</dd>
       <dt>{t('Location')}</dt><dd>{profile?.city||t('Not set')}<Link className={facts.taskLink} href={`/dashboard/admin/discovery/${business.id}`}>{t('Location & visibility')}</Link></dd>
       <dt>{t('Owner sign-in')}</dt><dd>{owners.map(owner=>owner.name).join(', ')||t('Invitation pending')}<Link className={facts.taskLink} href={`/dashboard/access?business=${business.id}`}>{t('Access')}</Link></dd>
     </dl></section>:null}

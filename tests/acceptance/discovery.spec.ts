@@ -110,7 +110,7 @@ test('FE-065 failed append preserves cards and retries one page without automati
 
 test('FE-065 centered switch and opposing handles support clicks, drag and reduced motion',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');
- const market=page.getByRole('main').getByRole('region',{name:'AfricMade Market',exact:true});
+ const market=page.getByRole('main').getByRole('region',{name:'AfricMade Showrooms',exact:true});
  const stage=market.locator('.discovery-workbench'),switcher=market.getByRole('navigation',{name:'Search for',exact:true});
  const stageBox=(await stage.boundingBox())!,switchBox=(await switcher.boundingBox())!;
  expect(Math.abs(switchBox.x+switchBox.width/2-(stageBox.x+stageBox.width/2))).toBeLessThan(2);

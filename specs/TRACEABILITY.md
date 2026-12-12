@@ -2143,3 +2143,93 @@ absence still fails within12seconds/eight swipes. Existing native focus, Back,
 covered-footer and saved-inquiry assertions remain unchanged. Application/native/
 package/asset inputs are identical to published807ebfca; DEP-052 permits a narrow
 Netlify-only skip while every required GitHub/native gate runs on the new head.
+
+
+### December 12 — clarity, language and complete-job review (local batch)
+
+FE-049/FE-051/FE-082/BE-069: audited navigation, focused tasks, copy and
+error/recovery behavior across web and Expo. The route ledger contains all69
+Next page sources in90 role/query states,42 mobile variants and31 Next API entry
+sources. These are inventories, not90 completed workflows or proof of every API
+method. Nine intentionally retired URLs return410. Staff/admin management stays
+web-only; existing ineligible reviewers remain denied.
+
+Confirmed repairs: consistent Showrooms/Your showroom/Showroom link vocabulary;
+current addresses are not advertised as available or saveable; protected account,
+address and cover drafts; bounded duplicate/pending submissions; cover retry
+reuses its upload; image loading reserves its frame; grouped Save/Cancel and
+color actions before the long preview; one verification-status filter; readable
+phone settings with one editor card; separate discovery-readiness and actual
+public/private status; clearer staff-access and owner-invitation labels; bounded
+offline branding; consistent footer discovery; one-way Expo visit requests.
+Existing installed-app API error keys remain stable; UI presentation translates
+current link-name wording. No access or server-origin policy was broadened.
+
+Private evidence is under ignored `.local/clarity-review/`. Real jobs verified
+PostgreSQL results and reloads for address changes, account details, cover
+upload/failure/retry, showroom contacts/colors, product edits, report
+claim/rejected-unsafe-resolution/dismissal, Support replies/end-chat and the
+owner-upload → eligible-reviewer → administrator verification workflow
+(exact10 events). Visitor jobs retained Featured/search/filter return state.
+Four-language reserved-name/error/retry/Discard paths preserved existing data;
+anonymous availability probes remained401. Narrow changed states were checked
+with Axe, overflow and runtime-error monitoring, separate from job outcomes.
+
+Visual pass by the primary agent covers scoped changed interfaces. English,
+Amharic, Afaan Oromo and Somali changed wording/layouts were inspected; catalogs
+include inactive Tigrinya without enabling it. This is not qualified independent
+native-speaker approval. The13-state Android session used a cached QA development
+APK, current-at-capture Metro source and synthetic map; search survived system
+Back. It was closed afterward. Final owner-only action/message changes were
+checked in Expo afterward. No exact new signed binary, physical-device or iOS
+claim. Initial capture/HMR, stale-selector, cold-boot and test-port failures are
+retained and qualified separately; failed attempts are not counted as passes.
+
+Final local qualification: all82 quality-manifest stages pass, including523 UI
+regressions. The fresh isolated production build and all33 Google Chrome
+acceptance journeys pass with0 skipped,0 unexpected and0 flaky results. Root and
+mobile types, native-render boundaries, dependency/build configuration, links,
+media handling and Android Hermes export pass. The current production dependency
+audit reports0 vulnerabilities. Reproduce the maintained gates with `npm run
+check`, `npm run test:acceptance`, `npm run mobile:typecheck` and the mobile
+build/rendering/link suites; the private receipts retain the installed-Chrome
+configuration and exact source binding.
+
+The only runtime delta after the full run began restored two API fallback
+strings to their baseline installed-client keys. An exact reconstructed hash
+comparison proves that narrow delta; the actual bundled route retains401
+anonymous denial,400 reserved-name and503 controlled-provider-failure keys.
+Four-language Chrome retry/Discard and PostgreSQL address tests requalify it.
+The corrected full UI stage, fresh production suite and remaining gates use
+final runtime digest `0b486f0828fee340a9a07b6126bce417899b5611be100be13ee20780d5224aeb`.
+Original stale-label/mock failures remain in the receipts. Supplemental replay
+logins competed with the earlier disposable nine-message email allowance; its
+last verification attempt showed an email-unavailable alert, then reviewer
+cleanup incorrectly tried to delete an actor with support-assignment history.
+Cleanup now disables the exact disposable reviewer and retains historical
+references until project teardown. The fresh sequential33-case suite passes
+with the same allowance; app permissions and provider quotas were not loosened.
+
+DEP-044's parity guard correctly rejected the old Market-labelled store frames.
+All five replacement1080×1920 Android frames were captured through real public
+navigation, inspected and source-bound, including shared bottom navigation.
+They use current Metro JavaScript on the cached QA client and local fictional
+examples with a synthetic map. SDK Tools was hidden through its own setting;
+no image was edited. Cold-start System UI and QA-loading warnings are retained;
+responsive warm navigation and the images qualify scoped visible UI, not signed
+production cold-start performance. The owned emulator and dedicated Metro are
+closed; the existing web3102/Expo8082 previews remain available.
+
+The exact synthetic local audit owner, private workshop, products, evidence,
+Support thread, owned report, two uploaded files and Auth identity were removed.
+Cleanup readback verifies pre-existing business/product/user/report rows were
+preserved. Disposable production-test projects were independently torn down.
+Web draft confirmation covers Cancel, in-app navigation and before-unload; the
+existing shared guard does not intercept SPA browser-history Back. Native guard
+checks use the installed removal lifecycle; final owner-only layouts were
+qualified in Expo. No independent native-speaker/second-reviewer approval, new
+signed-binary/device/iOS or hosted-capacity claim is made.
+
+This is one locally reviewed batch. Publication remains held: no push, release
+PR, remote CI, Netlify delivery, EAS build or Play upload belongs to this task.
+Existing map-tile, Gmail-SMTP, monitor and device deferrals remain unchanged.

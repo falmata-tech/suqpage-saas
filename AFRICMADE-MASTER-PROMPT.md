@@ -590,10 +590,11 @@ is explicit; it is not an accidental tenant-query bypass or an owner's Auth sess
 ### Owner (client)
 
 An owner manages only their business plus their own private Account settings.
-Account groups quiet navigation rows under Your showroom, Business information,
-and Account and support, with Your page, Products, Inbox, Business details,
-Producer verification, Account settings and Support. Your page separates Page
-content, Appearance, and Sharing and access. Each destination opens its focused
+Account groups quiet navigation rows under Showroom and inquiries,
+Business information, and Account and support, with Your showroom, Products, Inbox,
+Business details, Producer verification, Account settings and Support. Your showroom
+separates Story and media, Appearance, and Contact and sharing. Showroom link names
+the public address task. Public discovery navigation uses Showrooms on web and Expo. Each destination opens its focused
 summary or task (FE-082).
 Producer verification accepts a description and public production links, shows
 review feedback and supports resubmission on web and native.
@@ -602,8 +603,12 @@ Show canonical visit/offering metrics without reviving business subscriptions, p
 renewals, payment controls or incoming-inquiry counts. Visit attribution uses bounded
 privacy-salted daily deduplication, not raw IPs/contact data; analytics access remains
 scoped under BE-017/FE-018 and never follows queue membership alone.
+Focused editors group Save and Cancel beside their task fields. Color controls and
+their actions precede the long preview; cover loading reserves its image frame.
 Save/Cancel, preview and publication show truthful pending/error states and preserve
-unsaved inputs according to the focused editor contract. Incoming product inquiries
+unsaved inputs according to the focused editor contract. Public-address API error
+keys stay compatible with installed clients; presentation maps them to current
+link-name wording before translation. Incoming product inquiries
 are a primary private business task with independent Support authorization.
 The native Inbox and Support load their own authorized resources independently of
 the showroom. Web and native Support present existing conversations with an

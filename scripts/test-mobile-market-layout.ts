@@ -166,7 +166,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   const modes = tree.filter(node => node.props.accessibilityRole === "tab");
   assert.ok(modes.every(mode => style(mode).minHeight === 44),'Compact mode tabs keep 44px touch targets');
   assert.deepEqual(modes.map(mode=>mode.props['aria-selected']),[true,false],"Browser selection aliases match the native state");
-  assert.ok(tree.some(node => node.type === "Text" && node.props.accessibilityRole === "header" && node.props.children === "AfricMade Market"));
+  assert.ok(tree.some(node => node.type === "Text" && node.props.accessibilityRole === "header" && node.props.children === "AfricMade Showrooms"));
   const gesture = state.gesture!;
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 5, dy: 0, vx: 0 }), false);
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 20, dy: 30, vx: 0 }), false, "Vertical motion is not a pane swipe");
@@ -577,7 +577,7 @@ test('FE-053 S127 short portrait and landscape keep48px map controls clear of th
   for(const viewport of [{width:320,height:480,baseStage:116},{width:844,height:390,baseStage:26}]){
     const state=fixture();state.dimensions={width:viewport.width,height:viewport.height,fontScale:1};
     const render=await component('index',state);let tree=render();
-    const heading=tree.find(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Market')!;
+    const heading=tree.find(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Showrooms')!;
     assert.equal(style(heading).position,'absolute');assert.equal(style(heading).height,1,'The localized primary heading remains programmatic without a duplicate visual title row');
     const stageHeight=viewport.baseStage+48;
     (tree.find(n=>n.props.testID==='market-stage')!.props.onLayout as(event:{nativeEvent:{layout:{height:number}}})=>void)({nativeEvent:{layout:{height:stageHeight}}});tree=render();
@@ -620,7 +620,7 @@ test('FE-065 S143 actual Market keeps full-width compact modes and one non-layou
   for(const width of [320,390,844,1440]){
     const state=fixture();state.dimensions={width,height:width===844?390:844,fontScale:1};
     const render=await component('index',state);let tree=render();
-    const headings=tree.filter(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Market');
+    const headings=tree.filter(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Showrooms');
     assert.equal(headings.length,1);assert.equal(style(headings[0]).position,'absolute');assert.equal(style(headings[0]).width,1);assert.equal(style(headings[0]).height,1);
     const row=tree.find(n=>n.props.testID==='market-mode-row')!,children=nodes(row).filter(node=>node.props.accessibilityRole==='tablist');
     assert.equal(children.length,1);assert.equal(style(row).justifyContent,'center');assert.equal(style(row).paddingBottom,undefined);assert.equal(style(children[0]).padding,undefined);assert.equal(style(children[0]).width,'100%','The phone switch spans the map width');

@@ -4,11 +4,26 @@ title: Automatic starter and editable address
 status: done
 related: [FE-059, BE-047, FE-056, FE-053, FE-038, FE-046, FE-049, BE-043, DEP-040]
 owners: [product, frontend, backend, operations]
-last_updated: 2026-10-06
+last_updated: 2026-12-12
 change_level: L3
 ---
 
 # FE-051 — Automatic starter and editable address
+
+## December 12 address-editor consistency (locally verified; publication held)
+
+GIVEN the current showroom address WHEN opening its editor THEN the current
+name is identified as current, Save is unavailable until a different valid
+available name is entered, and the heading and current URL are not repeated.
+GIVEN changed unsaved inputs WHEN using Cancel or an in-app link THEN Keep
+editing preserves the input and Discard leaves the stored address unchanged.
+GIVEN a pending save THEN fields, repeated submissions and editor exits are
+blocked; a failed save preserves the draft and permits an explicit retry.
+Successful framework redirects retain their control flow. Keep existing
+server-side no-op, cooldown, alias, version and administrator authority rules. New web/native clients present link-name validation with the same vocabulary. Preserve existing API error-source strings as well as codes, so installed Android clients retain their translations. Presentation mapping must leave unrelated errors and validation rules unchanged.
+The existing shared editor guard also supplies before-unload protection; it
+does not intercept browser history navigation.
+
 
 ## Problem and scope
 
@@ -165,3 +180,13 @@ Final native logo, five locales, public entry and gallery checks have evidence.
 The source and database acceptance criteria are complete; physical-phone/email/
 social handoffs and broader native/store limits remain in FE-053/DEP-042, not
 silently claimed by this spec. See docs/SUQPAGE-S69-S70-RELEASE-2026-10-06.md.
+
+
+December12 local qualification: all82 manifest quality stages have passing
+receipts, including all523 UI regression tests. The fresh production-mode
+Google Chrome suite passes all33 journeys without skips or retries. Mobile
+types, rendering/build/dependency/link/media checks and Android Hermes export
+pass. Changed active-language states and saved outcomes were inspected. Five
+current genuine Android listing frames are source-bound and visually checked;
+publication and signed-build/native-coverage limits are recorded in
+[Traceability](../TRACEABILITY.md). No deployment or provider publication.

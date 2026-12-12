@@ -22,7 +22,7 @@ async function main(){
  const { provider, database: target, disposable } = browserCaptureTarget(base);
  const pool=createPostgresPool(postgresRuntimeConfig({SUQPAGE_POSTGRES_URL:target.href})!);
  const auth=createClient(provider.origin,process.env.SUQPAGE_SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
- const browser=await chromium.launch(),ids:number[]=[],providerIds:string[]=[],dir=process.env.SUQPAGE_TEST_SCREENSHOT_DIR||'.local/video-request-review';fs.mkdirSync(dir,{recursive:true});let businessId:number|undefined;
+ const browser=await chromium.launch(process.env.SUQPAGE_QA_GOOGLE_CHROME==='1'?{channel:'chrome',headless:false}:{}),ids:number[]=[],providerIds:string[]=[],dir=process.env.SUQPAGE_TEST_SCREENSHOT_DIR||'.local/video-request-review';fs.mkdirSync(dir,{recursive:true});let businessId:number|undefined;
  const tileFixtures:MapTileFixture[]=[];
  async function fixtureContext(options:BrowserContextOptions={}){const context=await browser.newContext({...options,serviceWorkers:'block'});tileFixtures.push(await installMapTileFixture(context));return context;}
  const handle=`video-review-${crypto.randomBytes(5).toString('hex')}`;

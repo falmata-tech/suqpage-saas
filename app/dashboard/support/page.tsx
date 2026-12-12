@@ -93,7 +93,7 @@ export default async function SupportInbox({
         </details>
       ) : (
         <CollectionToolbar action="/dashboard/support" hidden={{queue,...(!activeView?{status}:{})}} search={view.q || ""} placeholder={t("Conversation, business, or reference")} activeFilters={activeView?false:Boolean(view.q)}>
-          {activeView?<label className={styles.replyFilter}><span>{t('Reply status')}</span><select name="status" defaultValue={status}>{[['active','All active'],['needs_reply','Needs staff reply'],['overdue','Overdue'],['waiting_customer','Waiting for customer']].map(([value,label])=><option value={value} key={value}>{t(label)}</option>)}</select></label>:null}
+          {activeView?<label className={styles.replyFilter}><span>{t('Reply status')}</span><select name="status" defaultValue={status}>{[['active','Any reply status'],['needs_reply','Needs staff reply'],['overdue','Overdue'],['waiting_customer','Waiting for customer']].map(([value,label])=><option value={value} key={value}>{t(label)}</option>)}</select></label>:null}
           {activeView&&view.q?<Link className="small-btn" href={supportInboxHref({...view,q:undefined,page:undefined})}>{t('Clear')}</Link>:null}
         </CollectionToolbar>
       )}

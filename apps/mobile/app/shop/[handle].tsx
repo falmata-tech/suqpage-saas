@@ -18,6 +18,7 @@ export default function Showroom() {
     if (!focused || !visibleHandle) return;
     void fetch(`${PUBLIC_ORIGIN}/api/analytics/network-visit`, {
       method: 'POST',
+      mode: 'no-cors',
       credentials: 'omit',
       body: new URLSearchParams({ handle: visibleHandle }).toString(),
     }).catch(() => undefined);

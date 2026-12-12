@@ -202,7 +202,7 @@ def visit_featured_sponsor(business_id, business_name):
     adb('shell', 'input', 'keyevent', '4')
     find('Next sponsor', scroll=True)
     capture('01-featured-sponsor-return')
-    tap('Market')
+    tap('Showrooms')
     find('Business locations')
 
 

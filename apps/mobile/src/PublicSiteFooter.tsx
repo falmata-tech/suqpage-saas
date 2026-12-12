@@ -13,7 +13,7 @@ export default function PublicSiteFooter(){
   const {t}=useApp(),openLink=useOpenLink();
   const {list}=useBlockedBusinesses();
   function open(link:FooterLink){
-    if(link.href==='/showrooms'||link.href==='/privacy'||link.href==='/terms')void openLink(PUBLIC_ORIGIN+link.href);
+    if(link.href==='/privacy'||link.href==='/terms')void openLink(PUBLIC_ORIGIN+link.href);
     else router.navigate(link.href);
   }
   return <View testID="public-site-footer" style={s.footer}>

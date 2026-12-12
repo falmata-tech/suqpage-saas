@@ -108,7 +108,7 @@ test('FE-056 focused native tasks hide duplicate visible field labels while reta
 });
 test('FE-056 native focused actions pair Save and Cancel and keep quiet navigation accessible',async()=>{
  const f=await fixture('native'),tree=f.render();
- const save=named(tree,'Save changes'),cancel=named(tree,'Cancel'),back=named(tree,'Back to your page'),preview=named(tree,'Preview');
+ const save=named(tree,'Save changes'),cancel=named(tree,'Cancel'),back=named(tree,'Back to your showroom'),preview=named(tree,'Preview');
  assert.equal(save.props.wrapLabel,true);assert.equal(cancel.props.wrapLabel,true);
  const row=tree.find(node=>node.type==='View'&&(node.props.style as{flexDirection?:string})?.flexDirection==='row'&&Array.isArray(node.props.children)&&node.props.children.filter(Boolean).length===2&&nodes(node).includes(save)&&nodes(node).includes(cancel));assert.ok(row);assert.equal((row.props.style as{flexWrap:string}).flexWrap,'wrap');
  for(const control of [back,preview]){assert.equal(control.type,'Pressable');assert.equal(control.props.accessibilityRole,'button');assert.ok(Number((control.props.style as{minHeight:number}).minHeight)>=48);}
@@ -157,4 +157,16 @@ for(const platform of ['web','native'] as const)test(`FE-056 ${platform} publica
  if(platform==='web'){const target=tree.find(node=>node.type==='a'&&text(node.props.children)==='Add your real contact details');assert.ok(target);assert.equal(target.props.href,'?view=edit&task=contacts');(target.props.onClick as(event:unknown)=>void)({preventDefault(){}});}
  else press(named(tree,'Add your real contact details'));
  tree=f.render();assert.equal(tree.filter(node=>node.type==='Field'||node.type==='input').length,8);assert.equal(f.fixture.writes.length,0);assert.equal(input(tree,platform==='web'?'public-whatsapp':'WhatsApp number').props.value,contacts.whatsapp);
+});
+
+
+test('FE-082 web focused showroom tasks pair Save with Cancel and keep the guarded return separate',async()=>{
+ const f=await fixture('web'),tree=f.render(),save=named(tree,'Save'),cancel=named(tree,'Cancel'),back=named(tree,'Back to your showroom');
+ const group=tree.find(node=>node.type==='div'&&Array.isArray(node.props.children)&&node.props.children.includes(save)&&node.props.children.includes(cancel));assert.ok(group,'Save and Cancel belong to one task action group');assert.ok(!nodes(group).includes(back),'The parent return belongs above the task, not beside its save controls');
+});
+
+for(const platform of ['web','native'] as const)test(`FE-082 ${platform} color actions stay before the long showroom preview`,async()=>{
+ const f=await fixture(platform,'color'),tree=f.render(),save=named(tree,platform==='web'?'Save':'Save changes'),cancel=named(tree,'Cancel');
+ const preview=tree.findIndex(node=>node.type===(platform==='web'?'ShowroomApp':'ShowroomContent'));assert.ok(preview>=0);assert.ok(tree.indexOf(save)<preview&&tree.indexOf(cancel)<preview,'Saving or leaving a color preview must not require scrolling through the showroom');
+ assert.equal(tree.filter(node=>node===save).length,1);assert.equal(tree.filter(node=>node===cancel).length,1);
 });

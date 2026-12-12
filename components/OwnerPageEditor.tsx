@@ -135,22 +135,25 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
     finally { setBusy(false); setConfirmation(null); }
   }
 
+  const taskActions=<div className={styles.taskActions}>{mode === 'edit' || task==='color' || unsaved ? <button type="button" className={styles.save} disabled={!ready || busy || uploading || Boolean(preview.error) || Boolean(draft && !unsaved && (!activePage || matchesPublication))}
+        onClick={command}>
+        {busy ? <LoaderCircle size={18} /> : <Save size={18} />}
+        {t("Save")}</button> : null}<button type="button" disabled={busy||uploading} onClick={returnToSection}>{t('Cancel')}</button></div>;
+
   return <section className={styles.editor} aria-label={t("Business profile editor")} aria-busy={!ready || busy || uploading}>
     {(busy||uploading)&&<LoadingBar/>}
     {isStarterAbout(catalog.business.description) && catalog.business.status === 'draft' ? <p className="notice">{t(STARTER_NOTICE)}</p> : null}
+    <div className={styles.taskReturn}><button type="button" disabled={busy||uploading} onClick={returnToSection}><ArrowLeft size={17} aria-hidden="true"/>{t(!owner?'Overview':returnHref==='/dashboard/profile'?'Back to account':'Back to your showroom')}</button></div>
     <header className={styles.toolbar}>
-      <div><h1>{t(mode==='preview'&&task!=='color'?'Your page':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label)}</h1><p role="status">{unsaved ? t("Unsaved changes") : draft ? activePage && matchesPublication ? t("Changes saved to your live page") : t("Private draft saved") : t("Private preview")}</p></div>
+      <div><h1>{t(mode==='preview'&&task!=='color'?'Your showroom':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label)}</h1><p role="status">{unsaved ? t("Unsaved changes") : draft ? activePage && matchesPublication ? t("Changes saved to your live page") : t("Private draft saved") : t("Private preview")}</p></div>
       <div className={styles.modes} aria-label={t("Editor view")}>
         <button type="button" disabled={busy||uploading} aria-pressed={mode === "edit"} onClick={() => {setMode('edit');if(task==='color')selectTask('about');}}><Pencil size={17} />{t("Edit")}</button>
         <button type="button" disabled={busy||uploading} aria-pressed={mode === "preview"} onClick={() => setMode("preview")}><Eye size={17} />{t("Preview")}</button>
       </div>
-      {mode === 'edit' || task==='color' || unsaved ? <button type="button" className={styles.save} disabled={!ready || busy || uploading || Boolean(preview.error) || Boolean(draft && !unsaved && (!activePage || matchesPublication))}
-        onClick={command}>
-        {busy ? <LoaderCircle size={18} /> : <Save size={18} />}
-        {t("Save")}</button> : null}
+
     </header>
     {owner && mode==='preview' && task!=='color' ? <div className={styles.publication} aria-label={t("Page publication")}>
-      <p role="status">{activePage ? t("Your page is live") : catalog.business.status === "suspended" ? t("Page suspended — contact support") : t("Private until you publish")}</p>
+      <p role="status">{activePage ? t("Your showroom is live") : catalog.business.status === "suspended" ? t("Page suspended — contact support") : t("Private until you publish")}</p>
       <div className={styles.publicationActions}>
         {!activePage && catalog.business.status === "draft" ? <button type="button" className={styles.publish} disabled={!ready || busy || uploading || !draft || dirty || Boolean(preview.error) || !catalog.products.some(product => Boolean(product.is_published))} onClick={() => setConfirmation("publish")}><Globe size={16} aria-hidden="true" />{t("Publish")}</button> : null}
         {activePage ? <a href={`/@${catalog.business.handle}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t("View page")}<span className="sr-only"> {" "}{t("(new tab)")}</span></a> : null}
@@ -171,7 +174,7 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
     </dialog>
     {error ? <p role="alert" className={styles.error}>{t(error)}</p> : null}
     <div className={styles.taskLayout}>
-      {!(owner&&returnTo) && <nav className={styles.taskNavigation} aria-label={t('Your page')}>
+      {!(owner&&returnTo) && <nav className={styles.taskNavigation} aria-label={t('Your showroom')}>
         {OWNER_PAGE_TASKS.map(item=><button type="button" key={item.key} aria-current={task===item.key?'page':undefined} disabled={busy||uploading} onClick={()=>selectTask(item.key)}>{t(item.label)}</button>)}
       </nav>}
       <div className={styles.workspace} data-mode={mode} data-task={task}>
@@ -234,11 +237,12 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
         {preview.error ? <p role="alert" className={styles.error}>{t(preview.error)}</p> : null}
       </div>}
       {(mode==='preview'||task==='color') && <div className={styles.preview} aria-label={t("Page preview")}>
-        <div className={styles.previewLabel}><Eye size={16} />{t("Private preview")}<button type="button" aria-expanded={colorOpen} onClick={() => setColorOpen(!colorOpen)}><Palette size={16} />{t("Page color")}</button></div>
+        <div className={styles.previewLabel}><Eye size={16} />{t("Private preview")}<button type="button" aria-expanded={colorOpen} onClick={() => setColorOpen(!colorOpen)}><Palette size={16} />{t("Showroom color")}</button></div>
         {colorOpen || task==='color' ? <div className={styles.colorControls}><StorefrontAccentPicker value={content.accentColor || ""} onChange={accentColor => setContent({ ...content, accentColor })} disabled={!ready || busy || uploading} /></div> : null}
+        {taskActions}
         {renderedProfile ? <ShowroomApp catalog={catalog} businessProfile={renderedProfile} previewMode embedded /> : <p role="status" className={styles.error}>{t("Complete the profile fields to preview.")}</p>}
       </div>}
-      <div className={styles.taskActions}><button type="button" disabled={busy||uploading} onClick={returnToSection}><ArrowLeft size={17} aria-hidden="true"/>{t(!owner?'Overview':returnHref==='/dashboard/profile'?'Back to account':'Back to your page')}</button><button type="button" disabled={busy||uploading} onClick={returnToSection}>{t('Cancel')}</button></div>
+      {mode!=='preview'&&taskActions}
       </div>
     </div>
     <dialog ref={leaveDialog} aria-labelledby="page-unsaved-title" className={styles.confirmation} onCancel={()=>setLeaving(false)} onClose={()=>setLeaving(false)}><h2 id="page-unsaved-title">{t('Unsaved changes')}</h2><p>{t('Your changes have not been saved.')}</p><div><button type="button" autoFocus onClick={()=>setLeaving(false)}>{t('Keep editing')}</button><button type="button" onClick={()=>router.push(returnHref)}>{t('Discard changes')}</button></div></dialog>

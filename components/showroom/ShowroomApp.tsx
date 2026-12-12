@@ -379,7 +379,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
         className={`showroom-host-bar${withinPublicApp ? " showroom-host-bar-shell" : ""}`}
         aria-label={t("Page return navigation")}
       >
-        <button type="button" className="showroom-host-back" aria-label={t("Back to Market")} onClick={() => {
+        <button type="button" className="showroom-host-back" aria-label={t("Back")} onClick={() => {
           let remembered: string | null = null;
           try {
             remembered = readPlatformState(window.sessionStorage, PUBLIC_WORKSPACE_RETURN_KEY);
@@ -397,7 +397,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
           router.push("/");
         }}>
           <ArrowLeft aria-hidden="true" size={18} strokeWidth={2.4} />
-          <span>{t("Back to Market")}</span>
+          <span>{t("Back")}</span>
         </button>
         {withinPublicApp ? <AfricMadeBrand className="showroom-host-brand" /> : null}
         <span className="showroom-language"><LanguageSelector /></span>

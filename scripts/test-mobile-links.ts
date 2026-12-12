@@ -68,11 +68,12 @@ test('FE-070 native legal links follow the validated AfricMade, local or staging
  for(const [raw,expected] of [[undefined,'https://africmade.com'],['https://mirtpage.com','https://mirtpage.com'],['http://127.0.0.1:3102','http://127.0.0.1:3102'],['https://preview.mirtpage.com','https://preview.mirtpage.com']] as const){
   const calls:string[]=[];
   const result=await build({entryPoints:['apps/mobile/src/PublicSiteFooter.tsx'],bundle:true,platform:'node',format:'cjs',write:false,define:{'process.env.EXPO_PUBLIC_API_ORIGIN':raw===undefined?'undefined':JSON.stringify(raw)},plugins:[{name:'footer-native-ports',setup(b){
-   b.onResolve({filter:/^(react(?:\/jsx-runtime)?|react-native|expo-router)$|(?:^|\/)(?:ui|runtime)$/},args=>({path:args.path,namespace:'ports'}));
+   b.onResolve({filter:/^(react(?:\/jsx-runtime)?|react-native|expo-router)$|(?:^|\/)(?:ui|runtime|blocked-businesses)$/},args=>({path:args.path,namespace:'ports'}));
    b.onLoad({filter:/.*/,namespace:'ports'},args=>({loader:'js',contents:args.path==='react'?`export default {};`
     :args.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
     :args.path==='react-native'?`export const View='View',Text='Text',Pressable='Pressable',StyleSheet={create:value=>value};`
-    :args.path==='expo-router'?`export const router={navigate:()=>{}};`
+    :args.path==='expo-router'?`export const router={navigate:url=>calls.push('route:'+url)};`
+    :args.path.endsWith('/blocked-businesses')?`export const useBlockedBusinesses=()=>({list:[]});`
     :args.path.endsWith('/runtime')?`export const useApp=()=>({t:value=>value});`
     :`export const colors={brand:'#c43a00',ink:'#202428',muted:'#63737a',line:'#dbe2e3',soft:'#fff1e9'},useOpenLink=()=>async url=>calls.push(url);`}));
   }}]});
@@ -81,6 +82,8 @@ test('FE-070 native legal links follow the validated AfricMade, local or staging
   const nodes:(node:unknown)=>Array<{type:string;props:Record<string,unknown>}>=node=>node&&typeof node==='object'&&'props'in node?
    [node as {type:string;props:Record<string,unknown>},...[((node as {props:{children?:unknown}}).props.children)].flat(Infinity).flatMap(nodes)]:[];
   const links=nodes(module.exports.default()).filter(node=>node.type==='Pressable');
+  const showrooms=links.find(node=>node.props.accessibilityLabel==='Showrooms');assert.ok(showrooms,'Showrooms link exists');
+  (showrooms.props.onPress as ()=>void)();assert.equal(calls.at(-1),'route:/','Showrooms stays inside the app');
   for(const [label,path] of [['Privacy','privacy'],['Terms','terms']] as const){
    const link=links.find(node=>node.props.accessibilityLabel===label);assert.ok(link,`${label} link exists`);
    (link.props.onPress as ()=>void)();assert.equal(calls.at(-1),`${expected}/${path}`);

@@ -2683,3 +2683,44 @@ owns final production-release qualification, protected current-head checks,
 merge and ordinary Netlify source/deploy readback. This data-only correction
 requires no new Android binary; fresh Play readback confirms version 7 active
 on internal/closed with the same sole 12-person list and public production off.
+
+
+### Clarity, language and complete-job review (FE-049 / FE-070 / FE-026 / FE-082)
+
+Owner request, December 12: review web and Expo for confusion, natural simple
+language, narrative, hierarchy, placement and functional bugs. Treat structural
+uncertainty as a task-flow problem before adding explanatory copy. Keep this
+batch local; no release PR, remote builds or publication is admitted yet.
+
+- [x] Reconcile all current routes/screens and task variants. Inventory English,
+      Amharic, Afaan Oromo and Somali copy; retain inactive catalogs and literal
+      merchant data. Record real jobs separately from route coverage.
+- [x] Exercise visitor discovery/Featured/showroom/product/inquiry/install and
+      producer entry/setup/account/editor/verification/Inbox/Support journeys.
+      Review staff/admin queues, records, contextual edits and returns on web.
+- [x] Reproduce confusing labels, misplaced actions, misleading narratives and
+      failures at desktop, narrow phone and active languages. Classify each
+      finding and trace siblings; preserve evidence before implementation.
+- [x] Update controlling acceptance scenarios before the smallest coherent
+      repairs. Fix hierarchy and interactions at their shared owner; author
+      concise natural meanings across active languages without translating data.
+- [x] Regenerate catalogs; verify real Chrome/Expo tasks, Save/reload, Cancel,
+      Back/drafts, errors and relevant private/public stored outcomes. Use a
+      short owned emulator session only for affected native behavior/visuals.
+- [x] Refresh the five local Play screenshot candidates after the native
+      Showrooms rename; inspect genuine unedited frames and update source
+      provenance without implying a version7 rebuild or uploading assets.
+- [x] Inspect settled current-language states and record a source-bound visual
+      decision. Run focused regressions during iteration, then a source-bound full
+      quality/production-browser qualification after the batch is ready.
+- [x] Prepare only the reviewed batch for one local commit and provide
+      reproducible findings,
+      completed jobs and remaining coverage/language-review limits. Hold deploys,
+      signed builds and uploads for the owner's batch-publication instruction.
+
+Verification: all82 quality stages pass;523 UI regressions and a fresh33-journey
+production Google Chrome run pass. Mobile checks and Android export pass; five
+current native listing frames are inspected. Synthetic fixtures and disposable
+acceptance providers are cleaned up; the owned emulator is closed. The full
+[review record and limits](../specs/TRACEABILITY.md) distinguish route inventory,
+completed jobs, failed attempts, source-delta qualification and publication hold.

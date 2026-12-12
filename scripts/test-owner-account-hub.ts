@@ -33,7 +33,7 @@ test('FE-056/FE-080 Account hub keeps a compact linked-owner identity and expose
  const {fixture,render}=await ownerScreen('app/dashboard/profile/page.tsx');
  let html=await render({business:'99'});
  assert.match(html,/<h1>Account<\/h1>/);assert.doesNotMatch(html,/<h1>Dashboard<\/h1>/);
- assert.match(html,/Merchant &lt;Studio&gt;/);assert.match(html,/@merchant-studio/);assert.match(html,/merchant-logo\.svg/);assert.match(html,/Your page is live/);assert.match(html,/--store-accent:#B6FF00/);
+ assert.match(html,/Merchant &lt;Studio&gt;/);assert.match(html,/@merchant-studio/);assert.match(html,/merchant-logo\.svg/);assert.match(html,/Your showroom is live/);assert.match(html,/--store-accent:#B6FF00/);
  assert.deepEqual(Array.from(fixture.homeReads),[18]);assert.deepEqual(Array.from(fixture.businessReads),[18],'Caller query cannot choose another tenant');
  assert.deepEqual(Array.from(html.matchAll(/<dd>(\d+)<\/dd>/g),match=>Number(match[1])),[111,22,3],'Only authoritative owner activity values are shown');
  const links=Array.from(html.matchAll(/<a\b[^>]*href="([^"]+)"/g),match=>match[1]);
@@ -46,13 +46,13 @@ test('FE-056/FE-080 Account hub keeps a compact linked-owner identity and expose
  for(const [status,label]of [['draft','Private until you publish'],['suspended','Suspended']]){fixture.home.shop.status=status;assert.ok((await render()).includes(label));}
 });
 
-test('FE-056 Your page menu opens existing focused workflows with a clear Account return',async()=>{
+test('FE-056 Your showroom menu opens existing focused workflows with a clear Account return',async()=>{
  const {fixture,render}=await ownerScreen('app/dashboard/profile/showroom/page.tsx');
  const html=await render();
- assert.match(html,/<h1>Your page<\/h1>/);assert.match(html,/Back to account/);assert.match(html,/@merchant-studio/);
+ assert.match(html,/<h1>Your showroom<\/h1>/);assert.match(html,/Back to account/);assert.match(html,/@merchant-studio/);
  const links=Array.from(html.matchAll(/<a\b[^>]*href="([^"]+)"/g),match=>match[1].replaceAll('&amp;','&'));
  assert.deepEqual(links,['/dashboard/profile','/dashboard/page-editor?view=preview&returnTo=showroom','/dashboard/page-editor?view=edit&task=about&returnTo=showroom','/dashboard/profile/cover?returnTo=showroom','/dashboard/page-editor?view=edit&task=video&returnTo=showroom','/dashboard/page-editor?view=preview&task=color&returnTo=showroom','/dashboard/page-editor?view=edit&task=contacts&returnTo=showroom','/dashboard/profile/handle?returnTo=showroom']);
- for(const label of ['Preview page','About the business','Cover photo','Business video','Page color','Public contact details','Page address','Page content','Appearance','Sharing and access'])assert.ok(html.includes(label));
+ for(const label of ['Preview showroom','About the business','Cover photo','Business video','Showroom color','Public contact details','Showroom link','Story and media','Appearance','Contact and sharing'])assert.ok(html.includes(label));
  assert.doesNotMatch(html,/Allow team editing|task=team/,'Owners cannot grant or revoke platform staff business management');
  assert.doesNotMatch(html,/>Edit page</,'Owner navigation must name the actual task rather than open the old omnibus editor');
  assert.deepEqual(Array.from(fixture.homeReads),[18]);assert.deepEqual(Array.from(fixture.businessReads),[18]);

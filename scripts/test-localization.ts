@@ -38,7 +38,7 @@ test('FE-049: Somali explains buyer and seller choices and preserves literal bus
   assert.ok(t('Filters, {count} selected', {count: 1}).startsWith(t('Filters')));
   const {showroomNotFoundHtml} = await import('../lib/showroom-not-found');
   const html = await showroomNotFoundHtml('so');
-  assert.ok(html.includes('lang="so"') && html.includes(t('Page not found.')) && html.includes(t('Back to Market')));
+  assert.ok(html.includes('lang="so"') && html.includes(t('Page not found.')) && html.includes(t('Back to Showrooms')));
   assert.notEqual(t('Page not found.'), 'Page not found.');
 });
 test('FE-070: active AfricMade labels preserve the literal brand and compatibility identifiers', () => {
@@ -392,7 +392,7 @@ test('FE-049/FE-052 S132/S133: active copy explains products, social inquiry and
     for(const text of publicWords){assert.ok(t(text).trim());if(locale!=='en')assert.notEqual(t(text),text,`${locale}: active conceptual copy is translated`);}
     assert.notEqual(t('Ready to ship'),t('Made to order'));
     assert.notEqual(t('Inquiry list'),t('Support'));
-    assert.notEqual(t('Account'),t('Your page'));
+    assert.notEqual(t('Account'),t('Your showroom'));
   }
   const am=createUiText(catalogs.am),om=createUiText(catalogs.om);
   // Check the authored concepts independently of sentence order; these are

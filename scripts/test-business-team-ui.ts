@@ -50,7 +50,7 @@ test('FE-072 staff account is read-first, with one focused business-permission t
 
   const restore=await renderPage('app/dashboard/admin/staff/[id]/manage-businesses/page.tsx',false);
   assert.match(restore,/name="enabled" value="1"/);
-  assert.match(restore,/>Restore business management<\/button>/);
+  assert.match(restore,/>Enable business management<\/button>/);
   assert.match(restore,/name="confirmGrant"/);
   assert.doesNotMatch(restore,/name="confirmRevoke"/);
 });

@@ -3,7 +3,7 @@
 .toolbar h1 { font-size: 24px; margin: 0; line-height: 1.2; letter-spacing: 0; }
 .toolbar p { margin: 5px 0 0; font-size: 13px; color: #596068; }
 .toolbar button, .modes button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; background: white; color: var(--ink); font-size: 14px; font-weight: 700; }
-.toolbar .save { margin-left: auto; background: var(--brand); color: white; border-color: var(--brand); }
+.taskActions .save { background: var(--brand); color: white; border-color: var(--brand); }
 .editor button:disabled { cursor: default; opacity: .6; }
 .editor button:focus-visible, .editor input:focus-visible, .editor textarea:focus-visible, .images:focus-visible { outline: 3px solid #202428; outline-offset: 3px; }
 .modes { display: flex; gap: 4px; }
@@ -75,7 +75,11 @@
 .taskNavigation{display:flex;flex:none;flex-direction:column;gap:4px;width:210px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .taskNavigation button{min-height:48px;border:0;border-radius:8px;text-align:start;padding:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:650;overflow-wrap:anywhere}
 .taskNavigation button[aria-current="page"]{background:#fff0e6;color:#a1370d}
-.taskActions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;max-width:680px}
+.taskActions{display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap;width:100%;max-width:680px}
 .taskActions button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:650}
 .taskLayout .assistance{margin:0;padding:0;border:0}
 @media(max-width:760px){.taskLayout{flex-direction:column;gap:16px}.taskNavigation{width:100%;flex-direction:row;overflow:auto}.taskNavigation button{flex:none;max-width:190px}.taskLayout .fields{padding:18px}.toolbar{position:static}.taskActions{gap:8px}}
+
+.taskReturn{margin-bottom:4px}.taskReturn button{display:inline-flex;align-items:center;gap:8px;min-height:48px;max-width:100%;padding:8px 0;border:0;background:transparent;color:var(--brand);font:inherit;font-weight:650;text-align:start}
+
+.preview>.taskActions{max-width:none;padding:12px;border-bottom:1px solid var(--line)}

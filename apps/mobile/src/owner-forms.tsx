@@ -1,3 +1,4 @@
+import {businessHandleMessage} from '../../../lib/business-handle-messages';
 import ChoiceField from './ChoiceField';
 import {productEditorPanels,type ProductEditorPanel} from '../../../lib/workspace-task-hierarchy';
 import { SUPPLY_UNITS } from "../../../lib/offering-terms";
@@ -75,7 +76,7 @@ export function ActionStatus({
   const { t } = useApp();
   return (
     <>
-      <Status loading={state.busy} error={state.error} />
+      <Status loading={state.busy} error={businessHandleMessage(state.error)} />
       {Boolean(state.notice) && <Copy>{t(state.notice)}</Copy>}
     </>
   );
@@ -212,10 +213,10 @@ export function Setup() {
   );
 }
 export function PageEditor({
-  home, reload, initialPreview = false, initialTask = 'about', onSaved, onCancel,backLabel='Back to your page',
+  home, reload, initialPreview = false, initialTask = 'about', onSaved, onCancel,backLabel='Back to your showroom',
 }: {
   home: OwnerHome; reload: () => void; initialPreview?: boolean;
-  initialTask?: OwnerPageTask; onSaved?: () => void; onCancel?: () => void;backLabel?:'Back to account'|'Back to your page';
+  initialTask?: OwnerPageTask; onSaved?: () => void; onCancel?: () => void;backLabel?:'Back to account'|'Back to your showroom';
 }) {
   const {t,ownerRequest}=useApp(),action=useAction(),flight=useRef(false);
   const fallback:Profile={template:'profile-v1',coverStyle:'blended',introduction:'',about:home.shop.about,heroImage:home.shop.cover,videoUrl:home.shop.videoUrl,accentColor:home.shop.accentColor,contacts:home.shop.contacts};
@@ -263,7 +264,8 @@ export function PageEditor({
   }
   function cancel(){guard.requestLeave(()=>onCancel?.());}
   const showEstimatedVisits=content.showEstimatedVisits===true;
-  const title=preview&&task!=='color'?'Your page':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label;
+  const title=preview&&task!=='color'?'Your showroom':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label;
+  const taskActions=<View style={{flexDirection:'row',alignItems:'stretch',gap:10,flexWrap:'wrap'}}>{(!preview||task==='color'||unsaved)&&<View style={{flex:1,minWidth:120}}><Button label={t('Save changes')} wrapLabel disabled={action.busy} onPress={()=>run(saveTask)}/></View>}<View style={{flex:1,minWidth:120}}><Button secondary label={t('Cancel')} wrapLabel disabled={action.busy} onPress={cancel}/></View></View>;
   return <>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
       <Pressable accessibilityRole="button" accessibilityLabel={t(backLabel)} disabled={action.busy} onPress={cancel} style={{minHeight:48,minWidth:120,flex:1,flexDirection:'row',alignItems:'center',gap:6,paddingVertical:8,opacity:action.busy ? 0.45 : 1}}><Icon name="back" size={18} color={colors.brand}/><Text style={{color:colors.brand,fontSize:14,lineHeight:20,fontWeight:'600',flexShrink:1}}>{t(backLabel)}</Text></Pressable>
@@ -271,11 +273,12 @@ export function PageEditor({
     </View>
     <Copy big heading>{t(title)}</Copy>
     <ActionStatus state={action}/>
-    <Copy muted>{t(unsaved?'Unsaved changes':home.shop.status==='active'?'Your page is live':'Private until you publish')}</Copy>
+    <Copy muted>{t(unsaved?'Unsaved changes':home.shop.status==='active'?'Your showroom is live':'Private until you publish')}</Copy>
     {preview?<>
       <View style={s.row}><View style={{flex:1}}><Button secondary label={t('Edit')} disabled={action.busy} onPress={()=>{setPreview(false);if(task==='color')switchTask('about');}}/></View>{task!=='color'&&home.shop.status==='draft'&&<View style={{flex:1}}><Button label={t('Publish')} disabled={action.busy} onPress={()=>run(reviewPublication,'')}/></View>}</View>
-      {task==='color'&&<Button secondary label={t('Page color')} disabled={action.busy} onPress={()=>setColorOpen(true)}/>}
+      {task==='color'&&<Button secondary label={t('Showroom color')} disabled={action.busy} onPress={()=>setColorOpen(true)}/>}
       {colorOpen&&<StorefrontAccentPicker value={content.accentColor||''} onChange={value=>update('accentColor',value)} disabled={action.busy} onClose={()=>setColorOpen(false)}/>}
+      {taskActions}
       <ShowroomContent preview shop={{
         ...home.shop,
         about: content.about || content.introduction,
@@ -310,8 +313,8 @@ export function PageEditor({
         {label:'Business contacts',fields:publicContactFields.filter(field=>['phone','email','website'].includes(field.key))},
       ].map(group=><Card key={group.label}><Copy heading>{t(group.label)}</Copy>{group.fields.map(field=><Field key={field.key} label={t(field.label)} value={content.contacts?.[field.key]||''} maxLength={500} editable={!action.busy} autoCapitalize="none" keyboardType={field.type==='tel'?'phone-pad':field.type==='email'?'email-address':'default'} onChangeText={value=>{guard.changed();setContent(current=>({...current,contacts:{...current.contacts,[field.key]:value}}));}}/>)}</Card>)}
     </>}
-    <View style={{flexDirection:'row',alignItems:'stretch',gap:10,flexWrap:'wrap'}}>{(!preview||task==='color'||unsaved)&&<View style={{flex:1,minWidth:120}}><Button label={t('Save changes')} wrapLabel disabled={action.busy} onPress={()=>run(saveTask)}/></View>}<View style={{flex:1,minWidth:120}}><Button secondary label={t('Cancel')} wrapLabel disabled={action.busy} onPress={cancel}/></View></View>
-    {publicationReview&&<Sheet visible title={t('Publish page')} onClose={()=>{if(!action.busy)setPublicationReview(null);}}><ActionStatus state={action}/><Copy muted>{t('Your page and listed products will be visible to customers. You can update them any time.')}</Copy>{publicationReview.issues.map(issue=><Button key={issue.label} secondary label={t(issue.label)} onPress={()=>openMissing(issue.label)}/>)}<Button label={t('Publish page')} disabled={action.busy||publicationReview.issues.length>0} onPress={()=>run(async()=>{const checkpoint=guard.checkpoint();await ownerRequest('owner/publish',{version:publicationReview.version,revision:publicationReview.revision});setPublicationReview(null);guard.complete(onSaved||reload,signature,checkpoint);},'Your page is live')}/><Button secondary label={t('Cancel')} disabled={action.busy} onPress={()=>setPublicationReview(null)}/></Sheet>}
+    {!preview&&taskActions}
+    {publicationReview&&<Sheet visible title={t('Publish page')} onClose={()=>{if(!action.busy)setPublicationReview(null);}}><ActionStatus state={action}/><Copy muted>{t('Your page and listed products will be visible to customers. You can update them any time.')}</Copy>{publicationReview.issues.map(issue=><Button key={issue.label} secondary label={t(issue.label)} onPress={()=>openMissing(issue.label)}/>)}<Button label={t('Publish page')} disabled={action.busy||publicationReview.issues.length>0} onPress={()=>run(async()=>{const checkpoint=guard.checkpoint();await ownerRequest('owner/publish',{version:publicationReview.version,revision:publicationReview.revision});setPublicationReview(null);guard.complete(onSaved||reload,signature,checkpoint);},'Your showroom is live')}/><Button secondary label={t('Cancel')} disabled={action.busy} onPress={()=>setPublicationReview(null)}/></Sheet>}
     <OwnerEditConfirmation guard={guard}/>
   </>;
 }

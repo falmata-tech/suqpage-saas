@@ -123,7 +123,7 @@ export default function MarketScreen() {
  const narrowShortMap=stageHeight<180&&width<600;
  const mapDockBottom=panel?24:Math.max(24,attributionHeight+7);
  return <Screen scroll={false}>
-  <Text accessibilityRole="header" style={m.programmaticTitle}>{t('AfricMade Market')}</Text>
+  <Text accessibilityRole="header" style={m.programmaticTitle}>{t('AfricMade Showrooms')}</Text>
   <View testID="market-introduction" style={m.intro}>
    <Text accessibilityRole="header" style={m.introTitle}>{t(MARKET_COMPACT_COPY.title)}</Text>
   </View>

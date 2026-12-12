@@ -22,7 +22,7 @@ export default async function ProfilePage({searchParams}:{searchParams:Promise<{
     {query.saved && <p className="notice" role="status">{t('Changes saved.')}</p>}
     <section className={styles.identity} style={storefrontAccentVariables(home.shop.accentColor)} aria-label={home.shop.name}>
       <div className={styles.logo}>{home.shop.logo?<img src={home.shop.logo} alt=""/>:<Store aria-hidden="true"/>}</div>
-      <div className={styles.brand}><h2>{home.shop.name}</h2><p>@{home.shop.handle}</p><span className={styles.status}>{t(home.shop.status==='active'?'Your page is live':home.shop.status==='suspended'?'Suspended':'Private until you publish')}</span></div>
+      <div className={styles.brand}><h2>{home.shop.name}</h2><p>@{home.shop.handle}</p><span className={styles.status}>{t(home.shop.status==='active'?'Your showroom is live':home.shop.status==='suspended'?'Suspended':'Private until you publish')}</span></div>
     </section>
     {activity && <dl className={styles.metrics}>{OWNER_ACTIVITY_METRICS.map(({field,label})=><div key={field}><dt>{t(label)}</dt><dd>{activity[field]}</dd></div>)}</dl>}
     {ownerTaskGroups.map(group=><section key={group.label} className={styles.taskGroup} aria-label={t(group.label)}>
