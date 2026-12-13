@@ -239,8 +239,8 @@ try {
   await expect(page.getByLabel("Phone", { exact: true }).filter({visible:true})).toHaveValue("+251911000123");
   for (const label of ["Email", "WhatsApp", "Telegram", "TikTok", "Instagram", "Facebook", "Website"])
     await expect(page.getByLabel(label, { exact: true }).filter({visible:true})).toHaveValue("");
-  await page.getByRole("button", { name: "Publish page", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Publish page", exact: true })).toHaveCount(0, { timeout: 30000 });
+  await page.getByRole("button", { name: "Publish showroom", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Publish showroom", exact: true })).toHaveCount(0, { timeout: 30000 });
   const published = await fetch(api + "shops/" + handle);
   assert.equal(published.status, 200);
   const shop = await published.json();

@@ -27,7 +27,7 @@ test('FE-049 S132: enabled preferences are distinct from retained compatibility 
 test('FE-049: Somali explains buyer and seller choices and preserves literal business data', async () => {
   const t = createUiText(catalogs.so);
   assert.match(t('Supply capacity'), /inta ganacsigu keeni karo/i);
-  assert.match(t('Typical lead time'), /dalabku.*diyaar/i);
+  assert.match(t('Usual preparation time'), /dalabku.*diyaar/i);
   assert.match(t('Made to order'), /marka la dalbado/i);
   assert.match(t('Send to AfricMade Inbox'), /ganacsiga/);
   assert.match(t('Send to AfricMade support'), /taageerada/);
@@ -40,6 +40,9 @@ test('FE-049: Somali explains buyer and seller choices and preserves literal bus
   const html = await showroomNotFoundHtml('so');
   assert.ok(html.includes('lang="so"') && html.includes(t('Page not found.')) && html.includes(t('Back to Showrooms')));
   assert.notEqual(t('Page not found.'), 'Page not found.');
+});
+test('FE-049 counted filter names retain the visible action in every active language',()=>{
+ for(const locale of enabledLocales){const t=createUiText(catalogs[locale]);for(const count of[0,1,5])assert.ok(t('Filters, {count} selected',{count}).includes(t('Filters')),locale+': visible wording remains available to voice and screen-reader users');}
 });
 test('FE-070: active AfricMade labels preserve the literal brand and compatibility identifiers', () => {
   for(const locale of enabledLocales){
@@ -222,14 +225,14 @@ test('FE-052: both storefront audiences and Market use complete client-safe cata
   // FE-070 presents African suppliers to both individual and business buyers.
   // Coverage checks authored meaning and client delivery, not independent fluency.
   assert.match(MARKET_STOREFRONT_COPY.title,/digital showrooms from Africa’s producers/i);
-  assert.match(MARKET_STOREFRONT_COPY.description,/see how they work/i);
-  assert.match(MARKET_STOREFRONT_COPY.description,/listed availability, production capacity and supply quantities/i);
+  assert.match(MARKET_STOREFRONT_COPY.description,/see how producers work/i);
+  assert.match(MARKET_STOREFRONT_COPY.description,/listed prices, availability and how much they can supply/i);
   assert.equal(ABOUT_STOREFRONT_SECTIONS[0].id,"customers");
   for (const locale of ['am','om'] as const) {
     const t=createUiText(catalogs[locale]), title=t(MARKET_STOREFRONT_COPY.title);
     assert.doesNotMatch(title,/ኢንተርኔት|intarneet|interneet/i);
     assert.match(title,locale==='am'?/አፍሪካ.*ማሳያ ገጾች/:/agarsiisaa dijitaalaa.*Afrikaa/);
-    assert.match(t(MARKET_STOREFRONT_COPY.description),locale==='am'?/የማምረት አቅምና የአቅርቦት መጠን/:/dandeettii oomishaa fi hamma dhiheessii/);
+    assert.match(t(ABOUT_STOREFRONT_SECTIONS[0].benefits[1].description),locale==='am'?/የማምረት አቅ[ምሙ]/:/dandeettii oomishaa/);
     assert.notEqual(t(MARKET_STOREFRONT_COPY.description),MARKET_STOREFRONT_COPY.description);
     for(const section of ABOUT_STOREFRONT_SECTIONS){
       assert.notEqual(t(section.description),section.description);
@@ -244,7 +247,7 @@ test('FE-052: both storefront audiences and Market use complete client-safe cata
 test('FE-065 S181: compact discovery and filter navigation have authored active-language client messages', async () => {
   const {MARKET_COMPACT_COPY} = await import('../lib/storefront-copy');
   const {clientMessages} = await import('../lib/i18n/client-messages');
-  assert.equal(MARKET_COMPACT_COPY.title, 'Explore digital showrooms from Africa’s producers.');
+  assert.match(MARKET_COMPACT_COPY.title, /digital showrooms from Africa’s producers/i);
   for (const locale of enabledLocales) {
     const t = createUiText(catalogs[locale]);
     const title = t(MARKET_COMPACT_COPY.title);
@@ -257,7 +260,7 @@ test('FE-065 S181: compact discovery and filter navigation have authored active-
         assert.ok(client[messageKey(message)], `${locale}: ${message} reaches the interactive client`);
         assert.notEqual(t(message), message, `${locale}: authored active-language discovery copy`);
       }
-      assert.match(title, locale === 'am' ? /አፍሪካ.*አምራቾችን.*ማሳያ ገጾች/ : locale === 'so' ? /bandhigyada dijitaalka ah.*wax-soo-saareyaasha Afrika/ : /agarsiisaa dijitaalaa.*oomishtoota Afrikaa/i);
+      assert.match(title, locale === 'am' ? /አፍሪካ.*አምራቾች.*ማሳያ ገጾች/ : locale === 'so' ? /bandhigyada dijitaalka ah.*wax-soo-saarayaasha Afrika/i : /agarsiisaa dijitaalaa.*oomishtoota Afrikaa/i);
     }
   }
 });
@@ -276,7 +279,7 @@ test('FE-049 S101: inquiries select items, publication describes visibility, and
     assert.ok(t('Add to inquiry list').includes(words.select), `${locale}: choose to ask, not purchase`);
     assert.equal(t('Add to bag'), t('Add to inquiry list'), `${locale}: legacy alias has the same meaning`);
     assert.ok(t('View inquiry list').includes(words.selected), `${locale}: view the selected items`);
-    assert.ok(t('Publish page').includes(words.customers), `${locale}: make visible to customers`);
+    assert.ok(t('Publish showroom').includes(words.customers), `${locale}: make visible to customers`);
     assert.ok(t('Page handle').includes(words.page) && t('Page handle').includes('@handle'), `${locale}: public page name`);
     assert.notEqual(t('Resolved'), t('Closed'), `${locale}: solved and ended are distinct`);
     assert.notEqual(t('Account'), t('Page'), `${locale}: private account and public page are distinct`);
@@ -350,7 +353,7 @@ test('FE-019/FE-053/FE-056 S114: owner transport introduction and Account task r
   const ownerLabels=[OWNER_TRANSPORT_COPY.invitation,OWNER_TRANSPORT_COPY.description,...Object.values(LOGISTICS_PROVIDER_COPY)];
   for(const locale of enabledLocales.filter(value=>value!=='en')){
     const client=clientMessages(catalogs[locale]),t=createUiText(client);
-    for(const label of [...ownerLabels,'Transport chat','Chat history','Back to account','Transport request was not found.','A client account is required.','No conversations yet.']){
+    for(const label of [...ownerLabels,'Transport chat','Chat history','Back to account','Transport request was not found.','Sign in as the account owner to continue.','No conversations yet.']){
       assert.ok(client[messageKey(label)],`${locale}: owner transport wording must reach the client`);
       assert.notEqual(t(label),label,`${locale}: owner transport stays native-readable`);
     }
@@ -397,17 +400,17 @@ test('FE-049/FE-052 S132/S133: active copy explains products, social inquiry and
   const am=createUiText(catalogs.am),om=createUiText(catalogs.om);
   // Check the authored concepts independently of sentence order; these are
   // meaning/coverage regressions, not a claim of native-language human review.
-  assert.match(am(MARKET_STOREFRONT_COPY.title),/አፍሪካ.*ማሳያ ገጾች.*ይጎብኙ/);
-  assert.match(om(MARKET_STOREFRONT_COPY.title),/Afrikaa.*daawwadhaa/);
-  for(const term of ['የምርት መኖር','የማምረት አቅም','የአቅርቦት መጠን'])assert.ok(am(MARKET_STOREFRONT_COPY.description).includes(term),`am: ${term}`);
-  for(const term of ['oomisha jiru','dandeettii oomishaa','hamma dhiheessii'])assert.ok(om(MARKET_STOREFRONT_COPY.description).includes(term),`om: ${term}`);
+  assert.match(am(MARKET_STOREFRONT_COPY.title),/አፍሪካ.*ማሳያ ገጾች/);
+  assert.match(om(MARKET_STOREFRONT_COPY.title),/agarsiisaa.*Afrikaa/);
+  for(const term of ['ዋጋ','የምርት መኖር','ሊያቀርቡ የሚችሉትን መጠን'])assert.ok(am(MARKET_STOREFRONT_COPY.description).includes(term),`am: ${term}`);
+  for(const term of ['gatii','oomisha jiru','hamma dhiheessii'])assert.ok(om(MARKET_STOREFRONT_COPY.description).toLowerCase().includes(term),`om: ${term}`);
   assert.match(am(ABOUT_STOREFRONT_SECTIONS[1].description),/ምርቶችዎን/);
   assert.match(om(ABOUT_STOREFRONT_SECTIONS[1].description),/oomisha/i);
   // About adds supplier context beyond the compact owner-approved Market sentence.
   const amAbout=ABOUT_STOREFRONT_SECTIONS.map(section=>[section.description,...section.benefits.map(benefit=>benefit.description)].map(text=>am(text)).join(' ')).join(' ');
   const omAbout=ABOUT_STOREFRONT_SECTIONS.map(section=>[section.description,...section.benefits.map(benefit=>benefit.description)].map(text=>om(text)).join(' ')).join(' ');
-  for(const term of ['እርሻ','አውደ ጥበብ','ፋብሪካ','ሱቅ','ደንበኞች'])assert.ok(amAbout.includes(term),`am About: ${term}`);
-  for(const term of ['qonna','mana hojii','warsha','suuqii','maamiltoota'])assert.match(omAbout,new RegExp(term,'i'),`om About: ${term}`);
+  for(const term of ['እርሻ','ወርክሾፕ','ፋብሪካ','ሱቅ','ገዢ'])assert.ok(amAbout.includes(term),`am About: ${term}`);
+  for(const term of ['qonna','bakka hojii','warsha','suuqii','bitoo'])assert.match(omAbout,new RegExp(term,'i'),`om About: ${term}`);
   assert.match(am(TRANSPORT_COPY.launcherTitle),/ማጓጓዣ/);
   assert.match(om(TRANSPORT_COPY.launcherTitle),/geejjiba/i);
   for(const locale of ['am','om'] as const){
@@ -423,7 +426,7 @@ test('FE-049/FE-052 S132/S133: active copy explains products, social inquiry and
 
 test('FE-075/FE-076/FE-049 S154: received inquiries and partner interest have distinct active client copy',async()=>{
   const {clientMessages}=await import('../lib/i18n/client-messages');
-  const labels=['Send an inquiry','Choose how to contact','Send on WhatsApp','Send on Telegram','Copy contact','Select and copy the contact details.','Send to AfricMade Inbox','Your name','Phone number','Your message','Inbox','Open inquiry','Inquiry sent to the business.','The business can contact you using the phone number you provided.','Other ways to contact','For independent logistics service providers','Get listed on AfricMade','Freight brokerages, parcel express companies, and hub-and-spoke logistics operators can ask to be listed on AfricMade. Tell us about your company and we’ll contact you.','Logistics service providers: Ask to be listed','Company name','Contact name','About your company','Phone (optional)','Request received. We’ll contact you about the next steps.',"Check your name.","Check a message.","Check desired quantity.","Enter your name.","Enter a message.","A selected product is not available.","A selected product option is not available.","Choose all available product options.","Too many inquiries. Please try again later.","Too many inquiry attempts. Please try again later.","This inquiry key was already used for a different request."];
+  const labels=['Send an inquiry','Choose how to contact','Send on WhatsApp','Send on Telegram','Copy contact','Select and copy the contact details.','Send to AfricMade Inbox','Your name','Phone number','Your message','Inbox','Open inquiry','Inquiry sent to the business.','The business can contact you using the phone number you provided.','Other ways to contact','For independent logistics service providers','Get listed on AfricMade','Freight brokerages, parcel express companies, and hub-and-spoke logistics operators can ask to be listed on AfricMade. Tell us about your company and we’ll contact you.','Logistics service providers: Ask to be listed','Company name','Contact name','About your company','Phone (optional)','Request received. We’ll contact you about the next steps.',"Check your name.","Check a message.","Check desired quantity.","Enter your name.","Enter a message.","A selected product is not available.","A selected product option is not available.","Choose all available product options.","Too many inquiries. Please try again later.","Too many inquiry attempts. Please try again later.","This inquiry has already been sent with different details. Review your message and try again."];
   for(const locale of ['am','om'] as const){
     const t=createUiText(clientMessages(catalogs[locale]));
     for(const label of labels)assert.notEqual(t(label),label,`${locale}: ${label}`);

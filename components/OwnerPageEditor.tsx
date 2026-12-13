@@ -140,7 +140,7 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
         {busy ? <LoaderCircle size={18} /> : <Save size={18} />}
         {t("Save")}</button> : null}<button type="button" disabled={busy||uploading} onClick={returnToSection}>{t('Cancel')}</button></div>;
 
-  return <section className={styles.editor} aria-label={t("Business profile editor")} aria-busy={!ready || busy || uploading}>
+  return <section className={styles.editor} aria-label={t("Showroom editor")} aria-busy={!ready || busy || uploading}>
     {(busy||uploading)&&<LoadingBar/>}
     {isStarterAbout(catalog.business.description) && catalog.business.status === 'draft' ? <p className="notice">{t(STARTER_NOTICE)}</p> : null}
     <div className={styles.taskReturn}><button type="button" disabled={busy||uploading} onClick={returnToSection}><ArrowLeft size={17} aria-hidden="true"/>{t(!owner?'Overview':returnHref==='/dashboard/profile'?'Back to account':'Back to your showroom')}</button></div>
@@ -152,8 +152,8 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
       </div>
 
     </header>
-    {owner && mode==='preview' && task!=='color' ? <div className={styles.publication} aria-label={t("Page publication")}>
-      <p role="status">{activePage ? t("Your showroom is live") : catalog.business.status === "suspended" ? t("Page suspended — contact support") : t("Private until you publish")}</p>
+    {owner && mode==='preview' && task!=='color' ? <div className={styles.publication} aria-label={t("Showroom publication")}>
+      <p role="status">{activePage ? t("Your showroom is live") : catalog.business.status === "suspended" ? t("Showroom suspended — contact support") : t("Private until you publish")}</p>
       <div className={styles.publicationActions}>
         {!activePage && catalog.business.status === "draft" ? <button type="button" className={styles.publish} disabled={!ready || busy || uploading || !draft || dirty || Boolean(preview.error) || !catalog.products.some(product => Boolean(product.is_published))} onClick={() => setConfirmation("publish")}><Globe size={16} aria-hidden="true" />{t("Publish")}</button> : null}
         {activePage ? <a href={`/@${catalog.business.handle}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t("View page")}<span className="sr-only"> {" "}{t("(new tab)")}</span></a> : null}
@@ -163,13 +163,13 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
     <dialog ref={confirmDialog} className={styles.confirmation} aria-labelledby="page-publication-title"
       onCancel={(event) => { if (busy) event.preventDefault(); else setConfirmation(null); }}
       onClose={() => setConfirmation(null)}>
-      <h2 id="page-publication-title">{confirmation === "restore" ? t("Restore the previous page?") : t("Publish {value1}?", { value1: catalog.business.name })}</h2>
-      <p>{confirmation === "restore" ? t("Visitors will see the previous published page. Your draft will stay saved.") : t("Your page and listed products will be visible to customers. You can update them any time.")}</p>
+      <h2 id="page-publication-title">{confirmation === "restore" ? t("Restore the previous showroom version?") : t("Publish {value1}?", { value1: catalog.business.name })}</h2>
+      <p>{confirmation === "restore" ? t("Visitors will see the previous published version. Your draft will stay saved.") : t("Your page and listed products will be visible to customers. You can update them any time.")}</p>
       {confirmation === "publish" && !activePage ? <ul className={launchStyles.review}>{checks.map(check => <li key={check.key}>{check.ready ? <Check size={18} aria-hidden="true" /> : <Pencil size={18} aria-hidden="true" />}<a href={check.key==='about'||check.key==='contacts'?`?view=edit&task=${check.key}`:check.href} onClick={event => { setConfirmation(null); if (check.key === 'contacts'||check.key==='about') {event.preventDefault();selectTask(check.key);} }}>{t(check.label)}</a></li>)}</ul> : null}
       <div><button type="button" autoFocus disabled={busy} onClick={() => setConfirmation(null)}>{t("Cancel")}</button>
         <button type="button" className={styles.publish} disabled={busy || (confirmation === "publish" && !activePage && checks.some(check => !check.ready))} onClick={() => void publishSavedPage()}>
           {busy ? <LoaderCircle size={16} aria-hidden="true" /> : confirmation === "restore" ? <Undo2 size={16} aria-hidden="true" /> : <Globe size={16} aria-hidden="true" />}
-          {confirmation === "restore" ? t("Restore previous") : t("Publish page")}
+          {confirmation === "restore" ? t("Restore previous") : t("Publish showroom")}
         </button></div>
     </dialog>
     {error ? <p role="alert" className={styles.error}>{t(error)}</p> : null}
@@ -191,8 +191,8 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
             onChange={event => setContent({ ...content, showEstimatedVisits: event.target.checked })} /> {t("Show estimated visits publicly")}</label>
         </fieldset>}
         {task==='video' && <fieldset disabled={!ready || busy || uploading}>
-          <legend className="sr-only">{t('Business video')}</legend>
-          <label className="sr-only" htmlFor="shop-video">{t("Business video")}{" "}<span className={styles.optional}>{t("(optional)")}</span></label>
+          <legend className="sr-only">{t('Showroom video')}</legend>
+          <label className="sr-only" htmlFor="shop-video">{t("Showroom video")}{" "}<span className={styles.optional}>{t("(optional)")}</span></label>
           <input id="shop-video" type="url" placeholder={t("Video link")} aria-describedby="shop-video-providers" maxLength={500} value={content.videoUrl} onChange={event=>setContent({...content,videoUrl:event.target.value})} />
           <small id="shop-video-providers">{t("TikTok, YouTube, Facebook videos or Instagram Reels")}</small>
         </fieldset>}
@@ -206,9 +206,9 @@ export default function OwnerPageEditor({ catalog, initialDraft, initialPublicat
           }} />
           <button type="button" className={styles.upload} onClick={() => fileInput.current?.click()}>
             {uploading ? <LoaderCircle size={18} aria-hidden="true" /> : <Upload size={18} aria-hidden="true" />}
-            {uploading ? t("Uploading image...") : t("Upload image")}
+            {uploading ? t("Uploading image…") : t("Upload image")}
           </button>
-          <span className={styles.uploadStatus} role="status">{uploading ? t("Uploading your cover image...") : t("JPG, PNG or WebP. Up to 5 MB.")}</span>
+          <span className={styles.uploadStatus} role="status">{uploading ? t("Uploading your cover image…") : t("JPG, PNG or WebP. Up to 5 MB.")}</span>
         </fieldset>
           <div className={styles.images} role="group" aria-labelledby="shop-cover-label" tabIndex={0}>
             <button type="button" disabled={!ready || busy || uploading} aria-pressed={!content.heroImage} onClick={() => setContent({ ...content, heroImage: "" })}>{t("No image")}</button>

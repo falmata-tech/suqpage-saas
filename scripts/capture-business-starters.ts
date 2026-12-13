@@ -99,7 +99,7 @@ async function main() {
   await owner.getByLabel('Name',{exact:true}).fill('A new local service');
   await owner.getByLabel('Description',{exact:true}).fill('Home visits and repairs in your neighborhood.');
   await capture(owner,'new-offering',320);
-  await owner.getByRole('button',{name:'Add item',exact:true}).click();
+  await owner.getByRole('button',{name:'Add product',exact:true}).click();
   await expect(owner.getByText('Item saved.',{exact:true})).toBeVisible();
   assert.equal((await db.prepare('SELECT COUNT(*) AS total FROM products WHERE business_id=? AND name=?').get(workspace.businessId,'A new local service')).total,1);
   // Owner setup to public page has no staff review step.
@@ -109,7 +109,7 @@ async function main() {
   assert.ok((await db.prepare('SELECT approved_at FROM business_discovery_profiles WHERE business_id=?').get(workspace.businessId)).approved_at>0);
   await owner.goto(base+'/dashboard/page-editor');
   await owner.getByRole('button',{name:'Publish',exact:true}).click();
-  await owner.getByRole('button',{name:'Publish page',exact:true}).click();
+  await owner.getByRole('button',{name:'Publish showroom',exact:true}).click();
   await expect(owner.getByText('Your page is live',{exact:true})).toBeVisible();
   await owner.getByLabel('About the business',{exact:true}).fill('Saved directly by the business owner.');
   await owner.getByRole('button',{name:'Save',exact:true}).click();

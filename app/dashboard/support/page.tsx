@@ -63,7 +63,7 @@ export default async function SupportInbox({
       {operations && routed !== null && remaining !== null ? <p className="notice" role="status">{t("Assigned {value1} waiting conversations. Still waiting: {value2}.", {value1:routed,value2:remaining})}</p> : null}
       {videoTarget && (videoTarget === "header" || videoProduct) ? <form className="panel form-grid support-new" action={createVideoRequestAction}>
         <h2 className="full">{t("Request a video")}</h2>
-        <p className="full">{videoProduct ? videoProduct.name : t("Business video")}</p>
+        <p className="full">{videoProduct ? videoProduct.name : t("Showroom video")}</p>
         <input type="hidden" name="target" value={videoTarget} />
         <input type="hidden" name="productId" value={videoProduct?.id || ""} />
         <input type="hidden" name="idempotencyKey" value={crypto.randomUUID()} />

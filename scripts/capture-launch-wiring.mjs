@@ -57,7 +57,7 @@ try{
  for(let move=0;move<2;move++)await owner.locator('.product-media-entry').filter({has:owner.locator('.product-media-video input')}).getByRole('button',{name:'Move media right',exact:true}).click();
  await owner.getByLabel('Video link',{exact:true}).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw');
  await owner.getByRole('button',{name:'Add video',exact:true}).click();
- await owner.getByRole('button',{name:'Add item',exact:true}).click();await expect(owner).toHaveURL(url=>url.pathname==='/dashboard/products'&&url.searchParams.get('saved')==='1',{timeout:30000});await expect(owner.getByText('Item saved.',{exact:true})).toBeVisible();
+ await owner.getByRole('button',{name:'Add product',exact:true}).click();await expect(owner).toHaveURL(url=>url.pathname==='/dashboard/products'&&url.searchParams.get('saved')==='1',{timeout:30000});await expect(owner.getByText('Item saved.',{exact:true})).toBeVisible();
  // Self-service video links are saved through the real owner form, without review.
  const stored=(await pool.query('SELECT id,media_json FROM products WHERE business_id=$1 AND name=$2',[businessId,'Review fixture sensor'])).rows[0];
  const starterMedia=JSON.parse(stored.media_json);
@@ -132,7 +132,7 @@ try{
  await expect(owner).toHaveURL(/\/dashboard\/page-editor\?view=preview&returnTo=showroom$/);
  await expect(owner.getByLabel('Page preview',{exact:true})).toBeVisible();
  await expect(owner.getByRole('button',{name:'Submit for review',exact:true})).toHaveCount(0);
- await owner.getByRole('button',{name:'Publish',exact:true}).click();await owner.getByRole('dialog').getByRole('button',{name:'Publish page',exact:true}).click();await expect(owner.getByText('Your showroom is live',{exact:true})).toBeVisible();
+ await owner.getByRole('button',{name:'Publish',exact:true}).click();await owner.getByRole('dialog').getByRole('button',{name:'Publish showroom',exact:true}).click();await expect(owner.getByText('Your showroom is live',{exact:true})).toBeVisible();
  await owner.getByRole('button',{name:'Edit',exact:true}).click();await owner.getByLabel('About the business',{exact:true}).fill('Saved live by the business owner.');await owner.getByRole('button',{name:'Save',exact:true}).click();await expect(owner).toHaveURL(/\/dashboard\/profile\/showroom\?saved=page$/);await expect(owner.getByText('Changes saved.',{exact:true})).toBeVisible();
  const publicPage=await anonymous.newPage();await publicPage.goto(`${base}/@${record.handle}`);await expect(publicPage.getByText('Saved live by the business owner.',{exact:true}).filter({visible:true})).toBeVisible();
  await expect(publicPage.getByText('Up to 250 sensors per month.',{exact:true}).filter({visible:true})).toBeVisible();

@@ -68,13 +68,13 @@ export default async function FeaturedSchedulePage({ searchParams }: {
     <DashboardShell user={user} business={null}>
       <div className="dashboard-head featured-schedule-head">
         <div>
-          <span className="eyebrow">{t("Marketplace programming")}</span>
+          <span className="eyebrow">{t("Daily Featured")}</span>
           <h1>{t("Daily Featured schedule")}</h1>
           <p>{t("Your evening lineup is automatic. Choose a date to make changes.")}</p>
         </div>
         <CalendarClock aria-hidden="true" size={30}/>
       </div>
-      {query.saved === "lineup" ? <p className="notice">{t("The lineup was saved and the public timetable recalculated.")}</p> : null}
+      {query.saved === "lineup" ? <p className="notice">{t("Lineup saved. The public schedule is updated.")}</p> : null}
       {query.error ? <p className="error">{t(query.error)}</p> : null}
 
       <section className="featured-schedule-summary" aria-label={t("Selected program day")}>
@@ -83,7 +83,7 @@ export default async function FeaturedSchedulePage({ searchParams }: {
           <input id="program-date" name="date" type="date" defaultValue={requestedDate}/>
           <button className="small-btn" type="submit">{t("Open date")}</button>
         </form>
-        <div><small>{t("Assigned day")}</small><strong>{assignment.dayLabel}</strong></div>
+        <div><small>{t("Assigned day")}</small><strong>{t(assignment.dayLabel)}</strong></div>
         <div><small>{t("Category")}</small><strong>{t(assignment.industry.label)}</strong></div>
         <div><small>{t("Current mode")}</small><strong>{effectiveMode === "manual" ? t("Manual lineup") : t("Automatic")}</strong></div>
         <div><small>{t("Participants")}</small><strong>{effectiveIds.length}</strong></div>
@@ -121,12 +121,12 @@ export default async function FeaturedSchedulePage({ searchParams }: {
       </section>
 
       <section className="panel featured-agenda-preview">
-        <div className="featured-lineup-heading"><div><span className="eyebrow">{t("Generated preview")}</span><h2>{t("Broadcast agenda")}</h2><p>{t("Each business has 20 minutes. Smaller lineups finish earlier.")}</p></div></div>
+        <div className="featured-lineup-heading"><div><span className="eyebrow">{t("Schedule preview")}</span><h2>{t("Broadcast agenda")}</h2><p>{t("Each business has 20 minutes. Smaller lineups finish earlier.")}</p></div></div>
         <ol tabIndex={0} aria-label={t("Generated Daily Featured broadcast agenda")}>
           {agenda.map((entry, index) => <li className={`agenda-${entry.kind}`} key={`${entry.kind}-${entry.start}-${index}`}>
             <time>{entry.kind === "booth" ? entry.label : entry.timeLabel}</time>
-            <span>{entry.kind === "booth" ? t("Booth {value1}", { value1: String(entry.slot).padStart(2, "0") }) : entry.kind === "sponsor_break" ? sponsorForSlot(entry.sponsorSlot)?.name || t("Unassigned sponsor") : t(entry.label)}</span>
-            <small>{entry.kind === "booth" ? eligibleById.get(effectiveIds[entry.slot - 1])?.name : entry.kind === "sponsor_break" ? t("Sponsor mention") : t("Booth changeover")}</small>
+            <span>{entry.kind === "booth" ? t("Business {value1}", { value1: String(entry.slot).padStart(2, "0") }) : entry.kind === "sponsor_break" ? sponsorForSlot(entry.sponsorSlot)?.name || t("Unassigned sponsor") : t(entry.label)}</span>
+            <small>{entry.kind === "booth" ? eligibleById.get(effectiveIds[entry.slot - 1])?.name : entry.kind === "sponsor_break" ? t("Sponsor mention") : t("Break between businesses")}</small>
           </li>)}
         </ol>
       </section>

@@ -1,11 +1,11 @@
 {
   "status": "qualified_native_ui_for_listing",
   "captureKind": "genuine_native_android_qa",
-  "captureSource": "Local layered-discovery review based on 3a63d2748ae65d4b4dd66aa93043f613a5bb356f",
+  "captureSource": "Current AfricMade Android API35 QA frames for product discovery and About. The other three genuine frames retain the reviewed showroom, product and sign-in states.",
   "androidVersionCode": 1,
   "nativeUiInputsUnchanged": false,
   "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
-  "qualification": "Five genuine, unedited 1080x1920 Android API35 frames inspected locally. Market and About frames were recaptured on the cached com.africmade.qa development client with current Metro JavaScript. The other three are reused after source-delta and image review: their visible UI inputs are unchanged. SDK Tools overlay absent; synthetic maps and fictional examples. Current visible sources are bound below. These are local listing candidates, not published version7 UI equivalence, a new signed binary or Google Play-installed captures. No listing upload or provider write.",
+  "qualification": "Two genuine Android QA frames capture the revised headline and About copy with fictional Selam Weave Studio data. Three previously captured frames were re-inspected and retained because their visible states match the current copy. Every frame is an unedited 1080 × 1920 PNG.",
   "images": [
     {
       "file": "01-digital-showroom.png",
@@ -16,8 +16,8 @@
     },
     {
       "file": "02-find-producers-products.png",
-      "sourceCapture": "02-find-producers-products.png",
-      "sha256": "20040ef2a53d24c98bd6c4c7e5d532c4e17577ca3d4108a7294f2df87b205d18",
+      "sourceCapture": "editorial-02-find-producers-products.png",
+      "sha256": "a436c03b61e344b679ac6b76d7511784544d7eac097b96e8fcb59bfebafe5f23",
       "alt": "Browse products and return to the producer’s showroom.",
       "edited": false
     },
@@ -30,8 +30,8 @@
     },
     {
       "file": "04-for-buyers-and-producers.png",
-      "sourceCapture": "04-for-buyers-and-producers.png",
-      "sha256": "2ad3b3703bc57e447c5efd275d036ebfe0a0c875b9fdc2ec803306c299fa2444",
+      "sourceCapture": "editorial-04-for-buyers-and-producers.png",
+      "sha256": "9de158a391140d3819a226a29bbaec8c36e5878b4104aea32d03fd8dd68bca93",
       "alt": "Learn how AfricMade connects producers and buyers through digital showrooms.",
       "edited": false
     },
@@ -46,16 +46,16 @@
   "reviewedUiSources": {
     "apps/mobile/app/shop/[handle].tsx": "99812c10b9473254f0494dd1b57739be1a0f8e4e09ae4c2f3a7c8652196d4207",
     "apps/mobile/src/ShowroomContent.tsx": "a5e07e6504a19661b1eb5821c1316e14d430c0119d24e0b7e10dea34d0b81f04",
-    "apps/mobile/app/product.tsx": "3ff0f6cdfd505460477b72808718595a474eeb516924a11d8eb36a07658b5e06",
-    "apps/mobile/app/(tabs)/index.tsx": "a7faefc3c86c3552447d4994cd9b420876233690c5b9bc731ee3b1ef774a685e",
+    "apps/mobile/app/product.tsx": "b655ee7a24f140dba9b6ecf417595b0b55cb5c0a5118c355c8747051e5a31fe8",
+    "apps/mobile/app/(tabs)/index.tsx": "30456d3d5805091b3d100eee2aa58302a715a439d4cd81f671482cea48a976a4",
     "apps/mobile/app/(tabs)/about.tsx": "351cb00ff4f08bb35dbd0b5fe577207049be64fffe3af993e7c6b65627e977ae",
-    "apps/mobile/app/(tabs)/account.tsx": "643710ed092db2e7a0b1e5024da97b4496bad4658a4130c4f01ca3747269a834",
+    "apps/mobile/app/(tabs)/account.tsx": "b2ccc7b8c5dc7c47a7b14f564958a6409216b2a96fa468507650b54cdd0770a9",
     "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
     "apps/mobile/src/ui.tsx": "7d47fc6ebf6f4f65c14419180259f36875e175e454dc316d12a065af47229595",
-    "apps/mobile/src/MarketSearchControls.tsx": "fb252333f338b25328c15b20d22a1f0e39b281e2bbc0db96d91039bf22121b0f",
-    "lib/storefront-copy.ts": "0e55439b1cb601acaa518af95bc11bcf741182f16c4309a1b518666b58666847",
+    "apps/mobile/src/MarketSearchControls.tsx": "d1c1553c4deaf574846e9b406b3008b46846ed572ae1c5a70b40a7255a269dcc",
+    "lib/storefront-copy.ts": "2936f4190bc268ddf3349bea7ad10ec99c1a47a254847422153120ae3152d1f8",
     "lib/offering-presentation.ts": "b05a29ce68f3c978055a26e12e4342c735c6f49ca0fc74fb5fba5fd34de7101d",
-    "lib/offering-terms.ts": "fd950c9231eb731d1795c4de5825ab4a293b69e895e5e211ff984681a0222663",
+    "lib/offering-terms.ts": "917fca7a63369febb7d3e629d76ef3f1550280c33750480fa772fdffaace5fdf",
     "apps/mobile/src/main-navigation.tsx": "1139798ed7e014bca191b79a12621723a7f7ee8a4887987a9c4eb2c8013b60ae",
     "lib/market-deck.ts": "7bceca18f695d3963165fd2b98842a4238b9c9720be431e2e66e34e829586da0",
     "lib/showroom-art.ts": "a4e07510b212372e6a41bd1637c3bb2b61f3cb1cc59410abd4b0646ca5d1bfbc"
@@ -68,9 +68,10 @@
     "nativeUiInputsUnchanged": true,
     "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture."
   },
-  "reviewedRuntimeDigest": "0a50e79a65e0026f88dd5a0f9e11c2a607bdcfe96639789dfb5cc72c20d69ad9",
+  "reviewedRuntimeDigest": "688a6c9ee18ab0f35f5cb3cbab155525052e94aa36951634ac5e148a9c48ce4a",
   "capturedOn": "2026-12-13",
   "lastPublishedAndroidVersionCode": 7,
   "listingPublication": "held_for_batch_release",
-  "captureLimitations": "Warm QA development-client qualification. Grouped native swipes, keyboard/Back, task resume, 1.5x text, landscape, owner Cancel/Discard and actual system photo-picker Cancel checked separately. A reload-session picker exception recovered after a fresh native activity; safe localized failure guidance added. Anonymous motion-frame review does not qualify release frame rate or signed cold-start behavior. Final picker recovery wording advises saving changes before reopening; existing visible listing copy and all other capture inputs are unchanged."
+  "captureLimitations": "Existing QA development client with synthetic map tiles and fictional examples. The local listing candidates cover the five captured states. Signed release behavior and Play installation need their own evidence.",
+  "reviewedOn": "2026-12-13"
 }

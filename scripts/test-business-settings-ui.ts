@@ -9,11 +9,12 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {hasCapability} from '../lib/capabilities';
 
 async function page(entry:string){
-  const fixture={actor:{id:1,access_role:'platform_admin',business_id:null},managed:true,business:{id:18,name:'QA Business',handle:'qa-business',content_version:9,status:'active',logo_path:'/seed/logo.svg',contact_email:'notice@example.invalid',live_platform:'youtube',live_url:'https://youtube.com/@qa/live',is_live:1,site_title:'Saved sharing title',site_description:'Saved sharing description'},profile:{businessId:18,businessName:'QA Business',handle:'qa-business',sponsored:true,sponsorPosition:2,approved:true,excluded:false,industryKeys:[],city:'Addis Ababa',productionScale:'workshop'},resolved:[] as unknown[]};
+  const fixture={actor:{id:1,access_role:'platform_admin',business_id:null},managed:true,business:{id:18,name:'QA Business',handle:'qa-business',content_version:9,status:'active',logo_path:'/seed/logo.svg',contact_email:'notice@example.invalid',live_platform:'youtube',live_url:'https://youtube.com/@qa/live',is_live:1,site_title:'Saved sharing title',site_description:'Saved sharing description'},profile:{businessId:18,businessName:'QA Business',handle:'qa-business',sponsored:true,sponsorPosition:2,approved:true,excluded:false,industryKeys:[],city:'Addis Ababa',zone:'Addis Ababa',region:'Addis Ababa',productionScale:'workshop'},resolved:[] as unknown[]};
   const result=await build({entryPoints:[entry],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'business-task-ports',setup(b){
     b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default new Proxy({}, {get:(_,key)=>key});'}));
     b.onResolve({filter:/^@\/lib\/business-handle-messages$/},()=>({path:path.resolve('lib/business-handle-messages.ts')}));
     b.onResolve({filter:/^@\/lib\/listing-report-navigation$/},()=>({path:path.resolve('lib/listing-report-navigation.ts')}));
+    b.onResolve({filter:/^@\/lib\/discovery-contract$/},()=>({path:path.resolve('lib/discovery-contract.ts')}));
     b.onResolve({filter:/^(next\/(?:link|navigation)|next-intl\/server|@\/)/},a=>({path:a.path,namespace:'ports'}));
     b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
       a.path==='next-intl/server'?`export const getLocale=async()=> 'en';`

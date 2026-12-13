@@ -83,7 +83,7 @@ export function buildFeaturedProgramAgenda(dateIso: string, boothCount: number, 
     }
     if(!mentions && slot<boothCount) {
       const span=interval(policy.changeoverMinutes);
-      entries.push({...span,kind:"changeover",label:"Booth changeover",timeLabel:span.label});
+      entries.push({...span,kind:"changeover",label:"Break between businesses",timeLabel:span.label});
     }
   }
   if(cursor>policy.endMinute) throw new Error("The lineup exceeds the evening broadcast window.");

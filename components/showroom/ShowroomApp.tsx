@@ -499,11 +499,11 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                 ) : null}
                 <dl className="product-dialog-facts">
                   <div><dt>{t("Status")}</dt><dd>{t(productSupplyLabel(selected.offering_kind, selected.availability))}</dd></div>
-                  {selected.quantity_unit ? <div><dt>{t("Offered by")}</dt><dd>{selected.quantity_unit}</dd></div> : null}
+                  {selected.quantity_unit ? <div><dt>{t("Price unit")}</dt><dd>{selected.quantity_unit}</dd></div> : null}
                   {selected.maximum_order_quantity && selected.supply_unit ? <div><dt>{t("Maximum order")}</dt><dd>{formatSupplyQuantity(selected.maximum_order_quantity, selected.supply_unit, t)}</dd></div> : null}
-                  {selected.capacity_summary ? <div><dt>{t("Capacity")}</dt><dd>{selected.capacity_summary}</dd></div> : null}
+                  {selected.capacity_summary ? <div><dt>{t("Supply capacity")}</dt><dd>{selected.capacity_summary}</dd></div> : null}
                   {selected.minimum_order_quantity && selected.supply_unit ? <div><dt>{t("Minimum order")}</dt><dd>{formatSupplyQuantity(selected.minimum_order_quantity, selected.supply_unit, t)}</dd></div> : selected.minimum_order_summary ? <div><dt>{t("Minimum order")}</dt><dd>{selected.minimum_order_summary}</dd></div> : null}
-                  {selected.lead_time_summary ? <div><dt>{t("Lead time")}</dt><dd>{selected.lead_time_summary}</dd></div> : null}
+                  {selected.lead_time_summary ? <div><dt>{t("Usual preparation time")}</dt><dd>{selected.lead_time_summary}</dd></div> : null}
                 </dl>
                 {selected.option_groups?.map((group) => (
                   <label className="option-set" key={group.id}>

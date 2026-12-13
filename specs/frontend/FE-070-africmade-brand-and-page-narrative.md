@@ -22,22 +22,21 @@ developer sign-in account and managed SMTP are separate. The beta invitation
 uses the same public support identity. Existing verification-before-erasure and
 mail-app failure recovery remain; SMTP configuration does not change.
 
-## Showroom-first public copy (2026-12-02)
+## Showroom-first public copy (2026-12-13)
 
-Market and its metadata lead with what buyers can explore in the digital
-showrooms of Africa's producers. The desktop introduction names stories,
-products, how producers work and the capacity and supply details they choose
-to publish. A secondary showroom-creation action leads to the existing
-account flow. The compact phone and native Market headline gives the map
-priority, and the producer action remains available from About.
+The homepage and its metadata lead with “Digital showrooms from Africa’s
+producers”. The desktop introduction tells buyers what they can see before
+contacting a producer. The phone layout uses the same headline and gives the
+map the space. Create your showroom leads to the existing account flow.
 
-About opens on For buyers and leads to the showroom map. For producers
-explains how to present production, choose which details to publish and
-handle inquiries. Web and Expo share the audience order and wording.
-Locations, prices, stock and quantities are only described as listed or
-discussed with the producer. Merchant copy and public visibility rules stay
-with their existing owners. Verify active-language copy, route metadata,
-the homepage producer link and both About paths.
+About opens on For buyers. It explains account-free browsing, how to evaluate
+the information a producer shares and how to ask about an order. For producers
+explains what to publish, how to share the showroom link and how to follow up
+with a buyer from the inquiry details. The shared web and mobile wording keeps
+optional prices, quantities and production capacity conditional on what each
+producer lists. Verify the four active languages, page metadata and both calls to
+action. The [copy review](../../docs/operations/COMPLETE-COPY-AND-VISUAL-REVIEW.md)
+records the current evidence.
 
 ## Authored public-page illustration (December 13)
 

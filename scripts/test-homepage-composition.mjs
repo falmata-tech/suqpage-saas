@@ -134,7 +134,7 @@ assert.match(featuredUi, /<SponsorCarousel placements=\{sponsorPlacements\}/);
 assert.doesNotMatch(discoveryUi, /randomSponsorPair/);
 assert.match(discoveryUi, /Daily Featured schedule/);
 assert.match(featuredUi, /featuredBroadcastHeader\(/);
-assert.match(featuredBroadcastHeader, /Check TikTok Live/);
+assert.match(featuredBroadcastHeader, /actionLabel: tiktokUrl \? t\("Open TikTok"\)/);
 assert.doesNotMatch(featuredUi, /Live on TikTok today|Now broadcasting/);
 assert.doesNotMatch(discoveryUi, /"Weekly Expo schedule"|"Expo livestream status"|"Today’s Expo"|"Expo preview"|"This Expo floor/);
 assert.match(discoveryRuntime, /title:\s*"Daily Featured"/);

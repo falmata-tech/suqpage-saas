@@ -9,7 +9,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 async function renderPage(entry:string,enabled:boolean,role='platform_admin', options:{edit?:string;disabledAt?:number}={}){
   const fixture={role,enabled,disabledAt:options.disabledAt};
   const result=await build({entryPoints:[entry],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'staff-business-ui-ports',setup(plugin){
-    plugin.onResolve({filter:/^(next\/(?:link|navigation)|@\/|\.\/actions$)/},args=>({path:args.path,namespace:'ports'}));
+    plugin.onResolve({filter:/^(next\/(?:link|navigation)|next-intl\/server$|@\/|\.\/actions$)/},args=>({path:args.path,namespace:'ports'}));
     plugin.onLoad({filter:/.*/,namespace:'ports'},args=>({loader:'jsx',contents:
       args.path==='next/link'?`import React from 'react';export default ({children,...props})=><a {...props}>{children}</a>;`
       :args.path==='next/navigation'?`export const redirect=path=>{throw Object.assign(new Error('redirect'),{path});},notFound=()=>{throw Error('not found');};`
@@ -17,6 +17,7 @@ async function renderPage(entry:string,enabled:boolean,role='platform_admin', op
       :args.path==='@/lib/capabilities'?`export const hasCapability=(actor,key)=>actor.access_role==='platform_admin'&&key==='platform:admin';`
       :args.path==='@/lib/staff-operations'?`export class StaffOperationError extends Error{};export const getStaffAccount=async()=>({id:7,name:'Test Agent',email:'staff@example.invalid',access_role:'team_member',queue_scope:'transport',staff_disabled_at:fixture.disabledAt}),getStaffBusinessGrant=async()=>({enabled:fixture.enabled,version:4});`
       :args.path==='@/lib/i18n/server'?`export const getUiText=async()=>(s,values={})=>s.replaceAll('{value1}',values.value1||'');`
+      :args.path==='next-intl/server'?`export const getLocale=async()=>'en';`
       :args.path==='@/components/DashboardShell'?`import React from 'react';export default ({children})=><main>{children}</main>;`
       :args.path==='@/components/FocusedEditForm'?`import React from 'react';export default ({children,cancelHref,submitLabel})=><form>{children}<button>{submitLabel}</button><a href={cancelHref}>Cancel</a></form>;`
       :args.path==='@/app/staff-actions'?`export const offboardStaffAccountAction=async()=>{};`

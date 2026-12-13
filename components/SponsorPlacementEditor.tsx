@@ -15,7 +15,7 @@ export default async function SponsorPlacementEditor({ad,business,cancelHref,ori
     </>:<>
       {ad&&<input type="hidden" name="id" value={ad.id}/>}
       <div className="field"><label htmlFor="sponsor-name">{t('Business name')}</label><input id="sponsor-name" name="name" minLength={2} maxLength={100} defaultValue={ad?.name||''} required/></div>
-      <div className="field"><label htmlFor="sponsor-position">{t('Public position')}</label><input id="sponsor-position" name="position" type="number" min="1" max="999" defaultValue={ad?.position||100} required/></div>
+      <div className="field"><label htmlFor="sponsor-position">{t('Public position')}</label><input id="sponsor-position" name="position" type="number" min="1" max="999" defaultValue={ad?.position||100} aria-describedby="sponsor-position-help" required/><small id="sponsor-position-help">{t('Lower numbers appear first.')}</small></div>
       <div className="field full"><label htmlFor="sponsor-description">{t('Short details')}</label><textarea id="sponsor-description" name="description" minLength={2} maxLength={180} rows={3} defaultValue={ad?.description||''} required/></div>
       <div className="field"><label htmlFor="sponsor-website">{t('Website')}</label><input id="sponsor-website" name="websiteUrl" type="url" defaultValue={ad?.websiteUrl||''} placeholder="https://"/></div>
       <div className="field"><label htmlFor="sponsor-phone">{t('Phone')}</label><input id="sponsor-phone" name="phone" type="tel" defaultValue={ad?.phone||''} placeholder="+251…"/></div>

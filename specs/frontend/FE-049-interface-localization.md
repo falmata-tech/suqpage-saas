@@ -2,13 +2,62 @@
 id: FE-049
 title: Five-language interface
 status: in_progress
-related: [FE-078, BE-058, DEP-048, FE-069, FE-066, FE-019, FE-055, FE-053, FE-052, FE-051, FE_BASE, BE_BASE, DEP_BASE, ADR-0022, FE-041, FE-062, DEP-044, FE-065, FE-067, FE-063, FE-068, FE-076, FE-075, FE-070, DEP-051]
+related: [FE-078, BE-058, DEP-048, FE-069, FE-066, FE-019, FE-055, FE-053, FE-052, FE-051, FE_BASE, BE_BASE, DEP_BASE, ADR-0022, FE-041, FE-062, DEP-044, FE-065, FE-067, FE-063, FE-068, FE-076, FE-075, FE-070, DEP-051, FE-071, FE-026]
 owners: [product, frontend]
-last_updated: 2026-12-12
+last_updated: 2026-12-13
 change_level: L2
 ---
 
 # FE-049 — Five-language interface
+
+## December 13 complete interface wording and visual follow-up
+
+Review all platform-owned interface text, including accessibility labels, hidden
+panels, validation/recovery, invitations, staff settings and empty states against
+the digital-showroom purpose and the actual task. Inventory source references
+separately from retained/historical catalog entries. Preserve merchant content,
+identifiers, submission values and private operational diagnostics. Do not infer
+literacy, language fluency or one buying habit from a person's location.
+
+GIVEN a visitor, owner or staff member reads a current screen WHEN navigating
+between related tasks THEN the interface uses showroom and showroom link for the
+public presence, familiar quantity/preparation labels for order details, and
+owner terminology for owner invitations. Progress punctuation is consistent.
+
+GIVEN an owner follows an invitation WHEN it fails or requests account setup
+THEN the error and next action use the selected language and describe accepting
+the invitation, not creating another invitation. Dates use that interface locale.
+
+GIVEN any active language WHEN reading focused settings, navigation, photo/file
+recovery or preview controls THEN platform labels have authored catalog entries
+or meaningful aliases. Preserve all interpolation and literal entered content.
+Catalog completeness is distinct from independent fluent-language approval.
+Inquiry, report, staff-account and alert dates follow the selected interface
+language rather than a hard-coded English or operating-system language. Retain
+their existing timezone rules; invitation expiry includes its timezone.
+Repeated city/zone/region labels use the existing normalized display formatter;
+saved geography remains literal and unchanged. An empty real-business directory
+offers clearly labelled examples without implying the map has no showrooms.
+Staff preview-image themes have translated descriptive labels while their six
+stored option values remain unchanged.
+Discovery-profile editing is one focused form, with the saved summary on the
+read screen. Category checkboxes keep readable wrapping text, fixed icon/input
+tracks and stable category values at desktop, phone and enlarged-text sizes.
+Counted filter names retain the visible action wording in each active language,
+so a person using voice or screen-reader navigation recognizes the same control.
+Native filter choices visibly show unchecked boxes and checked marks; plain
+unselected text must not be the only indication of an interactive checkbox.
+Keep the full-row touch target, original checkbox semantics and filter values.
+Pricing uses Price unit for its free-text unit field, not Offered by (which
+sounds like seller attribution). Its preview describes how the product is sold;
+stored units, numeric quantity terms and public product data are unchanged.
+
+Verify changed screens and related dialogs in actual desktop/phone Chrome and
+Expo, including narrow/enlarged layouts, empty/error and return states; inspect
+visual hierarchy, targets, overlap, selected state and focus. Record route/render
+coverage separately from real saves and authoritative readback. Existing native
+source-matched evidence may be reused; inspect changed native screens if needed.
+Publication remains held. FE-070 owns narrative, FE-053 native, FE-065 discovery.
 
 ## December 12 clarity review (locally verified; publication held)
 
@@ -316,7 +365,11 @@ catalog coverage and collision checks, selected-locale payload size. Focused
 browser tests: all locale SSR language, switching/reload/navigation, inquiry/form
 state preservation, public and role-scoped dashboards, accessible labels and
 phone layouts. Existing security/owner/inquiry tests remain authoritative.
-Evidence will be linked in TRACEABILITY; implementation is not deployment.
+`test-invitation-copy.ts` renders the invitation page in the four active
+languages, checks localized known and unknown errors and expiry, and verifies
+the acceptance action describes account setup. The
+[copy and visual review](../../docs/operations/COMPLETE-COPY-AND-VISUAL-REVIEW.md)
+records Chrome, Expo and Android outcomes and the source receipt.
 
 ## Readiness and implementation order
 

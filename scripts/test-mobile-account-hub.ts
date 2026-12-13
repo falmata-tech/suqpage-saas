@@ -51,7 +51,7 @@ test('FE-056 actual native Account hub exposes six scoped destinations and only 
  }
 });
 test('FE-056 actual showroom menu opens eight focused tasks with Your showroom return semantics',async()=>{
- const{fixture,render}=await component('owner-profile'),tree=render('ShowroomMenu');for(const[label,section,view]of [['Preview showroom','page','preview'],['About the business','page','about'],['Cover photo','cover',undefined],['Business video','page','video'],['Showroom color','page','color'],['Public contact details','page','contacts'],['Showroom link','handle',undefined]]){press(button(tree,label!)!);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'push',route:{pathname:'/owner/[section]',params:{section,returnTo:'showroom',...(view?{view}:{})}}});}
+ const{fixture,render}=await component('owner-profile'),tree=render('ShowroomMenu');for(const[label,section,view]of [['Preview showroom','page','preview'],['About the business','page','about'],['Cover photo','cover',undefined],['Showroom video','page','video'],['Showroom color','page','color'],['Public contact details','page','contacts'],['Showroom link','handle',undefined]]){press(button(tree,label!)!);assert.deepEqual(JSON.parse(JSON.stringify(fixture.routes.at(-1))),{kind:'push',route:{pathname:'/owner/[section]',params:{section,returnTo:'showroom',...(view?{view}:{})}}});}
  assert.ok(!button(tree,'Edit page')&&!button(tree,'Allow team editing'));for(const heading of ['Story and media','Appearance','Contact and sharing'])assert.ok(tree.some(node=>text(node.props.children)===heading));
 });
 test('FE-056 actual Settings is read-first and separates profile, notification controls and safe sign-out',async()=>{

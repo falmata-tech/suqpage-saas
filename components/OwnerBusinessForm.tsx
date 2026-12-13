@@ -53,7 +53,7 @@ export default function OwnerBusinessForm({setup,action,returnTo,cancelHref=retu
   <input type="hidden" name="city" value={place?.name||city}/><input type="hidden" name="region" value={region}/>
   <div className="field full"><LocationVisibilityChoices name="mode" value={mode} t={t} onChange={next=>{setMode(next);if(next==='area'){setPoint(null);setLatitude('');setLongitude('');}}}/></div>
   {mode==='storefront'?<div className="field full">{place?<OwnerLocationPicker city={place} point={point} disabled={saving} t={t} onChange={next=>{setPoint(next);setLatitude(next?String(next.latitude):'');setLongitude(next?String(next.longitude):'');}}/>:<p className="hint">{t("Choose a city or town from the results to place an exact public pin.")}</p>}{point?<><input type="hidden" name="latitude" value={latitude}/><input type="hidden" name="longitude" value={longitude}/></>:null}</div>:null}
-  <div className="field full inline-actions"><button className="btn brand" disabled={saving||!countryCode||!place||(mode==='storefront'&&!point)}>{t(saving?'Saving...':"Save business details")}</button><button type="button" className="btn secondary" disabled={saving} onClick={()=>exit.requestExit(cancelHref)}>{t('Cancel')}</button></div>
+  <div className="field full inline-actions"><button className="btn brand" disabled={saving||!countryCode||!place||(mode==='storefront'&&!point)}>{t(saving?'Saving…':"Save business details")}</button><button type="button" className="btn secondary" disabled={saving} onClick={()=>exit.requestExit(cancelHref)}>{t('Cancel')}</button></div>
   </fieldset>
   {exit.confirmation}
  </form>;

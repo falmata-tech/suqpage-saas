@@ -32,7 +32,7 @@ async function target(businessId:number, kind:'header'|'product', productId:numb
   return {business,product:null,label:'Business video',videos:[draft?parseShopPageContent(JSON.parse(draft.content_json)).videoUrl:fallback,publication?.content_json?parseShopPageContent(JSON.parse(publication.content_json)).videoUrl:fallback],draft,publication};
 }
 export async function createVideoRequest(user:SessionUser,input:{target:unknown;productId?:unknown;sourceUrl:unknown;note?:unknown;idempotencyKey:unknown}) {
-  if(user.access_role!=='client'||!user.business_id)return fail('A client account is required.','forbidden');
+  if(user.access_role!=='client'||!user.business_id)return fail('Sign in as the account owner to continue.','forbidden');
   if(input.target!=='header'&&input.target!=='product')return fail('Choose a video location.');
   const kind=input.target,productId=kind==='product'?Number(input.productId):null;
   if(kind==='product'&&(!Number.isSafeInteger(productId)||!productId||productId<1))return fail('Product not found.');

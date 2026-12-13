@@ -103,7 +103,7 @@ test('FE-065 S181 attribution belongs to the retained foreground map and has no 
   let attribution=tree.find(node=>node.props.testID==='market-map-attribution')!;
   assert.ok(nodes(tree.find(node=>node.props.testID==='market-map-panel')!).includes(attribution),'The legal link floats inside the same hidden/mounted map pane');
   assert.equal(style(attribution).position,'absolute');assert.equal(style(attribution).bottom,0);assert.equal(attribution.props.accessibilityRole,'link');
-  assert.ok(nodes(attribution).some(node=>node.type==='Text'&&node.props.children==='© OpenStreetMap contributors'));
+  assert.ok(nodes(attribution).some(node=>node.type==='Text'&&[node.props.children].flat().join('')==='© OpenStreetMap contributors'));
   (attribution.props.onLayout as(event:{nativeEvent:{layout:{height:number}}})=>void)({nativeEvent:{layout:{height:viewport.legalHeight}}});tree=render();attribution=tree.find(node=>node.props.testID==='market-map-attribution')!;
   const a=style(attribution);assert.ok(Number(a.maxWidth)<=viewport.width);
   assert.equal(tree.filter(node=>node.props.testID==='market-public-actions').length,0,'Market has no public transport dock');

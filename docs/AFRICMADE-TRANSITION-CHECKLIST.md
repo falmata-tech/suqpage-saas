@@ -2781,3 +2781,21 @@ review, a layered map/product swap, and considered public-page graphics. Baselin
       35 production-browser tests, mobile gates and Android export pass. The
       [review record](operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md) preserves
       initial failures, repeated affected checks and signed-release limits.
+
+### Complete copy and visual review — FE-049 / FE-070 / FE-053
+
+December 13 owner request: inspect every platform-owned word, visible/hidden
+state and visual surface, improve concrete issues for Ethiopian/East African
+visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
+
+- [x] Inventory source text, catalog/alias usage and active routes; review wording,
+      narrative, punctuation, errors, labels and current visual evidence. Separate
+      literal business data, retained designs and private diagnostics.
+- [x] Fix demonstrated terminology, translation, invitation and visual problems
+      across siblings; preserve behavior, public/private meaning and permissions.
+- [x] Exercise changed web/Expo journeys, hidden/error/dialog states and all active
+      languages; inspect narrow/large-text layouts, authoritative outcomes and
+      relevant native states, then close owned native sessions.
+- [x] Freeze and record an agent visual decision; run appropriate focused and
+      full batch gates, document coverage and language/native limits, clean owned
+      fixtures, restore previews and make one scoped local commit. No publishing.

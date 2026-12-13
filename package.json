@@ -148,7 +148,7 @@
     "test:showroom-status": "node --import tsx scripts/test-showroom-status-origin.ts",
     "test:support-retries:visual": "node --import tsx scripts/capture-support-retries.ts",
     "test:clock:visual": "node --env-file=.local/supabase-runtime.env --import tsx scripts/capture-clock-display.mjs",
-    "test:localization": "node scripts/build-ui-messages.mjs --check && node --import tsx scripts/test-localization.ts && node --import tsx scripts/test-backend-brand-presentation.ts",
+    "test:localization": "node scripts/build-ui-messages.mjs --check && node --import tsx scripts/test-localization.ts && node --import tsx scripts/test-backend-brand-presentation.ts && node --import tsx scripts/test-invitation-copy.ts",
     "mobile": "node scripts/start-mobile.mjs phone",
     "mobile:web": "node scripts/start-mobile.mjs web",
     "mobile:typecheck": "npm run typecheck --workspace=@africmade/mobile",

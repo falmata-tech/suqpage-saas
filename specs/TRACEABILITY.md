@@ -1,5 +1,19 @@
 # AfricMade traceability matrix
 
+FE-049 / FE-026 / FE-053 / FE-070 / FE-071 December 13 copy and visual review
+aligns buyer, owner and staff wording, localizes invitation recovery and dates,
+clarifies directory and product facts, and fixes cramped staff category choices
+and native filter feedback. The
+[review record](../docs/operations/COMPLETE-COPY-AND-VISUAL-REVIEW.md)
+covers the text inventory, role and language states, saved outcomes and source
+digest `688a6c9ee18ab0f35f5cb3cbab155525052e94aa36951634ac5e148a9c48ce4a`.
+All 82 quality stages have passing evidence, including 532 UI cases across the
+main suite and its fixture replay. The 35 production browser cases pass across
+the main run and final search replay. The final homepage and About wording
+passes 60 web and Expo states, and Android QA refreshes two local listing
+frames. Local readback confirms the discarded owner edit never reached the
+database. Publication remains held.
+
 FE-065 / FE-053 / FE-070 / FE-049 December 13 local follow-up: retained layered
 map/product views, compact/large-text and saved-inquiry clearance, native filter
 fit, sanitized photo-picker recovery and authored decorative About art.

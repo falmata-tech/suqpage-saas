@@ -48,7 +48,7 @@ export default function Account() {
     setError("");
     clearAuthIssue();
     try {
-      if (!auth) throw Error("Sign-in is not configured.");
+      if (!auth) throw Error("Sign-in is temporarily unavailable.");
       if(sent)requestAccountEntry();
       if (!sent) {
         const mode = await request<{mode:'otp'|'password'}>('auth/mode',{body:{email:email.trim()}});

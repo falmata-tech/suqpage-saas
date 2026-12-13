@@ -52,13 +52,13 @@ export default async function SettingsPage({searchParams}:{searchParams:Promise<
               <div className="field full"><label htmlFor="business-live-url">{t('Live-session link')}</label><input id="business-live-url" type="url" name="liveUrl" defaultValue={business.live_url} placeholder="https://..."/></div>
               <label className="check-field field full"><input type="checkbox" name="isLive" defaultChecked={Boolean(business.is_live)}/>{t('Show this business as live now on its page and across the AfricMade Market')}</label>
             </>:<>
-              <div className="field full"><label htmlFor="business-title">{t('Page title')}</label><input id="business-title" name="siteTitle" maxLength={120} defaultValue={business.site_title||business.name}/></div>
+              <div className="field full"><label htmlFor="business-title">{t('Showroom title')}</label><input id="business-title" name="siteTitle" maxLength={120} defaultValue={business.site_title||business.name}/></div>
               <div className="field full"><label htmlFor="business-description">{t('Search and sharing description')}</label><textarea id="business-description" name="siteDescription" maxLength={240} rows={4} defaultValue={business.site_description||business.description}/></div>
             </>}
           </FocusedEditForm>:
           section==='identity'?<>{business.logo_path?<img src={business.logo_path} alt={t('Current business logo')} width={80} height={80} style={{objectFit:'contain'}}/>:null}<dl className={recordStyles.facts}><dt>{t('Business name')}</dt><dd>{business.name}</dd><dt>{t('Showroom link')}</dt><dd>@{business.handle} · <Link href={`${readHref}&edit=handle`}>{t('Edit')}</Link></dd><dt>{t('Notification email')}</dt><dd>{business.contact_email||t('Not configured')}</dd></dl></>:
           section==='live'?<dl className={recordStyles.facts}><dt>{t('Live platform')}</dt><dd>{business.live_platform||t('Not configured')}</dd><dt>{t('Live-session link')}</dt><dd>{business.live_url||t('Not configured')}</dd><dt>{t('Live')}</dt><dd>{t(business.is_live?'Yes':'No')}</dd></dl>:
-          <dl className={recordStyles.facts}><dt>{t('Page title')}</dt><dd>{business.site_title||business.name}</dd><dt>{t('Search and sharing description')}</dt><dd>{business.site_description||business.description||t('Not set')}</dd></dl>}
+          <dl className={recordStyles.facts}><dt>{t('Showroom title')}</dt><dd>{business.site_title||business.name}</dd><dt>{t('Search and sharing description')}</dt><dd>{business.site_description||business.description||t('Not set')}</dd></dl>}
       </section>
     </div>
   </DashboardShell>;

@@ -68,13 +68,14 @@ a generic website builder, checkout marketplace or unrelated architecture rewrit
 
 Use **AfricMade**, the owner-supplied minimal orange showroom artwork and the canonical
 values/assets in `lib/brand.ts` consistently across web, mobile, mail and store
-media. The Market introduction and search presentation lead with digital
-showroom discovery for Africa's producers. Buyers can explore producer stories,
-products and production details before starting an inquiry. The public entry
-points also give producers a visible path to create a showroom. About explains
-how each audience uses AfricMade. Individual and business buyers share the
-product and inquiry workflows, with order options on the product page. The
-phone Market introduction stays compact. See FE-081.
+media. Use “Digital showrooms from Africa’s producers” on the homepage. Buyers
+can browse without an account, see how producers work, check the price and
+supply facts they list and ask the producer directly. The homepage and About
+give producers a path to create a showroom. The producer explanation covers
+publishing a story and products, sharing one showroom link and following up
+using the buyer's contact details. The phone headline leaves room for the map.
+Individual and business buyers use the same inquiry workflow. See FE-070 and
+FE-081.
 Logos and merchant pictures are not recolored by a showroom accent or locale.
 Launcher and installed-web icons use the approved orange symbol on white with
 mask-safe padding. Android's system splash uses a dedicated padded symbol,
@@ -243,6 +244,19 @@ Remove internal implementation notes, placeholder sales claims and repeated butt
 instructions. Keep necessary privacy, security and failure guidance. Merchant-entered
 text is data, not material to rewrite or translate without authorization.
 Use the same meaning across platforms while adapting wording and layout naturally.
+Review copy in the screen where a person reads it. Let the heading name the task,
+let the action say what it does, and keep a sentence only if it helps someone
+decide, act or recover. Apply the same judgment to hidden labels and public metadata.
+Use showroom/showroom link for the public presence, owner invitation for owner
+access, Price unit for the seller's price label, Quantity unit for order measures,
+and Usual preparation time for the wait before an order is ready. Hidden panels, accessible labels and recovery
+messages follow the same vocabulary. Inquiry, report, staff and alert dates use
+the selected interface language; invitation expiry also names its timezone.
+Staff location/visibility editing uses one bounded form, with the saved summary
+on the read screen. Category choices have wrapping labels beside separate input
+and illustration tracks. Descriptive translated image-theme labels keep their
+stored values; an empty real-business directory offers example showrooms on the
+map. Counted filter names retain each language's visible action wording.
 
 Details: FE-029/FE-036/FE-040/FE-053/FE-054/FE-056 and the relevant current specs.
 

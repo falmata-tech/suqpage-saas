@@ -140,7 +140,7 @@ export default async function ProducerReviewPage({searchParams}: {searchParams: 
       <Link className="small-btn" href={path+queryString(filters)}>{t('Back to verification queue')}</Link>
       {queue.selected ? <ReviewDetail item={queue.selected} queue={queue} filters={filters} t={t} locale={locale}/> : <p>{t('Verification case not found.')}</p>}
     </> : <>
-      <CollectionToolbar action={path} search={q.q ?? ''} placeholder={t('Business name or handle')}
+      <CollectionToolbar action={path} search={q.q ?? ''} placeholder={t('Business name or link name')}
         activeFilters={Boolean(q.q || queue.status!=='active')}>
         <label><span>{t('Status')}</span><select name="status" defaultValue={queue.status}>{reviewStatusOptions.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></label>
       </CollectionToolbar>

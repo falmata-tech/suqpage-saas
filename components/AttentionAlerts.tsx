@@ -1,4 +1,5 @@
 "use client";
+import {useLocale} from 'next-intl';
 import {useEffect,useRef,useState} from 'react';
 import {Bell,X} from 'lucide-react';
 import {useUiText} from '@/lib/i18n/ui';
@@ -9,7 +10,7 @@ import {peerFooterVisible} from './ChatReadObserver';
 
 export default function AttentionAlerts({identity,endpoint='/api/attention',onOpen}:{identity:string;endpoint?:string;onOpen?:()=>void}) {
   type Feed=AttentionFeed&{push?:{web:{available:boolean;publicKey:string}}};
-  const t=useUiText(),[feed,setFeed]=useState<Feed|null>(null),[error,setError]=useState(''),[open,setOpen]=useState(false),[busy,setBusy]=useState(false);
+  const t=useUiText(),locale=useLocale(),[feed,setFeed]=useState<Feed|null>(null),[error,setError]=useState(''),[open,setOpen]=useState(false),[busy,setBusy]=useState(false);
   const openRef=useRef(false);openRef.current=open;
   const identityRef=useRef(identity);identityRef.current=identity;
   const dialog=useRef<HTMLDialogElement>(null),button=useRef<HTMLButtonElement>(null),audio=useRef<AudioContext|null>(null),soundAt=useRef(0),latest=useRef<number|null>(null);
@@ -78,7 +79,7 @@ export default function AttentionAlerts({identity,endpoint='/api/attention',onOp
       }).catch(()=>setError('Could not update alerts. Try again.')):void notifications()}>{t(deviceEnabled?'Turn off notifications':'Turn on notifications')}</button></div>:null}
       {Boolean(feed?.unread)&&<div className={styles.settings}><button type="button" className={styles.trigger} disabled={busy} onClick={()=>void update({action:'read_all',id:feed!.latestId})}>{t('Mark all read')}</button></div>}
       {error?<p role="alert" className={`${styles.notice} ${styles.error}`}>{t(error)}</p>:null}
-      {!feed?<p className={styles.notice}>{t('Loading…')}</p>:!feed.items.length?<p className={styles.notice}>{t('No alerts yet.')}</p>:<div className={styles.items}>{feed.items.map(item=><button key={item.id} type="button" className={styles.item} data-unread={!item.read} disabled={busy} onClick={()=>void visit(item)}><strong>{t(attentionLabel(item))}</strong><small>{item.channel?t(item.channel==='transport'?'Transport':'Business support')+' · ':''}{new Date(item.createdAt).toLocaleString(undefined,{hour12:true})}</small></button>)}</div>}
+      {!feed?<p className={styles.notice}>{t('Loading…')}</p>:!feed.items.length?<p className={styles.notice}>{t('No alerts yet.')}</p>:<div className={styles.items}>{feed.items.map(item=><button key={item.id} type="button" className={styles.item} data-unread={!item.read} disabled={busy} onClick={()=>void visit(item)}><strong>{t(attentionLabel(item))}</strong><small>{item.channel?t(item.channel==='transport'?'Transport':'Business support')+' · ':''}{new Date(item.createdAt).toLocaleString(locale,{hour12:true})}</small></button>)}</div>}
     </dialog>
   </>;
 }

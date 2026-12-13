@@ -90,7 +90,7 @@ try {
   assert.ok(await page.evaluate(()=>window.drawerTestMap===document.querySelector('.discovery-map')),'Map is never remounted');
   await panel.locator('.discovery-business-results button').filter({hasText:'Aloe Field Care'}).click();
   await expect(panel).toBeHidden();await expect(page.locator('.discovery-preview')).toBeVisible();
-  await page.getByRole('button',{name:'Close page preview',exact:true}).click();
+  await page.getByRole('button',{name:'Close showroom preview',exact:true}).click();
   await page.goto(base+'/?q=lotion',{waitUntil:'domcontentloaded'});await expect(panel).toBeVisible();await expect.poll(()=>panel.evaluate(el=>getComputedStyle(el).transform)).toBe('matrix(1, 0, 0, 1, 0, 0)');await expect(page.getByLabel('Filter by category')).toContainText('All categories');
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await panel.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');

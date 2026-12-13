@@ -299,7 +299,7 @@ async function currentSupportClient(user: SessionUser, lock = false) {
 }
 
 export async function assertOwnerTransport(user:SessionUser,conversationId?:number,publicRef?:unknown) {
-  if (!await currentSupportClient(user)) throw new SupportError('A client account is required.','forbidden');
+  if (!await currentSupportClient(user)) throw new SupportError('Sign in as the account owner to continue.','forbidden');
   if (conversationId === undefined) return;
   const row=await requireConversation(user,conversationId);
   if(row.participant_kind!=='client'||row.assistance_category!=='shipment_observation')throw new SupportError('Transport request was not found.','not_found');
@@ -484,7 +484,7 @@ export async function submitOwnerTransportCallback(
 ){
   return runtimeTransaction(async()=>{
     await lockSupportWork();
-    if(!await currentSupportClient(user,true))throw new SupportError('A client account is required.','forbidden');
+    if(!await currentSupportClient(user,true))throw new SupportError('Sign in as the account owner to continue.','forbidden');
     const row=await requireConversation(user,conversationId);
     if(row.participant_kind!=='client'||row.business_id!==user.business_id||row.assistance_category!=='shipment_observation')throw new SupportError('Transport request was not found.','not_found');
     if(input.publicRef!==row.public_ref)throw new SupportError('This chat changed. Please refresh.','conversation_changed');
@@ -777,7 +777,7 @@ export async function createSupportConversation(
   now = Date.now(),
 ) {
   if (user.access_role !== "client" || !user.business_id) {
-    throw new SupportError("A client account is required.", "forbidden");
+    throw new SupportError("Sign in as the account owner to continue.", "forbidden");
   }
   const subject = cleanText(input.subject, 120);
   const message = cleanText(input.message, 4000);
@@ -788,7 +788,7 @@ export async function createSupportConversation(
 
   const created = await runtimeTransaction(async () => {
     await lockSupportWork();
-    if(!await currentSupportClient(user,true))throw new SupportError('A client account is required.','forbidden');
+    if(!await currentSupportClient(user,true))throw new SupportError('Sign in as the account owner to continue.','forbidden');
     const duplicate = await runtimeGet<{ id: number; public_ref: string; business_name: string; business_id:number; assistance_category:string; subject:string; body:string }>(`
       SELECT c.id,c.public_ref,b.name business_name,c.business_id,c.assistance_category,c.subject,m.body
       FROM support_messages m
@@ -850,7 +850,7 @@ export async function createSupportConversation(
 }
 
 export async function createOwnerTransportConversation(user:SessionUser,input:{name:unknown;phone:unknown;origin:unknown;destination:unknown;message?:unknown;idempotencyKey:unknown;coordinatorId?:unknown},now=Date.now()) {
-  if(user.access_role!=='client'||!user.business_id)throw new SupportError('A client account is required.','forbidden');
+  if(user.access_role!=='client'||!user.business_id)throw new SupportError('Sign in as the account owner to continue.','forbidden');
   if(!selectTransportCoordinator(input.coordinatorId).ok)throw new SupportError('Choose a logistics service provider.','invalid_request');
   const name=transportField(input.name,'Enter your name.',80),origin=transportField(input.origin,'Enter the pickup location.',120),destination=transportField(input.destination,'Enter the destination.',120);
   if(typeof input.phone!=='string'||input.phone.length>40)throw new SupportError('Enter a valid phone number.','phone_required');
@@ -860,7 +860,7 @@ export async function createOwnerTransportConversation(user:SessionUser,input:{n
   if(message.length>4000)throw new SupportError('Describe what you need in 4,000 characters or fewer.','invalid_request');
   const created=await runtimeTransaction(async()=>{
     await lockSupportWork();
-    if(!await currentSupportClient(user,true))throw new SupportError('A client account is required.','forbidden');
+    if(!await currentSupportClient(user,true))throw new SupportError('Sign in as the account owner to continue.','forbidden');
     const existing=await runtimeGet<{id:number;public_ref:string;business_id:number;participant_kind:string;assistance_category:string;requester_label:string;visitor_phone:string;transport_origin:string;transport_destination:string;body:string}>(`SELECT c.id,c.public_ref,c.business_id,c.participant_kind,c.assistance_category,c.requester_label,c.visitor_phone,c.transport_origin,c.transport_destination,m.body
       FROM support_messages m JOIN support_conversations c ON c.id=m.conversation_id
       WHERE m.sender_key=? AND m.idempotency_key=?`,[`user:${user.id}`,key]);

@@ -1,3 +1,4 @@
+import {discoveryLocationLabel} from "@/lib/discovery-contract";
 
 import { getUiText } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -34,7 +35,7 @@ export default async function AdminBusinesses({ searchParams }: {
       <div className="table-wrap admin-data-surface"><table className="data-table"><thead><tr><th>{t("Business")}</th><th>{t("Access")}</th><th>{t("Discovery setup")}</th><th>{t("Showroom status")}</th><th><span className="sr-only">{t("Workspace")}</span></th></tr></thead><tbody>{businesses.items.map((business)=><tr key={business.id}>
         <td data-label={t("Business")}><strong>{business.name}</strong><br/><small>@{business.handle}</small></td>
         <td data-label={t("Access")}>{business.client_email ? <><strong>{business.client_name}</strong><br/><small>{business.client_email}{business.client_count > 1 ? t(" · {value1} users", { value1: business.client_count }) : ""}</small></> : <span className="muted">{t("Invitation pending")}</span>}</td>
-        <td data-label={t("Discovery setup")}><span className={`badge ${business.marketplace_excluded ? "cancelled" : business.marketplace_approved_at ? "active" : "limited"}`}>{business.marketplace_excluded ? t("hidden") : business.marketplace_approved_at ? t("Ready") : t("Setup needed")}</span>{business.marketplace_city || business.marketplace_region ? <><br/><small>{[business.marketplace_city,business.marketplace_region].filter(Boolean).join(", ")}</small></> : null}</td>
+        <td data-label={t("Discovery setup")}><span className={`badge ${business.marketplace_excluded ? "cancelled" : business.marketplace_approved_at ? "active" : "limited"}`}>{business.marketplace_excluded ? t("hidden") : business.marketplace_approved_at ? t("Ready") : t("Setup needed")}</span>{business.marketplace_city || business.marketplace_region ? <><br/><small>{discoveryLocationLabel([business.marketplace_city||"",business.marketplace_region||""])}</small></> : null}</td>
 
         <td data-label={t("Showroom status")}><span className={`badge ${business.status}`}>{t(business.status==='active'?'Public':business.status==='draft'?'Private':'Suspended')}</span></td>
         <td data-label={t("Workspace")}><Link className="small-btn" href={`/dashboard?business=${business.id}${origin?'&'+origin:''}`}>{t("Open workspace")}</Link></td>

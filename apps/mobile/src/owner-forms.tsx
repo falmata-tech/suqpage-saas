@@ -305,7 +305,7 @@ export function PageEditor({
           <Text style={{flex:1,color:colors.ink,fontSize:14,fontWeight:'600'}}>{t('Show estimated visits publicly')}</Text>
         </Pressable>
       </Card>}
-      {task==='video'&&<Card><Copy muted>{t('TikTok, YouTube, Facebook videos or Instagram Reels')}</Copy><Field label={t('Business video')} hideLabel placeholder={t('Video link')} value={content.videoUrl} maxLength={500} editable={!action.busy} onChangeText={value=>update('videoUrl',value)} autoCapitalize="none"/></Card>}
+      {task==='video'&&<Card><Copy muted>{t('TikTok, YouTube, Facebook videos or Instagram Reels')}</Copy><Field label={t('Showroom video')} hideLabel placeholder={t('Video link')} value={content.videoUrl} maxLength={500} editable={!action.busy} onChangeText={value=>update('videoUrl',value)} autoCapitalize="none"/></Card>}
       {task==='cover'&&<Card><Photo refPath={content.heroImage} height={210} privateImage/><Button secondary label={t('Choose cover photo')} disabled={action.busy} onPress={()=>run(async()=>{const picked=await pickImages();if(!picked.length)return false;const form=new FormData();await addAsset(form,'file',picked[0]);const result=await ownerRequest<{ref:string}>('owner/cover',undefined,form);update('heroImage',result.ref);},'Photo ready. Save your page to apply it.')}/></Card>}
       {task==='contacts'&&[
         {label:'Social accounts',fields:publicContactFields.filter(field=>['whatsapp','telegram','tiktok','instagram','facebook'].includes(field.key))},
@@ -313,7 +313,7 @@ export function PageEditor({
       ].map(group=><Card key={group.label}><Copy heading>{t(group.label)}</Copy>{group.fields.map(field=><Field key={field.key} label={t(field.label)} value={content.contacts?.[field.key]||''} maxLength={500} editable={!action.busy} autoCapitalize="none" keyboardType={field.type==='tel'?'phone-pad':field.type==='email'?'email-address':'default'} onChangeText={value=>{guard.changed();setContent(current=>({...current,contacts:{...current.contacts,[field.key]:value}}));}}/>)}</Card>)}
     </>}
     {!preview&&taskActions}
-    {publicationReview&&<Sheet visible title={t('Publish page')} onClose={()=>{if(!action.busy)setPublicationReview(null);}}><ActionStatus state={action}/><Copy muted>{t('Your page and listed products will be visible to customers. You can update them any time.')}</Copy>{publicationReview.issues.map(issue=><Button key={issue.label} secondary label={t(issue.label)} onPress={()=>openMissing(issue.label)}/>)}<Button label={t('Publish page')} disabled={action.busy||publicationReview.issues.length>0} onPress={()=>run(async()=>{const checkpoint=guard.checkpoint();await ownerRequest('owner/publish',{version:publicationReview.version,revision:publicationReview.revision});setPublicationReview(null);guard.complete(onSaved||reload,signature,checkpoint);},'Your showroom is live')}/><Button secondary label={t('Cancel')} disabled={action.busy} onPress={()=>setPublicationReview(null)}/></Sheet>}
+    {publicationReview&&<Sheet visible title={t('Publish showroom')} onClose={()=>{if(!action.busy)setPublicationReview(null);}}><ActionStatus state={action}/><Copy muted>{t('Your page and listed products will be visible to customers. You can update them any time.')}</Copy>{publicationReview.issues.map(issue=><Button key={issue.label} secondary label={t(issue.label)} onPress={()=>openMissing(issue.label)}/>)}<Button label={t('Publish showroom')} disabled={action.busy||publicationReview.issues.length>0} onPress={()=>run(async()=>{const checkpoint=guard.checkpoint();await ownerRequest('owner/publish',{version:publicationReview.version,revision:publicationReview.revision});setPublicationReview(null);guard.complete(onSaved||reload,signature,checkpoint);},'Your showroom is live')}/><Button secondary label={t('Cancel')} disabled={action.busy} onPress={()=>setPublicationReview(null)}/></Sheet>}
     <OwnerEditConfirmation guard={guard}/>
   </>;
 }
@@ -468,19 +468,19 @@ export function ProductEditor({
         keyboardType="decimal-pad"
         editable={!action.busy}
       />
-      <Field label={t("Offered by")} value={quantityUnit} onChangeText={value=>{guard.changed();setQuantityUnit(value);}} editable={!action.busy} />
-      <ChoiceField label={t('Supply unit')} value={supplyUnit} disabled={action.busy} options={[{value:'',label:t('Use no supply unit')},...SUPPLY_UNITS.map(([value,label])=>({value,label:t(label)}))]} onChange={value=>{if(!action.isBusy()){guard.changed();setSupplyUnit(value);}}}/>
+      <Field label={t("Price unit")} value={quantityUnit} onChangeText={value=>{guard.changed();setQuantityUnit(value);}} editable={!action.busy} />
+      <ChoiceField label={t('Quantity unit')} value={supplyUnit} disabled={action.busy} options={[{value:'',label:t('No unit selected')},...SUPPLY_UNITS.map(([value,label])=>({value,label:t(label)}))]} onChange={value=>{if(!action.isBusy()){guard.changed();setSupplyUnit(value);}}}/>
       {!!supplyUnit && <>
         <Field label={t("Minimum quantity per order")} value={minimumOrderQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setMinimumOrderQuantity(value);}} editable={!action.busy}/>
         <Field label={t("Maximum quantity per order")} value={maximumOrderQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setMaximumOrderQuantity(value);}} editable={!action.busy}/>
         <Copy muted>{t("Publish both quantities to appear in quantity searches.")}</Copy>
-        {price.trim()!=='' && <Field label={t("Quantity covered by the price")} value={priceQuantity} keyboardType="number-pad" maxLength={9}
+        {price.trim()!=='' && <Field label={t("Quantity for this price")} value={priceQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setPriceQuantity(value);}} editable={!action.busy}/>}
       </>}
       <Field label={t("Minimum order")} value={minimumOrderSummary} onChangeText={value=>{guard.changed();setMinimumOrderSummary(value);}} editable={!action.busy} />
-      <Field label={t("Typical lead time")} value={leadTimeSummary} onChangeText={value=>{guard.changed();setLeadTimeSummary(value);}} editable={!action.busy} />
+      <Field label={t("Usual preparation time")} value={leadTimeSummary} onChangeText={value=>{guard.changed();setLeadTimeSummary(value);}} editable={!action.busy} />
       <Field label={t("Supply capacity")} value={capacitySummary} onChangeText={value=>{guard.changed();setCapacitySummary(value);}} editable={!action.busy} />
       </View>
       <View style={{gap:16,display:panel==="media"?"flex":"none"}} accessibilityElementsHidden={panel!=="media"} importantForAccessibility={panel==="media"?"auto":"no-hide-descendants"}>

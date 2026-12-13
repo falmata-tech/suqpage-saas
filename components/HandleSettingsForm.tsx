@@ -27,7 +27,7 @@ export default function HandleSettingsForm({settings,businessId,admin=false,acti
       <div className="field full"><small>{t('You can change your link once every 30 days.')}</small></div>
       {admin?<div className="field full"><label htmlFor="handle-reason">{t('Support reason')}</label><textarea id="handle-reason" name="reason" required minLength={5} maxLength={300}/></div>:null}
     </>}
-    <div className="field full inline-actions">{!locked&&<button className="btn brand" disabled={!ready||saving}>{saving?t('Saving...'):t('Save link')}</button>}<button type="button" className="btn secondary" disabled={saving} onClick={()=>exit.requestExit(cancelHref)}>{t('Cancel')}</button></div>
+    <div className="field full inline-actions">{!locked&&<button className="btn brand" disabled={!ready||saving}>{saving?t('Saving…'):t('Save link')}</button>}<button type="button" className="btn secondary" disabled={saving} onClick={()=>exit.requestExit(cancelHref)}>{t('Cancel')}</button></div>
     </fieldset>
     {exit.confirmation}
   </form>;

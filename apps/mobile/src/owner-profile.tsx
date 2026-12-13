@@ -35,7 +35,7 @@ export function ShowroomMenu() {
   const {t}=useApp();
   function open(section:string,view?:string){router.push({pathname:'/owner/[section]',params:{section,returnTo:'showroom',...(view?{view}:{})}});}
   return <><Copy big heading>{t('Your showroom')}</Copy><Button secondary label={t('Preview showroom')} icon="eye" onPress={()=>open('page','preview')}/>{[
-    {label:'Story and media',items:[{label:'About the business',section:'page',view:'about'},{label:'Cover photo',section:'cover'},{label:'Business video',section:'page',view:'video'}]},
+    {label:'Story and media',items:[{label:'About the business',section:'page',view:'about'},{label:'Cover photo',section:'cover'},{label:'Showroom video',section:'page',view:'video'}]},
     {label:'Appearance',items:[{label:'Showroom color',section:'page',view:'color'}]},
     {label:'Contact and sharing',items:[{label:'Public contact details',section:'page',view:'contacts'},{label:'Showroom link',section:'handle'}]},
   ].map(group=><View key={group.label} style={{gap:8}}><Text style={{fontSize:13,lineHeight:20,fontWeight:'600',color:colors.muted}}>{t(group.label)}</Text><View style={{borderWidth:1,borderColor:colors.line,borderRadius:12,overflow:'hidden',backgroundColor:'white'}}>{group.items.map((item,index)=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={t(item.label)} onPress={()=>open(item.section,item.view)} style={{minHeight:60,padding:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,borderTopWidth:index?1:0,borderColor:colors.line}}><Text style={{fontSize:14,lineHeight:21,fontWeight:'600',color:colors.ink}}>{t(item.label)}</Text><Text accessibilityElementsHidden style={{color:colors.muted,fontSize:20}}>›</Text></Pressable>)}</View></View>)}</>;
@@ -54,7 +54,7 @@ export function CoverEditor({home,onSaved,onCancel}: {home: OwnerHome;onSaved:()
     <Photo refPath={asset?.uri || current.heroImage} height={230} privateImage={!asset}/>
     {asset && <Copy muted>{t('Unsaved changes')}</Copy>}
     <Button secondary disabled={action.busy} label={t('Choose cover photo')} onPress={()=>void action.run(async()=>{const picked=await pickImages();if(!picked.length)return false;guard.changed();setAsset(picked[0]);setUploaded('');return false;})}/>
-    <Button disabled={action.busy || !asset} label={t(action.busy?'Saving...':'Save')} onPress={()=>void action.run(async()=>{
+    <Button disabled={action.busy || !asset} label={t(action.busy?'Saving…':'Save')} onPress={()=>void action.run(async()=>{
       if(!asset)return false;
       const checkpoint=guard.checkpoint();
       let ref=uploaded;

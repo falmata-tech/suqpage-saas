@@ -14,7 +14,7 @@ import { supportIdlePresentation } from '../../../lib/support-idle-contract';
 import {clientChatPresentation,type ClientChatSnapshot} from '../../../lib/support-client-state';
 import ResourceLoading from './ResourceLoading';
 export function Inquiries({focusId}:{focusId?:string}={}) {
-  const {t,ownerRequest}=useApp(),action=useAction();
+  const {t,ownerRequest,locale}=useApp(),action=useAction();
   const [page,setPage]=useState(1),[query,setQuery]=useState(""),[status,setStatus]=useState(""),[focus,setFocus]=useState(focusId||""),[focused,setFocused]=useState(false);
   const acknowledged=useRef(new Set<number>());
   useEffect(()=>{setFocus(focusId||"");},[focusId]);
@@ -36,12 +36,12 @@ export function Inquiries({focusId}:{focusId?:string}={}) {
     {focus?<Button secondary label={t("Back to inbox")} onPress={()=>setFocus("")}/>:<View style={s.wrap}>{["","follow_up","new","contacted","confirmed","closed","cancelled"].map(value=><Chip key={value} label={t(value==="follow_up"?"Needs follow-up":value?value[0].toUpperCase()+value.slice(1):"All")} selected={value===status} onPress={()=>{setStatus(value);setPage(1);}}/>)}</View>}
     {!focus&&<Field label={t("Customer, phone, product or reference")} value={query} maxLength={120} onChangeText={value=>{setQuery(value);setPage(1);}}/>}
     <ResourceLoading load={load} variant="rows"/><ActionStatus state={action}/>
-    {detail?<Card><Copy big heading>{detail.customerName}</Copy><Copy selectable>{t("Inquiry reference")} · {inquiryReference(detail.id)}</Copy><Copy muted>{new Date(detail.createdAt).toLocaleString()}</Copy><Copy selectable>{detail.contact}</Copy>
+    {detail?<Card><Copy big heading>{detail.customerName}</Copy><Copy selectable>{t("Inquiry reference")} · {inquiryReference(detail.id)}</Copy><Copy muted>{new Date(detail.createdAt).toLocaleString(locale)}</Copy><Copy selectable>{detail.contact}</Copy>
       <View style={s.wrap}>{inquiryContactLinks(detail.contactMethod,detail.contact).map(link=><Button key={link.label} secondary label={t(link.label)} onPress={()=>void action.run(()=>openLink(link.href))}/>)}</View>
       <Copy big>{t("Customer message")}</Copy><Copy selectable>{detail.note}</Copy>
       {detail.items.map((item,index)=><View key={index} style={{gap:6}}><Copy big>{item.name}</Copy><Copy>{t("Quantity:")} {item.quantity||t("Open for discussion")}</Copy>{Object.keys(item.options||{}).length>0&&<Copy>{Object.entries(item.options).map(([k,v])=>`${k}: ${v}`).join(" · ")}</Copy>}</View>)}
       <Copy>{t("Inquiry status")}</Copy><View style={s.wrap}>{["new","contacted","confirmed","closed","cancelled"].map(value=><Chip key={value} label={t(value[0].toUpperCase()+value.slice(1))} selected={value===detail.status} onPress={()=>void action.run(async()=>{await ownerRequest(`owner/inquiries/${detail.id}`,{status:value});load.reload();})}/>)}</View>
-    </Card>:!focus?load.data?.items.map(item=><Card key={item.id}><Copy big>{item.customerName}</Copy><View style={s.wrap}>{!item.readAt&&<Copy>{t("Unread")}</Copy>}<Copy>{t(item.status)}</Copy></View><Copy>{item.note.slice(0,140)}</Copy><Copy muted>{new Date(item.createdAt).toLocaleString()}</Copy><Button secondary label={t("Open inquiry")} onPress={()=>setFocus(String(item.id))}/></Card>):null}
+    </Card>:!focus?load.data?.items.map(item=><Card key={item.id}><Copy big>{item.customerName}</Copy><View style={s.wrap}>{!item.readAt&&<Copy>{t("Unread")}</Copy>}<Copy>{t(item.status)}</Copy></View><Copy>{item.note.slice(0,140)}</Copy><Copy muted>{new Date(item.createdAt).toLocaleString(locale)}</Copy><Button secondary label={t("Open inquiry")} onPress={()=>setFocus(String(item.id))}/></Card>):null}
     {!load.loading&&!load.error&&load.data&&!load.data.items.length&&<Copy>{t(focus?"Inquiry not found.":"No inquiries yet.")}</Copy>}
     {!focus&&load.data&&load.data.pages>1&&<View style={s.row}><Button secondary label={t("Previous")} disabled={page<=1} onPress={()=>setPage(p=>p-1)}/><Copy>{load.data.page} / {load.data.pages}</Copy><Button secondary label={t("Next")} disabled={page>=load.data.pages} onPress={()=>setPage(p=>p+1)}/></View>}
   </>;

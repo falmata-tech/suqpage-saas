@@ -38,7 +38,7 @@ for(const component of ['OwnerBusinessForm','HandleSettingsForm','AccountProfile
   const pending=submit(root);let current=render();const saving=current;
   reject(new Error('private provider/token details'));await assert.doesNotReject(pending,'A rejected save must remain inside the editor as a recoverable localized error');current=render();
   assert.equal(saving.props['aria-busy'],true,'Saving must be announced while the action is pending');
-  assert.equal(elements(saving).find(n=>n.type==='button'&&(text(n)==='Saving...'||text(n)==='Save business details'))?.props.disabled,true,'Pending saves must disable their primary action');
+  assert.equal(elements(saving).find(n=>n.type==='button'&&(text(n)==='Saving…'||text(n)==='Save business details'))?.props.disabled,true,'Pending saves must disable their primary action');
   const cancel=elements(saving).find(n=>n.type==='button'&&text(n)==='Cancel');assert.ok(cancel,'Every focused editor pairs Save with Cancel');assert.equal(cancel.props.disabled,true,'Cancel cannot abandon a pending write');
   if(component==='HandleSettingsForm')assert.equal(elements(saving).find(n=>n.type==='fieldset')?.props.disabled,true,'The complete link input group is locked while its command is pending');
   assert.equal(state.acceptedExits,0,'A failed command cannot authorize leaving the dirty editor');

@@ -135,7 +135,7 @@ test('FE-081 the phone supply filters apply together, preserve criteria across v
  await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
  await expect(dialog.getByRole('alert')).toBeVisible();
  await expect(page).not.toHaveURL(/orderQuantity/);
- await dialog.getByLabel('Supply unit',{exact:true}).selectOption('kg');
+ await dialog.getByLabel('Quantity unit',{exact:true}).selectOption('kg');
  await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
  await expect(dialog).toHaveCount(0);await expect(trigger).toBeFocused();
  await expect(page).toHaveURL(url=>url.searchParams.get('p.availability')==='limited'&&url.searchParams.get('p.capacityListed')==='true'&&url.searchParams.get('p.orderQuantity')==='20');

@@ -32,7 +32,7 @@ try {
     await expect(page.locator('.discovery-preview')).toBeVisible();
     await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThanOrEqual(14);
     await page.screenshot({path:`${out}/selected-shop-${width}.png`,fullPage:true});
-    await page.getByRole('button',{name:'Close page preview',exact:true}).click();
+    await page.getByRole('button',{name:'Close showroom preview',exact:true}).click();
     const center=await map.getAttribute('data-map-center');
     await page.getByRole('link',{name:'Next page',exact:true}).click();
     await expect(page).toHaveURL(/page=2/);

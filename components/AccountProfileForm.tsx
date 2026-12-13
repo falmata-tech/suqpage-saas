@@ -18,7 +18,7 @@ export default function AccountProfileForm({name,email,phone,action,returnTo='pr
     <div className="field"><label htmlFor="profile-name">{t('Name')}</label><input id="profile-name" name="name" value={enteredName} onChange={e=>setName(e.target.value)} required maxLength={80} disabled={busy}/></div>
     <div className="field"><label htmlFor="profile-email">{t('Account email')}</label><input id="profile-email" value={email} readOnly/></div>
     <div className="field"><label htmlFor="profile-phone">{t('Account phone')}</label><input id="profile-phone" name="accountPhone" value={enteredPhone} onChange={e=>setPhone(e.target.value)} type="tel" maxLength={40} disabled={busy}/></div>
-    <div className="field full inline-actions"><button className="btn brand" disabled={busy}>{t(busy?'Saving...':'Save changes')}</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>exit.requestExit(cancelHref)}>{t('Cancel')}</button></div>
+    <div className="field full inline-actions"><button className="btn brand" disabled={busy}>{t(busy?'Saving…':'Save changes')}</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>exit.requestExit(cancelHref)}>{t('Cancel')}</button></div>
     {exit.confirmation}
   </form>;
 }

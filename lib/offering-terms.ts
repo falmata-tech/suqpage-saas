@@ -46,11 +46,11 @@ export function parseOrderTerms(raw: unknown): OrderTerms {
   const input = raw as Record<string, unknown>;
   const unit = input.supplyUnit;
   const supplyUnit = unit === undefined || unit === null || unit === '' ? null : unit;
-  if (supplyUnit !== null && !isSupplyUnit(supplyUnit)) throw new Error('Choose a valid supply unit.');
+  if (supplyUnit !== null && !isSupplyUnit(supplyUnit)) throw new Error('Choose a valid quantity unit.');
   const minimumOrderQuantity = parseSupplyQuantity(input.minimumOrderQuantity);
   const maximumOrderQuantity = parseSupplyQuantity(input.maximumOrderQuantity);
   const priceQuantity = parseSupplyQuantity(input.priceQuantity);
-  if (!supplyUnit && (minimumOrderQuantity || maximumOrderQuantity || priceQuantity)) throw new Error('Choose a supply unit for these quantities.');
+  if (!supplyUnit && (minimumOrderQuantity || maximumOrderQuantity || priceQuantity)) throw new Error('Choose a quantity unit for these amounts.');
   if (minimumOrderQuantity && maximumOrderQuantity && minimumOrderQuantity > maximumOrderQuantity) {
     throw new Error('Maximum order must be at least the minimum order.');
   }

@@ -78,11 +78,11 @@ test('FE-056 focused web tasks have one visible title, accessible fields and pub
   const f=await fixture('web',task),tree=f.render();
   const legend=tree.find(node=>node.type==='legend');assert.ok(legend);assert.equal(legend.props.className,'sr-only');
   assert.equal(tree.filter(node=>node.type==='h1').length,1);
-  assert.ok(!tree.some(node=>node.props['aria-label']==='Page publication'));
+  assert.ok(!tree.some(node=>node.props['aria-label']==='Showroom publication'));
   const field=tree.find(node=>node.type==='label'||node.props.id==='shop-cover-label');assert.ok(field);assert.equal(field.props.className,'sr-only');
  }
  const f=await fixture('web');(f.props.catalog as{business:{status:string}}).business.status='active';f.props.initialPublication={revision:1,content};let tree=f.render();assert.ok(!tree.some(node=>node.type==='button'&&text(node.props.children)==='Restore previous'));
- press(named(tree,'Preview'));tree=f.render();assert.ok(named(tree,'Restore previous'));assert.ok(tree.some(node=>node.props['aria-label']==='Page publication'));
+ press(named(tree,'Preview'));tree=f.render();assert.ok(named(tree,'Restore previous'));assert.ok(tree.some(node=>node.props['aria-label']==='Showroom publication'));
 });
 for(const platform of ['web','native'] as const)test(`FE-081 ${platform} About saves the owner-selected showroom facts as draft content`,async()=>{
  const f=await fixture(platform),tree=f.render();
@@ -103,7 +103,7 @@ for(const platform of ['web','native'] as const)test(`FE-081 ${platform} About s
 });
 
 test('FE-056 focused native tasks hide duplicate visible field labels while retaining accessible names and Preview publication',async()=>{
- for(const task of ['about','video']){const f=await fixture('native',task),tree=f.render();const field=tree.find(node=>node.type==='Field');assert.ok(field);assert.equal(field.props.hideLabel,true);assert.equal(field.props.label,task==='about'?'About the business':'Business video');assert.ok(!tree.some(node=>node.type==='Button'&&node.props.label==='Publish'));press(named(tree,'Preview'));assert.ok(named(f.render(),'Publish'));}
+ for(const task of ['about','video']){const f=await fixture('native',task),tree=f.render();const field=tree.find(node=>node.type==='Field');assert.ok(field);assert.equal(field.props.hideLabel,true);assert.equal(field.props.label,task==='about'?'About the business':'Showroom video');assert.ok(!tree.some(node=>node.type==='Button'&&node.props.label==='Publish'));press(named(tree,'Preview'));assert.ok(named(f.render(),'Publish'));}
  const color=await fixture('native','color');assert.ok(!color.render().some(node=>node.type==='Button'&&node.props.label==='Publish'),'Color changes remain a focused editing task over the full preview');
 });
 test('FE-056 native focused actions pair Save and Cancel and keep quiet navigation accessible',async()=>{
@@ -132,10 +132,10 @@ for(const platform of ['web','native'] as const)test(`FE-056 ${platform} opens e
 
 for(const platform of ['web','native'] as const)test(`FE-056 ${platform} failed save retains input, prevents duplicates and permits explicit retry`,async()=>{
  const f=await fixture(platform,'video');
- let tree=f.render();edit(input(tree,platform==='web'?'shop-video':'Business video'),'https://www.youtube.com/watch?v=aqz-KE-bpKQ');
+ let tree=f.render();edit(input(tree,platform==='web'?'shop-video':'Showroom video'),'https://www.youtube.com/watch?v=aqz-KE-bpKQ');
  let release:()=>void=()=>{};f.fixture.defer=()=>new Promise<void>(resolve=>{release=resolve;});
  const save=named(f.render(),platform==='web'?'Save':'Save changes');const first=press(save);press(save);await flush();assert.equal(f.fixture.writes.length,1,'The retained pending handler must not send twice');
- f.fixture.fail=true;release();await first;await flush();tree=f.render();assert.equal(input(tree,platform==='web'?'shop-video':'Business video').props.value,'https://www.youtube.com/watch?v=aqz-KE-bpKQ');assert.equal(f.fixture.routes.length,0);
+ f.fixture.fail=true;release();await first;await flush();tree=f.render();assert.equal(input(tree,platform==='web'?'shop-video':'Showroom video').props.value,'https://www.youtube.com/watch?v=aqz-KE-bpKQ');assert.equal(f.fixture.routes.length,0);
  f.fixture.defer=null;f.fixture.fail=false;await press(named(tree,platform==='web'?'Save':'Save changes'));await flush();assert.equal(f.fixture.writes.length,2);assert.equal(f.fixture.writes[1].version,4,'Failure never invents a new persisted version');
 });
 

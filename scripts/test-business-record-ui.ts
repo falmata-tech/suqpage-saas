@@ -14,12 +14,13 @@ async function page(entry:string) {
   const result=await build({entryPoints:[entry],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'record-screen-ports',setup(b){
     b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default new Proxy({}, {get:(_,key)=>key});'}));
     b.onResolve({filter:/^(next\/(link|navigation)|@\/)/},a=>['@/lib/business-workspace-navigation','@/lib/product-workspace-navigation','@/lib/support-navigation','@/components/StaffWorkspaceNavigation'].includes(a.path)?undefined:({path:a.path,namespace:'ports'}));
-    b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
+    b.onLoad({filter:/.*/,namespace:'ports'},a=>({resolveDir:process.cwd(),loader:'jsx',contents:
       a.path==='next/link'?`import React from 'react';export default ({children,...props})=><a {...props}>{children}</a>;`
       :a.path==='next/navigation'?`export const redirect=url=>{throw Object.assign(Error('redirect'),{url});},notFound=()=>{throw Error('not found');};`
       :a.path==='@/lib/auth'?`export const requireUser=async()=>fixture.actor;`
       :a.path==='@/lib/config'?`export const authDriver=()=> 'supabase';`
       :a.path==='@/lib/i18n/server'?`export const getUiText=async()=>s=>s;`
+      :a.path==='@/lib/discovery-contract'?`export {discoveryLocationLabel} from ${JSON.stringify(process.cwd()+'/lib/discovery-contract.ts')};`
       :a.path==='@/lib/capabilities'?`export const hasCapability=capability,isQueueAgent=queueAgent,canMaintainBasicProducts=maintainProducts,workspaceHomeHref=homeHref;`
       :a.path==='@/lib/staff-business-authority'?`export const currentStaffBusinessGrant=async actor=>fixture.staffGrant&&(actor.access_role==='team_member'||actor.access_role==='operations_manager'),currentBusinessAuthority=async(actor,id)=>actor.access_role==='platform_admin'?'administrator':actor.access_role==='client'&&actor.business_id===id?'owner':fixture.staffGrant&&(actor.access_role==='team_member'||actor.access_role==='operations_manager')?'staff':null;`
       :a.path==='@/lib/dashboard'?`export const resolveBusiness=async()=>fixture.business,resolveProductBusiness=async()=>fixture.business;`
@@ -53,7 +54,7 @@ test('FE-026 categories are read-first with one selected Add/Edit or explicit re
 
 test('FE-026 selected business overview shows saved status/activity without a duplicate full menu or editor',async()=>{
   const {render,fixture}=await page('app/dashboard/page.tsx');let html=await render({business:'18'});
-  assert.match(html,/<h1>Overview/);assert.match(html,/Preview showroom/);assert.match(html,/Page visits/);assert.match(html,/QA Owner/);assert.doesNotMatch(html,/<form|<details|client-workspace-actions|Edit page|Owner sign-in.*<input/);
+  assert.match(html,/<h1>Overview/);assert.match(html,/Preview showroom/);assert.match(html,/Showroom visits/);assert.match(html,/QA Owner/);assert.doesNotMatch(html,/<form|<details|client-workspace-actions|Edit page|Owner sign-in.*<input/);
   for(const href of ['/dashboard/products?business=18','/dashboard/settings?business=18','/dashboard/admin/discovery/18','/dashboard/access?business=18'])assert.ok(html.includes(`href="${href}"`),href);
   fixture.actor.access_role='team_member';html=await render({business:'18'});
   assert.match(html,/href="\/dashboard\/products\?business=18"/);

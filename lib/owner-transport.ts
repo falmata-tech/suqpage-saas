@@ -19,7 +19,7 @@ function flag(value:unknown){
 async function defaults(actor:SessionUser):Promise<OwnerTransportDefaults>{
   await assertOwnerTransport(actor);
   const row=await runtimeGet<{name:string;account_phone:string|null;public_phone:string|null}>(`SELECT u.name,u.account_phone,b.public_phone FROM users u JOIN businesses b ON b.id=u.business_id WHERE u.id=? AND u.business_id=?`,[actor.id,actor.business_id]);
-  if(!row)throw new SupportError('A client account is required.','forbidden');
+  if(!row)throw new SupportError('Sign in as the account owner to continue.','forbidden');
   const phone=[row.public_phone,row.account_phone].filter((value):value is string=>typeof value==='string').map(value=>value.replace(/[\s().-]/g,'')).find(value=>/^\+?[0-9]{7,15}$/.test(value))||'';
   return {name:row.name,phone};
 }

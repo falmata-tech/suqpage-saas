@@ -75,7 +75,7 @@ try {
   const coverFile = { name: "replacement-cover.webp", mimeType: sourceImage.headers()["content-type"].split(";")[0], buffer: await sourceImage.body() };
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
-    await expect(page.getByRole("region", { name: "Business profile editor" })).toHaveAttribute("aria-busy", "false");
+    await expect(page.getByRole("region", { name: "Showroom editor" })).toHaveAttribute("aria-busy", "false");
     const chooserPromise = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Upload image", exact: true }).click();
     const chooser = await chooserPromise;
@@ -103,7 +103,7 @@ try {
   const invalidUpload = page.waitForResponse((response) => response.url().endsWith(`/api/page-drafts/${businessId}/media`));
   await page.getByLabel("Choose cover image file").setInputFiles({ name: "invalid.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
   assert.equal((await invalidUpload).status(), 400);
-  await expect(page.getByRole("region", { name: "Business profile editor" }).getByRole("alert")).toContainText("valid JPEG");
+  await expect(page.getByRole("region", { name: "Showroom editor" }).getByRole("alert")).toContainText("valid JPEG");
   await expect(page.getByLabel("Cover image", { exact: true }).locator('button[aria-pressed="true"] img')).toHaveAttribute("src", `/api/page-drafts/${businessId}/media/${uploadedKeys.at(-1)}`);
   await page.reload();
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -139,8 +139,8 @@ try {
   await expect(publishButton).toBeFocused();
   assert.equal((await pool.query("SELECT count(*)::int AS count FROM owner_page_publications WHERE business_id=$1", [businessId])).rows[0].count, 0);
   await publishButton.click();
-  await confirmation.getByRole("button", { name: "Publish page", exact: true }).click();
-  await expect(page.getByLabel("Page publication").getByRole("status")).toHaveText("Profile published");
+  await confirmation.getByRole("button", { name: "Publish showroom", exact: true }).click();
+  await expect(page.getByLabel("Showroom publication").getByRole("status")).toHaveText("Profile published");
   await expect(publishButton).toBeDisabled();
   assert.equal((await fetch(publicCover)).status, 200, "Only the owner-published cover is publicly readable");
   assert.ok((await marketHtml()).includes(publicCoverPath), "Publish immediately refreshes the discovery cover cache");
@@ -190,10 +190,10 @@ try {
   assert.equal(stale.status(), 409);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Restore previous", exact: true }).click();
-  const restoreDialog = page.getByRole("dialog", { name: "Restore the previous page?", exact: true });
+  const restoreDialog = page.getByRole("dialog", { name: "Restore the previous showroom version?", exact: true });
   await page.screenshot({ caret: "initial", path: `${output}/restore-confirmation-390.png` });
   await restoreDialog.getByRole("button", { name: "Restore previous", exact: true }).click();
-  await expect(page.getByLabel("Page publication").getByRole("status")).toHaveText("Page live");
+  await expect(page.getByLabel("Showroom publication").getByRole("status")).toHaveText("Page live");
   assert.equal((await fetch(publicCover)).status, 404, "Restoring the original page revokes public draft-media access");
   assert.ok(!(await marketHtml()).includes(publicCoverPath), "Restore immediately removes the superseded discovery cover");
   await visitor.reload();
@@ -265,7 +265,7 @@ try {
   await page.route(`**/api/page-drafts/${businessId}`, (route) => route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Reload the latest saved page before continuing." }) }), { times: 1 });
   await page.getByLabel("About the business", { exact: true }).fill("A fresh collection for your home, available by inquiry.");
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Business profile editor" }).getByRole("alert")).toContainText("Reload the latest saved page");
+  await expect(page.getByRole("region", { name: "Showroom editor" }).getByRole("alert")).toContainText("Reload the latest saved page");
   await expect(page.getByLabel("About the business", { exact: true })).toHaveValue("A fresh collection for your home, available by inquiry.");
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Private draft saved" })).toBeVisible();

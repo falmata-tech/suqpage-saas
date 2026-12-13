@@ -32,7 +32,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{bu
     const businesses=staffGrant?await listAssignedBusinessesPage(user.id,params):admin?await listBusinessesPage(params):null;
     return <DashboardShell user={user} business={null}>
       <div className="dashboard-head standard-page-heading"><div><h1>{t('Business workspaces')}</h1><p>{t('Open a business to manage its page, products and customer activity.')}</p></div>{admin?<Link className="btn brand" href="/dashboard/clients/new">{t('Add business')}</Link>:null}</div>
-      <CollectionToolbar action="/dashboard" search={params.q||''} placeholder={t('Business or handle')}/>
+      <CollectionToolbar action="/dashboard" search={params.q||''} placeholder={t('Business name or link name')}/>
       {businesses?.items.length?<><div className="compact-business-list">{businesses.items.map(item=><Link key={item.id} className="compact-business-row" href={`/dashboard?business=${item.id}`}><span><strong>{item.name}</strong><small>@{item.handle}</small></span><span className={`badge ${item.status}`}>{t(item.status)}</span><b>{t('Open workspace')}</b></Link>)}</div><PaginationNav result={businesses} pathname="/dashboard" params={{q:params.q}}/></>:<div className="empty-state">{t('No businesses match this view.')}</div>}
     </DashboardShell>;
   }
@@ -54,7 +54,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{bu
     <div className="cards">
       <article className="metric"><span>{t('Page status')}</span><strong>{t(pageStatus)}</strong></article>
       <article className="metric"><span>{t('Products')}</span><strong>{activity.products}</strong>{canEditCatalog?<Link className={facts.taskLink} href={`/dashboard/products?business=${business.id}`}>{t('View products')}</Link>:null}</article>
-      {insights?<article className="metric" id="showroom-visits"><span>{t('Page visits')}</span><strong>{insights.totalVisitors}</strong><small>{t('Last 30 days')}: {insights.last30Days}</small></article>:null}
+      {insights?<article className="metric" id="showroom-visits"><span>{t('Showroom visits')}</span><strong>{insights.totalVisitors}</strong><small>{t('Last 30 days')}: {insights.last30Days}</small></article>:null}
     </div>
     {admin?<section className="panel"><h2>{t('Business details')}</h2><dl className={facts.facts}>
       <dt>{t('Business name')}</dt><dd>{business.name}<Link className={facts.taskLink} href={`/dashboard/settings?business=${business.id}`}>{t('Business details')}</Link></dd>

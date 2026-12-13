@@ -218,7 +218,7 @@ test('administrator and staff remain within workspace permissions',async({page,b
     await expect(readFeaturedOverride(target,dateIso)).resolves.toEqual({day:[],lineup:[]});
     await expect(page.locator('.featured-lineup-capacity strong')).toHaveText('4 of 4 selected');
   }finally{await removeAuditFault();}
-  await page.getByRole('button',{name:'Save lineup',exact:true}).click();await expect(page).toHaveURL(new RegExp(`date=${dateIso}&saved=lineup$`));await expect(page.getByText('The lineup was saved and the public timetable recalculated.',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Save lineup',exact:true}).click();await expect(page).toHaveURL(new RegExp(`date=${dateIso}&saved=lineup$`));await expect(page.getByText('Lineup saved. The public schedule is updated.',{exact:true})).toBeVisible();
   await page.reload();await expect(page.locator('.featured-schedule-summary')).toContainText('Manual lineup');
   const manualOrder=candidates.slice(0,4).reverse();await expect(page.locator('.featured-lineup-panel .compact-business-row strong')).toHaveText(manualOrder.map(business=>business.name));
   await expect(readFeaturedOverride(target,dateIso)).resolves.toEqual({day:[{mode:'manual'}],lineup:manualOrder.map((business,index)=>({businessId:business.id,position:index+1}))});

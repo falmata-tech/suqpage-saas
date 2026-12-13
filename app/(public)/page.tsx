@@ -45,7 +45,7 @@ async function MarketWorkspace({ searchParams }: { searchParams: MarketSearchPar
   const [discovery,productDiscovery]=await Promise.all([getIndependentPublicMarketplace('businesses',initialBusiness),getIndependentPublicMarketplace('products',initialProduct)]);
 
   return <>
-    {query.showroom === "inactive" ? <div className="landing-account-notice" role="status">{t("That showroom is temporarily unavailable. Explore other showrooms in Market.")}</div> : null}
+    {query.showroom === "inactive" ? <div className="landing-account-notice" role="status">{t("That showroom is unavailable. You can explore other showrooms here.")}</div> : null}
     <DiscoveryWorkspace
       discovery={discovery}
       productDiscovery={productDiscovery}
