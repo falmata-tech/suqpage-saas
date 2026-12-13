@@ -1,11 +1,11 @@
 {
   "status": "qualified_native_ui_for_listing",
   "captureKind": "genuine_native_android_qa",
-  "captureSource": "local production-volume review based on cc23bd5c6f3a33ce46533ed68acf5506237e0c6e",
+  "captureSource": "Local layered-discovery review based on 3a63d2748ae65d4b4dd66aa93043f613a5bb356f",
   "androidVersionCode": 1,
   "nativeUiInputsUnchanged": false,
   "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
-  "qualification": "Five genuine, unedited 1080x1920 Android API35 frames inspected locally. The product-search frame was recaptured on the cached com.africmade.qa development client with current Metro JavaScript after the reserved-heading fix. The other four frames are reused after source-delta and image review: their visible/shared UI inputs are unchanged from the prior clarity capture. SDK Tools overlay disabled through its own setting; synthetic maps and fictional examples. Visible sources are bound below. These are local listing candidates for the proposed batch, not published version7 UI equivalence, a new signed binary or Google Play-installed captures. No listing upload or provider write.",
+  "qualification": "Five genuine, unedited 1080x1920 Android API35 frames inspected locally. Market and About frames were recaptured on the cached com.africmade.qa development client with current Metro JavaScript. The other three are reused after source-delta and image review: their visible UI inputs are unchanged. SDK Tools overlay absent; synthetic maps and fictional examples. Current visible sources are bound below. These are local listing candidates, not published version7 UI equivalence, a new signed binary or Google Play-installed captures. No listing upload or provider write.",
   "images": [
     {
       "file": "01-digital-showroom.png",
@@ -17,7 +17,7 @@
     {
       "file": "02-find-producers-products.png",
       "sourceCapture": "02-find-producers-products.png",
-      "sha256": "e084c450a716b9cd8b8a8412f2d64145b04c517ed7baa98265f322ce243b0f2a",
+      "sha256": "20040ef2a53d24c98bd6c4c7e5d532c4e17577ca3d4108a7294f2df87b205d18",
       "alt": "Browse products and return to the producer’s showroom.",
       "edited": false
     },
@@ -31,7 +31,7 @@
     {
       "file": "04-for-buyers-and-producers.png",
       "sourceCapture": "04-for-buyers-and-producers.png",
-      "sha256": "ce8a5f93dfff50a6157a0eef15e29396c3883727f9f41975f28e6752537fe587",
+      "sha256": "2ad3b3703bc57e447c5efd275d036ebfe0a0c875b9fdc2ec803306c299fa2444",
       "alt": "Learn how AfricMade connects producers and buyers through digital showrooms.",
       "edited": false
     },
@@ -47,16 +47,18 @@
     "apps/mobile/app/shop/[handle].tsx": "99812c10b9473254f0494dd1b57739be1a0f8e4e09ae4c2f3a7c8652196d4207",
     "apps/mobile/src/ShowroomContent.tsx": "a5e07e6504a19661b1eb5821c1316e14d430c0119d24e0b7e10dea34d0b81f04",
     "apps/mobile/app/product.tsx": "3ff0f6cdfd505460477b72808718595a474eeb516924a11d8eb36a07658b5e06",
-    "apps/mobile/app/(tabs)/index.tsx": "b16ff317e66f4bda2fa8ecacfee24de944cb970ff0aa06b133d78dca84293539",
-    "apps/mobile/app/(tabs)/about.tsx": "5092fc177d977c382e952397cf3e549e805277affad401de2d9ece1414de491e",
+    "apps/mobile/app/(tabs)/index.tsx": "a7faefc3c86c3552447d4994cd9b420876233690c5b9bc731ee3b1ef774a685e",
+    "apps/mobile/app/(tabs)/about.tsx": "351cb00ff4f08bb35dbd0b5fe577207049be64fffe3af993e7c6b65627e977ae",
     "apps/mobile/app/(tabs)/account.tsx": "643710ed092db2e7a0b1e5024da97b4496bad4658a4130c4f01ca3747269a834",
     "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
     "apps/mobile/src/ui.tsx": "7d47fc6ebf6f4f65c14419180259f36875e175e454dc316d12a065af47229595",
-    "apps/mobile/src/MarketSearchControls.tsx": "febe61eea1289029399e92eece93ebfaa34e74a54f953b709a31690f3def31c8",
+    "apps/mobile/src/MarketSearchControls.tsx": "fb252333f338b25328c15b20d22a1f0e39b281e2bbc0db96d91039bf22121b0f",
     "lib/storefront-copy.ts": "0e55439b1cb601acaa518af95bc11bcf741182f16c4309a1b518666b58666847",
     "lib/offering-presentation.ts": "b05a29ce68f3c978055a26e12e4342c735c6f49ca0fc74fb5fba5fd34de7101d",
     "lib/offering-terms.ts": "fd950c9231eb731d1795c4de5825ab4a293b69e895e5e211ff984681a0222663",
-    "apps/mobile/src/main-navigation.tsx": "1139798ed7e014bca191b79a12621723a7f7ee8a4887987a9c4eb2c8013b60ae"
+    "apps/mobile/src/main-navigation.tsx": "1139798ed7e014bca191b79a12621723a7f7ee8a4887987a9c4eb2c8013b60ae",
+    "lib/market-deck.ts": "7bceca18f695d3963165fd2b98842a4238b9c9720be431e2e66e34e829586da0",
+    "lib/showroom-art.ts": "a4e07510b212372e6a41bd1637c3bb2b61f3cb1cc59410abd4b0646ca5d1bfbc"
   },
   "previousQualification": {
     "captureSource": "2ef0b0272c1ad7c82c7f4634282ec836fab53c6b",
@@ -66,9 +68,9 @@
     "nativeUiInputsUnchanged": true,
     "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture."
   },
-  "reviewedRuntimeDigest": "b9d967575d70da436b05993f202bb419ca92972b0217e040d8302b6fe6621dc5",
-  "capturedOn": "2026-12-12",
+  "reviewedRuntimeDigest": "0a50e79a65e0026f88dd5a0f9e11c2a607bdcfe96639789dfb5cc72c20d69ad9",
+  "capturedOn": "2026-12-13",
   "lastPublishedAndroidVersionCode": 7,
   "listingPublication": "held_for_batch_release",
-  "captureLimitations": "Native warm-state qualification only. Initial cold QA/System UI warnings and capture-driver readiness, placeholder and retained SDK-setting failures remain private. The current product-search frame and unchanged four frames were inspected; the separate six-state native review passed. No new signed-release or production cold-start performance claim."
+  "captureLimitations": "Warm QA development-client qualification. Grouped native swipes, keyboard/Back, task resume, 1.5x text, landscape, owner Cancel/Discard and actual system photo-picker Cancel checked separately. A reload-session picker exception recovered after a fresh native activity; safe localized failure guidance added. Anonymous motion-frame review does not qualify release frame rate or signed cold-start behavior. Final picker recovery wording advises saving changes before reopening; existing visible listing copy and all other capture inputs are unchanged."
 }

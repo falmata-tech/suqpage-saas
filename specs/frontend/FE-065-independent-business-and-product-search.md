@@ -4,7 +4,7 @@ title: Independent business-map and product-card discovery
 status: in_progress
 related: [FE-079, FE-074, FE-026, BE-054, BE-070, DEP-045, FE-030, FE-042, FE-049, FE-053, FE-059, BE-047, ADR-0027, FE-067, BE-044, FE-021, FE-052, FE-070]
 owners: [product, frontend]
-last_updated: 2026-12-12
+last_updated: 2026-12-13
 change_level: L2
 ---
 
@@ -501,31 +501,34 @@ These principles inform Suqpage's own styling; do not add a UI framework.
   Long marketing heading/body are available deliberately through About/intro
   disclosure rather than consuming the map/list viewport permanently. Preserve
   the accepted narrative unchanged in that disclosure and desktop presentation.
-- GIVEN 390x844 phone viewport THEN the actual map/list occupies the majority of
-  the remaining app viewport; it does not lose a second permanent 70px spacer or
-  40px blank side column. Retain a subtle alternate-panel edge (target 16px) and
-  one visible, reachable 48x48 toggle with a descriptive accessible label. Avoid
-  vertical rotated words and a 172px decorative handle. Test also 320px, 360px,
-  text scaling and all five languages; chips may scroll horizontally without
-  clipping hit areas or growing into multiple toolbars.
-- GIVEN initial Businesses map THEN Products waits on the right with its handle
-  on the right; drag left to pull Products over the map. WHEN Products is open
-  THEN the map edge/handle is on the left; drag right to restore Businesses. The
-  switch order remains Businesses then Products. This owner correction supersedes
-  all earlier left-origin product drawer orientation.
-- GIVEN Products is open on desktop or phone WHEN cards, loading or retry
-  content appears THEN the map-return handle occupies reserved space in the
-  results heading, above the cards, on web and native. Keep the handle outside
-  inactive-pane accessibility boundaries. It must not cover product links or inquiry
-  controls. Short native viewports omit the introductory sentence to preserve
-  usable feed space; retain the accessible page title. Preserve the 44px minimum
-  target, horizontal dragging, tap/keyboard return and camera retention. A search field with a separate clear action must
-  not also display the browser's duplicate search-cancel icon.
-- GIVEN dragging the dedicated handle THEN panels follow the finger/pointer and
-  settle to a stable selected view on release/cancel, respecting reduced motion.
-  Never capture map pan/pinch, product vertical scroll or OS edge-back gestures.
-  The labeled switch, click/keyboard toggle and Android Back remain equivalent
-  alternatives; inactive-pane controls are not focusable/read by accessibility.
+- GIVEN the Market on web or native WHEN either view is selected THEN map and
+  product list form two retained cards. The front card has slightly narrower
+  edges; the rear card remains visible at the sides and below, with a clearly
+  labeled 48px-or-larger switch in its own bottom lane. Both selections use the
+  same geometry, without sliding a full page offscreen. When the available deck
+  height is below 240px or native text scale exceeds 1.3, retain the rear edge but reuse the labeled mode selector
+  as the dedicated swipe target instead of consuming another bottom lane. Preserve useful content
+  space at 320px/390px, landscape and enlarged text. On web, measure the actual
+space above fixed navigation, including an empty inquiry list. If enlarged
+controls leave less than 112px, keep the compact selector and allow workspace
+scrolling to a 240px map instead of clipping controls. Native direct filters require
+  at least 960px of usable control width; narrower phone/tablet windows retain
+  one Filters entry rather than breaking a label inside a word.
+- GIVEN switching by the centered selector, rear-card button or dedicated
+  horizontal swipe THEN the cards exchange front/back depth with a short smooth
+  animation. An interrupted transition continues from its visible position; a
+  cancelled or short swipe settles back. Swiping either horizontal direction on
+  the dedicated target can exchange the views. Reduced motion switches directly.
+  This December 13 owner decision supersedes earlier opposing side-drawer geometry.
+- GIVEN either card or its pending/error content WHEN switching or scrolling THEN
+  a nonempty saved inquiry reserves a measured action lane outside the deck (including compact layouts); the floating inquiry and rear-card switch remain separately reachable. With an empty list no action lane is reserved. The rear-card switch never covers product/inquiry controls, map tools or legal
+  attribution. Keep it outside both inactive-pane accessibility boundaries. The
+  front pane is interactive; rear controls are inert/hidden to assistive tools.
+  Map pan/pinch, product vertical scroll and OS edge Back never become deck swipes.
+  Preserve keyboard/tap alternatives, Android Back and visible focus recovery.
+  Short native viewports omit the introductory sentence but retain the accessible
+  page title. A search field with a separate clear action has no duplicate browser
+  search-cancel icon.
 - GIVEN switching, filtering or opening details THEN preserve each scope's query,
   data, position, location selections, loaded pages and existing URL/history rules.
   Loading/error/retry, attribution, zoom, geolocation, transport launcher and
@@ -609,6 +612,13 @@ Master §§3/5/7/10/11/15/18/19/22 and current product summary are affected.
    The end of results is announced. Reduced motion disables panel animation.
 
 ## Test plan
+
+December 13 layered deck: `test-market-workspace-ui.ts`,
+`test-mobile-market-layout.ts` and `test-web-market-short-layout.ts` cover swap,
+retention, interruption and compact geometry. `tests/acceptance/discovery.spec.ts`
+checks real saved-inquiry clearance, short visible boundaries and height-only
+recovery. Four-language actual-browser and native evidence is recorded in the
+[launch experience review](../../docs/operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md).
 
 Pure scope/URL activation, canonical parsing, country/city, debounce/stale-response
 and locale contracts; isolated real PostgreSQL business/product independence,

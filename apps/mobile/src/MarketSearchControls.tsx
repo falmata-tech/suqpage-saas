@@ -15,7 +15,7 @@ export default function MarketSearchControls({scope,value,onChange,metadata,acti
  const {t,locale}=useApp(),{width,fontScale}=useWindowDimensions();const [contentWidth,setContentWidth]=useState(Math.max(0,width-24)),[picker,setPicker]=useState<Picker>(''),[text,setText]=useState('');
  const [terms,setTerms]=useState<MarketOfferingFilterInput>({}),[termsError,setTermsError]=useState(false);
  const trigger=useRef<View>(null),choiceTriggers=useRef<Partial<Record<OptionPicker,View|null>>>({}),returnTrigger=useRef<'filters'|OptionPicker>('filters'),restoreFocus=useRef(false),lastScope=useRef(scope);
- const enlarged=fontScale>1.3,wide=contentWidth>=760&&!enlarged,ready=metadata!==null;
+ const enlarged=fontScale>1.3,wide=contentWidth>=960&&!enlarged,ready=metadata!==null;
  const termsCount=marketOfferingFilterCount(value);
  const count=value.categories.length+Number(Boolean(value.subcategory))+value.countries.length+value.cities.length+Number(value.madeToOrder)+termsCount;
  const customDisabled=!value.madeToOrder&&(!optionsCurrent||metadata?.hasMadeToOrder===false);

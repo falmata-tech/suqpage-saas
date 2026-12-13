@@ -9,7 +9,7 @@ import ProductSupply from './ProductSupply';
 import {visibleCatalogProduct} from './catalog-products';
 import {isActiveProductKind} from '../../../lib/offerings';
 import {File as PickedFile} from 'expo-file-system';
-import {appendPickedImage} from './image-upload';
+import {appendPickedImage,readPickedImages} from './image-upload';
 import CitySelector from './CitySelector';
 import CountrySelector from './CountrySelector';
 import OwnerLocationPicker from './OwnerLocationPicker';
@@ -94,13 +94,12 @@ export async function addAsset(
 }
 export async function pickImages(multiple = false) {
   // The system picker grants access only to the selected photos.
-  const result = await ImagePicker.launchImageLibraryAsync({
+  return readPickedImages(() => ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
     allowsMultipleSelection: multiple,
     selectionLimit: 8,
     quality: 0.8,
-  });
-  return result.canceled ? [] : result.assets;
+  }));
 }
 export function Setup() {
   const openLink = useOpenLink();

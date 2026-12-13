@@ -2,9 +2,9 @@
 id: FE-070
 title: AfricMade identity and supplier-focused digital showroom experience
 status: in_progress
-related: [BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029, FE-081]
+related: [FE-053, BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029, FE-081]
 owners: [product, frontend, localization]
-last_updated: 2026-12-09
+last_updated: 2026-12-13
 change_level: L2
 ---
 
@@ -38,6 +38,17 @@ Locations, prices, stock and quantities are only described as listed or
 discussed with the producer. Merchant copy and public visibility rules stay
 with their existing owners. Verify active-language copy, route metadata,
 the homepage producer link and both About paths.
+
+## Authored public-page illustration (December 13)
+
+GIVEN About on web or native WHEN its header is shown THEN a restrained,
+authored vector illustration helps explain the digital showroom without posing
+as a real producer photograph, customer result or verification claim. Keep the
+existing brand palette, buyer/producer tabs, full localized narrative and real
+entry actions. It is decorative, noninteractive and hidden from accessibility;
+all meaning remains in readable text. Fit narrow and enlarged-language layouts
+without clipping or displacing the audience controls into the graphic. Legal,
+privacy and account forms do not acquire irrelevant decorative graphics.
 
 ## Current store and campaign narrative
 
@@ -768,6 +779,12 @@ THEN it is classified with a compatibility/history reason rather than blindly
 rewritten or misreported as newly visible MirtPage branding.
 
 ## Test plan
+
+December 13 About art: `test-about-audiences.ts` verifies audience actions and
+layout with decorative image/SVG ports. Actual Chrome/Expo and Android captures
+verify the rendered authored vector; refreshed listing frames retain their source
+qualification in the screenshot manifest and
+[launch experience review](../../docs/operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md).
 
 Focused identity/assets/alias tests, narrative and localization/catalog checks,
 PWA/favicon/email-branding/mobile-link tests and affected TypeScript checks.

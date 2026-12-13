@@ -8,3 +8,9 @@ export async function appendPickedImage(form:FormData,field:string,image:PickedI
   const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
   form.append(field,file,image.fileName||`photo.${extension}`);
 }
+
+/** The picker is an OS boundary: its implementation errors are not display copy. */
+export async function readPickedImages<T>(launch:()=>Promise<{canceled:boolean;assets:T[]|null}>):Promise<T[]>{
+  try {const result=await launch();return result.canceled?[]:result.assets||[];}
+  catch {throw new Error('Could not open your photos. Try again, or reopen the app after saving your changes.');}
+}

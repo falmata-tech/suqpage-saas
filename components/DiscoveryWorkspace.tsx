@@ -4,6 +4,7 @@ import {hasProducerMapBadge, producerMapLabel} from '@/lib/producer-verification
 import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
 import independentStyles from './IndependentMarket.module.css';
+import {MARKET_DECK,marketDeckTransforms} from '@/lib/market-deck';
 import {useMarketFeed,type MarketBatch} from '@/lib/use-market-feed';
 import {emptyMarketSearch,carryMarketSearch,marketSearchParams,marketWorkspaceParams,MarketSearchError,type MarketSearch,type MarketScope} from '@/lib/market-search';
 import {hasExplicitMarketIntent,marketWorkspaceFromParams,parseMarketWorkspaceSnapshot,serializeMarketWorkspaceSnapshot,type MarketWorkspaceState} from '@/lib/market-workspace';
@@ -225,33 +226,58 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
  const [mapZoom,setMapZoom]=useState(5);
  const mapRef=useRef<MarketplaceMapController|null>(null),mapViewRef=useRef<MapView>({center:[9.145,40.4897],zoom:5});
  const businessButton=useRef<HTMLButtonElement>(null),viewport=useRef<HTMLDivElement>(null),dragged=useRef(false);
- const [paneGeometry,setPaneGeometry]=useState({width:320,edge:16});
+ const [paneGeometry,setPaneGeometry]=useState({width:320,height:500,availableHeight:500,edge:12});
+ const deckProgress=useRef(panelOpen?1:0),deckAnimation=useRef<number|null>(null);
+ const dragStart=useRef<{x:number;y:number;origin:boolean;progress:number;width:number}|null>(null);
+ const [moving,setMoving]=useState(false);
+ function paintDeck(value:number){
+  deckProgress.current=value;const element=viewport.current;if(!element)return;
+  const transforms=marketDeckTransforms(value,element.clientWidth||320,(element.dataset.compact==='true'||element.clientHeight<MARKET_DECK.compactHeight)?8:MARKET_DECK.gap);
+  element.style.setProperty('--deck-map-transform',transforms.map);
+  element.style.setProperty('--deck-products-transform',transforms.products);
+  element.style.setProperty('--deck-map-depth',value<.5?'8':'1');
+  element.style.setProperty('--deck-products-depth',value>=.5?'8':'1');
+ }
+ function animateDeck(next:boolean){
+  if(deckAnimation.current!==null)cancelAnimationFrame(deckAnimation.current);
+  const start=deckProgress.current,target=next?1:0,element=viewport.current;
+  if(!element)return;
+  if(Math.abs(start-target)<.001||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paintDeck(target);element.dataset.swapping='false';return;}
+  element.dataset.swapping='true';const began=performance.now();
+  const frame=(now:number)=>{const time=Math.min(1,(now-began)/MARKET_DECK.duration),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   paintDeck(reduce?target:start+(target-start)*(1-(1-time)**3));
+   if(time<1&&!reduce)deckAnimation.current=requestAnimationFrame(frame);
+   else{deckAnimation.current=null;element.dataset.swapping='false';}
+  };deckAnimation.current=requestAnimationFrame(frame);
+ }
  useLayoutEffect(()=>{
   const element=viewport.current;if(!element)return;
-  const measure=()=>{const width=element.clientWidth;if(width<=0)return;const raw=parseFloat(getComputedStyle(element).getPropertyValue('--market-pane-edge')),edge=Number.isFinite(raw)?Math.max(0,Math.min(16,raw)):16;setPaneGeometry(previous=>previous.width===width&&previous.edge===edge?previous:{width,edge});};
-  measure();const observer=new ResizeObserver(measure);observer.observe(element);window.addEventListener('resize',measure);
-  return()=>{observer.disconnect();window.removeEventListener('resize',measure);};
+  const measure=()=>{const width=element.clientWidth,height=element.clientHeight;if(width<=0)return;
+   const market=element.closest<HTMLElement>('.public-market-experience'),stage=element.parentElement;
+   const availableHeight=market?Math.max(0,market.clientHeight-(element.getBoundingClientRect().top-market.getBoundingClientRect().top+market.scrollTop)-(parseFloat(getComputedStyle(market).paddingBottom)||0)-(stage?parseFloat(getComputedStyle(stage).paddingBottom)||0:0)):height;
+   setPaneGeometry(previous=>previous.width===width&&previous.height===height&&previous.availableHeight===availableHeight?previous:{width,height,availableHeight,edge:MARKET_DECK.inset});paintDeck(deckProgress.current);};
+  measure();const observer=new ResizeObserver(measure);observer.observe(element);if(element.parentElement)observer.observe(element.parentElement);
+  const market=element.closest('.public-market-experience');if(market){observer.observe(market);for(const child of market.children)observer.observe(child);}
+  return()=>observer.disconnect();
  },[]);
- const dragStart=useRef<{x:number;progress:number;width:number}|null>(null);
- const [dragProgress,setDragProgress]=useState<number|null>(null);
- function panelDragStart(event:React.PointerEvent<HTMLButtonElement>){
+ useEffect(()=>{animateDeck(panelOpen);return()=>{if(deckAnimation.current!==null)cancelAnimationFrame(deckAnimation.current);};},[panelOpen]);
+ function panelDragStart(event:React.PointerEvent<HTMLElement>){
   if(event.button!==0)return;
-  dragged.current=false;dragStart.current={x:event.clientX,progress:panelOpen?1:0,width:Math.max(1,paneGeometry.width-2*paneGeometry.edge)};
-  event.currentTarget.setPointerCapture(event.pointerId);
+  if(deckAnimation.current!==null)cancelAnimationFrame(deckAnimation.current);
+  dragged.current=false;dragStart.current={x:event.clientX,y:event.clientY,origin:panelOpen,progress:deckProgress.current,width:Math.max(1,paneGeometry.width)};
  }
- function panelDragMove(event:React.PointerEvent<HTMLButtonElement>){
+ function panelDragMove(event:React.PointerEvent<HTMLElement>){
+  const start=dragStart.current;if(!start)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;
+  if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){dragged.current=true;event.currentTarget.setPointerCapture(event.pointerId);setMoving(true);viewport.current?.setAttribute('data-swapping','true');paintDeck(Math.max(0,Math.min(1,start.progress+(start.origin?-1:1)*Math.abs(dx)/start.width)));}
+ }
+ function panelDragEnd(event:React.PointerEvent<HTMLElement>){
   const start=dragStart.current;if(!start)return;const dx=event.clientX-start.x;
-  if(Math.abs(dx)>8){dragged.current=true;setDragProgress(Math.max(0,Math.min(1,start.progress-dx/start.width)));}
+  dragStart.current=null;setMoving(false);
+  const next=dragged.current&&Math.abs(dx)>=48?!start.origin:start.origin;
+  if(next===panelOpen)animateDeck(next);else switchPanel(next);
  }
- function panelDragEnd(event:React.PointerEvent<HTMLButtonElement>){
-  const start=dragStart.current;if(!start)return;const dx=event.clientX-start.x;
-  if(dragged.current){const progress=Math.max(0,Math.min(1,start.progress-dx/start.width));switchPanel(Math.abs(dx)>48?dx<0:progress>=.5);}
-  dragStart.current=null;setDragProgress(null);
- }
- function cancelPanelDrag(){dragStart.current=null;setDragProgress(null);dragged.current=true;}
- const moving=dragProgress!==null;
- const progress=dragProgress??(panelOpen?1:0);
- const paneTravel=Math.max(1,paneGeometry.width-2*paneGeometry.edge);
+ function cancelPanelDrag(){const start=dragStart.current;dragStart.current=null;setMoving(false);dragged.current=true;if(start)animateDeck(start.origin);}
+ const compactDeck=Math.min(paneGeometry.height,paneGeometry.availableHeight)<MARKET_DECK.compactHeight;
 
  const navigationScope=marketSearchParams('businesses',businessSearch).toString();
  const mapData=businesses.data,groupViewport=useMapGroupViewport();
@@ -324,7 +350,7 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
   <h2 className="sr-only">{t('AfricMade Showrooms')}</h2>
   <div className={'discovery-workbench discovery-workbench-map discovery-drawer-workbench '+independentStyles.stage} data-panel-open={panelOpen}>
    <div className={independentStyles.modeBar}>
-   <nav className={independentStyles.switch} aria-label={t('Search for')}>
+   <nav className={independentStyles.switch} aria-label={t('Search for')} data-deck-swipe={compactDeck} {...(compactDeck?{onPointerDown:panelDragStart,onPointerMove:panelDragMove,onPointerUp:panelDragEnd,onPointerCancel:cancelPanelDrag,onLostPointerCapture:()=>{if(dragStart.current)cancelPanelDrag();},onClickCapture:(event:React.MouseEvent<HTMLElement>)=>{if(dragged.current){event.preventDefault();event.stopPropagation();dragged.current=false;}}}:{})}>
     <button ref={businessButton} type="button" disabled={!ready} aria-pressed={!panelOpen} onClick={()=>switchPanel(false)}><MapIcon size={17}/><span>{t('Business locations')}</span></button>
     <button type="button" disabled={!ready} aria-pressed={panelOpen} onClick={()=>switchPanel(true)}><Package size={17}/><span>{t('Product listings')}</span></button>
    </nav>
@@ -333,13 +359,13 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
     <MarketSearchControls key={panelOpen?'products':'businesses'} ready={ready} optionsCurrent={panelOpen?products.snapshotCurrent:businesses.snapshotCurrent} scope={panelOpen?'products':'businesses'} value={panelOpen?productSearch:businessSearch} onChange={panelOpen?setProductSearch:setBusinessSearch} metadata={panelOpen?productData:mapData}/>
     {!panelOpen&&businesses.error&&<div className={independentStyles.error} role="alert">{t(businesses.error)} <button type="button" onClick={businesses.retry}>{t('Try again')}</button></div>}
    </div>
-   <div ref={viewport} className={independentStyles.viewport} data-dragging={moving}>
-   <aside id="discovery-search-panel" className={independentStyles.panel} data-open={panelOpen} style={moving?{transform:`translateX(${(1-progress)*paneTravel}px)`,transition:'none'}:undefined} aria-label={t('Products')} aria-hidden={!panelOpen} inert={!panelOpen} onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented){switchPanel(false);requestAnimationFrame(()=>businessButton.current?.focus());}}}>
+   <div ref={viewport} className={independentStyles.viewport} data-dragging={moving} data-compact={compactDeck} data-tiny={paneGeometry.availableHeight<112}>
+   <aside id="discovery-search-panel" className={independentStyles.panel} data-open={panelOpen} aria-label={t('Products')} aria-hidden={!panelOpen} inert={!panelOpen} onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented){switchPanel(false);requestAnimationFrame(()=>businessButton.current?.focus());}}}>
     <div className={independentStyles.panelBody}><MarketplaceSearchResults notice={<>{products.error&&<div className={independentStyles.error} role="alert">{t(products.error)} <button type="button" onClick={products.retry}>{t('Try again')}</button></div>}{products.updatesAvailable&&<button type="button" className={independentStyles.refresh} onClick={products.retry}>{t('Refresh')}</button>}</>} discovery={productData} items={products.batch?.items||[]} loading={products.loading} failed={Boolean(products.error)} hasMore={products.hasMore} loadingMore={products.loadingMore} moreError={products.moreError} onMore={products.loadMore} enabled={panelOpen} resetKey={products.displayedSnapshotKey} snapshotCurrent={products.snapshotCurrent}/></div>
    </aside>
-   <button type="button" className={independentStyles.peek} data-side={panelOpen?'map':'products'} style={moving?{left:Math.max(16,(viewport.current?.clientWidth||320)-64)-progress*Math.max(0,(viewport.current?.clientWidth||320)-80),right:'auto'}:undefined} aria-label={t(panelOpen?'Map only':'View products')} title={t(panelOpen?'Map only':'View products')} onClick={event=>{if(event.detail===0||!dragged.current)switchPanel(!panelOpen);dragged.current=false;}} onPointerDown={panelDragStart} onPointerMove={panelDragMove} onPointerUp={panelDragEnd} onPointerCancel={cancelPanelDrag} onLostPointerCapture={()=>{if(dragStart.current)cancelPanelDrag();}}><i aria-hidden="true"/>{panelOpen?<ChevronRight size={18}/>:<ChevronLeft size={18}/>}</button>
+   {!compactDeck&&<button type="button" className={independentStyles.peek} data-side={panelOpen?'map':'products'} aria-label={t(panelOpen?'Map only':'View products')} onClick={event=>{if(event.detail===0||!dragged.current)switchPanel(!panelOpen);dragged.current=false;}} onPointerDown={panelDragStart} onPointerMove={panelDragMove} onPointerUp={panelDragEnd} onPointerCancel={cancelPanelDrag} onLostPointerCapture={()=>{if(dragStart.current)cancelPanelDrag();}}><i aria-hidden="true"/>{panelOpen?<MapIcon size={18}/>:<Package size={18}/>}<span>{t(panelOpen?'Map only':'View products')}</span></button>}
    <span className="sr-only" aria-live="polite">{t(nearMeStatus)}</span>
-   <div className={'discovery-map-shell '+independentStyles.mapPanel} data-open={!panelOpen} data-snapshot-current={businesses.snapshotCurrent} aria-busy={businesses.pending} style={moving?{transform:`translateX(${-progress*paneTravel}px)`,transition:'none'}:undefined} aria-hidden={panelOpen} inert={panelOpen}><div className="discovery-map-stage">
+   <div className={'discovery-map-shell '+independentStyles.mapPanel} data-open={!panelOpen} data-snapshot-current={businesses.snapshotCurrent} aria-busy={businesses.pending} aria-hidden={panelOpen} inert={panelOpen}><div className="discovery-map-stage">
    {!panelOpen&&businesses.pending&&<div className={independentStyles.mapUpdating}><MarketUpdating/></div>}
    {!businesses.pending&&!businesses.error&&mapData.showrooms.length===0&&<div className={independentStyles.emptyMap} role="status"><p>{t('No businesses with public map locations match these filters.')}</p><button type="button" onClick={()=>switchPanel(true)}>{t('Browse product listings')}</button></div>}
    {mapData.resultCounts.businesses>mapData.showrooms.length&&<p className={independentStyles.mapLimit}>{t('Showing {count} businesses. Search or filter to see more.',{count:mapData.showrooms.length})}</p>}

@@ -79,7 +79,7 @@ const bundled=build({stdin:{contents:entry,resolveDir:process.cwd(),sourcefile:'
  :a.path==='expo-crypto'?`export const randomUUID=()=> 'controlled-key';`
  :a.path==='expo-file-system'?`export class File {constructor(){throw Error('Unexpected file access');}}`
  :a.path==='expo-image-picker'?`export const launchImageLibraryAsync=async()=>({canceled:false,assets:window.fixture.nextAssets});`
- :a.path==='./image-upload'?`export const appendPickedImage=async()=>{};`
+ :a.path==='./image-upload'?`export {readPickedImages} from ${JSON.stringify(process.cwd()+'/apps/mobile/src/image-upload')};export const appendPickedImage=async()=>{};`
  :a.path==='./AttentionAlerts'?`export const OwnerAlerts=()=>null,useOwnerAlertCount=()=>0;`
  :a.path==='./use-transport-unread'?`export const useTransportUnread=()=>0;`
  :a.path==='./overlay-visibility'?`export const registerOverlay=()=>()=>{},overlayIsOpen=()=>false;`

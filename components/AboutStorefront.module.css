@@ -1,6 +1,8 @@
 .page { max-width: 1180px; margin: 0 auto; padding: 32px 32px 56px; color: #22282b; }
-.header { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; padding:20px; background:white; border:1px solid #dbe3e1; border-radius:16px; }
-.header h1 { margin: 0; font-size: 1.25rem; letter-spacing: -.025em; }
+.header { display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,300px);align-items:center;gap:28px;margin-bottom:20px;padding:24px;background:white;border:1px solid #dbe3e1;border-radius:16px; }
+.headerCopy { min-width:0; }
+.header h1 { margin:0 0 12px;font-size:1.375rem;line-height:1.3;letter-spacing:-.025em;overflow-wrap:anywhere; }
+.graphic { width:100%;height:auto;display:block;pointer-events:none; }
 .audiences { display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
 .audiences button { min-height:48px; min-width:48px; padding:8px 14px; border:1px solid #dbe2e3; border-radius:8px; background:white; color:inherit; font:inherit; font-size:.875rem; font-weight:650; cursor:pointer; overflow-wrap:anywhere; }
 .audiences button[aria-selected=true] { border-color:#c93600; background:#fff4eb; color:#a63400; }
@@ -23,7 +25,12 @@
 .page a:focus-visible { outline: 3px solid #c93600; outline-offset: 4px; }
 @media (max-width: 850px) {
   .page { padding: 22px 16px 36px; }
-  .header { gap: 14px; margin-bottom: 22px; }
+  .header { grid-template-columns:minmax(0,1fr) 128px;gap:14px;margin-bottom:22px;padding:20px; }
+  .headerCopy { display:contents; }
+  .header h1 { grid-column:1;grid-row:1;margin:0; }
+  .graphic { grid-column:2;grid-row:1; }
+  .aboutIntro { grid-column:1/-1;grid-row:2; }
+  .audiences { grid-column:1/-1;grid-row:3; }
   .section { grid-template-columns: 1fr; gap: 28px; padding: 28px 22px; }
   .intro h2 { max-width: none; font-size: 1.625rem; }
   .intro p { max-width: none; }

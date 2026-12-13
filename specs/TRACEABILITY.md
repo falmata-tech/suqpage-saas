@@ -1,5 +1,19 @@
 # AfricMade traceability matrix
 
+FE-065 / FE-053 / FE-070 / FE-049 December 13 local follow-up: retained layered
+map/product views, compact/large-text and saved-inquiry clearance, native filter
+fit, sanitized photo-picker recovery and authored decorative About art.
+The [launch experience review](../docs/operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md)
+owns route inventory, actual jobs, SQL readback, four-language visible-boundary
+checks and the 711-input digest `0a50e79a65e0026f88dd5a0f9e11c2a607bdcfe96639789dfb5cc72c20d69ad9`.
+All 82 quality stages are qualified across recorded source-compatible runs;
+fresh release and 35 production-browser tests pass without skips. Mobile types,
+rendering, build/link checks and Android Hermes export pass. Installed Android
+QA evidence uses current JS in the existing development client; no new signed
+release, hosted capacity, external tile health or independent fluent-language
+review is claimed. Owned native sessions and synthetic owner data are cleaned.
+Publication remains held; no remote build, push, hosted write or upload occurs.
+
 FE-070 / DEP-044 current showroom narrative: Google approved and published the
 English description, feature graphic and five current native screenshots; public
 support is africmade.support@gmail.com. Version7 remains internal/closed only

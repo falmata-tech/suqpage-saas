@@ -431,8 +431,13 @@ scroll loading only while open, single-flight requests, ID deduplication, retry 
 an accessible Load more fallback; native is virtualized. Map results are capped at
 200 with matching counts and a narrowing prompt. Only anonymous unfiltered first
 pages share the two 20-second defaults; queries, later pages, filters and exclusions
-bypass them. Web and native product panes reserve heading space for the
-map-return drag handle so it does not cover listing or inquiry controls. Short
+bypass them. Web and native use two retained layered
+map/product cards, a slightly narrower front surface and a labeled rear-card
+switch in its own lane. Swiping that target or tapping exchanges their depth,
+with interrupted-animation and reduced-motion support; map/list gestures remain
+independent. Short decks and enlarged native text reuse the mode selector for
+swiping. A nonempty inquiry list reserves its measured action lane so it cannot
+cover the card switch; an empty list preserves the full canvas. Short
 native viewports omit the introductory sentence while retaining the accessible
 page title. Search uses one clear action. Do not add polling to discovery.
 
@@ -1023,9 +1028,16 @@ headers separate references, dates and actions. Assignment dropdowns retain 44px
 touch height within the available width. A product search with no matches
 offers clearing the search in the same business rather than claiming the catalog
 has never had products.
-On short screens with enlarged text, the Market workspace can scroll to a
-usable map instead of compressing its canvas behind fixed actions. Keep the
-language selector inside the header and its touch target at least 44px.
+Short Market decks and enlarged native text reuse the labeled mode selector
+for card swaps. Reserve a measured lane for a nonempty inquiry action, keeping
+map tools and product scrolling reachable; preserve the full canvas when empty.
+When enlarged web controls leave very little room, the workspace scrolls to a
+usable map; height and text changes restore the fitted view. Keep the language
+selector inside the header and its touch target at least 44px.
+About pairs its audience tabs and readable narrative with a small decorative
+digital-showroom illustration. Native photo-picker launch failures retain the
+current image and show translated retry/save-before-reopen guidance, never SDK
+exceptions.
 
 Solve confusion through page structure and interaction before adding more copy.
 Use workspace → list → record → focused task hierarchy. Lists present summary

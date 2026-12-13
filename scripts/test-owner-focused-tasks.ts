@@ -12,7 +12,7 @@ const home={user:{name:'Private owner',email:'private@example.invalid',phone:'+1
 const bundled=build({entryPoints:['components/OwnerPageEditor.tsx','apps/mobile/src/owner-forms.tsx'],outdir:'/tmp/suqpage-owner-focused-test',bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'focused-owner-ports',setup(b){
  b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default new Proxy({}, {get:(_,key)=>key});'}));
  b.onResolve({filter:/^(react(?:\/jsx-runtime)?|react-native|next\/navigation|expo-router(?:\/react-navigation)?|expo-file-system|expo-crypto|expo-image-picker|lucide-react|@\/lib\/i18n\/ui|\.\/(?:runtime|ui|chrome|image-upload|CitySelector|CountrySelector|OwnerLocationPicker|LocationVisibilityChoices|owner-handle|StorefrontAccentPicker|ShowroomContent|showroom\/ShowroomApp|LoadingBar))$/},a=>({path:a.path,namespace:'ports'}));
- b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'js',contents:
+ b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'js',resolveDir:process.cwd(),contents:
   a.path==='react'?`export const useState=initial=>fixture.state(initial),useRef=initial=>fixture.ref(initial),useEffect=(fn,deps)=>fixture.effect(fn,deps),useMemo=(fn,deps)=>fixture.memo(fn,deps),useDeferredValue=value=>value,useCallback=fn=>fn,createContext=()=>({}),useContext=()=>null;export default {};`
   :a.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
   :a.path==='react-native'?`export const BackHandler={addEventListener:()=>({remove(){}})},View='View',Text='Text',Pressable='Pressable',ScrollView='ScrollView',Platform={OS:'web'},Alert={alert(){throw Error('Unexpected native alert');}};`
@@ -27,7 +27,7 @@ const bundled=build({entryPoints:['components/OwnerPageEditor.tsx','apps/mobile/
   :a.path==='./runtime'?`export const useApp=()=>({t:s=>s,ownerRequest:fixture.ownerRequest}),useLoad=()=>({}),request=async()=>{throw Error('Unexpected public read');},auth={},API='http://127.0.0.1:3102';`
   :a.path==='./ui'?`export const Copy='Copy',Icon='Icon',Card='Card',Field='Field',Button='Button',Chip='Chip',Photo='Photo',Status='Status',s={},colors={},useOpenLink=()=>()=>{};`
   :a.path==='./chrome'?`export const Sheet='Sheet';`
-  :a.path==='./image-upload'?`export const appendPickedImage=async()=>{throw Error('Unexpected upload');};`
+  :a.path==='./image-upload'?`export {readPickedImages} from ${JSON.stringify(process.cwd()+'/apps/mobile/src/image-upload')};export const appendPickedImage=async()=>{throw Error('Unexpected upload');};`
   :a.path==='./owner-handle'?`export const HandleInput='HandleInput',HandleEditor='HandleEditor';`
   :a.path==='./ShowroomContent'?`export const ShowroomContent='ShowroomContent';`
   :`export default '${a.path.split('/').at(-1)}';`

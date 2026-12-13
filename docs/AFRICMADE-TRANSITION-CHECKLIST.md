@@ -2750,3 +2750,34 @@ emulator off for API/database work and retain the bundled publication hold.
 - [x] Freeze fixes, run necessary focused/broad gates without competing timed
       probes, clean only owned fixtures, record limits and commit this follow-up
       locally. No push, hosted load traffic, provider changes or publication.
+
+
+### Layered discovery and production experience follow-up — FE-065 / FE-053 / FE-049
+
+Owner request (December 13): another cross-platform UI/bug/placement/structure
+review, a layered map/product swap, and considered public-page graphics. Baseline
+`3a63d274`; keep existing provider/device deferrals and publication hold.
+
+- [x] Reconcile current web/API/mobile routes with the previous outcome ledger;
+      inspect public and role screens at desktop/phone sizes and record concrete
+      findings separately from page coverage. Reuse unchanged saved-outcome tests.
+- [x] Implement the FE-065 layered deck on web and native: narrower front view,
+      visible rear edges/label, dedicated swipe/tap target, smooth interrupted
+      animation and reduced motion. Preserve map gestures, feed scrolling,
+      filters, camera, return state, focus and inactive-pane isolation.
+- [x] Review public-page hierarchy and graphics; improve demonstrated weak spots
+      with restrained authored graphics/approved assets where useful. Preserve
+      truthful examples, meaningful content and coherent web/native presentation.
+- [x] Verify sibling flows, narrow/large-text/landscape/keyboard layouts and four
+      active languages in actual Chrome/Expo; group relevant Android scenarios
+      and a short motion recording, inspect results, close the owned emulator.
+      Include filled-list action clearance and localized picker-failure recovery;
+      fresh native system-picker Cancel and fixture SQL readback pass.
+- [x] Freeze and visually qualify the batch, refresh affected genuine listing
+      frames, run focused/full/release/browser gates once, inspect stored outcomes,
+      clean owned fixtures, update traceability and commit locally. No push, remote
+      CI, hosted writes, cloud build or publishing in this task.
+      All 82 stages are qualified across source-compatible runs; fresh release,
+      35 production-browser tests, mobile gates and Android export pass. The
+      [review record](operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md) preserves
+      initial failures, repeated affected checks and signed-release limits.

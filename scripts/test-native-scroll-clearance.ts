@@ -22,7 +22,7 @@ test('FE-053/FE-041 measured public dock clearance pads content without shrinkin
    :a.path==='expo-router'?`export const useLocalSearchParams=()=>({handle:'fixture-shop'}),useFocusEffect=()=>{},useIsFocused=()=>true,router={navigate(){throw Error('Unexpected navigation');},push(){throw Error('Unexpected navigation');}};`
    :a.path==='expo-file-system'?`export class File{};export const Paths={};`
    :a.path==='expo-crypto'?`export const randomUUID=()=> 'fixture';`
-   :a.path==='react-native-svg'?`export default()=>null;export const Path=()=>null,SvgUri=()=>null;`
+   :a.path==='react-native-svg'?`export default()=>null;export const Path=()=>null,SvgUri=()=>null,SvgXml=()=>null;`
    :a.path==='ResourceLoading'?`import React from'react';export default()=> <><div style={{height:1400,flexShrink:0}}>Controlled resource content</div><button data-last-content style={{minHeight:48}}>Last action</button></>;`
    :a.path==='blocked-businesses'?`export const useBlockedBusinesses=()=>({ready:true,list:[]});`
    :a.path==='open-link'?`export const openLink=async()=>{throw Error('Unexpected external link');};`
