@@ -492,3 +492,15 @@ test('FE-065 old browser preferences do not exclude current public listings',asy
  await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','2');
  assert.deepEqual(errors,[]);
 });
+
+for(const width of[320,390,1440])test(`FE-065 map-return handle stays above product actions at ${width}px`,async t=>{
+ const {page,errors}=await boot(t,{url:'/?view=search&p.q=Cup',realStyles:true,width});
+ const handle=page.getByRole('button',{name:'Map only',exact:true});
+ const card=page.locator('.discovery-product-card').first();await expect(card).toBeVisible();
+ const action=card.getByRole('button',{name:'Add to inquiry list',exact:true});await expect(action).toBeVisible();
+ const control=await handle.boundingBox(),product=await card.boundingBox();assert.ok(control&&product);
+ assert.ok(control.width>=44&&control.height>=44);
+ assert.ok(control.y+control.height<=product.y+1,'The map control has its own space above product details and inquiry actions');
+ await handle.click();await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');
+ assert.deepEqual(errors,[]);
+});

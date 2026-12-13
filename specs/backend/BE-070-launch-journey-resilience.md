@@ -2,13 +2,60 @@
 id: BE-070
 title: Concurrent discovery and recoverable verified account setup
 status: done
-related: [BE-031, BE-054, BE-069, FE-038, FE-053, FE-071, DEP-002]
+related: [BE-027, BE-031, BE-054, BE-069, FE-038, FE-053, FE-065, FE-071, DEP-002]
 owners: [backend, frontend, security]
-last_updated: 2026-12-07
+last_updated: 2026-12-12
 change_level: L2
 ---
 
 # BE-070 — Launch journey resilience
+
+## December 12 production-volume follow-up (locally qualified)
+
+The expanded 500-showroom/10,000-product probe separates identical shared reads
+from 100 distinct criteria combinations (ten known matching human queries across
+ten pages). The reviewed baseline succeeds for 100 repeated popular searches but
+62/100 varied arrivals fail connection acquisition. Preserve the first receipt;
+a fixture with incorrect numeric-substring expectations is classified separately.
+
+GIVEN a burst of different public searches and concurrent producer work WHEN
+qualifying local throughput THEN preserve exact result counts, ordering, facets,
+visibility and public/private separation, while reducing demonstrated query or
+transaction cost. Keep the four-connection pool, five-second acquisition timeout,
+eight-second statement limit, finite in-flight sharing, uncached completed
+arbitrary searches and current domain abuse quotas. Evaluate correctness and
+latency separately; no broader caches, role grants, hidden/personal sharing or automatic
+write replay may substitute for the outcomes.
+
+Identical public SQL may share an in-flight result across different result
+pages only when its SQL and all bound values agree. Retain at most 64 such reads,
+release both success and failure immediately, and copy results per consumer.
+Public product reads may fetch at most 60 normal rows for adjacent pages in one
+running SQL read, slicing each visitor's existing 12-card page afterward. Exact
+order, clamped pages and normal/fuzzy boundaries must remain unchanged. No full
+catalog is transferred or retained. Private exclusions, custom read ports and
+explicit-time projections bypass this port. Do not retain completed query results
+or share mutable result arrays.
+
+GIVEN 100 public visitors and 100 verified producer setup transactions at once
+WHEN using the ordinary four connections THEN all visitor reads retain the 9,500
+published-product count, all owners commit unique complete private workspaces,
+and the mixed batch completes within the 15-second local client budget. The
+fixture controls verified identities; it does not qualify hosted email capacity.
+
+GIVEN 100 distinct verified native owners behind one shared IP WHEN they submit
+setup within a minute THEN all valid setups fit the existing 250/hour domain
+ceiling. Use a separate 250/minute pre-auth setup guard rather than the unrelated
+50/minute ordinary-write bucket. Preserve fresh verified identity, 3/email/hour,
+250/shared-domain-IP/hour, strict fields and transactional uniqueness. Other native writes retain 50/minute; reads retain 240.
+Unauthenticated setup cannot create records or bypass its pre-auth ceiling.
+
+GIVEN hundreds of prospective owners WHEN verified setup/edit/publication race
+with visitor reads THEN verify complete unique workspaces, atomic/versioned
+publication and actual public projections. Bound synthetic traffic to disposable
+loopback schemas/services. Existing source-matched UI proof may be reused for
+unchanged screens; changes still need complete-job browser evidence. Hosted
+compute/SMTP capacity and release remain separate, unadmitted steps.
 
 ## Problem and readiness
 

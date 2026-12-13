@@ -2724,3 +2724,29 @@ current native listing frames are inspected. Synthetic fixtures and disposable
 acceptance providers are cleaned up; the owned emulator is closed. The full
 [review record and limits](../specs/TRACEABILITY.md) distinguish route inventory,
 completed jobs, failed attempts, source-delta qualification and publication hold.
+
+
+### Production-volume follow-up — visitors and showroom owners (BE-070 / BE-054 / BE-027)
+
+Owner request: check the reviewed batch again for hundreds of visitors and
+producers relying on discovery and making their showrooms public. Keep the
+emulator off for API/database work and retain the bundled publication hold.
+
+- [x] Preserve the clean source baseline and existing source-matched checks;
+      inspect current capacity evidence and production runtime boundaries.
+- [x] Qualify an isolated 500-showroom/10,000-product catalog with popular and
+      varied concurrent reads, mixed web/mobile production HTTP and producer
+      transactions. Record successful outcomes, failures and latency separately.
+- [x] Reproduce any bottleneck and trace sibling adapters/query plans; update
+      controlling scenarios before coherent repairs. Retain tenant, visibility,
+      version, idempotency and existing domain/connection/timeout limits; the owner
+      approved a separate 250/minute native setup pre-auth guard on December 12.
+- [x] Verify signup, owner edits/publication, inquiry/readback and responsive
+      browser jobs relevant to repairs; distinguish verified-setup throughput
+      from external OTP/email delivery and local from hosted capacity.
+- [x] Include the production-browser finding in this batch: reserve header space
+      for the map-return drag handle, remove duplicate browser search clearing,
+      and verify actual phone/desktop interaction and native sibling coverage.
+- [x] Freeze fixes, run necessary focused/broad gates without competing timed
+      probes, clean only owned fixtures, record limits and commit this follow-up
+      locally. No push, hosted load traffic, provider changes or publication.

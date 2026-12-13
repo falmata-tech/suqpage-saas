@@ -1,9 +1,104 @@
 # AfricMade launch journey and capacity review
 
-Local review batch, December 7, 2026. Publication remains held. This extends the
+Local review batch, December 12, 2026. Publication remains held. This extends the
 [hierarchy review](WORKSPACE-HIERARCHY-REVIEW.md) with actual concurrent traffic,
 runtime-role database checks and fresh route/screen inspection. It does not
 replace agreed deferrals with new launch requirements.
+
+## Production-volume follow-up — December 12, 2026
+
+Current local batch: BE-070 / BE-054 / FE-065, based on `cc23bd5c`.
+Publication remains held. All 82 quality stages pass, including 528 UI tests with
+no skips. The local release gate and final source-current 12-test production
+Chrome/API replay pass. The measurements below are local outcomes, not projected
+hosted throughput.
+
+Two launch-capacity defects were reproduced and repaired. A valid varied-search
+burst failed 62/100 connection acquisitions. Public discovery now joins identical
+running SQL by its complete SQL/bindings and shares bounded adjacent-page reads.
+Filtered product spelling keeps its eligibility predicate before the nearest
+candidate limit and retains the indexed probe at launch scale. Existing exact
+matching, ranking, facets, 12-card pages and private/excluded boundaries remain.
+The ordinary four connections, five-second acquisition and eight-second statement
+limits are unchanged. BE-070 owns the finite sharing contract.
+
+The native route also rejected 50/100 legitimate verified setups on one network
+because its general write bucket ran before signup admission. The owner approved
+a separate 250/minute pre-auth setup guard on December 12 after automatic review
+requested that specific decision. Tests retain 3/email/hour, 250/shared-IP/hour,
+50/minute for other native writes and a finite unauthenticated guard. No provider
+setting or hosted credential changed.
+
+Production Chrome screenshots revealed the map-return handle covering part of
+an inquiry control. Web/native reserve heading space above product cards while
+keeping the independently mounted drag handle, camera state and inactive-pane
+accessibility boundaries. Native short viewports reclaim introduction space.
+Web search has one clear icon. FE-065 owns these interaction rules.
+
+| Qualified local scenario | Observed outcome |
+| --- | --- |
+| Initial catalog | 500 public businesses, 10,000 products, 9,500 published non-service products. Every disposable fixture is isolated from retained local/hosted data. |
+| Public adapter: 100 distinct criteria combinations, 10 matching queries across 10 pages | 0 failures; full-gate p95/max 6,013ms. Exact independently ordered page IDs, counts and page boundaries checked. This is a burst of 100 requests, not a 100 requests/second claim. |
+| Mixed adapter work: 100 visitors and 100 verified setup transactions concurrently | 0 failures in 3,507ms; 100 unique complete private workspaces, 100 users/identity links and 300 starter products. Visitors retain the 9,500-product public result. |
+| Production Next HTTP: 100 concurrent, 50 web / 50 native | 100 passed; 80 product reads and 20 map reads. p95 10,177ms, max 10,180ms, batch 10,202ms. Exact ordered pages, counts, current 200-marker map cap and four-slot pool checked. |
+| Production native HTTP: 100 confirmed provider accounts, 100 concurrent setup requests, one IP | 100 passed in 4,353ms. Real local Auth account lookup/JWT verification and exact stored workspace uniqueness checked. |
+| Actual owner API jobs after setup | All 100 owners edit their three products, save business details/story/contacts and publish: 100 active showrooms, 100 publications and 300 publicly searchable products. Ten owner jobs active at a time across 20 networks; full publication batch 56,864ms. Other-write throttling remains enabled. |
+| Mixed HTTP owner jobs and visitors | 100 public reads launched alongside owner editing/publication jobs; all pass, p95 3,105ms and max 3,113ms. This is one burst, not sustained load or measured publication-commit overlap. |
+| Public visibility | None of the new showrooms appears before publication. Both actual public adapters expose the expected businesses/products after publication. |
+| Production Chrome/base integration replay | All 33 maintained journeys plus the two capacity jobs pass, 35 total in 7.9 minutes. Backend-matched replay precedes the narrow header-placement adjustment. The final source-current replay separately passes all 10 affected search/API journeys and both HTTP capacity jobs, 12 total in 3.3 minutes. |
+| Final affected UI | 20 visible installed-Chrome web/Expo states in English, Amharic, Afaan Oromo and Somali; desktop 1440px and phones 390px/320px. Real controls, map return, retained query and clearing checked. Agent inspected representative narrow screenshots. |
+| Actual Android UI delta | Existing `com.africmade.qa` development client with current Metro JS: six inspected states covering products, map return, search/keyboard, detail/system Back, 1.5 text scale and landscape. Settings restored; owned emulator and native Metro closed. Not a new signed release. |
+
+The local release gate passes its production build, 111 output trace checks,
+server/data/security/owner validations and production dependency audit (zero
+findings). Its HTTP smoke is delegated to the separately run source-current
+local production browser/API job, using the existing delegation flag; this is
+not remote CI evidence.
+
+The affected Play product-search screenshot is refreshed as a genuine, unedited
+1080×1920 Android frame. The other four listing frames were inspected again and
+reused because their visible/shared source inputs are unchanged. The manifest
+binds all five to reviewed sources; the identity gate passes. Capture-driver
+readiness, placeholder and retained SDK-setting assumptions were corrected;
+Android cold-start qualification remains outside this warm-state evidence.
+
+Native capacity accounts were created confirmed through the disposable provider's
+admin API. Short-lived local test JWTs were signed in memory and independently
+accepted by that provider before normal HTTP calls. Signing material/tokens never
+enter app code, logs or versioned evidence. This qualifies verified setup and
+owner work; it does not qualify OTP issuance, email delivery, refresh/revocation
+throughput or the hosted plan. Existing actual OTP/browser journeys run separately.
+No provider quota was increased.
+
+These measurements use one local Next process and loopback Supabase, on a shared local
+machine; timed probes were run sequentially. They do not measure
+serverless cold-instance fan-out or hosted connection capacity. Public tiles,
+Gmail SMTP, paused monitoring and physical-device work retain their agreed scope.
+No push, hosted load test, deployment, cloud build or Play upload occurred.
+
+Mobile type, render-boundary, build/dependency/media and app-link checks pass,
+as does the local Android Hermes export. The focused native layout suite passes
+all 34 cases. No cloud build or new binary was needed for this qualification.
+Independent cleanup readback finds zero temporary test schemas, no disposable
+browser containers/root and no test-time API/native Metro/emulator remaining.
+Fresh development previews are restored afterward at web/API port 3102 and Expo
+web port 8082; the emulator stays off.
+The existing retained local/hosted showroom records were not reseeded or replaced.
+
+Protected receipts, initial failures, plans and screenshots are under
+`.local/launch-capacity-followup/`. Invalid numeric-substring fixture expectations,
+an obsolete 96-marker expectation, tiny-catalog planner assumptions, a too-long
+macOS socket path, a cross-VM array comparison and unsupported pseudo-element
+introspection were classified as harness failures. A fresh generated Next cache
+and external preview log resolved observed development hot-reload churn. None
+justified weakening application budgets, permissions or result checks.
+
+Frozen production-input digest (709 files):
+`b9d967575d70da436b05993f202bb419ca92972b0217e040d8302b6fe6621dc5`.
+The source receipt records the hash algorithm and eight changed runtime/UI inputs.
+There was no independent customer, second-agent or fluent-language review.
+
+## December 7 baseline qualification
 
 ## Findings and repairs
 

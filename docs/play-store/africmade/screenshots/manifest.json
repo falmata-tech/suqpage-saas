@@ -1,11 +1,11 @@
 {
   "status": "qualified_native_ui_for_listing",
   "captureKind": "genuine_native_android_qa",
-  "captureSource": "local clarity review based on 1259d4752567613c033918ec5e241b4af78da21a",
+  "captureSource": "local production-volume review based on cc23bd5c6f3a33ce46533ed68acf5506237e0c6e",
   "androidVersionCode": 1,
   "nativeUiInputsUnchanged": false,
   "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
-  "qualification": "Five current, genuine, unedited 1080x1920 Android API35 frames inspected locally on the cached com.africmade.qa development client with current Metro JavaScript and synthetic maps. SDK Tools overlay disabled using its own setting. Visible sources, including shared bottom navigation, are bound below. These are local listing candidates for the proposed clarity batch, not published version7 UI equivalence, a new signed binary or Google Play-installed captures. No listing upload or provider write.",
+  "qualification": "Five genuine, unedited 1080x1920 Android API35 frames inspected locally. The product-search frame was recaptured on the cached com.africmade.qa development client with current Metro JavaScript after the reserved-heading fix. The other four frames are reused after source-delta and image review: their visible/shared UI inputs are unchanged from the prior clarity capture. SDK Tools overlay disabled through its own setting; synthetic maps and fictional examples. Visible sources are bound below. These are local listing candidates for the proposed batch, not published version7 UI equivalence, a new signed binary or Google Play-installed captures. No listing upload or provider write.",
   "images": [
     {
       "file": "01-digital-showroom.png",
@@ -17,7 +17,7 @@
     {
       "file": "02-find-producers-products.png",
       "sourceCapture": "02-find-producers-products.png",
-      "sha256": "83f5fba5b8e510416f278edd1d9242d062f6eefbf6f1daaca15bcd0a12b4b3fb",
+      "sha256": "e084c450a716b9cd8b8a8412f2d64145b04c517ed7baa98265f322ce243b0f2a",
       "alt": "Browse products and return to the producer’s showroom.",
       "edited": false
     },
@@ -47,7 +47,7 @@
     "apps/mobile/app/shop/[handle].tsx": "99812c10b9473254f0494dd1b57739be1a0f8e4e09ae4c2f3a7c8652196d4207",
     "apps/mobile/src/ShowroomContent.tsx": "a5e07e6504a19661b1eb5821c1316e14d430c0119d24e0b7e10dea34d0b81f04",
     "apps/mobile/app/product.tsx": "3ff0f6cdfd505460477b72808718595a474eeb516924a11d8eb36a07658b5e06",
-    "apps/mobile/app/(tabs)/index.tsx": "c393fe04475ea684e977e7330a6952c55535e21351054122fbad424838ac1688",
+    "apps/mobile/app/(tabs)/index.tsx": "b16ff317e66f4bda2fa8ecacfee24de944cb970ff0aa06b133d78dca84293539",
     "apps/mobile/app/(tabs)/about.tsx": "5092fc177d977c382e952397cf3e549e805277affad401de2d9ece1414de491e",
     "apps/mobile/app/(tabs)/account.tsx": "643710ed092db2e7a0b1e5024da97b4496bad4658a4130c4f01ca3747269a834",
     "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
@@ -66,9 +66,9 @@
     "nativeUiInputsUnchanged": true,
     "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture."
   },
-  "reviewedRuntimeDigest": "0b486f0828fee340a9a07b6126bce417899b5611be100be13ee20780d5224aeb",
+  "reviewedRuntimeDigest": "b9d967575d70da436b05993f202bb419ca92972b0217e040d8302b6fe6621dc5",
   "capturedOn": "2026-12-12",
   "lastPublishedAndroidVersionCode": 7,
   "listingPublication": "held_for_batch_release",
-  "captureLimitations": "Cold-start System UI and QA loading warnings were retained privately. The responsive warm session completed product search, detail, showroom, About and Login navigation; no fatal native/JS marker appeared in its bounded error diagnostic. This qualifies scoped visible UI, not production cold-start performance."
+  "captureLimitations": "Native warm-state qualification only. Initial cold QA/System UI warnings and capture-driver readiness, placeholder and retained SDK-setting failures remain private. The current product-search frame and unchanged four frames were inspected; the separate six-state native review passed. No new signed-release or production cold-start performance claim."
 }

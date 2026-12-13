@@ -2,9 +2,9 @@
 id: FE-065
 title: Independent business-map and product-card discovery
 status: in_progress
-related: [FE-079, FE-074, FE-026, BE-054, DEP-045, FE-030, FE-042, FE-049, FE-053, FE-059, BE-047, ADR-0027, FE-067, BE-044, FE-021, FE-052, FE-070]
+related: [FE-079, FE-074, FE-026, BE-054, BE-070, DEP-045, FE-030, FE-042, FE-049, FE-053, FE-059, BE-047, ADR-0027, FE-067, BE-044, FE-021, FE-052, FE-070]
 owners: [product, frontend]
-last_updated: 2026-10-26
+last_updated: 2026-12-12
 change_level: L2
 ---
 
@@ -513,6 +513,14 @@ These principles inform Suqpage's own styling; do not add a UI framework.
   THEN the map edge/handle is on the left; drag right to restore Businesses. The
   switch order remains Businesses then Products. This owner correction supersedes
   all earlier left-origin product drawer orientation.
+- GIVEN Products is open on desktop or phone WHEN cards, loading or retry
+  content appears THEN the map-return handle occupies reserved space in the
+  results heading, above the cards, on web and native. Keep the handle outside
+  inactive-pane accessibility boundaries. It must not cover product links or inquiry
+  controls. Short native viewports omit the introductory sentence to preserve
+  usable feed space; retain the accessible page title. Preserve the 44px minimum
+  target, horizontal dragging, tap/keyboard return and camera retention. A search field with a separate clear action must
+  not also display the browser's duplicate search-cancel icon.
 - GIVEN dragging the dedicated handle THEN panels follow the finger/pointer and
   settle to a stable selected view on release/cancel, respecting reduced motion.
   Never capture map pan/pinch, product vertical scroll or OS edge-back gestures.

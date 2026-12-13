@@ -431,7 +431,10 @@ scroll loading only while open, single-flight requests, ID deduplication, retry 
 an accessible Load more fallback; native is virtualized. Map results are capped at
 200 with matching counts and a narrowing prompt. Only anonymous unfiltered first
 pages share the two 20-second defaults; queries, later pages, filters and exclusions
-bypass them. Do not add polling to discovery.
+bypass them. Web and native product panes reserve heading space for the
+map-return drag handle so it does not cover listing or inquiry controls. Short
+native viewports omit the introductory sentence while retaining the accessible
+page title. Search uses one clear action. Do not add polling to discovery.
 
 Category/country/city choices are clearable multi-select: OR within a set, AND
 across filters, with canonical geography validation. Country precedes City;
@@ -533,7 +536,9 @@ historical aliases and actor/version audit under BE-043.
 
 Verified setup on web/native shares three attempts per normalized verified email
 and a separate 250-attempt shared-IP ceiling per hour (BE-070). Check the principal
-first. After an uncertain setup response, read fresh authenticated setup status
+first. Native setup has a separate 250-request/minute pre-auth IP guard;
+ordinary native writes retain 50/minute and reads 240/minute. After an uncertain
+setup response, read fresh authenticated setup status
 and enter the already-created workspace only when confirmed; retain the form and
 original error otherwise. Preserve identity, tenant and transaction uniqueness.
 
@@ -818,9 +823,13 @@ DEP-022/DEP-026/DEP-027 and the linked ADRs.
 
 Public discovery joins identical public reads while they are running, including
 cold default browsing. It retains no completed arbitrary-search result and bounds
-the in-flight key map; personal exclusions, custom read ports and explicit times
-bypass sharing. Set-based category selection preserves the existing taxonomy,
-facets and spelling behavior (BE-054/BE-070).
+each in-flight key map to 64 entries. Public SQL reads share only identical SQL
+and bound values, including across adjacent result pages; consumers receive
+separate copies. At most 60 normal product rows serve adjacent 12-card pages while
+that read is running. Personal exclusions, custom read ports and explicit times
+bypass sharing. Set-based category selection and bounded indexed spelling probes
+preserve existing taxonomy, facets, exact/fuzzy ordering and visibility
+(BE-054/BE-070).
 
 ## 16. Security requirements
 

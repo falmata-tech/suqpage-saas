@@ -1,5 +1,6 @@
 import {hasMarketCriteria,marketOfferingFilters,normalizeMarketSearch,type MarketScope,type MarketSearch} from './market-search';
-import {coalescePublicDiscovery} from './public-discovery-flight';
+import {coalescePublicDiscovery,coalescePublicDiscoveryRead} from './public-discovery-flight';
+import {runtimeAll} from './runtime-sql';
 import { discoveryCategoryKey, discoveryPlaceKey } from "./discovery-contract";
 import { getFeaturedProgramCacheVersion } from "./featured-program-settings";
 import { unstable_cache } from "next/cache";
@@ -58,10 +59,23 @@ export async function getPublicSponsors() {
   return cachedSponsors();
 }
 
+// This port is installed only after the public-only admission checks below.
+// SQL plus every bound value form the key; filters and scopes cannot collide.
+async function publicDiscoveryAll<T>(sql:string,values:Array<string|number>=[]):Promise<T[]> {
+ return coalescePublicDiscoveryRead(JSON.stringify([sql,values]),()=>runtimeAll<T>(sql,values));
+}
+const publicDiscoveryReads = {
+ productPageBatchSize:60,
+ all:publicDiscoveryAll,
+ async get<T>(sql:string,values:Array<string|number>=[]):Promise<T|undefined> {
+  return (await publicDiscoveryAll<T>(sql,values))[0];
+ },
+};
+
 // Only two finite default-browse keys. Arbitrary searches, later pages and
 // personal exclusions never populate the shared application cache.
 const cachedIndependentBrowse = unstable_cache(
- async (scope:MarketScope) => getMarketplaceDiscoveryView({scope}),
+ async (scope:MarketScope) => getMarketplaceDiscoveryView({scope,readPort:publicDiscoveryReads}),
  ['independent-browse-products-v3',String(ownerPageEditorEnabled())],
  {revalidate:PUBLIC_DISCOVERY_REVALIDATE_SECONDS,tags:['public-marketplace']},
 );
@@ -71,7 +85,7 @@ export async function getCachedIndependentMarketplace(options:Parameters<typeof 
  const search=normalizeMarketSearch({...options,category:options.industry});
  if(options.excludedBusinessIds?.length||options.readPort||options.now)return getMarketplaceDiscoveryView(options);
  return coalescePublicDiscovery(JSON.stringify([scope,search]),()=>
-  !hasMarketCriteria(search)&&search.page===1?cachedIndependentBrowse(scope):getMarketplaceDiscoveryView(options));
+  !hasMarketCriteria(search)&&search.page===1?cachedIndependentBrowse(scope):getMarketplaceDiscoveryView({...options,readPort:publicDiscoveryReads}));
 }
 
 /** Public web adapter projects current showroom covers and verification. */

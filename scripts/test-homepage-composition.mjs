@@ -38,7 +38,6 @@ assert.match(market, /getIndependentPublicMarketplace\(['"]products['"],\s*initi
 assert.match(market, /initialBusiness=readMarketSearch\(params,['"]b\.['"]\);initialProduct=readMarketSearch\(params,['"]p\.['"]\)/);
 assert.match(market, /productDiscovery=\{productDiscovery\}[\s\S]*initialBusiness=\{initialBusiness\}[\s\S]*initialProduct=\{initialProduct\}/);
 assert.match(publicDiscoveryCache, /getMarketplaceDiscoveryView/);
-assert.match(publicDiscoveryCache, /const cachedIndependentBrowse = unstable_cache\([\s\S]*async \(scope:MarketScope\) => getMarketplaceDiscoveryView\(\{scope\}\)/);
 assert.match(publicDiscoveryCache, /revalidate:PUBLIC_DISCOVERY_REVALIDATE_SECONDS,tags:\[['"]public-marketplace['"]\]/);
 assert.match(marketSearch, /MARKET_MAP_LIMIT = 200/);
 assert.match(marketSearch, /MARKET_PRODUCT_BATCH_SIZE = 12/);

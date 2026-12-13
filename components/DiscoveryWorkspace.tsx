@@ -138,9 +138,9 @@ function MarketUpdating() {
  return <span className={independentStyles.updating} role="status"><i aria-hidden="true"/>{t('Updating showrooms')}</span>;
 }
 
-function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,moreError,onMore,enabled,resetKey,failed,snapshotCurrent}: {
+function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,moreError,onMore,enabled,resetKey,failed,snapshotCurrent,notice}: {
  discovery:MarketplaceDiscoveryView;items:DiscoveryProductResult[];loading:boolean;hasMore:boolean;
- loadingMore:boolean;moreError:string;onMore:()=>void;enabled:boolean;resetKey:string|null;failed:boolean;snapshotCurrent:boolean;
+ loadingMore:boolean;moreError:string;onMore:()=>void;enabled:boolean;resetKey:string|null;failed:boolean;snapshotCurrent:boolean;notice?:ReactNode;
 }) {
  const t=useUiText(),resultList=useRef<HTMLDivElement>(null),sentinel=useRef<HTMLDivElement>(null),lastResetKey=useRef(resetKey);
  useEffect(()=>{
@@ -166,7 +166,7 @@ function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,m
   </article>;
 
   return <section className="discovery-search-workspace" aria-labelledby="discovery-search-results-title" aria-busy={loading} data-snapshot-current={snapshotCurrent}>
-    <div className={independentStyles.resultsHeading}><h2 id="discovery-search-results-title" className="discovery-results-heading">{t("Products")}</h2>{loading&&enabled&&<MarketUpdating/>}</div>
+    <div className={independentStyles.resultsHeading}><h2 id="discovery-search-results-title" className="discovery-results-heading">{t("Products")}</h2>{loading&&enabled&&<MarketUpdating/>}</div>{notice}
     <div ref={resultList} className="discovery-search-results">
       {visibleProducts.length===0&&!loading&&!failed?<div className="discovery-search-empty"><Search aria-hidden="true"/><h3>{t("No matches found")}</h3><p>{t("Try another product, category or city.")}</p></div>:null}
       <div className="discovery-product-results">{visibleProducts.map(renderProduct)}</div>
@@ -335,9 +335,7 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
    </div>
    <div ref={viewport} className={independentStyles.viewport} data-dragging={moving}>
    <aside id="discovery-search-panel" className={independentStyles.panel} data-open={panelOpen} style={moving?{transform:`translateX(${(1-progress)*paneTravel}px)`,transition:'none'}:undefined} aria-label={t('Products')} aria-hidden={!panelOpen} inert={!panelOpen} onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented){switchPanel(false);requestAnimationFrame(()=>businessButton.current?.focus());}}}>
-    {products.error&&<div className={independentStyles.error} role="alert">{t(products.error)} <button type="button" onClick={products.retry}>{t('Try again')}</button></div>}
-    {products.updatesAvailable&&<button type="button" className={independentStyles.refresh} onClick={products.retry}>{t('Refresh')}</button>}
-    <div className={independentStyles.panelBody}><MarketplaceSearchResults discovery={productData} items={products.batch?.items||[]} loading={products.loading} failed={Boolean(products.error)} hasMore={products.hasMore} loadingMore={products.loadingMore} moreError={products.moreError} onMore={products.loadMore} enabled={panelOpen} resetKey={products.displayedSnapshotKey} snapshotCurrent={products.snapshotCurrent}/></div>
+    <div className={independentStyles.panelBody}><MarketplaceSearchResults notice={<>{products.error&&<div className={independentStyles.error} role="alert">{t(products.error)} <button type="button" onClick={products.retry}>{t('Try again')}</button></div>}{products.updatesAvailable&&<button type="button" className={independentStyles.refresh} onClick={products.retry}>{t('Refresh')}</button>}</>} discovery={productData} items={products.batch?.items||[]} loading={products.loading} failed={Boolean(products.error)} hasMore={products.hasMore} loadingMore={products.loadingMore} moreError={products.moreError} onMore={products.loadMore} enabled={panelOpen} resetKey={products.displayedSnapshotKey} snapshotCurrent={products.snapshotCurrent}/></div>
    </aside>
    <button type="button" className={independentStyles.peek} data-side={panelOpen?'map':'products'} style={moving?{left:Math.max(16,(viewport.current?.clientWidth||320)-64)-progress*Math.max(0,(viewport.current?.clientWidth||320)-80),right:'auto'}:undefined} aria-label={t(panelOpen?'Map only':'View products')} title={t(panelOpen?'Map only':'View products')} onClick={event=>{if(event.detail===0||!dragged.current)switchPanel(!panelOpen);dragged.current=false;}} onPointerDown={panelDragStart} onPointerMove={panelDragMove} onPointerUp={panelDragEnd} onPointerCancel={cancelPanelDrag} onLostPointerCapture={()=>{if(dragStart.current)cancelPanelDrag();}}><i aria-hidden="true"/>{panelOpen?<ChevronRight size={18}/>:<ChevronLeft size={18}/>}</button>
    <span className="sr-only" aria-live="polite">{t(nearMeStatus)}</span>

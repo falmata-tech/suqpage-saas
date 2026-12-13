@@ -588,7 +588,7 @@ test('FE-053 S127 short portrait and landscape keep48px map controls clear of th
       assert.equal(tools.flexDirection,'row');const toolsWidth=3*48+2*Number(tools.gap),toolsX=tools.left===undefined?paneWidth-Number(tools.right)-toolsWidth:Number(tools.left);
       const toolBoxes=buttons.map((_,i)=>({x:toolsX+i*(48+Number(tools.gap)),y:Number(tools.top),width:48,height:48}));
       const peek=style(tree.find(n=>n.type==='AnimatedView'&&style(n).width===48&&style(n).height===48)!),travel=(peek.transform as Array<{translateX:{outputRange:number[]}}>)[0].translateX.outputRange;
-      const peekBox={x:Number(peek.left)+travel[products?1:0],y:stageHeight/2+Number(peek.marginTop),width:Number(peek.width),height:Number(peek.height)};
+      const peekBox={x:Number(peek.left)+travel[products?1:0],y:(typeof peek.top==='number'?peek.top:stageHeight*parseFloat(String(peek.top))/100)+Number(peek.marginTop||0),width:Number(peek.width),height:Number(peek.height)};
       assert.equal(tree.filter(n=>n.props.testID==='market-public-actions').length,0);
       for(const box of [...(products?[]:toolBoxes),peekBox]){assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width&&box.y+box.height<=stageHeight,JSON.stringify({viewport,products,box}));assert.ok(box.width>=48&&box.height>=48);}
       if(!products)for(const box of toolBoxes)assert.ok(!overlaps(box,peekBox),'Visible zoom/reset cannot be blocked by the peek');
@@ -694,7 +694,7 @@ test('FE-065 S128 actual RNWeb View receives no raw idle status text while loadi
     }finally{console.error=originalError;}
     assert.deepEqual(reported.filter(message=>message.includes('Unexpected text node')),[],'Actual RNWeb must not emit a LogBox warning for the settled empty error');
     assert.ok(children.every(child=>typeof child!=='string'&&typeof child!=='number'),'Conditional status cannot leak a falsy text primitive under View');
-    const list=tree.find(node=>node.type==='FlatList')!;const header=nodes(list.props.ListHeaderComponent as Element);const statuses=[...tree,...header].filter(n=>n.type==='Status');assert.equal(statuses.length,status.loading||status.error?1:0);
+    const statuses=tree.filter(n=>n.type==='Status');assert.equal(statuses.length,status.loading||status.error?1:0);
     if(status.loading)assert.equal(statuses[0].props.refreshing,true,'Pending read feedback stays local to the map overlay or product header');
     if(status.error){assert.equal(statuses[0].props.error,status.error);assert.equal(typeof statuses[0].props.retry,'function');}
   }
@@ -752,4 +752,24 @@ test('FE-065 S181 installed RNWeb filter overview keeps intrinsic rows above act
   const details=JSON.stringify({locale,width,fontScale,scope,geometry});assert.equal(geometry.rows.length,5,details);assert.ok(geometry.height>=geometry.rows.reduce((sum,row)=>sum+row.height,0)+(geometry.rows.length-1)*8-1,'Overview reserves intrinsic height for every complete row '+details);assert.ok(geometry.rows.every(row=>row.height>=48&&row.top>=geometry.top-.5&&row.bottom<=geometry.bottom+.5),'Rows stay inside the intrinsic overview '+details);assert.ok(geometry.actions.top>=geometry.rows.at(-1)!.bottom+7,'Actions cannot overlay any filter choice '+details);
   await sheet.getByRole('button',{name:t('Category'),exact:true}).click();await sheet.getByText(t('Categories'),{exact:true}).waitFor();await sheet.getByRole('button',{name:t('Back to filters'),exact:true}).click();await sheet.getByRole('button',{name:t('Done'),exact:true}).click();await page.getByTestId(scope+'-filter-trigger').waitFor();assert.equal(await sheet.count(),0);assert.deepEqual(errors,[]);await page.close();
  }}finally{await browser.close();}
+});
+
+test('FE-065 native map-return handle has a fixed heading lane above the virtualized product feed',async()=>{
+ const state=fixture(),render=await component('index',state);let tree=render();selectMode(tree,true);tree=render();
+ const header=tree.find(node=>node.props.testID==='product-feed-heading')!,feed=tree.find(node=>node.props.testID==='product-feed')!,handle=tree.find(node=>node.props.testID==='market-pane-handle')!;
+ assert.ok(header&&feed&&handle);
+ assert.ok(!nodes(feed).includes(header),'The reserved heading cannot scroll into product cards');
+ const h=style(header),control=style(handle);
+ assert.ok(Number(control.width)>=44&&Number(control.height)>=44);
+ assert.ok(Number(h.minHeight)>=Number(control.top)+Number(control.height),'The handle ends before the product feed starts');
+ assert.ok(Number(h.paddingLeft)>=Number(control.left)+Number(control.width),'The heading text stays clear of the handle');
+ assert.ok(!nodes(tree.find(node=>node.props.testID==='search-drawer')!).includes(handle),'The handle remains outside the pane accessibility boundary');
+});
+
+test('FE-065 short native viewports give introductory space back to the product feed',async()=>{
+ for(const dimensions of[{width:320,height:480,fontScale:1},{width:844,height:390,fontScale:1}]){
+  const state=fixture();state.dimensions=dimensions;const render=await component('index',state);const tree=render();
+  assert.ok(!tree.some(node=>node.props.testID==='market-introduction'));
+  assert.ok(tree.some(node=>node.type==='Text'&&node.props.accessibilityRole==='header'&&node.props.children==='AfricMade Showrooms'),'The accessible page title remains');
+ }
 });

@@ -2233,3 +2233,41 @@ signed-binary/device/iOS or hosted-capacity claim is made.
 This is one locally reviewed batch. Publication remains held: no push, release
 PR, remote CI, Netlify delivery, EAS build or Play upload belongs to this task.
 Existing map-tile, Gmail-SMTP, monitor and device deferrals remain unchanged.
+
+
+### December 12 production-volume follow-up — BE-070 / BE-054 / BE-027 / FE-065
+
+Qualified locally from `cc23bd5c` with frozen runtime/UI digest
+`b9d967575d70da436b05993f202bb419ca92972b0217e040d8302b6fe6621dc5`
+over 709 inputs. See the [capacity review](../docs/operations/LAUNCH-JOURNEY-AND-CAPACITY-REVIEW.md#production-volume-follow-up--december-12-2026)
+for baseline failures, measured outcomes, retained protections and limits.
+
+- `test:search-performance`, spelling, sharing and launch-resilience regressions
+  cover bounded public SQL sharing, exact pages/fuzzy eligibility, mixed producer
+  transactions and the owner-approved separate native setup guard.
+- All 82 quality stages pass, including 528 UI tests with no skips. Stages 1–44
+  are retained from the frozen source; 45–82 pass after the genuine listing
+  screenshot refresh. The failed parity gate was preserved, not bypassed.
+- The backend-matched production replay passes 33 maintained Chrome journeys and
+  two capacity jobs. The final UI-source replay separately passes all 12 affected
+  Chrome/API/capacity jobs, including actual stored owner publication and the
+  public-read burst launched alongside owner work. These are overlapping suites,
+  not 47 unique workflows. Local release/build/privacy/security/dependency checks
+  pass; its delegated HTTP smoke is fulfilled by that local source-current replay,
+  not by remote CI.
+- Twenty actual Chrome web/Expo states in the four active languages and six actual
+  Android QA states pass the source-bound visual checkpoint. Native layout (34),
+  types, rendering, build/dependencies/media/links and Android Hermes export pass.
+  One genuine 1080×1920 Play frame is refreshed; four unchanged-source frames were
+  re-inspected. Their [manifest](../docs/play-store/africmade/screenshots/manifest.json)
+  retains hashes, provenance and signed-release limits.
+
+Private receipts and classified failures remain in
+`.local/launch-capacity-followup/`. Cleanup readback confirms no test schemas,
+disposable browser stack or test-time native/API sessions remain. Fresh development
+previews are restored at web/API 3102 and Expo web 8082, with the emulator off.
+This establishes
+local burst and warm-UI behavior, not hosted/serverless capacity, OTP/email
+throughput, sustained traffic, independent user/language review or a new signed
+Android cold start. Publication stays held: no push, remote CI, deploy, EAS build
+or Play upload. Existing provider/monitor/device deferrals remain unchanged.

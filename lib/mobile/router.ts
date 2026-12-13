@@ -120,9 +120,12 @@ async function dispatch(
     q = url.searchParams;
   const showroomPresentation = request.headers.get('Accept') === MOBILE_SHOWROOM_MEDIA_TYPE;
   const ip = hashPrivateValue(requestIpFromHeaders(request.headers));
+  // Setup has its own bounded pre-auth guard. Verified principal/domain
+  // admission below remains shared with web; ordinary writes keep their limit.
+  const setup = key === "signup" && method === "POST";
   const rate = await consumeRuntimeRateLimit(
-    `mobile:${method === "GET" ? "read" : "write"}:${ip}`,
-    method === "GET" ? 240 : 50,
+    `mobile:${setup ? "setup" : method === "GET" ? "read" : "write"}:${ip}`,
+    setup ? 250 : method === "GET" ? 240 : 50,
     60000,
   );
   if (!rate.allowed)
