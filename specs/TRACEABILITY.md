@@ -1,5 +1,13 @@
 # AfricMade traceability matrix
 
+FE-065 / FE-053 Market rear-card switch uses the same destination names as
+the top selector. Its upward cue matches the direction that lifts the rear
+card. Focused web and native component tests cover cancellation, keyboard or
+tap activation, retained views, and compact layouts. Local Chrome touch checks
+exercised each destination and retained search in all four active languages.
+The Android QA client stopped during startup on the warm retry. Installed
+gesture verification remains pending for the next release batch.
+
 FE-065 / DEP-027 / DEP-044 December 13 homepage recovery adds an idle Chrome
 check on the actual local preview and isolates release build output from that
 preview. Web and Expo recover from retired discovery links without firing an

@@ -136,8 +136,9 @@ test('FE-065 centered switch and layered cards support clicks, drag and reduced 
  const stage=market.locator('.discovery-workbench'),switcher=market.getByRole('navigation',{name:'Search for',exact:true});
  const stageBox=(await stage.boundingBox())!,switchBox=(await switcher.boundingBox())!;
  expect(Math.abs(switchBox.x+switchBox.width/2-(stageBox.x+stageBox.width/2))).toBeLessThan(2);
- const handle=market.getByRole('button',{name:'View products',exact:true});const box=(await handle.boundingBox())!;
- await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-65,box.y+box.height/2,{steps:5});await page.mouse.up();
+ const handle=market.getByRole('button',{name:'Open Product listings',exact:true});const box=(await handle.boundingBox())!;
+ await expect(handle.getByText('Swipe up',{exact:true})).toBeVisible();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2,box.y+box.height/2-65,{steps:5});await page.mouse.up();
  await expect(market.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
  await expect(market.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveCount(0);
  const mapHandle=market.locator('button[data-side="map"]');await expect(mapHandle).toBeVisible();await mapHandle.click();await expect(market.getByRole('searchbox',{name:'Search businesses',exact:true})).toBeVisible();
@@ -160,7 +161,7 @@ test('FE-065 saved inquiry stays clear of layered switching on phone, short and 
  for(const [width,height]of[[390,844],[320,480],[844,390],[1440,1000]]){
   await page.setViewportSize({width,height});
   await expect.poll(async()=>{
-   const dock=await inquiry.boundingBox(),switcher=page.getByRole('button',{name:'Map only',exact:true});
+   const dock=await inquiry.boundingBox(),switcher=page.getByRole('button',{name:'Open Business locations',exact:true});
    if(!dock||dock.y+dock.height>height)return false;
    if(!await switcher.count())return true;
    const button=await switcher.boundingBox();return !!button&&button.y+button.height<dock.y;

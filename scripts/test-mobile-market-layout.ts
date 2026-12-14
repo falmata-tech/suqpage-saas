@@ -159,7 +159,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   const state = fixture(), render = await component("index", state);
   let tree = render();
   const map = () => tree.find(node => node.type === "MarketMap")!;
-  const handle = () => tree.find(node => node.type === "Pressable" && ["Map only", "View products"].includes(String(node.props.accessibilityLabel)))!;
+  const handle = () => tree.find(node => node.type === "Pressable" && ["Open Business locations", "Open Product listings"].includes(String(node.props.accessibilityLabel)))!;
   const controls = () => tree.filter(node => typeof node.type === "function" && node.type.name === "MarketSearchControls");
   assert.equal(controls().length, 1, "Only the active search toolbar is rendered");
   assert.equal(controls()[0].props.scope, "businesses");
@@ -175,7 +175,8 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.ok(mapTransforms[1].translateY.outputRange.at(-1)!>0);assert.ok(productTransforms[1].translateY.outputRange[0]>0);
   assert.equal(style(mapPane).pointerEvents,'auto');assert.equal(style(drawer).pointerEvents,'none');
   assert.ok(!tree.filter(node=>node.type==='AnimatedView').some(node=>Object.hasOwn(node.props,'pointerEvents')),'RNWeb pane hit testing uses supported style properties');
-  assert.ok(Number(style(handle()).minHeight)>=48);
+  const buttonStyle=handle().props.style as(value:{pressed:boolean})=>Array<{minHeight?:number}|false>;
+  assert.ok(buttonStyle({pressed:false}).some(value=>value&&Number(value.minHeight)>=48));
   const handleFrame=tree.find(node=>node.props.testID==='market-pane-handle')!;
   const footerTop=500-Number(style(handleFrame).bottom)-Number(style(handleFrame).height);
   assert.ok(footerTop>=Number(style(mapPane).top)+Number(map().props.height),'The rear switch never covers the foreground map or list');
@@ -187,18 +188,25 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.ok(tree.some(node => node.type === "Text" && node.props.accessibilityRole === "header" && node.props.children === "AfricMade Showrooms"));
   const gesture = state.gesture!;
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 5, dy: 0, vx: 0 }), false);
-  assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 20, dy: 30, vx: 0 }), false, "Vertical motion is not a pane swipe");
-  assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 20, dy: 1, vx: 0 }), true);
-  assert.equal(gesture.onMoveShouldSetPanResponderCapture({}, { dx: 20, dy: 1, vx: 0 }), true, "The wrapper can take over a horizontal drag from the inner Pressable");
+  assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 0, dy: -20, vx: 0 }), true);
+  assert.equal(gesture.onMoveShouldSetPanResponderCapture({}, { dx: 0, dy: -20, vx: 0 }), true, "The wrapper can take over a lift from the inner Pressable");
   assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'package','The rear product card has a recognizable product label and icon');
+  for(const label of ['Product listings','Swipe up'])assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children===label));
+  assert.ok(nodes(handle()).some(node=>node.type==='Icon'&&node.props.name==='up'));
+  for(const motion of [{dx:-90,dy:0},{dx:0,dy:60}]){
+   gesture.onPanResponderGrant();gesture.onPanResponderMove({}, {...motion,vx:0});
+   assert.equal(state.values[0].value,0,'A sideways or downward drag does not lift the rear card');
+   gesture.onPanResponderRelease({}, {...motion,vx:0});tree=render();
+   assert.equal(controls()[0].props.scope,'businesses');
+  }
   gesture.onPanResponderGrant();
-  gesture.onPanResponderMove({}, { dx: -40, dy: 0, vx: 0 });
-  gesture.onPanResponderRelease({}, { dx: -40, dy: 0, vx: 0 });
+  gesture.onPanResponderMove({}, { dx: 0, dy: -40, vx: 0 });
+  gesture.onPanResponderRelease({}, { dx: 0, dy: -40, vx: 0 });
   tree=render();assert.equal(controls()[0].props.scope,'businesses','A drag under48px returns to the current selection');
   gesture.onPanResponderGrant();
-  gesture.onPanResponderMove({}, { dx: -200, dy: 0, vx: 0 });
+  gesture.onPanResponderMove({}, { dx: 0, dy: -68, vx: 0 });
   assert.ok(state.values[0].value > 0.5 && state.values[0].value < 1, "Panels follow the finger before release");
-  gesture.onPanResponderRelease({}, { dx: -200, dy: 0, vx: 0 });
+  gesture.onPanResponderRelease({}, { dx: 0, dy: -68, vx: 0 });
   tree = render();
   assert.equal(controls()[0].props.scope, "products");
   assert.equal(style(tree.find(node=>node.props.testID==='search-drawer')!).pointerEvents,'none','Touch remains fenced while the granted swipe settles');
@@ -212,7 +220,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.equal(state.values[0].value, 1);
   assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'map','The rear map retains a recognizable label and icon');
   state.gesture!.onPanResponderGrant();
-  state.gesture!.onPanResponderMove({}, { dx: 220, dy: 0, vx: 0 });
+  state.gesture!.onPanResponderMove({}, { dx: 0, dy: -68, vx: 0 });
   assert.ok(state.values[0].value < 0.5);
   state.gesture!.onPanResponderTerminate();
   tree = render();
@@ -258,7 +266,7 @@ test('FE-053 S153 inactive Market panes preserve native hiding and explicitly is
      assert.ok(markup.includes('tabindex="0"'),'The regression contains a real normally keyboard-focusable descendant');
     }
    }
-   const handle=tree.find(node=>node.type==='Pressable'&&['Map only','View products'].includes(String(node.props.accessibilityLabel)))!;
+   const handle=tree.find(node=>node.type==='Pressable'&&['Open Business locations','Open Product listings'].includes(String(node.props.accessibilityLabel)))!;
    assert.ok(handle);assert.ok(!nodes(map).includes(handle)&&!nodes(drawer).includes(handle),'The dedicated switch handle stays outside either inert subtree');
    assert.equal(tree.filter(node=>node.type==='MarketMap').length,1);assert.equal(tree.filter(node=>node.type==='FlatList').length,1,'Selection never unmounts the retained panes');
   }
@@ -596,8 +604,8 @@ test('FE-053 short portrait and landscape reuse the selector for swaps and prese
   for(const products of[false,true]){
    selectMode(tree,products);tree=render();const pane=style(tree.find(n=>n.props.testID==='market-map-panel')!),map=tree.find(n=>n.type==='MarketMap')!,tools=style(tree.find(n=>n.props.testID==='map-tools')!);
    assert.equal(tree.filter(n=>n.props.testID==='market-pane-handle').length,0,'A short viewport does not lose another footer lane');
-   const swipe=tree.find(n=>n.props.testID==='compact-deck-swipe')!;assert.ok(swipe);assert.equal(typeof swipe.props.onMoveShouldSetResponderCapture,'function');
-   const tabs=nodes(swipe).filter(n=>n.props.accessibilityRole==='tab');assert.equal(tabs.length,2);assert.ok(tabs.every(n=>Number(style(n).minHeight)>=48));
+   const modes=tree.find(n=>n.props.accessibilityRole==='tablist')!;assert.ok(modes);assert.equal(modes.props.onMoveShouldSetResponderCapture,undefined);
+   const tabs=nodes(modes).filter(n=>n.props.accessibilityRole==='tab');assert.equal(tabs.length,2);assert.ok(tabs.every(n=>Number(style(n).minHeight)>=48));
    assert.equal(tools.flexDirection,'row');const buttons=tree.filter(n=>n.type==='IconButton');assert.equal(buttons.length,3);assert.ok(buttons.every(n=>n.props.touchSize===48));
    assert.ok(Number(tools.top)+48<=Number(map.props.height),'Zoom/reset stay inside the foreground map');assert.ok(12+3*48+2*Number(tools.gap)<=Number(pane.width));
    assert.equal(tree.filter(n=>n.type==='MarketMap').length,1);assert.equal(tree.filter(n=>n.type==='FlatList').length,1);
@@ -783,7 +791,7 @@ test('FE-065 short native viewports give introductory space back to the product 
 test('FE-065 enlarged native text reuses intrinsic mode targets instead of a fixed-height rear strip',async()=>{
  for(const fontScale of[1.5,2]){const state=fixture();state.dimensions={width:390,height:844,fontScale};const render=await component('index',state);let tree=render();
   assert.ok(!tree.some(n=>n.props.testID==='market-pane-handle'),'A fixed rear strip cannot constrain scaled labels');
-  const target=tree.find(n=>n.props.testID==='compact-deck-swipe')!;assert.ok(target);const modes=nodes(target).filter(n=>n.props.accessibilityRole==='tab');assert.equal(modes.length,2);assert.ok(modes.every(n=>Number(style(n).minHeight)>=48));
+  const target=tree.find(n=>n.props.accessibilityRole==='tablist')!;assert.ok(target);const modes=nodes(target).filter(n=>n.props.accessibilityRole==='tab');assert.equal(modes.length,2);assert.ok(modes.every(n=>Number(style(n).minHeight)>=48));
   selectMode(tree,true);tree=render();assert.equal(marketControls(tree).props.scope,'products');assert.equal(tree.filter(n=>n.type==='MarketMap').length,1);assert.equal(tree.filter(n=>n.type==='FlatList').length,1);
  }
 });

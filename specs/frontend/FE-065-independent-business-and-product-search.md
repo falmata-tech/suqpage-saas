@@ -514,20 +514,21 @@ These principles inform Suqpage's own styling; do not add a UI framework.
   edges; the rear card remains visible at the sides and below, with a clearly
   labeled 48px-or-larger switch in its own bottom lane. Both selections use the
   same geometry, without sliding a full page offscreen. When the available deck
-  height is below 240px or native text scale exceeds 1.3, retain the rear edge but reuse the labeled mode selector
-  as the dedicated swipe target instead of consuming another bottom lane. Preserve useful content
+  height is below 240px or native text scale exceeds 1.3, retain the rear edge and
+  use the labeled mode buttons to switch without adding a bottom lane. Preserve useful content
   space at 320px/390px, landscape and enlarged text. On web, measure the actual
 space above fixed navigation, including an empty inquiry list. If enlarged
 controls leave less than 112px, keep the compact selector and allow workspace
 scrolling to a 240px map instead of clipping controls. Native direct filters require
   at least 960px of usable control width; narrower phone/tablet windows retain
   one Filters entry rather than breaking a label inside a word.
-- GIVEN switching by the centered selector, rear-card button or dedicated
-  horizontal swipe THEN the cards exchange front/back depth with a short smooth
-  animation. An interrupted transition continues from its visible position; a
-  cancelled or short swipe settles back. Swiping either horizontal direction on
-  the dedicated target can exchange the views. Reduced motion switches directly.
-  This December 13 owner decision supersedes earlier opposing side-drawer geometry.
+- GIVEN either Market view is open WHEN the rear card's bottom edge is visible THEN
+  its label matches the other mode button and an up arrow with localized swipe
+  text shows how to bring it forward. Tapping the edge or swiping it upward
+  switches views. The layered cards follow the upward drag and complete the
+  exchange on release. A short, canceled, sideways or downward gesture leaves
+  the selected view in place. Reduced motion switches directly. Keyboard and
+  screen reader users can activate the same labeled destination as a button.
 - GIVEN either card or its pending/error content WHEN switching or scrolling THEN
   a nonempty saved inquiry reserves a measured action lane outside the deck (including compact layouts); the floating inquiry and rear-card switch remain separately reachable. With an empty list no action lane is reserved. The rear-card switch never covers product/inquiry controls, map tools or legal
   attribution. Keep it outside both inactive-pane accessibility boundaries. The

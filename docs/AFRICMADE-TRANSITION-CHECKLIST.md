@@ -2813,3 +2813,14 @@ visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
       protected GitHub checks, and verify the automatic Netlify publication.
 - [ ] Qualify the signed Android bundle and publish it to the existing Internal
       and Closed tracks with the same tester access. Record actual track states.
+
+### Market rear-card switch — FE-065 / FE-053
+
+- [x] Identify the two competing labels and the hidden horizontal gesture in
+      the web and native controls. Define the visible destination and upward action.
+- [x] Implement the matching destination, upward cue and gesture on both clients.
+      Keep tap/keyboard switching and the mode buttons in compact layouts.
+- [x] Verify tap, lift, cancellation and state retention in narrow and desktop
+      Chrome and Expo. Retain the startup ANR from the Android QA retry and
+      the outstanding installed gesture check for release admission.
+- [x] Record the focused evidence and commit locally for the next review batch.

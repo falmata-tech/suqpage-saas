@@ -222,15 +222,18 @@ for(const width of[320,390])test(`FE-065 layered cards swap without losing the s
  const bounds=await viewport.boundingBox();assert.ok(bounds);
  const initialMap=(await map.boundingBox())!,rear=(await panel.boundingBox())!;
  assert.ok(initialMap.x>bounds.x&&initialMap.width<bounds.width);assert.ok(rear.width>initialMap.width&&rear.y>initialMap.y,'The rear card is visible around and below the front');
- const handle=await page.getByRole('button',{name:'View products',exact:true}).boundingBox();assert.ok(handle);assert.ok(handle.y>=initialMap.y+initialMap.height-1);
+ const edge=page.getByRole('button',{name:'Open Product listings',exact:true});
+ await expect(edge.getByText('Product listings',{exact:true})).toBeVisible();
+ await expect(edge.getByText('Swipe up',{exact:true})).toBeVisible();
+ const handle=await edge.boundingBox();assert.ok(handle);assert.ok(handle.y>=initialMap.y+initialMap.height-1);
  await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await page.mouse.down();
- await page.mouse.move(handle.x+handle.width/2-bounds.width*.4,handle.y+handle.height/2,{steps:6});
+ await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2-65,{steps:6});
  const inMotion=(await panel.boundingBox())!;assert.ok(inMotion.x<bounds.x+bounds.width&&inMotion.x+inMotion.width>bounds.x,'Both retained cards remain on screen during the exchange');
  await page.mouse.up();await expect(page.getByRole('button',{name:'Product listings',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');
  const frontProduct=(await panel.boundingBox())!,backMap=(await map.boundingBox())!;assert.ok(frontProduct.width<backMap.width&&frontProduct.y<backMap.y);
- const back=await page.getByRole('button',{name:'Map only',exact:true}).boundingBox();assert.ok(back);assert.ok(back.y>=frontProduct.y+frontProduct.height-1);
+ const back=await page.getByRole('button',{name:'Open Business locations',exact:true}).boundingBox();assert.ok(back);assert.ok(back.y>=frontProduct.y+frontProduct.height-1);
  await page.mouse.move(back.x+back.width/2,back.y+back.height/2);await page.mouse.down();
- await page.mouse.move(back.x+back.width/2+bounds.width*.3,back.y+back.height/2,{steps:6});await page.mouse.up();
+ await page.mouse.move(back.x+back.width/2,back.y+back.height/2-65,{steps:6});await page.mouse.up();
  await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');
  assert.deepEqual(await savedView(),expectedView);assert.equal(await mountedMap.evaluate(element=>element.isConnected),true);assert.deepEqual(errors,[]);
 });
@@ -494,23 +497,29 @@ test('FE-065 old browser preferences do not exclude current public listings',asy
 
 for(const width of[320,390,1440])test(`FE-065 rear-card switch stays below product actions at ${width}px`,async t=>{
  const {page,errors}=await boot(t,{url:'/?view=search&p.q=Cup',realStyles:true,width});
- const handle=page.getByRole('button',{name:'Map only',exact:true});
+ const handle=page.getByRole('button',{name:'Open Business locations',exact:true});
  const card=page.locator('.discovery-product-card').first();await expect(card).toBeVisible();
  const action=card.getByRole('button',{name:'Add to inquiry list',exact:true});await expect(action).toBeVisible();
  const control=await handle.boundingBox(),product=await card.boundingBox();assert.ok(control&&product);
  assert.ok(control.width>=44&&control.height>=44);
  const surface=await page.locator('#discovery-search-panel').boundingBox();assert.ok(surface&&control.y>=surface.y+surface.height-1,'The switch has its own lane below all product and inquiry content');
- await handle.click();await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');
+ await handle.focus();await page.keyboard.press('Enter');await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');
  assert.deepEqual(errors,[]);
 });
 
 test('FE-065 interrupted swaps and a cancelled drag return to a usable retained map',async t=>{
  const {page,errors}=await boot(t,{realStyles:true,width:390,withShops:true,seedShops:true});const viewport=page.locator('[data-dragging]');
  const mounted=await page.locator('[data-fixture-map]').elementHandle();assert.ok(mounted);
- await page.getByRole('button',{name:'View products',exact:true}).click();await page.waitForTimeout(70);
- await page.getByRole('button',{name:'Map only',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
- const handle=page.getByRole('button',{name:'View products',exact:true}),box=(await handle.boundingBox())!;
- await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-90,box.y+box.height/2,{steps:5});
+ await page.getByRole('button',{name:'Open Product listings',exact:true}).click();await page.waitForTimeout(70);
+ await page.getByRole('button',{name:'Open Business locations',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
+ const handle=page.getByRole('button',{name:'Open Product listings',exact:true}),box=(await handle.boundingBox())!;
+ for(const [dx,dy] of [[-90,0],[0,60],[0,-24]]){
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2+dx,box.y+box.height/2+dy,{steps:5});await page.mouse.up();
+  await expect(viewport).toHaveAttribute('data-swapping','false');
+  await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');
+ }
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2,box.y+box.height/2-90,{steps:5});
  await handle.dispatchEvent('pointercancel',{pointerId:1,pointerType:'mouse'});await page.mouse.up();await expect(viewport).toHaveAttribute('data-swapping','false');
  await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:'Move fixture map',exact:true}).click();
  assert.equal(await mounted.evaluate(e=>e.isConnected),true);assert.deepEqual(errors,[]);
@@ -519,10 +528,24 @@ test('FE-065 interrupted swaps and a cancelled drag return to a usable retained 
 test('FE-065 a short deck keeps map controls reachable and moves swapping to the mode selector',async t=>{
  const {page,errors}=await boot(t,{realStyles:true,width:390,withShops:true,seedShops:true});await page.emulateMedia({reducedMotion:'reduce'});
  await page.addStyleTag({content:'.discovery-workbench{height:200px!important;min-height:0!important}'});
- const viewport=page.locator('[data-dragging]'),modes=page.getByRole('navigation',{name:'Search for',exact:true});await expect(viewport).toHaveAttribute('data-compact','true');await expect(modes).toHaveAttribute('data-deck-swipe','true');
- await expect(page.getByRole('button',{name:'View products',exact:true})).toHaveCount(0);
+ const viewport=page.locator('[data-dragging]'),modes=page.getByRole('navigation',{name:'Search for',exact:true});await expect(viewport).toHaveAttribute('data-compact','true');
+ await expect(page.getByRole('button',{name:'Open Product listings',exact:true})).toHaveCount(0);
  const map=(await page.locator('.discovery-map-shell').boundingBox())!;
  for(const control of await page.locator('.discovery-floating-buttons button').all()){const box=(await control.boundingBox())!;assert.ok(box.width>=44&&box.height>=44);assert.ok(box.y>=map.y&&box.y+box.height<=map.y+map.height+1,'All map controls fit inside the short front card');}
- const box=(await modes.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-65,box.y+box.height/2,{steps:5});await page.mouse.up();
+ await modes.getByRole('button',{name:'Product listings',exact:true}).click();
  await expect(page.getByRole('button',{name:'Product listings',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');assert.deepEqual(errors,[]);
+});
+
+test('FE-065 enlarged web text leaves the two readable mode buttons available',async t=>{
+ const {page,errors}=await boot(t,{realStyles:true,width:390,withShops:true,seedShops:true});
+ const viewport=page.locator('[data-dragging]'),edge=page.getByRole('button',{name:'Open Product listings',exact:true});
+ await expect(edge).toBeVisible();
+ await page.evaluate(()=>{document.documentElement.style.fontSize='32px';});
+ await expect(viewport).toHaveAttribute('data-compact','true');
+ await expect(edge).toHaveCount(0);
+ await page.getByRole('button',{name:'Product listings',exact:true}).click();
+ await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
+ await page.evaluate(()=>{document.documentElement.style.fontSize='';});
+ await expect(page.getByRole('button',{name:'Open Business locations',exact:true})).toBeVisible();
+ assert.deepEqual(errors,[]);
 });

@@ -29,9 +29,9 @@ import {ResourceSkeleton} from '../../src/ResourceLoading';
 import {useBlockedBusinesses} from '../../src/blocked-businesses';
 import type {MapControls,MapViewpoint} from '../../src/map-contract';
 import {MARKET_COMPACT_COPY} from '../../../../lib/storefront-copy';
-import {MARKET_DECK,MARKET_DECK_STOPS,marketDeckFrames} from '../../../../lib/market-deck';
+import {MARKET_DECK,MARKET_DECK_STOPS,marketDeckFrames,marketDeckLift} from '../../../../lib/market-deck';
 const EMPTY_SHOPS:MapShop[]=[];
-const horizontalHandleMove=({dx,dy}:{dx:number;dy:number})=>Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3;
+const movedHandle=({dx,dy}:{dx:number;dy:number})=>Math.max(Math.abs(dx),Math.abs(dy))>MARKET_DECK.dragSlop;
 async function loadBatch(params:string,signal:AbortSignal):Promise<MarketBatch<Market,SearchItem>> {
  const data=await request<Market>('market?'+params,{signal});
  return {data,items:data.items,page:data.page,pages:data.pages,total:data.total};
@@ -83,14 +83,14 @@ export default function MarketScreen() {
   setPanel(next);
  },[animatePanel]);
  const handleGesture=useMemo(()=>PanResponder.create({
-  onMoveShouldSetPanResponder:(_,g)=>horizontalHandleMove(g),
-  onMoveShouldSetPanResponderCapture:(_,g)=>horizontalHandleMove(g),
+  onMoveShouldSetPanResponder:(_,g)=>movedHandle(g),
+  onMoveShouldSetPanResponderCapture:(_,g)=>movedHandle(g),
   onPanResponderGrant:()=>{setSwapping(true);dragged.current=true;dragOrigin.current=panelState.current;dragStart.current=progressValue.current;animation.current?.stop();Keyboard.dismiss();},
-  onPanResponderMove:(_,g)=>progress.setValue(Math.max(0,Math.min(1,dragStart.current+(dragOrigin.current?-1:1)*Math.abs(g.dx)/Math.max(1,stageWidth)))),
-  onPanResponderRelease:(_,g)=>settlePanel(Math.abs(g.dx)>=48?!dragOrigin.current:dragOrigin.current),
+  onPanResponderMove:(_,g)=>{if(!reduced)progress.setValue(Math.max(0,Math.min(1,dragStart.current+(dragOrigin.current?-1:1)*marketDeckLift(g.dx,g.dy)/MARKET_DECK.liftTravel)));},
+  onPanResponderRelease:(_,g)=>settlePanel(marketDeckLift(g.dx,g.dy)>=MARKET_DECK.liftThreshold?!dragOrigin.current:dragOrigin.current),
   onPanResponderTerminate:()=>settlePanel(dragOrigin.current),
   onPanResponderTerminationRequest:()=>true,
- }),[progress,settlePanel,stageWidth]);
+ }),[progress,reduced,settlePanel]);
  const foreground=useAppForeground();
  const excluded=blocked.list.map(v=>v.id).join(','),active=focused&&foreground,businesses=useIndependentMarket('businesses',businessSearch,excluded,active&&!panel,!invalidFilters),products=useIndependentMarket('products',productSearch,excluded,active&&panel,!invalidFilters);
   const businessData=blocked.ready?businesses.batch?.data:undefined,productData=blocked.ready?products.batch?.data:undefined;
@@ -132,7 +132,8 @@ export default function MarketScreen() {
  function openGroup(members:MapShop[]){if(!mapReady)return;const ids=[...new Set(members.map(shop=>shop.id))].sort((a,b)=>a-b);if(!currentGroupMembers(currentMapIndex,shops,ids,camera.current.zoom+(Platform.OS==='web'?0:1)).length)return;if(Platform.OS==='web')groupTrigger.current=document.activeElement as HTMLElement|null;setSelected(null);setNearbyIds(ids);setPickerPosition({page:0,anchor:null});saveReturn(ids,{page:0,anchor:null});}
  function closeGroup(){const ids=nearbyIds.join(',');setSelected(null);setNearbyIds([]);setPickerPosition({page:0,anchor:null});saveReturn([],{page:0,anchor:null});if(Platform.OS==='web')requestAnimationFrame(()=>requestAnimationFrame(()=>{const trigger=groupTrigger.current;if(trigger?.isConnected)trigger.focus?.();else document.querySelector<HTMLElement>(`[data-map-group-ids="${ids}"] [role="button"]`)?.focus();}));}
  function loadMore(){if(panel&&!products.moreError)products.loadMore();}
- const compactDeck=stageHeight<MARKET_DECK.compactHeight||fontScale>1.3,cardHeight=Math.max(1,stageHeight-(compactDeck?16:72));
+ const compactDeck=stageHeight<MARKET_DECK.compactHeight||fontScale>MARKET_DECK.compactTextScale,cardHeight=Math.max(1,stageHeight-(compactDeck?16:72));
+ const rearLabel=t(panel?'Business locations':'Product listings');
  const drawerWidth=Math.max(1,stageWidth-2*MARKET_DECK.inset),frames=marketDeckFrames(stageWidth,compactDeck?8:MARKET_DECK.gap);
  const deckTransform=(frame:typeof frames.map)=>[{translateX:progress.interpolate({inputRange:MARKET_DECK_STOPS,outputRange:frame.x})},{translateY:progress.interpolate({inputRange:MARKET_DECK_STOPS,outputRange:frame.y})},{scaleX:progress.interpolate({inputRange:MARKET_DECK_STOPS,outputRange:frame.scale})},{rotate:progress.interpolate({inputRange:MARKET_DECK_STOPS,outputRange:frame.rotate.map(v=>v+'deg')})}];
  const items=blocked.ready?(products.batch?.items||[]).filter(i=>i.kind==='product'):[];
@@ -144,7 +145,7 @@ export default function MarketScreen() {
   {viewportHeight>480&&<View testID="market-introduction" style={m.intro}>
    <Text accessibilityRole="header" style={m.introTitle}>{t(MARKET_COMPACT_COPY.title)}</Text>
   </View>}
-  <View testID="market-mode-row" style={m.modeRow}><View testID={compactDeck?"compact-deck-swipe":undefined} {...(compactDeck?handleGesture.panHandlers:{})} style={m.modeSwitch} accessibilityRole="tablist" accessibilityLabel={t('Search for')}>{[{key:'businesses',label:'Business locations',icon:'map'},{key:'products',label:'Product listings',icon:'package'}].map(mode=><Pressable key={mode.key} accessibilityRole="tab" accessibilityState={{selected:panel===(mode.key==='products')}} aria-selected={panel===(mode.key==='products')} onPress={()=>settlePanel(mode.key==='products')} style={[m.modeButton,panel===(mode.key==='products')&&m.activeMode]}>{width>360&&<Icon name={mode.icon} size={16}/>}<Text style={m.modeText}>{t(mode.label)}</Text></Pressable>)}</View></View>
+  <View testID="market-mode-row" style={m.modeRow}><View style={m.modeSwitch} accessibilityRole="tablist" accessibilityLabel={t('Search for')}>{[{key:'businesses',label:'Business locations',icon:'map'},{key:'products',label:'Product listings',icon:'package'}].map(mode=><Pressable key={mode.key} accessibilityRole="tab" accessibilityState={{selected:panel===(mode.key==='products')}} aria-selected={panel===(mode.key==='products')} onPress={()=>settlePanel(mode.key==='products')} style={[m.modeButton,panel===(mode.key==='products')&&m.activeMode]}>{width>360&&<Icon name={mode.icon} size={16}/>}<Text style={m.modeText}>{t(mode.label)}</Text></Pressable>)}</View></View>
   <View style={m.activeControls}><MarketSearchControls active={focused} optionsCurrent={panel?products.snapshotCurrent:businesses.snapshotCurrent} scope={panel?'products':'businesses'} value={panel?productSearch:businessSearch} onChange={panel?setProductSearch:setBusinessSearch} metadata={(panel?productData:businessData)||null}/>{Boolean(panel?products.error:businesses.error)&&<Status error={panel?products.error:businesses.error} retry={panel?products.retry:businesses.retry}/>}{panel&&products.updatesAvailable&&<Button label={t('Refresh')} onPress={products.retry}/>}</View>
   <View testID="market-stage" style={[m.stage,hasInquiry&&{marginBottom:actionClearance}]} onLayout={e=>{setStageHeight(e.nativeEvent.layout.height);if(e.nativeEvent.layout.width>0)setStageWidth(e.nativeEvent.layout.width);}}>
    <Animated.View testID="market-map-panel" aria-hidden={panel} {...(Platform.OS==='web'?{inert:panel}:{})} accessibilityElementsHidden={panel} importantForAccessibility={panel?'no-hide-descendants':'auto'} style={[m.mapPanel,{pointerEvents:panel||swapping?'none':'auto',top:compactDeck?4:8,bottom:compactDeck?12:64,width:drawerWidth,zIndex:frontProducts?1:8,transform:deckTransform(frames.map)}]}>
@@ -163,8 +164,13 @@ export default function MarketScreen() {
      renderItem={({item})=><View testID={`market-product-${item.id}`} style={m.result}><Pressable accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint={item.isDemo?t("Example business"):undefined} onPress={()=>router.push({pathname:'/product',params:{handle:item.handle,id:item.id}})} style={m.resultProduct}><View style={{width:78}}><Photo refPath={item.image} height={98}/></View><View style={{flex:1,gap:5,paddingVertical:7}}><Text numberOfLines={2} style={m.resultName}>{item.name}</Text>{item.isDemo&&<Text style={m.small}>{t("Example business")}</Text>}<ProductSupply kind={item.offeringKind} availability={item.availability}/><Text numberOfLines={2} style={m.small}>{item.description}</Text>{Boolean(item.city?.trim()||item.region?.trim())&&<Text testID={`product-result-location-${item.id}`} numberOfLines={1} style={m.small}>{item.city?.trim()||item.region?.trim()}</Text>}</View></Pressable><Pressable accessibilityRole="link" onPress={()=>router.push({pathname:'/shop/[handle]',params:{handle:item.handle}})} style={m.resultBusiness}><Text style={m.resultBusinessName}>{t('From {business}',{business:item.businessName})}</Text></Pressable>{canInquireForAvailability(item.availability||'')&&<MarketInquiryAdd item={item}/>}</View>}
      ListFooterComponent={<View style={{paddingVertical:10}}><Status refreshing={products.loadingMore} error={products.moreError} retry={products.loadMore}/>{products.hasMore&&!products.loadingMore&&!products.moreError?<Button secondary label={t('Load more')} onPress={products.loadMore}/>:items.length>0&&products.snapshotCurrent&&!products.loading&&!products.error&&!products.hasMore?<Text accessibilityLiveRegion="polite" style={m.small}>{t("You've seen all the results.")}</Text>:null}</View>}/>
    </Animated.View>
-   {/* Only this rear-card strip (or compact mode selector) owns swap gestures. */}
-   {!compactDeck&&<View testID="market-pane-handle" {...handleGesture.panHandlers} style={m.panelPeek}><Pressable accessibilityRole="button" accessibilityLabel={t(panel?'Map only':'View products')} onPressIn={()=>{dragged.current=false;}} onPress={()=>{if(!dragged.current)settlePanel(!panel);dragged.current=false;}} style={m.handleButton}><View style={m.grip}/><Icon name={panel?'map':'package'} size={18}/><Text style={m.handleText}>{t(panel?'Map only':'View products')}</Text></Pressable></View>}
+   {!compactDeck&&<View testID="market-pane-handle" {...handleGesture.panHandlers} style={[m.panelPeek,Platform.OS==='web'&&{touchAction:'none'}]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Open {value1}',{value1:rearLabel})} onPressIn={()=>{dragged.current=false;}} onPress={()=>{if(!dragged.current)settlePanel(!panel);dragged.current=false;}} style={({pressed})=>[m.handleButton,pressed&&m.handlePressed]}>
+     <View style={m.handleIcon}><Icon name={panel?'map':'package'} size={18} color="#a5370b"/></View>
+     <Text style={m.handleText}>{rearLabel}</Text>
+     <View style={m.handleCue} aria-hidden><Icon name="up" size={16} color="#a5370b"/><Text style={m.handleCueText}>{t('Swipe up')}</Text></View>
+    </Pressable>
+   </View>}
   </View>
   {nearby.length>0&&<MapGroupPicker visible={focused&&mapReady&&!selectedShop} shops={nearby} initialPage={pickerPosition.page} initialAnchor={pickerPosition.anchor} onPositionChange={rememberPosition} onClose={closeGroup} onSelect={shop=>{if(mapReady){rememberPosition({...pickerPosition,anchor:shop.id});setSelected(shop);}}}/>}
   <Sheet visible={focused&&Boolean(selectedShop)} title={t('Business')} onClose={()=>nearbyIds.length?closeGroup():setSelected(null)}>{selectedShop&&<>{nearby.length>0&&<Button secondary label={t('Back to businesses')} onPress={()=>setSelected(null)}/>}<Copy big>{selectedShop.name}</Copy><Copy>{hasProducerMapBadge(selectedShop)?'✓ ':''}{t(producerMapLabel(selectedShop))}</Copy>{Boolean(selectedLocation)&&<Copy muted>{selectedLocation}</Copy>}<Photo refPath={selectedShop.heroImagePath} height={180}/><Copy>{selectedShop.description}</Copy><Button label={t('Explore this business')} onPress={()=>{const handle=selectedShop.handle;saveReturn();setSelected(null);router.push({pathname:'/shop/[handle]',params:{handle}});}}/></>}</Sheet>
@@ -182,10 +188,14 @@ const m=StyleSheet.create({
  mapPanel:{borderRadius:16,borderWidth:1,borderColor:colors.line,boxShadow:'0 6px 18px #20353720',position:'absolute',left:MARKET_DECK.inset,top:8,bottom:64,overflow:'hidden',backgroundColor:'#dfe9e8'},
  mapTools:{position:'absolute',right:12,top:12,gap:7},mapHint:{position:'absolute',top:12,left:12,right:70,backgroundColor:'#fffffff5',padding:10,borderRadius:10,borderWidth:1,borderColor:colors.line,gap:7},mapHintAction:{alignSelf:'flex-start',minHeight:44,justifyContent:'center',paddingHorizontal:12,borderRadius:8,backgroundColor:colors.brand},mapHintActionText:{color:'white',fontWeight:'700',fontSize:12},mapLimit:{position:'absolute',left:12,bottom:100,right:65,padding:8,borderRadius:8,backgroundColor:'white'},
  drawer:{position:'absolute',left:MARKET_DECK.inset,top:8,bottom:64,overflow:'hidden',backgroundColor:'white',borderWidth:1,borderRadius:16,borderColor:colors.line,boxShadow:'0 6px 18px #20353720'},
- panelPeek:{position:'absolute',zIndex:11,left:4,right:4,bottom:8,height:56,paddingTop:8,backgroundColor:'#fffaf6',borderBottomWidth:1,borderLeftWidth:1,borderRightWidth:1,borderColor:colors.line,borderBottomLeftRadius:18,borderBottomRightRadius:18},
- handleButton:{flex:1,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,paddingHorizontal:12},handleText:{fontSize:14,lineHeight:20,fontWeight:'700',color:colors.brand,flexShrink:1,textAlign:'center'},
+ panelPeek:{position:'absolute',zIndex:11,left:4,right:4,bottom:8,height:56,backgroundColor:'#fffaf6',borderBottomWidth:1,borderLeftWidth:1,borderRightWidth:1,borderColor:colors.line,borderBottomLeftRadius:18,borderBottomRightRadius:18,overflow:'hidden'},
+ handleButton:{flex:1,minHeight:48,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:12,paddingVertical:4},
+ handlePressed:{backgroundColor:'#fff1e8'},
+ handleIcon:{width:34,height:34,borderRadius:9,backgroundColor:'#ffece0',alignItems:'center',justifyContent:'center'},
+ handleText:{flex:1,minWidth:0,fontSize:14,lineHeight:18,fontWeight:'700',color:colors.ink},
+ handleCue:{flexDirection:'row',alignItems:'center',gap:5,maxWidth:'42%'},
+ handleCueText:{flexShrink:1,fontSize:12,lineHeight:15,fontWeight:'700',color:'#a5370b',textAlign:'center'},
  productsHeader:{minHeight:44,paddingHorizontal:12,paddingVertical:8,flexDirection:'row',alignItems:'center',gap:8},
- grip:{width:18,height:5,borderTopWidth:1,borderBottomWidth:1,borderColor:'#c8967b'},
  buying:{position:'absolute',zIndex:14},
  attribution:{position:'absolute',zIndex:12,left:5,bottom:0,paddingHorizontal:4,paddingVertical:1,borderRadius:3,backgroundColor:'#fffffff0'},
  attributionText:{fontSize:11,lineHeight:15,color:colors.ink},

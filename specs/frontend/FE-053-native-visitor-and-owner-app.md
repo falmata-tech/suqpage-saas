@@ -615,7 +615,8 @@ Mapped focused regressions: `scripts/test-public-transport-launcher.ts`, `script
 ## S109 — spacious native Market (ready)
 
 FE-065 S109 governs compact native exploration: active search/filter controls,
-48px switch/toggle targets, two retained layered cards, dedicated swap gestures,
+48px switch targets, two retained layered cards, a destination-labeled edge that
+opens by tap or upward swipe, and tappable modes when the edge is hidden,
 compact-height recovery, reduced motion and preserved map/list state. The accepted
 marketing narrative stays available in an intentional About/intro disclosure.
 Use React Native layout/PanResponder/Animated and existing sheets; do not embed
