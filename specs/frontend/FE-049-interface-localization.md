@@ -10,6 +10,16 @@ change_level: L2
 
 # FE-049 — Five-language interface
 
+## Destination and content loading
+
+When a route waits for its first data, reserve the destination's content area
+with shapes for its cards, rows, fields or messages. Keep an already-mounted
+navigation shell and usable same-scope content in place. Place compact progress
+beside the specific action or media that is already visible. Use one localized
+status per loading region, hide decorative shapes from assistive technology and
+honor reduced motion. Empty results and failures replace loading feedback with
+the normal empty or retry UI.
+
 ## December 13 complete interface wording and visual follow-up
 
 Review all platform-owned interface text, including accessibility labels, hidden

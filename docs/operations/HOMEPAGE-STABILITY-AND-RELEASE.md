@@ -14,6 +14,9 @@ The previous review passed production-browser and Expo journeys, but did not
 hold the exact development preview long enough after the final build to catch
 its continuing reloads. The development spec now includes that idle check
 and separates release build output from the owner's preview checkout.
+The standalone typecheck also clears generated Next development types and
+rewrites framework declarations, so it runs in the isolated test checkout
+while the browsing preview is active.
 
 Expo also threw an application error when opening a retired filter link.
 Web could request a document reload after an invalid browser history entry.
@@ -34,6 +37,14 @@ The actual pre-push gate also caught a stale native sponsor test. Its expected
 Back-and-return journey used the retired Market tab label while the native
 driver already used Showrooms. The fixture now checks the current label and
 still verifies that the sponsored showroom opens inside the app.
+
+The owner added a loading-state requirement before release. Destination route
+fallbacks now reserve the expected form, row, card or conversation layout.
+Discovery, alerts, inquiries and location maps keep their surroundings visible
+as initial data arrives. Android reuses the existing resource placeholders for
+Account, owner forms and inquiries. Pending edits and media keep local progress
+near the control. The release PR stays in draft while these combined changes
+are checked.
 
 Local browser map tiles are synthetic. The live check is a read-only browser
 observation. This release leaves provider settings, database schema, tester

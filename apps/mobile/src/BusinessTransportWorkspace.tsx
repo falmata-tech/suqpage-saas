@@ -8,6 +8,7 @@ import { useApp, request, secure, transportStorageKey, ApiFailure } from "../src
 import { Screen, Copy, Field, Button, Status, Icon, colors, useOpenLink } from "../src/ui";
 import ChatReadSentinel,{ChatReadTranscript} from '../src/ChatReadSentinel';
 import {TransportAlerts} from '../src/AttentionAlerts';
+import {ResourceSkeleton} from './ResourceLoading';
 import { supportIdlePresentation } from '../../../lib/support-idle-contract';
 import {clientChatPresentation} from '../../../lib/support-client-state';
 import type {OwnerTransportCommand,OwnerTransportConversation,OwnerTransportState} from '../../../lib/owner-transport-contract';
@@ -315,7 +316,7 @@ export default function BusinessTransportWorkspace({owner=false,conversationId,n
             <View style={[conversationLayout.utility,{flexBasis:owner?104:150}]}><Button secondary wrapLabel label={t('Shipment records')} disabled={busy} onPress={openTracking}/></View>
           {!owner&&!callbackMode&&<TransportAlerts token={token}/>}
         </View>
-        {!callbackMode&&<Status loading={checking} error={error}/>}
+        {!callbackMode&&<Status refreshing={checking} error={error}/>}
         {callbackMode?<View style={conversationLayout.callback}>
           {callbackSubmitted? <>
             <Copy big heading>{t(TRANSPORT_COPY.callbackReceivedHeading)}</Copy>
@@ -379,7 +380,9 @@ export default function BusinessTransportWorkspace({owner=false,conversationId,n
           <Pressable accessibilityRole="button" accessibilityLabel={t('Chat history')} onPress={()=>router.push({pathname:'/owner/[section]',params:{section:'transport-history',returnTo:'profile'}})} style={conversationLayout.intakeUtility}><Text style={conversationLayout.intakeUtilityText}>{t('Chat history')}</Text></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Shipment records')} accessibilityState={{disabled:busy}} disabled={busy} onPress={openTracking} style={[conversationLayout.intakeUtility,busy&&{opacity:0.45}]}><Text style={conversationLayout.intakeUtilityText}>{t('Shipment records')}</Text></Pressable>
         </View>:<Button secondary label={t('Shipment records')} disabled={busy} onPress={openTracking}/>}
-        <Status loading={(!ready&&!storageFailed)||restoring||checking} error={error}/>
+        {(!ready&&!storageFailed||restoring||checking)&&!error
+          ? <ResourceSkeleton variant={restoring||checking?'thread':'editor'}/>
+          : <Status error={error}/>}
         {storageFailed&&<Button secondary label={t("Try again")} onPress={()=>setStorageAttempt(value=>value+1)}/>}
         {ready&&!restoring&&(!owner||Boolean(ownerId)&&loadedScope===scope)&&<View style={conversationLayout.intake}>
           <Copy big heading>{t(owner?OWNER_TRANSPORT_COPY.invitation:TRANSPORT_COPY.invitation)}</Copy>

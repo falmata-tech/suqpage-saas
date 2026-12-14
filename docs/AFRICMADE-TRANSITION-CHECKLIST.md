@@ -2806,6 +2806,9 @@ visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
       web, Expo and the current live site.
 - [x] Fix invalid-link recovery across web and mobile. Verify idle homepage
       stability, browser navigation and invalid-link recovery in actual Chrome.
+- [ ] Requalify destination and content skeletons on phone and desktop web,
+      Expo and installed Android. Exercise pending, retry and settled states
+      without hiding a usable current page.
 - [ ] Freeze the batch, assign the next unused Android build, pass local and
       protected GitHub checks, and verify the automatic Netlify publication.
 - [ ] Qualify the signed Android bundle and publish it to the existing Internal

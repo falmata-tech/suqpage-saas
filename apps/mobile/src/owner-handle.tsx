@@ -6,6 +6,7 @@ import { useApp, useLoad, request } from "./runtime";
 import { Card, Field, Copy, Button, Status } from "./ui";
 import {useOwnerEditGuard} from './owner-edit-navigation';
 import OwnerEditConfirmation from './OwnerEditConfirmation';
+import ResourceLoading from './ResourceLoading';
 
 type Check = { handle: string; kind: "checking" | "available" | "taken" | "error" };
 export function HandleInput({ value, onChange, onReady, currentHandle = "", refreshKey = 0, editable = true }: {
@@ -52,8 +53,8 @@ export function HandleEditor({ initialHandle, onSaved,onCancel }: { initialHandl
   const locked = Boolean(settings.data && settings.data.nextChangeAt > Date.now());
   return <Card>
     <Copy big heading>{t("Showroom link")}</Copy>
-    <Status {...settings} retry={settings.reload} />
-    {locked ? <>
+    <ResourceLoading load={settings} variant="row"/>
+    {settings.data&&(locked ? <>
       <Copy>{"africmade.com/@" + (settings.data?.handle || initialHandle)}</Copy>
       <Copy muted>{t("You can change your link once every 30 days. Contact support for help.")}</Copy>
       <Button secondary label={t("Contact support")} onPress={() => router.push({pathname: "/owner/[section]", params: {section: "support"}})} />
@@ -68,7 +69,7 @@ export function HandleEditor({ initialHandle, onSaved,onCancel }: { initialHandl
         catch (e) { setError(e instanceof Error ? e.message : "Please try again."); }
         finally { flight.current=false;setBusy(false); }
       })()} />
-    </>}
+    </>)}
     {onCancel&&<Button secondary disabled={busy} label={t('Cancel')} onPress={()=>guard.requestLeave(onCancel)}/>}
     <OwnerEditConfirmation guard={guard}/>
   </Card>;

@@ -7,6 +7,7 @@ import {attentionLabel} from '@/lib/i18n/attention-copy';
 import type {AttentionFeed,AttentionItem} from '@/lib/attention-contract';
 import styles from './AttentionAlerts.module.css';
 import {peerFooterVisible} from './ChatReadObserver';
+import ContentSkeleton from './ContentSkeleton';
 
 export default function AttentionAlerts({identity,endpoint='/api/attention',onOpen}:{identity:string;endpoint?:string;onOpen?:()=>void}) {
   type Feed=AttentionFeed&{push?:{web:{available:boolean;publicKey:string}}};
@@ -69,8 +70,9 @@ export default function AttentionAlerts({identity,endpoint='/api/attention',onOp
     }catch{setError('Could not enable notifications. Try again.');}finally{setBusy(false);}
   }
   async function visit(item:AttentionItem){if(!await update({action:'read',id:item.id}))return;setOpen(false);if(onOpen){onOpen();return;}const d=item.destination;window.location.assign(d.screen==='listing-report'?`/dashboard/reports?report=${d.id}`:d.screen==='inquiries'?`/dashboard/inquiries?inquiry=${d.id}&business=${d.businessId}`:d.screen==='support-queue'?'/dashboard/support':d.screen==='owner-chat'&&item.channel==='transport'?`/dashboard/transport?conversation=${d.id}`:`/dashboard/support/${d.id}`);}
+  function retry(){setError('');void load().catch(()=>setError('Alerts are temporarily unavailable.'));}
   return <>
-    <button ref={button} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setOpen(true);void load().catch(()=>setError('Alerts are temporarily unavailable.'));}}><Bell aria-hidden="true"/>{t('Alerts')}{Boolean(feed?.unread)&&<span className={styles.badge}>{feed!.unread>99?'99+':feed!.unread}</span>}</button>
+    <button ref={button} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setOpen(true);retry();}}><Bell aria-hidden="true"/>{t('Alerts')}{Boolean(feed?.unread)&&<span className={styles.badge}>{feed!.unread>99?'99+':feed!.unread}</span>}</button>
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={'alerts-title-'+identity} onClose={event=>{event.stopPropagation();setOpen(false);button.current?.focus();}} onCancel={event=>{event.stopPropagation();setOpen(false);}}>
       <header><h2 id={'alerts-title-'+identity}>{t('Alerts')}</h2><button type="button" className={styles.close} aria-label={t('Close')} onClick={()=>setOpen(false)}><X aria-hidden="true"/></button></header>
       <div className={styles.settings}><label><input type="checkbox" checked={feed?.preferences.soundEnabled||false} disabled={busy||!feed} onChange={e=>void sounds(e.target.checked).catch(()=>setError('Could not update alerts. Try again.'))}/>{t('Play a sound for new alerts')}</label></div>
@@ -79,7 +81,7 @@ export default function AttentionAlerts({identity,endpoint='/api/attention',onOp
       }).catch(()=>setError('Could not update alerts. Try again.')):void notifications()}>{t(deviceEnabled?'Turn off notifications':'Turn on notifications')}</button></div>:null}
       {Boolean(feed?.unread)&&<div className={styles.settings}><button type="button" className={styles.trigger} disabled={busy} onClick={()=>void update({action:'read_all',id:feed!.latestId})}>{t('Mark all read')}</button></div>}
       {error?<p role="alert" className={`${styles.notice} ${styles.error}`}>{t(error)}</p>:null}
-      {!feed?<p className={styles.notice}>{t('Loading…')}</p>:!feed.items.length?<p className={styles.notice}>{t('No alerts yet.')}</p>:<div className={styles.items}>{feed.items.map(item=><button key={item.id} type="button" className={styles.item} data-unread={!item.read} disabled={busy} onClick={()=>void visit(item)}><strong>{t(attentionLabel(item))}</strong><small>{item.channel?t(item.channel==='transport'?'Transport':'Business support')+' · ':''}{new Date(item.createdAt).toLocaleString(locale,{hour12:true})}</small></button>)}</div>}
+      {!feed?<div className={styles.pending}>{error?<button type="button" className={styles.trigger} onClick={retry}>{t('Try again')}</button>:<ContentSkeleton variant="rows" heading={false} label={t('Loading…')}/>}</div>:!feed.items.length?<p className={styles.notice}>{t('No alerts yet.')}</p>:<div className={styles.items}>{feed.items.map(item=><button key={item.id} type="button" className={styles.item} data-unread={!item.read} disabled={busy} onClick={()=>void visit(item)}><strong>{t(attentionLabel(item))}</strong><small>{item.channel?t(item.channel==='transport'?'Transport':'Business support')+' · ':''}{new Date(item.createdAt).toLocaleString(locale,{hour12:true})}</small></button>)}</div>}
     </dialog>
   </>;
 }

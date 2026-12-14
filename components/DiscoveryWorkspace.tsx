@@ -10,7 +10,7 @@ import {emptyMarketSearch,carryMarketSearch,marketSearchParams,marketWorkspacePa
 import {hasExplicitMarketIntent,tryMarketWorkspaceFromParams,parseMarketWorkspaceSnapshot,serializeMarketWorkspaceSnapshot,type MarketWorkspaceState} from '@/lib/market-workspace';
 import { normalizeDiscoveryPlaces, discoveryPlaceKey, discoveryLocationLabel } from "@/lib/discovery-contract";
 import previewStyles from "./MapPreviewDialog.module.css";
-import LoadingBar from "./LoadingBar";
+import ContentSkeleton from "./ContentSkeleton";
 import { useUiText } from "@/lib/i18n/ui";
 
 import { mapDisplayLocation } from "@/lib/map-display-location";
@@ -170,9 +170,11 @@ function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,m
     <div className={independentStyles.resultsHeading}><h2 id="discovery-search-results-title" className="discovery-results-heading">{t("Products")}</h2>{loading&&enabled&&<MarketUpdating/>}</div>{notice}
     <div ref={resultList} className="discovery-search-results">
       {visibleProducts.length===0&&!loading&&!failed?<div className="discovery-search-empty"><Search aria-hidden="true"/><h3>{t("No matches found")}</h3><p>{t("Try another product, category or city.")}</p></div>:null}
-      <div className="discovery-product-results">{visibleProducts.map(renderProduct)}</div>
+      {loading&&visibleProducts.length===0
+        ? <ContentSkeleton variant="results" heading={false}/>
+        : <div className="discovery-product-results">{visibleProducts.map(renderProduct)}</div>}
       <div ref={sentinel} className={independentStyles.feedFooter} aria-live="polite">
-       {loadingMore?<LoadingBar/>:moreError?<><p>{t(moreError)}</p><button type="button" onClick={onMore}>{t("Try again")}</button></>:hasMore?<button type="button" onClick={onMore}>{t("Load more")}</button>:snapshotCurrent&&!loading&&!failed&&visibleProducts.length>0?<p>{t("You've seen all the results.")}</p>:null}
+       {loadingMore?<span>{t("Loading…")}</span>:moreError?<><p>{t(moreError)}</p><button type="button" onClick={onMore}>{t("Try again")}</button></>:hasMore?<button type="button" onClick={onMore}>{t("Load more")}</button>:snapshotCurrent&&!loading&&!failed&&visibleProducts.length>0?<p>{t("You've seen all the results.")}</p>:null}
        <span className="sr-only">{t("{count} results",{count:visibleProducts.length})}</span>
       </div>
     </div>

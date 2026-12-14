@@ -10,6 +10,14 @@ change_level: L3
 
 # FE-053 — Native visitor and business-owner app
 
+## Initial Android screen loading
+
+Use the existing resource skeletons during first-load checks for Account,
+inquiries, blocked-business preferences and alerts. Preserve the route chrome
+and use a map placeholder inside the map frame until it is available. Keep
+same-resource data visible during refresh. A pending submit and a video in
+its reserved player continue to show progress beside the action or player.
+
 ## Sponsor showroom navigation
 
 GIVEN a showroom sponsor on Featured WHEN its card is pressed THEN open that

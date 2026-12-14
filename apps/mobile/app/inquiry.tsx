@@ -18,7 +18,7 @@ import {useBlockedBusinesses} from "../src/blocked-businesses";
 import {CatalogSafety} from "../src/CatalogSafety";
 import {inquiryCatalogProduct,restoreCatalogSelections} from "../src/catalog-products";
 import {useQuoteInventory} from "../src/use-business-inquiry";
-import ResourceLoading from "../src/ResourceLoading";
+import ResourceLoading, { ResourceSkeleton } from "../src/ResourceLoading";
 import {Screen,Copy,Field,Card,Button,Status,Icon,s,colors,openLink} from "../src/ui";
 
 export default function Inquiry(){
@@ -29,7 +29,7 @@ export default function Inquiry(){
 // Former handle-only links opened a shop list when saved, or a general inquiry otherwise.
 function LegacyBusinessInquiry(){
  const inventory=useQuoteInventory();
- if(!inventory.ready)return <Screen><Status loading={!inventory.error} error={inventory.error} retry={inventory.retry}/></Screen>;
+ if(!inventory.ready)return <Screen>{inventory.error?<Status error={inventory.error} retry={inventory.retry}/>:<ResourceSkeleton variant="rows"/>}</Screen>;
  return inventory.groups.length?<MultiBusinessInquiry/>:<SingleBusinessInquiry/>;
 }
 function SingleBusinessInquiry(){
@@ -63,7 +63,7 @@ function SingleBusinessInquiry(){
   let copied=false,opened=false;if(Platform.OS==="web")({copied,opened}=await openCopiedBrowserLink(message,link.href,link.external));else{copied=await copy(message);try{await openLink(link.href);opened=true;}catch{}}
   setFeedback(t(copied?"Message copied. Paste it in the conversation if needed.":"Select and copy your message"));if(!opened)setError(t("Could not open the social app. Use the contact details below."));
  }
- if(!blocked.ready)return <Screen><Status loading/></Screen>;
+ if(!blocked.ready)return <Screen><ResourceSkeleton variant="editor"/></Screen>;
  if(shop&&blocked.list.some(b=>b.id===shop.id))return <Screen><CatalogSafety business={shop}>{null}</CatalogSafety></Screen>;
  return <Screen><ResourceLoading load={load} variant="editor"/>
   {shop&&<><Copy big heading>{shop.name}</Copy>{shop.isDemo&&!receipt&&<Copy muted>{t("Example business")} · {t("Practice inquiry")}</Copy>}{receipt?<Card><Copy big>{t(shop.isDemo?"Practice inquiry sent.":"Inquiry sent to the business.")}</Copy><ReceiptReference label="Inquiry reference" reference={inquiryReference(receipt)}/>{!shop.isDemo&&<Copy>{t("The business can contact you using the phone number you provided.")}</Copy>}</Card>:id&&catalogReady&&!items.length?<Copy>{t("This product is not available for inquiry.")}</Copy>:<>

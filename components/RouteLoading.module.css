@@ -1,0 +1,10 @@
+.root { min-height:100dvh; background:var(--mp-canvas,#f4f7f6); }
+.dashboard { display:grid; grid-template-columns:256px minmax(0,1fr); gap:12px; min-height:100dvh; background:var(--mp-canvas,#f4f7f6); }
+.rail { align-self:start; margin:16px 0 16px 16px; border:1px solid var(--mp-line,#d6e0dd); border-radius:18px; min-height:calc(100dvh - 32px); background:#fff; }
+.workspace { min-width:0; padding:66px clamp(20px,3vw,48px) 30px; }
+.page { width:min(100%,1080px); padding:clamp(12px,3vw,36px); margin-inline:auto; }
+@media(max-width:760px) {
+  .dashboard { display:block; }
+  .rail { display:none; }
+  .workspace { padding:24px 12px calc(90px + env(safe-area-inset-bottom)); }
+}

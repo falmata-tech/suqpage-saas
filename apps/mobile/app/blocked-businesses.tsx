@@ -3,6 +3,7 @@ import {useState} from 'react';
 import {useApp} from '../src/runtime';
 import {deviceBlocking,useBlockedBusinesses} from '../src/blocked-businesses';
 import {Screen,Copy,Card,Button,Status} from '../src/ui';
+import {ResourceSkeleton} from '../src/ResourceLoading';
 
 export default function Blocked() {
   const {t}=useApp(), {list,ready,busy,save}=useBlockedBusinesses();
@@ -16,7 +17,7 @@ export default function Blocked() {
   return <Screen>
     <Copy big heading>{t('Blocked businesses')}</Copy>
     <Copy muted>{t('This block applies only on this device.')}</Copy>
-    <Status loading={!ready} error={error}/>
+    {!ready?<ResourceSkeleton variant="rows"/>:<Status error={error}/>}
     {ready&&list.length===0&&<Copy>{t('No blocked businesses.')}</Copy>}
     {list.map(business=><Card key={business.id}>
       <Copy big>{business.name}</Copy>

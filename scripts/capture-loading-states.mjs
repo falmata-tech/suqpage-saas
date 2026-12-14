@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium,expect} from '@playwright/test';
+import {installMapTileFixture} from './testing/map-tile-fixture.mjs';
 const out='.local/owner-profile-review/loading';fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch();
 try{
@@ -13,10 +14,32 @@ try{
   await page.screenshot({path:`${out}/web-pending-${reduced?'reduced':'animated'}.png`});release();await expect(page.locator('.platform-login-form').getByRole('alert')).toHaveText('Please try again.');await expect(page.locator('.africmade-loading')).toHaveCount(0);await page.screenshot({path:`${out}/web-error-${reduced?'reduced':'animated'}.png`});await context.close();
  }
  for(const reduced of [false,true]){
-  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:reduced?'reduce':'no-preference'}),page=await context.newPage();let release;let fail=true;
+  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:reduced?'reduce':'no-preference'});
+  const tiles=await installMapTileFixture(context),page=await context.newPage();
+  let release;
+  let fail=true;
   const pending=new Promise(resolve=>release=resolve);
-  await context.route('**/api/mobile/v1/market**',async route=>{if(!fail)return route.continue();await pending;await route.fulfill({status:503,json:{error:'Please try again.'}});});
-  await page.goto('http://localhost:8082/?view=search');await expect(page.getByRole('progressbar').first()).toBeVisible();const moving=page.getByRole('progressbar').first().locator('div[style*="transform"]').first();await expect(moving).toBeVisible();await page.waitForTimeout(150);const before=await moving.evaluate(e=>getComputedStyle(e).transform);await page.waitForTimeout(250);const after=await moving.evaluate(e=>getComputedStyle(e).transform);if(reduced)assert.equal(after,before,'Native reduced-motion track is static');else assert.notEqual(after,before,'Native track loops while pending');await page.screenshot({path:`${out}/expo-pending-${reduced?'reduced':'animated'}.png`});release();await expect(page.getByText('Please try again.',{exact:true})).toBeVisible();await expect(page.getByRole('progressbar')).toHaveCount(0);await page.screenshot({path:`${out}/expo-error-${reduced?'reduced':'animated'}.png`});fail=false;await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(page.getByText(/\d+ results/)).toBeVisible({timeout:25000});await expect(page.getByRole('progressbar')).toHaveCount(0);await context.close();
+  await context.route('**/api/mobile/v1/market**',async route=>{
+   if(!fail||new URL(route.request().url()).searchParams.get('scope')!=='products')return route.fallback();
+   await pending;
+   await route.fulfill({status:503,json:{error:'Please try again.'}});
+  });
+  await page.goto('http://localhost:8082/?view=search');
+  const skeleton=page.getByTestId('resource-skeleton-search');
+  await expect(skeleton).toBeVisible();
+  await expect(skeleton.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByRole('tab',{name:'Product listings'})).toBeVisible();
+  await page.screenshot({path:`${out}/expo-pending-${reduced?'reduced':'animated'}.png`});
+  release();
+  await expect(page.getByText('Search is unavailable. Try again.',{exact:true})).toBeVisible();
+  await expect(skeleton).toHaveCount(0);
+  await page.screenshot({path:`${out}/expo-error-${reduced?'reduced':'animated'}.png`});
+  fail=false;
+  await page.getByRole('button',{name:'Try again',exact:true}).click();
+  await expect(page.getByTestId(/^market-product-/).first()).toBeVisible({timeout:25000});
+  await expect(skeleton).toHaveCount(0);
+  tiles.assertNoExternalRequests();
+  await context.close();
  }
  fs.writeFileSync(out+'/verified.json',JSON.stringify({webAuth:'pending/error; no email sent',expoMarket:'pending/error/retry/settled',reducedMotion:true,mocks:'delayed failures only; market retry uses real local API'},null,2));console.log('PASS themed loading pending/error/retry/settled and reduced-motion phone captures');
 }finally{await browser.close();}

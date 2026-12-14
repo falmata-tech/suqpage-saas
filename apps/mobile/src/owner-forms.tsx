@@ -20,6 +20,7 @@ import StorefrontAccentPicker from "./StorefrontAccentPicker";
 import { ShowroomContent } from "./ShowroomContent";
 import {useOwnerEditGuard} from './owner-edit-navigation';
 import OwnerEditConfirmation from './OwnerEditConfirmation';
+import ResourceLoading from './ResourceLoading';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, ScrollView, Platform,Pressable,Text,BackHandler } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -144,7 +145,7 @@ export function Setup() {
       </> : null}
       <HandleInput value={handle} onChange={setHandle} onReady={setHandleReady} refreshKey={handleRevision} />
       <Copy>{t("Category")}</Copy>
-      <Status {...categories} retry={categories.reload} />
+      <ResourceLoading load={categories} variant="row"/>
       <View style={s.wrap}>
         {categories.data?.categories.map((c) => (
           <Chip

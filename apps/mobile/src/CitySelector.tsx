@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {View,Text,Pressable} from 'react-native';
 import {useApp,request} from './runtime';
 import {Field,Copy,Button,colors,useOpenLink} from './ui';
-import LoadingBar from './LoadingBar';
+import {ResourceSkeleton} from './ResourceLoading';
 import type {KnownPlace} from '../../../lib/place-search';
 
 export default function CitySelector({onSelect,countryCode="ET",initialPlace=null}:{countryCode?:string;initialPlace?:KnownPlace|null;onSelect:(place:KnownPlace|null)=>void}){
@@ -16,7 +16,7 @@ export default function CitySelector({onSelect,countryCode="ET",initialPlace=nul
  },[text,selected,attempt,countryCode]);
  return <View style={{gap:8}}>
   <Field label={t('Business city')} placeholder={t('Search a city or town')} value={text} maxLength={80} onChangeText={value=>{setText(value);setSelected(null);onSelect(null);}} autoCorrect={false} editable={Boolean(countryCode)}/>
-  {busy&&<LoadingBar label={t('Loading…')}/>}
+  {busy&&<ResourceSkeleton variant="rows"/>}
   {selected?<Copy muted>{selected.region}</Copy>:places.map(place=><Pressable key={place.id} accessibilityRole="button" accessibilityLabel={`${place.name}, ${place.region}`} onPress={()=>{setSelected(place);setText(place.name);onSelect(place);}} style={{padding:12,borderWidth:1,borderColor:colors.line,borderRadius:8,backgroundColor:'white'}}><Text style={{fontSize:15,fontWeight:'700',color:colors.ink}}>{place.name}{place.localName&&place.localName!==place.name?' · '+place.localName:''}</Text><Text style={{fontSize:13,color:colors.muted}}>{place.region}</Text></Pressable>)}
   {!selected&&!busy&&!error&&text.trim().length>=2&&!places.length&&<Copy muted>{t('No matching city. Try another name.')}</Copy>}
   {Boolean(error)&&<><Copy>{t(error)}</Copy><Button secondary label={t('Try again')} onPress={()=>setAttempt(n=>n+1)}/></>}

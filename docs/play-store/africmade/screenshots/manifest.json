@@ -5,7 +5,7 @@
   "androidVersionCode": 1,
   "nativeUiInputsUnchanged": false,
   "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
-  "qualification": "Two genuine Android QA frames capture the revised headline and About copy with fictional Selam Weave Studio data. Three previously captured frames were re-inspected and retained because their visible states match the current copy. Every frame is an unedited 1080 × 1920 PNG. Reviewed the same visible states after the invalid-link recovery change. The screenshots show valid links and their visible content is unchanged.",
+  "qualification": "Two genuine Android QA frames capture the revised headline and About copy with fictional Selam Weave Studio data. Three previously captured frames were re-inspected and retained because their visible states match the current copy. Every frame is an unedited 1080 × 1920 PNG. Reviewed the same visible states after the invalid-link recovery change. Rechecked the settled Account screen after the loading changes. The frames show valid links and settled content.",
   "images": [
     {
       "file": "01-digital-showroom.png",
@@ -49,7 +49,7 @@
     "apps/mobile/app/product.tsx": "b655ee7a24f140dba9b6ecf417595b0b55cb5c0a5118c355c8747051e5a31fe8",
     "apps/mobile/app/(tabs)/index.tsx": "a080c29bf893500b91888639704dc01c9a1fbb5d18a1718b1be3f441ad1fd2eb",
     "apps/mobile/app/(tabs)/about.tsx": "351cb00ff4f08bb35dbd0b5fe577207049be64fffe3af993e7c6b65627e977ae",
-    "apps/mobile/app/(tabs)/account.tsx": "b2ccc7b8c5dc7c47a7b14f564958a6409216b2a96fa468507650b54cdd0770a9",
+    "apps/mobile/app/(tabs)/account.tsx": "3ebaabcf58572ac89e9ef89237b4ee8ddf86aa523adcdb95b0c2aee6166cc9b0",
     "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
     "apps/mobile/src/ui.tsx": "7d47fc6ebf6f4f65c14419180259f36875e175e454dc316d12a065af47229595",
     "apps/mobile/src/MarketSearchControls.tsx": "d1c1553c4deaf574846e9b406b3008b46846ed572ae1c5a70b40a7255a269dcc",

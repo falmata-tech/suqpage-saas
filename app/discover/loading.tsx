@@ -1,6 +1,6 @@
 
-import { useUiText } from "@/lib/i18n/ui";
+import RouteLoading from "@/components/RouteLoading";
+
 export default function Loading() {
-  const t = useUiText();
-  return <div className="public-route-loading" role="status"><span>{t("Opening showrooms…")}</span></div>;
+  return <RouteLoading scope="root"/>;
 }

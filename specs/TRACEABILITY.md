@@ -6,6 +6,9 @@ preview. Web and Expo recover from retired discovery links without firing an
 invalid search or reloading the document. The
 [homepage release record](../docs/operations/HOMEPAGE-STABILITY-AND-RELEASE.md)
 owns the reproduction, browser recovery and Android version 8 release scope.
+FE-049 / FE-053 add the owner's loading follow-up to the same release. Current
+route and resource placeholders use the destination's structure, preserve the
+surrounding controls and keep submission feedback beside the action.
 
 FE-049 / FE-026 / FE-053 / FE-070 / FE-071 December 13 copy and visual review
 aligns buyer, owner and staff wording, localizes invitation recovery and dates,

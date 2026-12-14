@@ -1,4 +1,7 @@
 .picker{display:grid;gap:10px}
+.frame{position:relative;border-radius:14px;overflow:hidden;isolation:isolate}
+.loading{position:absolute;inset:1px;z-index:1;pointer-events:none}
+.loading>div{height:100%}
 .map{height:280px;min-height:240px;border:1px solid #cfd9d9;border-radius:14px;overflow:hidden;background:#e9efec;isolation:isolate}
 .status{margin:0;color:#53646a;font-size:.9rem;line-height:1.45}
 .alert{color:#9e3100}
