@@ -1,5 +1,12 @@
 # AfricMade traceability matrix
 
+FE-065 / DEP-027 / DEP-044 December 13 homepage recovery adds an idle Chrome
+check on the actual local preview and isolates release build output from that
+preview. Web and Expo recover from retired discovery links without firing an
+invalid search or reloading the document. The
+[homepage release record](../docs/operations/HOMEPAGE-STABILITY-AND-RELEASE.md)
+owns the reproduction, browser recovery and Android version 8 release scope.
+
 FE-049 / FE-026 / FE-053 / FE-070 / FE-071 December 13 copy and visual review
 aligns buyer, owner and staff wording, localizes invitation recovery and dates,
 clarifies directory and product facts, and fixes cramped staff category choices

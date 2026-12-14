@@ -2799,3 +2799,14 @@ visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
 - [x] Freeze and record an agent visual decision; run appropriate focused and
       full batch gates, document coverage and language/native limits, clean owned
       fixtures, restore previews and make one scoped local commit. No publishing.
+
+### Homepage stability and bundled release — FE-065 / DEP-027 / DEP-044 / DEP-052
+
+- [x] Reproduce the reported refresh, identify its initiator and compare local
+      web, Expo and the current live site.
+- [x] Fix invalid-link recovery across web and mobile. Verify idle homepage
+      stability, browser navigation and invalid-link recovery in actual Chrome.
+- [ ] Freeze the batch, assign the next unused Android build, pass local and
+      protected GitHub checks, and verify the automatic Netlify publication.
+- [ ] Qualify the signed Android bundle and publish it to the existing Internal
+      and Closed tracks with the same tester access. Record actual track states.

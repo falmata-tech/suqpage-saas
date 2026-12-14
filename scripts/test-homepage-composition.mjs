@@ -35,7 +35,8 @@ const nextConfig = read("next.config.ts");
 // their initial criteria distinct; Featured retains its separate cache contract.
 assert.match(market, /getIndependentPublicMarketplace\(['"]businesses['"],\s*initialBusiness\)/);
 assert.match(market, /getIndependentPublicMarketplace\(['"]products['"],\s*initialProduct\)/);
-assert.match(market, /initialBusiness=readMarketSearch\(params,['"]b\.['"]\);initialProduct=readMarketSearch\(params,['"]p\.['"]\)/);
+assert.match(market, /const workspace=tryMarketWorkspaceFromParams\(params\)/);
+assert.match(market, /if\(!workspace\)[\s\S]*Clear filters[\s\S]*\{business:initialBusiness,product:initialProduct,mode\}=workspace/);
 assert.match(market, /productDiscovery=\{productDiscovery\}[\s\S]*initialBusiness=\{initialBusiness\}[\s\S]*initialProduct=\{initialProduct\}/);
 assert.match(publicDiscoveryCache, /getMarketplaceDiscoveryView/);
 assert.match(publicDiscoveryCache, /revalidate:PUBLIC_DISCOVERY_REVALIDATE_SECONDS,tags:\[['"]public-marketplace['"]\]/);
@@ -100,10 +101,10 @@ assert.match(businessLoader, /useMarketFeed\(key,async\(params,signal\)=>/);
 assert.match(businessLoader, /return batch\(await response\.json\(\) as MarketplaceDiscoveryView\)/);
 assert.match(businessLoader, /batch\(initial\),\{scopeKey:['"]\/api\/discovery:public:['"]\+scope,initialSnapshotKey:marketSearchParams\(scope,initialSearch\)\.toString\(\)/, 'Business retention and initial data require the same public collection, criteria and exclusions');
 // FE-079: only the visible scope polls; the inactive pane keeps its own criteria.
-assert.match(discoveryMapUi, /const businesses=useIndependentSearch\(['"]businesses['"],businessSearch,discovery,initialBusiness,!panelOpen\)/);
-assert.match(businessLoader, /refreshMs:15000,active\}/, 'Business feed polling follows the visible pane');
+assert.match(discoveryMapUi, /const businesses=useIndependentSearch\(['"]businesses['"],businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters\)/);
+assert.match(businessLoader, /refreshMs:15000,active,enabled\}/, 'Business feed polling follows the visible pane and rejects invalid links');
 assert.match(discoveryMapUi, /const productKey=marketSearchParams\(['"]products['"],productSearch\)\.toString\(\)/);
-assert.match(discoveryMapUi, /const products=useMarketFeed\(productKey,loadProductBatch,productBatch\(productDiscovery\|\|discovery\),\{scopeKey:['"]\/api\/discovery:public:products['"],initialSnapshotKey:marketSearchParams\(['"]products['"],initialProduct\)\.toString\(\),refreshMs:15000,active:panelOpen\}\)/);
+assert.match(discoveryMapUi, /const products=useMarketFeed\(productKey,loadProductBatch,productBatch\(productDiscovery\|\|discovery\),\{scopeKey:['"]\/api\/discovery:public:products['"],initialSnapshotKey:marketSearchParams\(['"]products['"],initialProduct\)\.toString\(\),refreshMs:15000,active:panelOpen,enabled:!invalidFilters\}\)/);
 assert.match(marketFeed, /\},\s*250\);/, 'Criteria changes retain the bounded debounce');
 assert.match(marketFeed, /return \(\) => \{clearTimeout\(timer\); controller\.abort\(\); more\.current\?\.abort\(\);\}/);
 assert.match(marketFeed, /!controller\.signal\.aborted && generation\.current === version && activeKey\.current === key && activeScope\.current === scopeKey/, 'Only the latest correct-scope request may replace results');

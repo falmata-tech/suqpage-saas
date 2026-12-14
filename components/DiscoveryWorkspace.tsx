@@ -6,8 +6,8 @@ import MarketSearchControls from './MarketSearchControls';
 import independentStyles from './IndependentMarket.module.css';
 import {MARKET_DECK,marketDeckTransforms} from '@/lib/market-deck';
 import {useMarketFeed,type MarketBatch} from '@/lib/use-market-feed';
-import {emptyMarketSearch,carryMarketSearch,marketSearchParams,marketWorkspaceParams,MarketSearchError,type MarketSearch,type MarketScope} from '@/lib/market-search';
-import {hasExplicitMarketIntent,marketWorkspaceFromParams,parseMarketWorkspaceSnapshot,serializeMarketWorkspaceSnapshot,type MarketWorkspaceState} from '@/lib/market-workspace';
+import {emptyMarketSearch,carryMarketSearch,marketSearchParams,marketWorkspaceParams,type MarketSearch,type MarketScope} from '@/lib/market-search';
+import {hasExplicitMarketIntent,tryMarketWorkspaceFromParams,parseMarketWorkspaceSnapshot,serializeMarketWorkspaceSnapshot,type MarketWorkspaceState} from '@/lib/market-workspace';
 import { normalizeDiscoveryPlaces, discoveryPlaceKey, discoveryLocationLabel } from "@/lib/discovery-contract";
 import previewStyles from "./MapPreviewDialog.module.css";
 import LoadingBar from "./LoadingBar";
@@ -188,7 +188,7 @@ async function loadProductBatch(params:string,signal:AbortSignal) {
  return productBatch(await response.json() as MarketplaceDiscoveryView);
 }
 
-function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:MarketplaceDiscoveryView,initialSearch:MarketSearch,active:boolean) {
+function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:MarketplaceDiscoveryView,initialSearch:MarketSearch,active:boolean,enabled:boolean) {
  const key=marketSearchParams(scope,search).toString();
  const batch=(data:MarketplaceDiscoveryView)=>({data,items:data.showrooms,page:1,pages:1,total:data.total});
  // Retention is limited to this same-origin public collection. Cached server
@@ -197,7 +197,7 @@ function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:Mark
   const response=await fetch('/api/discovery?'+params,{signal});
   if(!response.ok)throw new Error('Search is unavailable. Try again.');
   return batch(await response.json() as MarketplaceDiscoveryView);
- },batch(initial),{scopeKey:'/api/discovery:public:'+scope,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString(),refreshMs:15000,active});
+ },batch(initial),{scopeKey:'/api/discovery:public:'+scope,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString(),refreshMs:15000,active,enabled});
  const visible=feed.batch?.data||{...initial,showrooms:[],nearbyGroups:[],searchProducts:[],searchOrder:[],searchBusinesses:[],total:0,resultCounts:{products:0,businesses:0},resultPage:{...initial.resultPage,totalItems:0,totalPages:1,firstItem:0,lastItem:0}};
  return {data:visible,pending:feed.loading,settled:feed.snapshotCurrent&&!feed.loading&&!feed.error,snapshotCurrent:feed.snapshotCurrent,error:feed.error,retry:feed.retry};
 }
@@ -206,6 +206,7 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
  const t=useUiText();
  const incomingKey=useSearchParams().toString();
  const [ready,setReady]=useState(false);
+ const [invalidFilters,setInvalidFilters]=useState(false);
  const [businessSearch,setBusinessSearch]=useState(initialBusiness),[productSearch,setProductSearch]=useState(initialProduct),[panelOpen,setPanelOpen]=useState(view==='search');
  const readyRef=useRef(false),writtenParams=useRef<string|null>(null),pendingRestore=useRef<string|null>(null);
  const currentWorkspace=useRef<MarketWorkspaceState>({mode:panelOpen?'products':'businesses',business:businessSearch,product:productSearch});
@@ -218,9 +219,9 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
   setPanelOpen(next);
  }
 
- const businesses=useIndependentSearch('businesses',businessSearch,discovery,initialBusiness,!panelOpen);
+ const businesses=useIndependentSearch('businesses',businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters);
  const productKey=marketSearchParams('products',productSearch).toString();
- const products=useMarketFeed(productKey,loadProductBatch,productBatch(productDiscovery||discovery),{scopeKey:'/api/discovery:public:products',initialSnapshotKey:marketSearchParams('products',initialProduct).toString(),refreshMs:15000,active:panelOpen});
+ const products=useMarketFeed(productKey,loadProductBatch,productBatch(productDiscovery||discovery),{scopeKey:'/api/discovery:public:products',initialSnapshotKey:marketSearchParams('products',initialProduct).toString(),refreshMs:15000,active:panelOpen,enabled:!invalidFilters});
  const productData=products.batch?.data||{...(productDiscovery||discovery),searchProducts:[],resultPage:{...(productDiscovery||discovery).resultPage,totalItems:0}};
  const [mapFailed,setMapFailed]=useState(false),[selectedShowroomId,setSelectedShowroomId]=useState<number|null>(null),[activeNearbyGroupKey,setActiveNearbyGroupKey]=useState<string|null>(null),[requestedView,setRequestedView]=useState<MapView|null>(null),[nearMeStatus,setNearMeStatus]=useState('');
  const [mapZoom,setMapZoom]=useState(5);
@@ -297,19 +298,23 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
   // A queued router update must not overwrite a newer local history write.
   if(params.toString()!==incomingKey)return;
   if(writtenParams.current===incomingKey){writtenParams.current=null;return;}
-  let next:MarketWorkspaceState;
-  try {
-   if(hasExplicitMarketIntent(params))next=marketWorkspaceFromParams(params);
-   else{
-    let remembered:MarketWorkspaceState|null=null;
-    try{remembered=parseMarketWorkspaceSnapshot(readPlatformState(window.sessionStorage,MARKET_WORKSPACE_KEY));}catch{/* Storage access itself can be denied. */}
-    next=remembered||currentWorkspace.current;
-   }
-  } catch(error) {
-   if(!(error instanceof MarketSearchError))throw error;
-   // Preserve the explicit invalid URL for the server's existing filter error.
-   readyRef.current=false;setReady(false);window.location.reload();return;
+  let next:MarketWorkspaceState|null;
+  if(hasExplicitMarketIntent(params))next=tryMarketWorkspaceFromParams(params);
+  else{
+   let remembered:MarketWorkspaceState|null=null;
+   try{remembered=parseMarketWorkspaceSnapshot(readPlatformState(window.sessionStorage,MARKET_WORKSPACE_KEY));}catch{/* Storage access itself can be denied. */}
+   next=remembered||currentWorkspace.current;
   }
+  if(!next){
+   // The next valid entry may use the same URL as our previous local write.
+   writtenParams.current=null;
+   pendingRestore.current=null;
+   readyRef.current=false;
+   setReady(false);
+   setInvalidFilters(true);
+   return;
+  }
+  setInvalidFilters(false);
   pendingRestore.current=marketWorkspaceParams(next.mode,next.business,next.product).toString();
   setBusinessSearch(next.business);setProductSearch(next.product);setPanelOpen(next.mode==='products');
   readyRef.current=true;setReady(true);
@@ -346,6 +351,7 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
  const byId=new Map(mapData.showrooms.map(s=>[s.id,s]));
  const selected=byId.get(selectedShowroomId||-1)||null,group=useMemo(()=>currentMapGroup(groupIndex,mapData.showrooms,activeNearbyGroupKey,mapZoom),[groupIndex,mapData.showrooms,activeNearbyGroupKey,mapZoom]);
  function nearMe(){if(!navigator.geolocation){setNearMeStatus('Location is not available in this browser.');return;}navigator.geolocation.getCurrentPosition(({coords})=>{mapRef.current?.centerAt(coords.latitude,coords.longitude,11);setNearMeStatus('Map centered near your location.');},()=>setNearMeStatus('Location was not shared. Choose a country or city instead.'),{timeout:8000,maximumAge:300000});}
+ if(invalidFilters)return <section className="panel" role="alert"><p>{t('Check your search filters.')}</p><Link className="btn" href="/?view=map">{t('Clear filters')}</Link></section>;
  return <section className="discovery discovery-marketplace" id="discover" aria-label={t('AfricMade Showrooms')}>
   <h2 className="sr-only">{t('AfricMade Showrooms')}</h2>
   <div className={'discovery-workbench discovery-workbench-map discovery-drawer-workbench '+independentStyles.stage} data-panel-open={panelOpen}>

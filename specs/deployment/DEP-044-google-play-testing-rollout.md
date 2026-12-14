@@ -180,6 +180,17 @@ brand resources, AAB/APK Hermes and 100 native libraries, 16-KB alignment, and
 bounded private-material patterns. Its receipt is in traceability. No physical
 phone, FCM delivery or Play upload was qualified, and the exception is consumed.
 
+## Bundled Android version 8 candidate (December 13)
+
+The homepage recovery and reviewed copy batch prepares version code 8 for the
+existing AfricMade package. Confirm that code is unused in App bundle explorer
+before compilation. Build once from the qualified source and compare the
+signer, package, runtime targets and version with the verified version 7
+artifact. Verify the actual installed Android path and read the saved Internal
+and Closed Alpha track states. Both releases use the owner's existing tester
+list with no membership change. Google review and availability are separate
+outcomes. The public Production track remains outside this release.
+
 ## S181–S183 — local Android version2 candidate
 
 GIVEN the new discovery/Featured/footer and FE-070 S183 icon/splash corrections

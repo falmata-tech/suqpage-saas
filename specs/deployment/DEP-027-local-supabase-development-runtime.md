@@ -10,6 +10,15 @@ change_level: L3
 
 # DEP-027 - Local Supabase development runtime
 
+## Verify the local preview after builds and test runs
+
+GIVEN a preview is handed to the owner, WHEN the homepage has mounted in
+Chrome, THEN leave it open through a polling interval and confirm that it
+does not initiate another document load. Record Fast Refresh restarts
+separately from application or provider navigation. If the owned development
+process sends repeated restart messages, restart it and verify the same URL
+again. Keep release builds out of the checkout running the owner's preview.
+
 ## Capture fixtures on alternate local ports
 
 GIVEN the browser acceptance runner uses a different loopback port family

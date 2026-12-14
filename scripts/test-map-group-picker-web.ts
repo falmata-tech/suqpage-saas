@@ -25,7 +25,7 @@ const bundled=build({entryPoints:['components/DiscoveryWorkspace.tsx'],bundle:tr
  :a.path==='@/lib/i18n/ui'?`export const useUiText=()=>((key,values={})=>key.replace(/\\{([^}]+)\\}/g,(_,name)=>String(values[name]??name)));`
  :a.path==='lucide-react'?`export const Info='Info',ArrowLeft='ArrowLeft',ArrowRight='ArrowRight',ChevronLeft='ChevronLeft',ChevronRight='ChevronRight',Crosshair='Crosshair',LocateFixed='LocateFixed',Map='Map',Minus='Minus',Package='Package',Plus='Plus',Search='Search',X='X',MapPin='MapPin',PanelLeftOpen='PanelLeftOpen',PanelLeftClose='PanelLeftClose';`
  :a.path==='@/lib/live-showroom'?`export const LIVE_PLATFORM_LABELS={};`
- :a.path==='@/lib/market-workspace'?`export const hasExplicitMarketIntent=()=>false,marketWorkspaceFromParams=()=>({}),parseMarketWorkspaceSnapshot=()=>null,serializeMarketWorkspaceSnapshot=()=>'';`
+ :a.path==='@/lib/market-workspace'?`export const hasExplicitMarketIntent=()=>false,tryMarketWorkspaceFromParams=()=>({}),parseMarketWorkspaceSnapshot=()=>null,serializeMarketWorkspaceSnapshot=()=>'';`
  :a.path==='@/lib/platform-state'?`export const readPlatformState=()=>null;`
  :a.path==='./useBlockedBusinesses'?`export const useBlockedBusinesses=()=>({list:[],save:async()=>{throw new Error('Preference writes are outside the helper renderer scope');}});`
  :a.path==='@/lib/use-market-feed'?`export const useMarketFeed=()=>({});`

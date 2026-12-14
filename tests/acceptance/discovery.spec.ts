@@ -20,6 +20,28 @@ async function clearCriteria(page:Page) {
  await closeFilterOverview(page);
 }
 
+test('FE-065 obsolete filter links recover without a document reload or a search',async({page})=>{
+ let documents=0,searches=0;
+ page.on('request',request=>{
+  if(request.isNavigationRequest()&&request.frame()===page.mainFrame())documents++;
+  if(new URL(request.url()).pathname==='/api/discovery')searches++;
+ });
+ await page.goto('/?offeringType=service');
+ const recovery=page.getByRole('alert').filter({hasText:'Check your search filters.'});
+ await expect(recovery).toBeVisible();
+ expect(searches).toBe(0);
+ await recovery.getByRole('link',{name:'Clear filters',exact:true}).click();
+ await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toBeEnabled();
+ const documentCount=documents,searchCount=searches;
+ await page.evaluate(()=>history.pushState(null,'','/?p.madeToOrder=invalid'));
+ await expect(recovery).toBeVisible();
+ expect(documents).toBe(documentCount);
+ expect(searches).toBe(searchCount);
+ await recovery.getByRole('link',{name:'Clear filters',exact:true}).click();
+ await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toBeEnabled();
+ await expect(page).toHaveURL(/view=map/);
+});
+
 test('FE-065 business and product searches carry search and filters in both directions and clear to default browsing',async({page,request})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/');
  const business=page.getByRole('searchbox',{name:'Search businesses',exact:true});

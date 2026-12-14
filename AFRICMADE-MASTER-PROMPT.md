@@ -76,6 +76,9 @@ publishing a story and products, sharing one showroom link and following up
 using the buyer's contact details. The phone headline leaves room for the map.
 Individual and business buyers use the same inquiry workflow. See FE-070 and
 FE-081.
+An invalid Market link shows Clear filters on web and mobile. Clearing opens
+the default business map. The same filter rules apply to server and client
+navigation.
 Logos and merchant pictures are not recolored by a showroom accent or locale.
 Launcher and installed-web icons use the approved orange symbol on white with
 mask-safe padding. Android's system splash uses a dedicated padded symbol,

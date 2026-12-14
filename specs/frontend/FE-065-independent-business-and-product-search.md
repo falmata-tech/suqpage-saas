@@ -10,6 +10,14 @@ change_level: L2
 
 # FE-065 — Independent business and product discovery
 
+## Recover from an invalid Market link (2026-12-13)
+
+GIVEN a visitor opens an invalid or retired filter link, WHEN Market loads or
+receives it through browser or mobile navigation, THEN it shows the localized
+filter error with Clear filters. It does not reload the document, broaden the
+query, or run a search for the invalid state. Clearing opens the default map.
+Server rendering, the browser and Expo use the same rules for retained links.
+
 
 ## Carry filters between Market views (2026-11-21)
 

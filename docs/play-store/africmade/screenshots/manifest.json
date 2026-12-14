@@ -5,7 +5,7 @@
   "androidVersionCode": 1,
   "nativeUiInputsUnchanged": false,
   "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
-  "qualification": "Two genuine Android QA frames capture the revised headline and About copy with fictional Selam Weave Studio data. Three previously captured frames were re-inspected and retained because their visible states match the current copy. Every frame is an unedited 1080 × 1920 PNG.",
+  "qualification": "Two genuine Android QA frames capture the revised headline and About copy with fictional Selam Weave Studio data. Three previously captured frames were re-inspected and retained because their visible states match the current copy. Every frame is an unedited 1080 × 1920 PNG. Reviewed the same visible states after the invalid-link recovery change. The screenshots show valid links and their visible content is unchanged.",
   "images": [
     {
       "file": "01-digital-showroom.png",
@@ -47,7 +47,7 @@
     "apps/mobile/app/shop/[handle].tsx": "99812c10b9473254f0494dd1b57739be1a0f8e4e09ae4c2f3a7c8652196d4207",
     "apps/mobile/src/ShowroomContent.tsx": "a5e07e6504a19661b1eb5821c1316e14d430c0119d24e0b7e10dea34d0b81f04",
     "apps/mobile/app/product.tsx": "b655ee7a24f140dba9b6ecf417595b0b55cb5c0a5118c355c8747051e5a31fe8",
-    "apps/mobile/app/(tabs)/index.tsx": "30456d3d5805091b3d100eee2aa58302a715a439d4cd81f671482cea48a976a4",
+    "apps/mobile/app/(tabs)/index.tsx": "a080c29bf893500b91888639704dc01c9a1fbb5d18a1718b1be3f441ad1fd2eb",
     "apps/mobile/app/(tabs)/about.tsx": "351cb00ff4f08bb35dbd0b5fe577207049be64fffe3af993e7c6b65627e977ae",
     "apps/mobile/app/(tabs)/account.tsx": "b2ccc7b8c5dc7c47a7b14f564958a6409216b2a96fa468507650b54cdd0770a9",
     "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
@@ -68,7 +68,7 @@
     "nativeUiInputsUnchanged": true,
     "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture."
   },
-  "reviewedRuntimeDigest": "688a6c9ee18ab0f35f5cb3cbab155525052e94aa36951634ac5e148a9c48ce4a",
+  "reviewedRuntimeDigest": "4254f31bd9d29d2a00c1e04f8367b3f0a6b264621cb1af620b73fd4237aa356a",
   "capturedOn": "2026-12-13",
   "lastPublishedAndroidVersionCode": 7,
   "listingPublication": "held_for_batch_release",

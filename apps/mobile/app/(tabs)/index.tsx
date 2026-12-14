@@ -6,7 +6,7 @@ import MarketInquiryAdd from '../../src/MarketInquiryAdd';
 import MarketSearchControls from '../../src/MarketSearchControls';
 import ProductSupply from '../../src/ProductSupply';
 import {carryMarketSearch,marketSearchParams,marketWorkspaceParams,type MarketScope,type MarketSearch} from '../../../../lib/market-search';
-import {emptyMarketWorkspace,hasExplicitMarketIntent,marketWorkspaceFromParams} from '../../../../lib/market-workspace';
+import {emptyMarketWorkspace,hasExplicitMarketIntent,tryMarketWorkspaceFromParams} from '../../../../lib/market-workspace';
 import {useMarketFeed,type MarketBatch} from '../../../../lib/use-market-feed';
 import {useAppForeground} from '../../src/use-app-foreground';
 import {countryName} from '../../../../lib/countries';
@@ -36,9 +36,9 @@ async function loadBatch(params:string,signal:AbortSignal):Promise<MarketBatch<M
  const data=await request<Market>('market?'+params,{signal});
  return {data,items:data.items,page:data.page,pages:data.pages,total:data.total};
 }
-function useIndependentMarket(scope:MarketScope,value:MarketSearch,excluded:string,active:boolean) {
+function useIndependentMarket(scope:MarketScope,value:MarketSearch,excluded:string,active:boolean,enabled:boolean) {
  const key=marketSearchParams(scope,value).toString()+(excluded?'&exclude='+excluded:'');
- return useMarketFeed(key,loadBatch,undefined,{scopeKey:JSON.stringify([API,scope,excluded]),refreshMs:15000,active});
+ return useMarketFeed(key,loadBatch,undefined,{scopeKey:JSON.stringify([API,scope,excluded]),refreshMs:15000,active,enabled});
 }
 export default function MarketScreen() {
  const blocked=useBlockedBusinesses(),{t,locale}=useApp(),openLink=useOpenLink(),{width,height:viewportHeight,fontScale}=useWindowDimensions(),insets=useSafeAreaInsets(),focused=useIsFocused();
@@ -48,8 +48,10 @@ export default function MarketScreen() {
  const mapRouteFocused=useRef(focused);mapRouteFocused.current=focused;
  const incomingParams=useLocalSearchParams<Record<string,string|string[]>>(),incomingKey=JSON.stringify(incomingParams);
  const incoming=useMemo(()=>{const params=new URLSearchParams();for(const[key,value]of Object.entries(incomingParams))for(const item of Array.isArray(value)?value:[value])params.append(key,item);return params;},[incomingKey]);
+ const incomingState=useMemo(()=>hasExplicitMarketIntent(incoming)?tryMarketWorkspaceFromParams(incoming):undefined,[incoming]);
+ const invalidFilters=incomingState===null;
  const initial=useRef<ReturnType<typeof emptyMarketWorkspace>|null>(null);
- if(!initial.current)initial.current=hasExplicitMarketIntent(incoming)?marketWorkspaceFromParams(incoming):readMarketSession()||emptyMarketWorkspace();
+ if(!initial.current)initial.current=incomingState??(invalidFilters?emptyMarketWorkspace():readMarketSession()||emptyMarketWorkspace());
  const [businessSearch,setBusinessSearch]=useState(initial.current.business),[productSearch,setProductSearch]=useState(initial.current.product),[panel,setPanel]=useState(initial.current.mode==='products');
  const businessScope=marketSearchParams('businesses',businessSearch).toString(),previousBusinessScope=useRef(businessScope);
  const [returned]=useState(()=>readMapReturnSession(API,businessScope));
@@ -90,7 +92,7 @@ export default function MarketScreen() {
   onPanResponderTerminationRequest:()=>true,
  }),[progress,settlePanel,stageWidth]);
  const foreground=useAppForeground();
- const excluded=blocked.list.map(v=>v.id).join(','),businesses=useIndependentMarket('businesses',businessSearch,excluded,focused&&foreground&&!panel),products=useIndependentMarket('products',productSearch,excluded,focused&&foreground&&panel);
+ const excluded=blocked.list.map(v=>v.id).join(','),active=focused&&foreground,businesses=useIndependentMarket('businesses',businessSearch,excluded,active&&!panel,!invalidFilters),products=useIndependentMarket('products',productSearch,excluded,active&&panel,!invalidFilters);
   const businessData=blocked.ready?businesses.batch?.data:undefined,productData=blocked.ready?products.batch?.data:undefined;
  const shops=useMemo(()=>blocked.ready?businessData?.showrooms.filter(s=>!blocked.list.some(b=>b.id===s.id))||EMPTY_SHOPS:EMPTY_SHOPS,[blocked.ready,businessData?.showrooms,blocked.list]);
  const currentMapIndex=useMemo(()=>markerIndex(shops,groupCapacity),[shops,groupCapacity]);
@@ -100,19 +102,19 @@ export default function MarketScreen() {
  const selectedLocation=selectedShop?[selectedShop.city.trim(),(selectedShop.countryCode?countryName(selectedShop.countryCode,locale):'')||selectedShop.region.trim()].filter((value,index,values)=>value&&values.indexOf(value)===index).join(' · '):'';
  useFocusEffect(useCallback(()=>{
   if(appliedIncomingKey===incomingKey)return;
-  if(hasExplicitMarketIntent(incoming)){const next=marketWorkspaceFromParams(incoming);setBusinessSearch(next.business);setProductSearch(next.product);setPanel(next.mode==='products');}
+  if(incomingState){setBusinessSearch(incomingState.business);setProductSearch(incomingState.product);setPanel(incomingState.mode==='products');}
   setAppliedIncomingKey(incomingKey);
- },[incomingKey,appliedIncomingKey]));
+ },[incomingKey,appliedIncomingKey,incomingState]));
  useFocusEffect(useCallback(()=>{
   // Apply explicit navigation before persisting; a bare Market return retains
   // the existing independent searches, loaded feed and mounted map.
-  if(appliedIncomingKey!==incomingKey)return;
+  if(invalidFilters||appliedIncomingKey!==incomingKey)return;
   const state={mode:panel?'products' as const:'businesses' as const,business:businessSearch,product:productSearch};
   rememberMarketSession(state);
   // Expo can focus this tab before its asynchronous history transition finishes.
   // Never replace the outgoing page's URL during that interval.
   if(Platform.OS==='web'&&window.location.pathname==='/'){const params=marketWorkspaceParams(state.mode,businessSearch,productSearch);window.history.replaceState(window.history.state,'','/?'+params.toString());}
- },[businessSearch,productSearch,panel,incomingKey,appliedIncomingKey]));
+ },[businessSearch,productSearch,panel,incomingKey,appliedIncomingKey,invalidFilters]));
  // Expo Router owns browser Back/Forward and updates local route params. A raw
  // popstate listener would also consume the stale intermediate entry emitted by
  // the router's own history.go, which its navigation adapter deliberately ignores.
@@ -122,7 +124,7 @@ export default function MarketScreen() {
  useEffect(()=>{void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduced);return()=>sub.remove();},[]);
  useEffect(()=>{const id=progress.addListener(({value})=>{progressValue.current=value;setFrontProducts(value>=.5);});return()=>progress.removeListener(id);},[progress]);
  useEffect(()=>{animatePanel(panel);return()=>animation.current?.stop();},[panel,animatePanel]);
- useFocusEffect(useCallback(()=>{if(Platform.OS==='web')return;const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(panel){settlePanel(false);return true;}return false;});return()=>sub.remove();},[panel,settlePanel]));
+ useFocusEffect(useCallback(()=>{if(Platform.OS==='web'||invalidFilters)return;const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(panel){settlePanel(false);return true;}return false;});return()=>sub.remove();},[panel,settlePanel,invalidFilters]));
  function chooseBusiness(shop:MapShop){if(!mapReady)return;map.current?.focus(shop);setSelected(shop);}
  function saveReturn(ids=nearbyIds,position=pickerPosition){const [longitude,latitude]=camera.current.center;rememberMapReturnSession(API,businessScope,{ids,page:position.page,anchor:position.anchor,camera:{center:[((longitude+180)%360+360)%360-180,latitude],zoom:Math.max(1,Math.min(MAP_MAX_ZOOM,camera.current.zoom+(Platform.OS==='web'?0:1)))}});}
  function rememberView(view:MapViewpoint){if(!mapRouteFocused.current)return;camera.current=view;if(mapReady)saveReturn(previousBusinessScope.current===businessScope?nearbyIds:[],previousBusinessScope.current===businessScope?pickerPosition:{page:0,anchor:null});}
@@ -136,6 +138,7 @@ export default function MarketScreen() {
  const items=blocked.ready?(products.batch?.items||[]).filter(i=>i.kind==='product'):[];
  const narrowShortMap=cardHeight<180&&stageWidth<600;
  const mapDockBottom=panel?24:Math.max(24,attributionHeight+7);
+ if(invalidFilters)return <Screen><View accessibilityRole="alert" style={{padding:16,gap:12}}><Copy>{t('Check your search filters.')}</Copy><Button label={t('Clear filters')} onPress={()=>router.replace('/?view=map')}/></View></Screen>;
  return <Screen scroll={false}>
   <Text accessibilityRole="header" style={m.programmaticTitle}>{t('AfricMade Showrooms')}</Text>
   {viewportHeight>480&&<View testID="market-introduction" style={m.intro}>

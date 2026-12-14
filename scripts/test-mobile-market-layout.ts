@@ -44,10 +44,10 @@ const bundled = build({ entryPoints: ["apps/mobile/app/(tabs)/index.tsx", "apps/
           export const PanResponder={create:handlers=>{fixture.gesture=handlers;return {panHandlers:{onMoveShouldSetResponderCapture:handlers.onMoveShouldSetPanResponderCapture,onResponderMove:handlers.onPanResponderMove}}}};
           export const Animated={View:'AnimatedView',Value:class {constructor(value){this.value=value;this.listeners=new Map();fixture.values.push(this);}addListener(fn){const id=String(this.listeners.size);this.listeners.set(id,fn);return id;}removeListener(id){this.listeners.delete(id);}setValue(value){this.value=value;for(const fn of this.listeners.values())fn({value});}interpolate(options){return options;}},timing:(value,options)=>({start(callback){fixture.animations.push(options);value.setValue(options.toValue);callback?.({finished:true});},stop(){}})};
         ` : args.path === "react-native-safe-area-context" ? `export const useSafeAreaInsets=()=>({top:0,bottom:0,left:0,right:0});`
-        : args.path === "expo-router" ? `import {useEffect} from 'react';export const router={push:path=>{fixture.routes.push(path);fixture.focused=false;},navigate:path=>fixture.routes.push(path)},useIsFocused=()=>fixture.focused,useLocalSearchParams=()=>fixture.params,useFocusEffect=create=>useEffect(()=>fixture.focused?create():undefined,[fixture.focused,create]);`
+        : args.path === "expo-router" ? `import {useEffect} from 'react';export const router={push:path=>{fixture.routes.push(path);fixture.focused=false;},navigate:path=>fixture.routes.push(path),replace:path=>fixture.routes.push(path)},useIsFocused=()=>fixture.focused,useLocalSearchParams=()=>fixture.params,useFocusEffect=create=>useEffect(()=>fixture.focused?create():undefined,[fixture.focused,create]);`
         : args.path === "use-app-foreground" ? `export const useAppForeground=()=>true;`
         : args.path === "runtime" ? `export const API='https://suqpage.example',useApp=()=>({t:fixture.t,locale:fixture.locale}),request=async()=>{throw Error('No API request expected in the component fixture');};`
-        : args.path === "use-market-feed" ? `export const useMarketFeed=()=>fixture.feed;`
+        : args.path === "use-market-feed" ? `export const useMarketFeed=(_key,_load,_initial,options)=>{fixture.feedEnabled.push(options.enabled);return fixture.feed;};`
         : args.path === "blocked-businesses" ? `export const useBlockedBusinesses=()=>({ready:true,list:[]});`
         : args.path === "MarketMap" ? `export default 'MarketMap';`
         : args.path === "MapGroupPicker" ? `export default 'MapGroupPicker';`
@@ -67,7 +67,7 @@ function fixture() {
     reduce: undefined as ((value: boolean) => void) | undefined, back: undefined as (() => boolean) | undefined,
     platform: 'android',dimensions:{width:390,height:844,fontScale:1},focused:true,params:{} as Record<string,string|string[]>,storage:new Map<string,string>(),storageDenied:false,storageWrites:[] as string[],
     browserListeners:new Map<string,()=>void>(),historyWrites:[] as Array<{state:unknown;url:string}>,historyState:{key:'framework-history-key'},locationSearch:'',locationPathname:'/',
-    locale:'en',keyboardDismissals: 0, routes: [] as unknown[],openedLinks:[] as string[], t: (value: string,values?:Record<string,string|number>) => values?value.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g,(token,key:string)=>Object.hasOwn(values,key)?String(values[key]):token):value,
+    locale:'en',keyboardDismissals: 0, routes: [] as unknown[],feedEnabled:[] as boolean[],openedLinks:[] as string[], t: (value: string,values?:Record<string,string|number>) => values?value.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g,(token,key:string)=>Object.hasOwn(values,key)?String(values[key]):token):value,
     feed: { batch: { data: { showrooms: [], categories: [], places: [], countries: [] }, items: [] as unknown[] }, loading: false, snapshotCurrent:true,initialLoading:false,displayedSnapshotKey:'scope=products',get updating():boolean{return this.loading;}, error: "", moreError: "", retry() {}, loadMore() {} },
   };
 }
@@ -82,6 +82,22 @@ test('FE-074 native Market retains the displayed feed/scroll during criteria upd
  state.feed.loading=false;state.feed.snapshotCurrent=true;state.feed.displayedSnapshotKey='scope=products&q=new';tree=render();assert.equal(scrolled.length,1,'Only the committed new result key resets the list');
 });
 const nodes = (element: Element): Element[] => [element, ...[element.props.children].flat(Infinity).filter((value): value is Element => value !== null && typeof value === "object" && "props" in value).flatMap(nodes)];
+test('FE-065 an obsolete mobile Market link shows recovery without enabling either search',async()=>{
+ const state=fixture();
+ state.params={offeringType:'service'};
+ const render=await component('index',state),tree=render();
+ assert.ok(tree.some(node=>node.props.accessibilityRole==='alert'));
+ assert.ok(!tree.some(node=>node.type==='MarketMap'));
+ assert.equal(state.feedEnabled.length,2);
+ assert.ok(state.feedEnabled.every(enabled=>enabled===false));
+ assert.deepEqual(state.storageWrites,[]);
+ const clear=tree.find(node=>node.type==='Button'&&node.props.label==='Clear filters');
+ assert.ok(clear);
+ (clear.props.onPress as ()=>void)();
+ assert.deepEqual(state.routes,['/?view=map']);
+ state.params={view:'map'};
+ assert.ok(render().some(node=>node.type==='MarketMap'));
+});
 function style(element: Element) { return Object.assign({}, ...[element.props.style].flat().filter(value => value && typeof value === "object")) as Record<string, unknown>; }
 test('FE-065 S181 native Market replaces the marketing paragraph with one compact visible heading',async()=>{
  const state=fixture();state.dimensions={width:320,height:700,fontScale:1};

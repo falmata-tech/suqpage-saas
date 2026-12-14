@@ -14,6 +14,7 @@ export type MarketFeedOptions = {
   /** Opt in only for public foreground discovery consumers. */
   refreshMs?: number;
   active?: boolean;
+  enabled?: boolean;
 };
 
 /** One bounded request at a time; a new search invalidates all earlier pages. */
@@ -24,6 +25,7 @@ export function useMarketFeed<Data, Item extends {id: number | string}>(
   options: MarketFeedOptions = {},
 ) {
   const scopeKey = options.scopeKey ?? key;
+  const enabled = options.enabled !== false;
   const loader = useRef(load);
   loader.current = load;
   const [state, setState] = useState(() => ({key, scopeKey, displayedSnapshotKey: initial ? options.initialSnapshotKey ?? key : null as string | null, batch: initial, loading: !initial || (options.initialSnapshotKey ?? key) !== key, loadingMore: false, error: '', moreError: ''}));
@@ -44,6 +46,7 @@ export function useMarketFeed<Data, Item extends {id: number | string}>(
   useEffect(() => {
     const version = ++generation.current;
     more.current?.abort(); more.current = null;
+    if (!enabled) return;
     const retry = lastAttempt.current !== attempt;
     lastAttempt.current = attempt;
     const previous = current.current;
@@ -66,10 +69,10 @@ export function useMarketFeed<Data, Item extends {id: number | string}>(
       });
     }, 250);
     return () => {clearTimeout(timer); controller.abort(); more.current?.abort();};
-  }, [key, scopeKey, attempt]);
+  }, [key, scopeKey, attempt, enabled]);
 
   useEffect(()=>{
-    if(!options.refreshMs||options.active===false)return;
+    if(!enabled||!options.refreshMs||options.active===false)return;
     return startForegroundPoll({intervalMs:options.refreshMs,
       active:()=>typeof document==='undefined'||document.visibilityState==='visible',
       subscribe:changed=>{if(typeof document==='undefined')return()=>{};document.addEventListener('visibilitychange',changed);return()=>document.removeEventListener('visibilitychange',changed);},
@@ -94,9 +97,10 @@ export function useMarketFeed<Data, Item extends {id: number | string}>(
         });
       },
     });
-  },[key,scopeKey,options.refreshMs,options.active]);
+  },[key,scopeKey,options.refreshMs,options.active,enabled]);
 
   const loadMore = useCallback(() => {
+    if (!enabled) return;
     const old = current.current;
     if (old.key !== activeKey.current || old.displayedSnapshotKey !== activeKey.current || old.scopeKey !== activeScope.current || !old.batch || old.loading || old.error || more.current || old.batch.page >= old.batch.pages) return;
     const controller = new AbortController(), version = generation.current, expectedKey = old.key, expectedScope = old.scopeKey;
@@ -122,7 +126,7 @@ export function useMarketFeed<Data, Item extends {id: number | string}>(
       if (!controller.signal.aborted && generation.current === version && activeKey.current === expectedKey && activeScope.current === expectedScope)
         setState(s => ({...s, loadingMore: false, moreError: 'Search is unavailable. Try again.'}));
     }).finally(() => {if (more.current === controller) more.current = null;});
-  }, []);
+  }, [enabled]);
 
   const sameScope = state.scopeKey === scopeKey;
   const batch = sameScope ? state.batch : undefined;
