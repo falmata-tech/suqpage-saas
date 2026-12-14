@@ -36,10 +36,11 @@ test('FE-026/FE-072 location editor requires current business authority and keep
   const built=await build({entryPoints:['app/dashboard/(business)/admin/discovery/[businessId]/page.tsx'],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'geography-page-ports',setup(b){
     b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default {facts:"facts"};'}));
     b.onResolve({filter:/^(next\/|next-intl\/|@\/)/},a=>({path:a.path,namespace:'ports'}));
-    b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
+    b.onLoad({filter:/.*/,namespace:'ports'},a=>({resolveDir:process.cwd(),loader:'jsx',contents:
       a.path==='next/link'?`import React from 'react';export default ({children,...props})=><a {...props}>{children}</a>;`
       :a.path==='next/navigation'?`export const redirect=url=>{throw Object.assign(Error('redirect'),{url})},notFound=()=>{throw Error('not found')};`
       :a.path==='next-intl/server'?`export const getLocale=async()=> 'en';`
+      :a.path==='@/lib/discovery-contract'?`export {discoveryLocationLabel} from ${JSON.stringify(process.cwd()+'/lib/discovery-contract.ts')};`
       :a.path==='@/lib/i18n/server'?`export const getUiText=async()=>s=>s;`
       :a.path==='@/lib/auth'?`export const requireUser=async()=>({access_role:fixture.role});`
       :a.path==='@/lib/capabilities'?`export const hasCapability=actor=>actor.access_role==='platform_admin';`
@@ -58,11 +59,13 @@ test('FE-026/FE-072 location editor requires current business authority and keep
   }}]});
   const module={exports:{} as {default:(p:Record<string,unknown>)=>Promise<React.ReactNode>}};vm.runInNewContext(built.outputFiles[0].text,{module,exports:module.exports,fixture,place,Number,require:createRequire(import.meta.url)});
   const render=async(edit='profile')=>renderToStaticMarkup(await module.exports.default({params:Promise.resolve({businessId:'18'}),searchParams:Promise.resolve({edit})}));
-  let html=await render();assert.ok(html.indexOf('Edit discovery profile')<html.indexOf('Visibility summary'));assert.match(html,/&quot;countryCode&quot;:&quot;KE&quot;/);assert.match(html,/&quot;id&quot;:&quot;nairobi&quot;/);
+  let html=await render();assert.match(html,/Edit discovery profile/);assert.doesNotMatch(html,/<h2>Discovery setup/,'The edit task does not duplicate its read summary');assert.match(html,/&quot;countryCode&quot;:&quot;KE&quot;/);assert.match(html,/&quot;id&quot;:&quot;nairobi&quot;/);
+  for(const value of ['workshop','botanical','textile','food','home','technical'])assert.ok(html.includes(`value="${value}"`),'Readable theme labels preserve stored option values');
+  assert.match(html,/>Plants<\/option>/);assert.match(html,/>Technology<\/option>/);
   assert.doesNotMatch(html,/Owner location:/,'Reviewed historical proposal must not be presented as the current owner location');
-  assert.doesNotMatch(html,/name="(?:city|zone|region|existingBoothImagePath)"/);assert.match(html,/href="\/dashboard\/admin\/discovery\/18">Cancel/);assert.match(html,/<dt>Country<\/dt><dd>Kenya/);
+  assert.doesNotMatch(html,/name="(?:city|zone|region|existingBoothImagePath)"/);assert.match(html,/href="\/dashboard\/admin\/discovery\/18">Cancel/);
   fixture.pending=true;html=await render();assert.match(html,/&quot;countryCode&quot;:&quot;ZA&quot;/);assert.match(html,/&quot;id&quot;:&quot;cape&quot;/);assert.match(html,/name="latitude"[^>]*value="-33.92"/);assert.match(html,/Owner location:/,'An unreviewed owner draft keeps its context');
-  html=await render('');assert.doesNotMatch(html,/<form|data-geography/);
+  html=await render('');assert.doesNotMatch(html,/<form|data-geography/);assert.match(html,/<dt>Country<\/dt><dd>Kenya/);assert.match(html,/<h2>Discovery setup/);
   fixture.role='team_member';html=await render();assert.match(html,/Edit discovery profile/);assert.doesNotMatch(html,/Manage sponsors|Sponsored|and sponsors/);
   fixture.granted=false;await assert.rejects(render(),error=>(error as {url?:string}).url==='/dashboard');
   fixture.role='client';fixture.granted=true;await assert.rejects(render(),error=>(error as {url?:string}).url==='/dashboard');

@@ -115,10 +115,10 @@ export default function Product() {
           <Gallery media={product.media} />
           {orderScopeLabels(product.orderScope).length ? <View style={s.wrap}>{orderScopeLabels(product.orderScope).map(label=><View key={label} style={{backgroundColor:'#fff1e9',borderColor:'#d7b4a3',borderWidth:1,borderRadius:20,paddingHorizontal:12,paddingVertical:8}}><Text style={{color:'#8f340f',fontWeight:'600'}}>{t(label)}</Text></View>)}</View> : null}
           {(unit || minimumOrder || maximumOrder || product.leadTimeSummary || product.capacitySummary) ? <Card>
-            {unit ? <Copy>{t("Offered by")}: {unit}</Copy> : null}
+            {unit ? <Copy>{t(product.quantityUnit ? "Price unit" : "Quantity unit")}: {unit}</Copy> : null}
             {minimumOrder ? <Copy>{t("Minimum order")}: {minimumOrder}</Copy> : null}
             {maximumOrder ? <Copy>{t("Maximum order")}: {maximumOrder}</Copy> : null}
-            {product.leadTimeSummary ? <Copy>{t("Typical lead time")}: {product.leadTimeSummary}</Copy> : null}
+            {product.leadTimeSummary ? <Copy>{t("Usual preparation time")}: {product.leadTimeSummary}</Copy> : null}
             {product.capacitySummary ? <Copy>{t("Supply capacity")}: {product.capacitySummary}</Copy> : null}
           </Card> : null}
           {product.highlights?.length ? <Card>{product.highlights.map((fact,index)=><Copy key={`${index}-${fact}`}>• {fact}</Copy>)}</Card> : null}

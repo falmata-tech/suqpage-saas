@@ -8,6 +8,7 @@ import {Sheet} from './chrome';
 import {randomUUID} from 'expo-crypto';
 import ReceiptReference from './ReceiptReference';
 import {deviceBlocking,useBlockedBusinesses} from './blocked-businesses';
+import {ResourceSkeleton} from './ResourceLoading';
 
 function FooterAction({label,testID,onPress}:{label:string;testID:string;onPress:()=>void}){
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
@@ -48,7 +49,7 @@ export function CatalogSafety({business,productId,children}:{business:BlockedBus
       setBlockError('Could not save blocked businesses. Try again.');
     }
   }
-  if(!preferences.ready)return <Status loading/>;
+  if(!preferences.ready)return <ResourceSkeleton variant={productId?'product':'showroom'}/>;
   if(blocked)return <View testID="blocked-listing" style={{padding:24,gap:12}}>
     <Copy big heading>{t('Business blocked.')}</Copy>
     <Copy>{business.name}</Copy><Copy muted>{t('This block applies only on this device.')}</Copy>

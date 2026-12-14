@@ -187,7 +187,16 @@ test('FE-080 private owner documents, staff recommendation and independent admin
         await db.query('DELETE FROM producer_verifications WHERE business_id=$1',[fixtureBusinessId]);
         await db.query("UPDATE businesses SET is_demo=1 WHERE id=$1 AND handle='selam-weave'",[fixtureBusinessId]);
       }
-      if (reviewerId) await db.query('DELETE FROM users WHERE id=$1 AND email=$2',[reviewerId,reviewerEmail]);
+      if (reviewerId) {
+        // This disposable reviewer may receive real support assignments while
+        // eligible. Retain their historical actor until the runner drops its
+        // entire isolated project; deleting the user would violate those FKs
+        // and mask the actual journey failure during cleanup.
+        await db.query(`UPDATE user_access_profiles p SET staff_disabled_at=$1
+          FROM users u WHERE p.user_id=u.id AND u.id=$2 AND u.email=$3`,[Date.now(),reviewerId,reviewerEmail]);
+        await db.query(`UPDATE support_agent_settings s SET enabled=0
+          FROM users u WHERE s.user_id=u.id AND u.id=$1 AND u.email=$2`,[reviewerId,reviewerEmail]);
+      }
       if (authId) await scopedProvider.auth.admin.deleteUser(authId);
     } finally { await db.end(); }
   }

@@ -1,0 +1,37 @@
+.shape { display:block; max-width:100%; border-radius:5px; background:#dfe7e4; animation:pulse 1.2s ease-in-out infinite alternate; }
+.content,.heading,.lines,.field,.articleBody,.articleBody>div,.threadBody { display:grid; min-width:0; gap:10px; }
+.content { gap:12px; }
+.heading { padding-block:8px; }
+.title { width:min(68%,360px); height:29px; }
+.sectionTitle { width:44%; height:18px; }
+.line { width:90%; height:12px; }
+.short { width:min(65%,215px); height:11px; }
+.control { width:100%; height:46px; }
+.action { width:124px; height:45px; }
+.row,.fields,.articleBody,.threadBody,.card,.result {
+  min-width:0; padding:16px; border:1px solid var(--mp-line,#d6e0dd); border-radius:8px; background:#fff;
+}
+.row { display:grid; grid-template-columns:minmax(0,1fr) minmax(35px,15%); gap:16px; align-items:center; min-height:71px; }
+.rowEnd { height:19px; }
+.grid,.fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.card { display:grid; gap:12px; }
+.media { width:100%; aspect-ratio:16/8; }
+.result { display:grid; grid-template-columns:minmax(64px,28%) minmax(0,1fr); gap:12px; align-items:center; min-height:110px; }
+.resultImage { height:80px; width:100%; }
+.fields { width:min(100%,740px); }
+.articleBody { width:min(100%,860px); gap:24px; }
+.threadBody { padding:12px; gap:14px; }
+.message { width:78%; min-width:0; padding:12px; border-radius:10px; background:#f1f5f3; }
+.message:nth-child(2) { justify-self:end; }
+.map { display:flex; flex-direction:column; justify-content:flex-end; min-height:100%; padding:12px; background:#edf2ef; }
+.mapShapes { width:min(100%,400px); }
+.navigation { display:grid; align-content:start; gap:16px; padding:20px 14px; }
+.navBrand { height:26px; width:76%; margin-bottom:17px; }
+.navItem { height:35px; width:90%; }
+@keyframes pulse { from { opacity:.55; } to { opacity:1; } }
+@media(max-width:540px) {
+  .title { height:25px; }
+  .row,.card,.fields,.articleBody { padding:12px; }
+  .fields { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) { .shape { animation:none; } }

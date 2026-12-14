@@ -1,7 +1,7 @@
 /** Public information links; merchant Pages and task workspaces keep their own UI. */
 export const PUBLIC_SITE_FOOTER = {
   utilities: [
-    {href: '/showrooms', label: 'Businesses'},
+    {href: '/', label: 'Showrooms'},
   ],
   legal: [
     {href: '/privacy', label: 'Privacy'},

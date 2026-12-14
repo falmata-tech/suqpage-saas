@@ -1,7 +1,7 @@
 /** Shared task names and destinations; authority remains with each route/command. */
 export const ownerTaskGroups = [
-  {label:'Your showroom',items:[
-    {label:'Your page',section:'showroom',href:'/dashboard/profile/showroom',icon:'shop',description:'Preview and edit your page.'},
+  {label:'Showroom and inquiries',items:[
+    {label:'Your showroom',section:'showroom',href:'/dashboard/profile/showroom',icon:'shop',description:'Preview and edit your showroom.'},
     {label:'Products',section:'products',href:'/dashboard/products',icon:'package',description:'Add and update your products.'},
     {label:'Inbox',section:'inquiries',href:'/dashboard/inquiries',icon:'chat',description:'Read customer inquiries and follow up.'},
   ]},

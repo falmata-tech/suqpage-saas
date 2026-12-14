@@ -9,7 +9,7 @@ const base = process.env.SUQPAGE_TEST_BASE_URL || 'http://127.0.0.1:3101';
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Local browser origin required');
 const out = process.env.SUQPAGE_TEST_SCREENSHOT_DIR || '/tmp/suqpage-category-review';
 fs.mkdirSync(out, {recursive: true, mode: 0o700});
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.SUQPAGE_QA_GOOGLE_CHROME==='1'?{channel:'chrome',headless:false}:{});
 const evidence = [], tileFixtures = [];
 
 async function expectCategoryCount(page, count) {

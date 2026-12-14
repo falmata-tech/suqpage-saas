@@ -1,62 +1,77 @@
 {
   "status": "qualified_native_ui_for_listing",
   "captureKind": "genuine_native_android_qa",
-  "captureSource": "2ef0b0272c1ad7c82c7f4634282ec836fab53c6b",
-  "releaseArtifactSource": "94cea1cc2fe4ade3d1a46f2002435edd1577cf81",
-  "androidVersionCode": 7,
-  "ciRun": "https://github.com/falmata-tech/suqpage-saas/actions/runs/47913955597",
-  "nativeUiInputsUnchanged": true,
-  "data": "Isolated example-business fixtures; no personal account or tester information.",
-  "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture.",
+  "captureSource": "Current AfricMade Android API35 QA frames for product discovery and About. The other three genuine frames retain the reviewed showroom, product and sign-in states.",
+  "androidVersionCode": 1,
+  "nativeUiInputsUnchanged": false,
+  "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
+  "qualification": "Two genuine Android QA frames capture the revised headline and About copy with fictional Selam Weave Studio data. Three previously captured frames were re-inspected and retained because their visible states match the current copy. Every frame is an unedited 1080 × 1920 PNG. Reviewed the same visible states after the invalid-link recovery change. Rechecked the settled Account screen after the loading changes. The frames show valid links and settled content.",
   "images": [
     {
       "file": "01-digital-showroom.png",
-      "sourceCapture": "01-featured-sponsor-showroom.png",
-      "sha256": "b02ad779a52d3f2e9648d784ed7d78b345f346d90cabbac99047869a1030e012",
+      "sourceCapture": "01-digital-showroom.png",
+      "sha256": "27ae9711ac4608006cc7bf372218edc4b728041494f0233e49eabdb9fb4361be",
       "alt": "Explore the digital showroom of an example producer.",
       "edited": false
     },
     {
       "file": "02-find-producers-products.png",
-      "sourceCapture": "02-product-search.png",
-      "sha256": "d250a3371b87727a66c8bb0e028236b36aa9d4e729d5821fcede7a090ffd2504",
+      "sourceCapture": "editorial-02-find-producers-products.png",
+      "sha256": "a436c03b61e344b679ac6b76d7511784544d7eac097b96e8fcb59bfebafe5f23",
       "alt": "Browse products and return to the producer’s showroom.",
       "edited": false
     },
     {
       "file": "03-product-and-inquiry.png",
-      "sourceCapture": "04-showroom-explicit-details.png",
-      "sha256": "c4fba48c7cdb25603d6debb2073eda388a29d86e03c303745a14cee2a67eff0b",
-      "alt": "Review listed product information and start a buying inquiry.",
+      "sourceCapture": "03-product-and-inquiry.png",
+      "sha256": "106cb9509555eb4860922806d7dabda9c555784504c59cfcbd5200519e4b6ade",
+      "alt": "Review an example product’s price and availability and choose an individual or saved-list inquiry.",
       "edited": false
     },
     {
       "file": "04-for-buyers-and-producers.png",
-      "sourceCapture": "09-about.png",
-      "sha256": "5358d0d20713776454ee51d8b0a41f9f90577783924d10f890263c9c49ff35ce",
+      "sourceCapture": "editorial-04-for-buyers-and-producers.png",
+      "sha256": "9de158a391140d3819a226a29bbaec8c36e5878b4104aea32d03fd8dd68bca93",
       "alt": "Learn how AfricMade connects producers and buyers through digital showrooms.",
       "edited": false
     },
     {
       "file": "05-producer-sign-in.png",
-      "sourceCapture": "10-login-entry.png",
-      "sha256": "d433fd72ad3385ec7c355a833fe86e667f9530d0356159b25ab817bda61285b2",
+      "sourceCapture": "05-producer-sign-in.png",
+      "sha256": "29d4f7ee2358f323975ded4330f180f73079faf4b2aae4c6090ceb0d08407276",
       "alt": "Producer sign-in explains that buyers can browse without an account.",
       "edited": false
     }
   ],
   "reviewedUiSources": {
-    "apps/mobile/app/shop/[handle].tsx": "96886cbcc9e26a6ce76d52b6422788d935653ad19444d9388105f3ffcb12e95c",
+    "apps/mobile/app/shop/[handle].tsx": "99812c10b9473254f0494dd1b57739be1a0f8e4e09ae4c2f3a7c8652196d4207",
     "apps/mobile/src/ShowroomContent.tsx": "a5e07e6504a19661b1eb5821c1316e14d430c0119d24e0b7e10dea34d0b81f04",
-    "apps/mobile/app/product.tsx": "3ff0f6cdfd505460477b72808718595a474eeb516924a11d8eb36a07658b5e06",
-    "apps/mobile/app/(tabs)/index.tsx": "4d394164bcfe68288320b6fe4f713107d4d9318938310d60a0ac6848c10c1a7f",
-    "apps/mobile/app/(tabs)/about.tsx": "5092fc177d977c382e952397cf3e549e805277affad401de2d9ece1414de491e",
-    "apps/mobile/app/(tabs)/account.tsx": "643710ed092db2e7a0b1e5024da97b4496bad4658a4130c4f01ca3747269a834",
-    "apps/mobile/src/chrome.tsx": "ce3635fc19766710682200d74a7e5c98c49b3d9990c714453dec22e5b4edcad8",
+    "apps/mobile/app/product.tsx": "b655ee7a24f140dba9b6ecf417595b0b55cb5c0a5118c355c8747051e5a31fe8",
+    "apps/mobile/app/(tabs)/index.tsx": "a080c29bf893500b91888639704dc01c9a1fbb5d18a1718b1be3f441ad1fd2eb",
+    "apps/mobile/app/(tabs)/about.tsx": "351cb00ff4f08bb35dbd0b5fe577207049be64fffe3af993e7c6b65627e977ae",
+    "apps/mobile/app/(tabs)/account.tsx": "3ebaabcf58572ac89e9ef89237b4ee8ddf86aa523adcdb95b0c2aee6166cc9b0",
+    "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
     "apps/mobile/src/ui.tsx": "7d47fc6ebf6f4f65c14419180259f36875e175e454dc316d12a065af47229595",
-    "apps/mobile/src/MarketSearchControls.tsx": "febe61eea1289029399e92eece93ebfaa34e74a54f953b709a31690f3def31c8",
-    "lib/storefront-copy.ts": "0e55439b1cb601acaa518af95bc11bcf741182f16c4309a1b518666b58666847",
+    "apps/mobile/src/MarketSearchControls.tsx": "d1c1553c4deaf574846e9b406b3008b46846ed572ae1c5a70b40a7255a269dcc",
+    "lib/storefront-copy.ts": "2936f4190bc268ddf3349bea7ad10ec99c1a47a254847422153120ae3152d1f8",
     "lib/offering-presentation.ts": "b05a29ce68f3c978055a26e12e4342c735c6f49ca0fc74fb5fba5fd34de7101d",
-    "lib/offering-terms.ts": "fd950c9231eb731d1795c4de5825ab4a293b69e895e5e211ff984681a0222663"
-  }
+    "lib/offering-terms.ts": "917fca7a63369febb7d3e629d76ef3f1550280c33750480fa772fdffaace5fdf",
+    "apps/mobile/src/main-navigation.tsx": "1139798ed7e014bca191b79a12621723a7f7ee8a4887987a9c4eb2c8013b60ae",
+    "lib/market-deck.ts": "7bceca18f695d3963165fd2b98842a4238b9c9720be431e2e66e34e829586da0",
+    "lib/showroom-art.ts": "a4e07510b212372e6a41bd1637c3bb2b61f3cb1cc59410abd4b0646ca5d1bfbc"
+  },
+  "previousQualification": {
+    "captureSource": "2ef0b0272c1ad7c82c7f4634282ec836fab53c6b",
+    "releaseArtifactSource": "94cea1cc2fe4ade3d1a46f2002435edd1577cf81",
+    "androidVersionCode": 7,
+    "ciRun": "https://github.com/falmata-tech/suqpage-saas/actions/runs/47913955597",
+    "nativeUiInputsUnchanged": true,
+    "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture."
+  },
+  "reviewedRuntimeDigest": "4254f31bd9d29d2a00c1e04f8367b3f0a6b264621cb1af620b73fd4237aa356a",
+  "capturedOn": "2026-12-13",
+  "lastPublishedAndroidVersionCode": 7,
+  "listingPublication": "held_for_batch_release",
+  "captureLimitations": "Existing QA development client with synthetic map tiles and fictional examples. The local listing candidates cover the five captured states. Signed release behavior and Play installation need their own evidence.",
+  "reviewedOn": "2026-12-13"
 }

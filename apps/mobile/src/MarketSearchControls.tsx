@@ -15,7 +15,7 @@ export default function MarketSearchControls({scope,value,onChange,metadata,acti
  const {t,locale}=useApp(),{width,fontScale}=useWindowDimensions();const [contentWidth,setContentWidth]=useState(Math.max(0,width-24)),[picker,setPicker]=useState<Picker>(''),[text,setText]=useState('');
  const [terms,setTerms]=useState<MarketOfferingFilterInput>({}),[termsError,setTermsError]=useState(false);
  const trigger=useRef<View>(null),choiceTriggers=useRef<Partial<Record<OptionPicker,View|null>>>({}),returnTrigger=useRef<'filters'|OptionPicker>('filters'),restoreFocus=useRef(false),lastScope=useRef(scope);
- const enlarged=fontScale>1.3,wide=contentWidth>=760&&!enlarged,ready=metadata!==null;
+ const enlarged=fontScale>1.3,wide=contentWidth>=960&&!enlarged,ready=metadata!==null;
  const termsCount=marketOfferingFilterCount(value);
  const count=value.categories.length+Number(Boolean(value.subcategory))+value.countries.length+value.cities.length+Number(value.madeToOrder)+termsCount;
  const customDisabled=!value.madeToOrder&&(!optionsCurrent||metadata?.hasMadeToOrder===false);
@@ -71,11 +71,11 @@ export default function MarketSearchControls({scope,value,onChange,metadata,acti
     {([{key:'priceListed',label:'Price listed'},{key:'capacityListed',label:'Supply capacity listed'}] as const).map(({key,label})=>{
      const checked=Boolean(terms[key]),toggle=()=>updateTerms({[key]:!checked});
      return <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{checked}} aria-checked={checked} onPress={toggle} {...checkboxKeyboard(toggle)} style={s.option}>
-      <Text style={s.optionText}>{t(label)}</Text>{checked&&<Icon name="check" color={colors.brand}/>}
+      <View style={[s.checkBox,checked&&s.checkedBox]}>{checked&&<Icon name="check" size={16} color={colors.brand}/>}</View><Text style={s.optionText}>{t(label)}</Text>
      </Pressable>;
     })}
     <Field label={t('Order quantity')} keyboardType="number-pad" maxLength={9} value={String(terms.orderQuantity??'')} onChangeText={orderQuantity=>updateTerms({orderQuantity})}/>
-    <Copy heading>{t('Supply unit')}</Copy>
+    <Copy heading>{t('Quantity unit')}</Copy>
     <View style={s.termChips}>
      <Chip label={t('Choose a unit')} selected={!terms.supplyUnit} minHeight={48} onPress={()=>updateTerms({supplyUnit:undefined})}/>
      {SUPPLY_UNITS.map(([unit,label])=><Chip key={unit} label={t(label)} selected={terms.supplyUnit===unit} minHeight={48} onPress={()=>updateTerms({supplyUnit:unit})}/>)}
@@ -86,7 +86,7 @@ export default function MarketSearchControls({scope,value,onChange,metadata,acti
    </>:<>
     <Button secondary label={t('Back to filters')} onPress={()=>{setText('');setPicker('filters');}}/>
     {choices.length>8&&<Field label={t('Filter options')} placeholder={t('Search')} value={text} onChangeText={setText}/>}
-    {visibleChoices.map(c=><Pressable key={c.key} accessibilityRole="checkbox" disabled={!optionsCurrent&&!selected.includes(c.key)} accessibilityState={{checked:selected.includes(c.key),disabled:!optionsCurrent&&!selected.includes(c.key)}} aria-checked={selected.includes(c.key)} onPress={()=>choose(c.key)} {...checkboxKeyboard(()=>choose(c.key))} style={[s.option,!optionsCurrent&&!selected.includes(c.key)&&{opacity:.5}]}>{picker==='category'&&<CategoryArt name={c.key} size={26}/>}<Text style={s.optionText}>{c.label}</Text>{selected.includes(c.key)&&<Icon name="check" color={colors.brand}/>}</Pressable>)}
+    {visibleChoices.map(c=><Pressable key={c.key} accessibilityRole="checkbox" disabled={!optionsCurrent&&!selected.includes(c.key)} accessibilityState={{checked:selected.includes(c.key),disabled:!optionsCurrent&&!selected.includes(c.key)}} aria-checked={selected.includes(c.key)} onPress={()=>choose(c.key)} {...checkboxKeyboard(()=>choose(c.key))} style={[s.option,!optionsCurrent&&!selected.includes(c.key)&&{opacity:.5}]}><View style={[s.checkBox,selected.includes(c.key)&&s.checkedBox]}>{selected.includes(c.key)&&<Icon name="check" size={16} color={colors.brand}/>}</View>{picker==='category'&&<CategoryArt name={c.key} size={26}/>}<Text style={s.optionText}>{c.label}</Text></Pressable>)}
     {!visibleChoices.length&&<Copy>{t('No matches found')}</Copy>}
     <View style={s.actions}><Button secondary label={t('Clear')} onPress={()=>{if(picker==='category')change({categories:[],subcategory:undefined});else if(picker==='subcategory')change({subcategory:undefined});else if(picker==='country')change({countries:[],cities:[]});else change({cities:[]});}}/><Button label={t('Done')} onPress={close}/></View>
    </>}
@@ -95,6 +95,7 @@ export default function MarketSearchControls({scope,value,onChange,metadata,acti
 }
 const s=StyleSheet.create({
  termChips:{flexDirection:'row',flexWrap:'wrap',gap:7},
+ checkBox:{width:22,height:22,flexShrink:0,borderWidth:1.5,borderColor:colors.muted,borderRadius:4,alignItems:'center',justifyContent:'center',backgroundColor:'white'},checkedBox:{borderColor:colors.brand,backgroundColor:colors.soft},
  controls:{flexDirection:'row',alignItems:'stretch',gap:6},wideControls:{gap:8},search:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',minHeight:44,paddingLeft:10,backgroundColor:'white',borderWidth:1,borderColor:colors.line,borderRadius:9},wideSearch:{minWidth:220},input:{flex:1,minWidth:0,minHeight:44,padding:7,fontSize:16,color:colors.ink},clearQuery:{minHeight:44,width:44,alignItems:'center',justifyContent:'center'},
  filterTrigger:{minWidth:72,maxWidth:144,minHeight:44,flexShrink:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:9,paddingVertical:5,borderRadius:9,borderWidth:1,borderColor:colors.line,backgroundColor:'white'},triggerText:{flexShrink:1,fontSize:13,lineHeight:18,textAlign:'center',fontWeight:'700',color:colors.ink},
  filters:{flexDirection:'row',gap:6,alignItems:'stretch'},wideFilters:{flex:2},wideGeo:{minWidth:84},wideCustom:{minWidth:128},filter:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,minWidth:44,minHeight:44,paddingHorizontal:4,paddingVertical:5,borderRadius:8,borderWidth:1,borderColor:colors.line,backgroundColor:'white'},customFilter:{flex:1.5,paddingHorizontal:2},active:{borderColor:colors.brand,backgroundColor:colors.soft},filterText:{flexShrink:1,minWidth:0,maxWidth:'100%',fontSize:12,lineHeight:16,textAlign:'center',fontWeight:'600',color:colors.ink},count:{fontSize:10,fontWeight:'700',color:'white',backgroundColor:colors.brand,minWidth:16,textAlign:'center',borderRadius:8,paddingHorizontal:3,lineHeight:16},

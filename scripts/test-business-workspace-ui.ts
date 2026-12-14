@@ -37,7 +37,7 @@ test('FE-026 business context keeps one global menu and permission-filtered loca
   assert.match(html,/href="\/dashboard\/products\?business=18" aria-current="page"/);
   assert.match(html,/@qa-showroom/);assert.match(html,/Location &amp; visibility/);
   const localLinks=Array.from(html.matchAll(/<nav[^>]*aria-label="Business workspace"[^>]*>(.*?)<\/nav>/g))[0]?.[1]||'';
-  assert.deepEqual(Array.from(localLinks.matchAll(/<a[^>]*>([^<]+)<\/a>/g),item=>item[1]),['Overview','Your page','Products','Inbox','Business details','Location &amp; visibility','Access']);
+  assert.deepEqual(Array.from(localLinks.matchAll(/<a[^>]*>([^<]+)<\/a>/g),item=>item[1]),['Overview','Your showroom','Products','Inbox','Business details','Location &amp; visibility','Access']);
   fixture.pathname='/dashboard/catalog';html=renderToStaticMarkup(await module.exports.default({user:principal,business,children:'Categories'}));assert.match(html,/href="\/dashboard\/products\?business=18" aria-current="page"/);
   fixture.pathname='/dashboard/access';html=renderToStaticMarkup(await module.exports.default({user:principal,business,children:'Access'}));assert.match(html,/href="\/dashboard\/access\?business=18" aria-current="page"/);
   fixture.pathname='/dashboard/admin/sponsors';html=renderToStaticMarkup(await module.exports.default({user:principal,business,children:'Sponsors'}));assert.match(html,/href="\/dashboard\/admin\/discovery\/18" aria-current="page"/);
@@ -120,4 +120,52 @@ test('FE-026 actual business navigation restores only the current actor/business
   props.businessId=20;render();assert.equal(nav.scrollLeft,90,'An already visible destination causes no movement');
   nav.scrollLeft=0;nav.querySelector=()=>({getBoundingClientRect:()=>({left:350,right:430})});observers.at(-1)!.callback();
   assert.equal(nav.scrollLeft,130,'A viewport resize reveals the active item without changing the selected task');assert.equal(observers.at(-1)!.target,nav);assert.ok(observers.slice(0,-1).every(observer=>observer.disconnected),'Replaced context observers release their old navigation instance');
+});
+
+test('FE-082 approved discovery setup does not label a private showroom publicly visible',async()=>{
+ const fixture={business:{id:18,name:'Private QA workshop',handle:'private-qa',status:'draft',marketplace_approved_at:1,marketplace_excluded:0,client_email:null,marketplace_city:'',marketplace_region:''}};
+ const result=await build({entryPoints:['app/dashboard/admin/businesses/page.tsx'],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'business-status-ports',setup(b){
+  b.onResolve({filter:/^(next\/link|next\/navigation|@\/lib\/(auth|capabilities|scalable-queries|i18n\/server|i18n\/ui)|@\/components\/(DashboardShell|PaginationNav))$/},a=>({path:a.path,namespace:'ports'}));
+  b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
+   a.path==='next/link'?`import React from 'react';export default p=><a {...p}/>;`
+   :a.path==='next/navigation'?`export const redirect=()=>{throw Error('Unexpected redirect');};`
+   :a.path==='@/lib/auth'?`export const requireUser=async()=>({access_role:'platform_admin'});`
+   :a.path==='@/lib/capabilities'?`export const hasCapability=()=>true;`
+   :a.path==='@/lib/scalable-queries'?`export const listBusinessesPage=async()=>({items:[fixture.business]});`
+   :a.path==='@/lib/i18n/server'?`export const getUiText=async()=>s=>s;`
+   :a.path==='@/lib/i18n/ui'?`export const useUiText=()=>s=>s;`
+   :a.path==='@/components/DashboardShell'?`import React from 'react';export default p=><main>{p.children}</main>;`
+   :`export default ()=>null;`}));
+ }}]});
+ const module={exports:{} as {default:(props:unknown)=>Promise<React.ReactElement>}};vm.runInNewContext(result.outputFiles[0].text,{module,exports:module.exports,fixture,URLSearchParams,require:createRequire(import.meta.url)});
+ const render=async()=>renderToStaticMarkup(await module.exports.default({searchParams:Promise.resolve({})}));
+ let html=await render();assert.match(html,/data-label="Discovery setup"><span[^>]*>Ready<\/span>/);assert.match(html,/data-label="Showroom status"><span[^>]*>Private<\/span>/);assert.doesNotMatch(html,/>visible</);
+ assert.match(html,/<option value="draft">Private<\/option>/,'Display language must not change submitted filter values');
+ fixture.business.status='active';html=await render();assert.match(html,/data-label="Showroom status"><span[^>]*>Public<\/span>/);
+ fixture.business.marketplace_excluded=1;html=await render();assert.match(html,/data-label="Discovery setup"><span[^>]*>hidden<\/span>/);assert.match(html,/data-label="Showroom status"><span[^>]*>Public<\/span>/,'Exclusion is distinct from publication');
+ fixture.business.marketplace_excluded=0;fixture.business.marketplace_approved_at=0;html=await render();assert.match(html,/data-label="Discovery setup"><span[^>]*>Setup needed<\/span>/);
+ fixture.business.status='suspended';html=await render();assert.match(html,/data-label="Showroom status"><span[^>]*>Suspended<\/span>/);
+});
+
+test('FE-082 verification queue uses one status control, preserves search and starts filter results at the first page',async()=>{
+ const result=await build({entryPoints:['app/dashboard/verification/page.tsx'],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'verification-filter-ports',setup(b){
+  b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'ports'}));
+  b.onResolve({filter:/^(next\/link|next\/navigation|next-intl\/server|\.\/actions|@\/lib\/(auth|producer-verification(?:-postgres)?|i18n\/server|i18n\/ui)|@\/components\/(DashboardShell|PaginationNav))$/},a=>({path:a.path,namespace:'ports'}));
+  b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
+   a.path.endsWith('.module.css')?`export default {};`
+   :a.path==='next/link'?`import React from 'react';export default p=><a {...p}/>;`
+   :a.path==='next/navigation'?`export const redirect=()=>{throw Error('Unexpected redirect');};`
+   :a.path==='next-intl/server'?`export const getLocale=async()=> 'en';`
+   :a.path==='@/lib/auth'?`export const requireUser=async()=>({access_role:'platform_admin'});`
+   :a.path==='@/lib/producer-verification'?`export const canReviewProducers=()=>true,activeProducerCases=[],producerStatusLabel=s=>s;export class ProducerVerificationError extends Error{}`
+   :a.path==='@/lib/producer-verification-postgres'?`export const browseProducerVerifications=async(_actor,q)=>({status:q.status,page:{items:[]}});`
+   :a.path==='@/lib/i18n/server'?`export const getUiText=async()=>s=>s;`
+   :a.path==='@/lib/i18n/ui'?`export const useUiText=()=>s=>s;`
+   :a.path==='./actions'?`export const reviewProducerCase=()=>{};`
+   :a.path==='@/components/DashboardShell'?`import React from 'react';export default p=><main>{p.children}</main>;`
+   :`export default ()=>null;`}));
+ }}]});
+ const module={exports:{} as {default:(props:unknown)=>Promise<React.ReactElement>}};vm.runInNewContext(result.outputFiles[0].text,{module,exports:module.exports,URLSearchParams,Intl,require:createRequire(import.meta.url)});
+ const html=renderToStaticMarkup(await module.exports.default({searchParams:Promise.resolve({status:'recommended',q:'LOCAL queue search',page:'4'})}));
+ assert.equal([...html.matchAll(/name="status"/g)].length,1);assert.match(html,/<select name="status">/);assert.match(html,/<option value="recommended" selected="">/);assert.match(html,/name="q"[^>]*value="LOCAL queue search"/);assert.doesNotMatch(html,/name="page"/,'Changing queue filters must reset pagination');assert.doesNotMatch(html,/aria-label="Request status"/,'The long list of competing status buttons is gone');assert.match(html,/method="get"/);
 });

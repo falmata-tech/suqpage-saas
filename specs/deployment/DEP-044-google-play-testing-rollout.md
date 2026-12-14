@@ -4,11 +4,23 @@ title: Google Play testing and store rollout
 status: draft
 related: [DEP-053, DEP-042, DEP-043, FE-055, FE-063, BE-051, FE-064, BE-052, BE-053, FE-052, FE-049, DEP-046, DEP-049, DEP-051, FE-070, FE-075]
 owners: [product, operations, security]
-last_updated: 2026-12-09
+last_updated: 2026-12-12
 change_level: L4
 ---
 
 # DEP-044 — Google Play testing and store rollout
+
+## December 12 local clarity-batch screenshot follow-up (locally verified; publication held)
+
+GIVEN the clarity batch changes visible native navigation from Market to
+Showrooms WHEN qualifying its local Play image candidates THEN capture all five
+current screens in a short owned Android QA emulator session, inspect the
+unedited1080×1920 frames and bind the manifest to current visible sources,
+including shared navigation. Use only labelled fictional business data and a
+synthetic map. Record the cached QA development-client/current-Metro provenance;
+do not claim the new UI is the published version7 binary. The previously
+published artifact remains historical evidence. No new release build, listing
+upload or provider publication is admitted by this local review.
 
 ## Sponsor / Featured release — Android version 7
 
@@ -167,6 +179,17 @@ signer, target SDK, non-debuggable manifest, compiled AfricMade label, all 35
 brand resources, AAB/APK Hermes and 100 native libraries, 16-KB alignment, and
 bounded private-material patterns. Its receipt is in traceability. No physical
 phone, FCM delivery or Play upload was qualified, and the exception is consumed.
+
+## Bundled Android version 8 candidate (December 13)
+
+The homepage recovery and reviewed copy batch prepares version code 8 for the
+existing AfricMade package. Confirm that code is unused in App bundle explorer
+before compilation. Build once from the qualified source and compare the
+signer, package, runtime targets and version with the verified version 7
+artifact. Verify the actual installed Android path and read the saved Internal
+and Closed Alpha track states. Both releases use the owner's existing tester
+list with no membership change. Google review and availability are separate
+outcomes. The public Production track remains outside this release.
 
 ## S181–S183 — local Android version2 candidate
 
@@ -1072,3 +1095,13 @@ policy approval. Evidence: .local/play-s99/closed-v5-start/publication-verified.
 and console-setup/closed-v5-published-* plus publication-overview-verified.json.
 DEP-044 remains draft for those external testing/public gates; no build, credential,
 other app, invitation or extra provider mutation occurs.
+
+
+December12 local qualification: all82 manifest quality stages have passing
+receipts, including all523 UI regression tests. The fresh production-mode
+Google Chrome suite passes all33 journeys without skips or retries. Mobile
+types, rendering/build/dependency/link/media checks and Android Hermes export
+pass. Changed active-language states and saved outcomes were inspected. Five
+current genuine Android listing frames are source-bound and visually checked;
+publication and signed-build/native-coverage limits are recorded in
+[Traceability](../TRACEABILITY.md). No deployment or provider publication.

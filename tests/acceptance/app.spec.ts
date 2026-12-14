@@ -98,7 +98,7 @@ test('passwordless signup, private account contacts and sign-out',async({page})=
   await page.reload(); await expect(page).toHaveURL(/\/request$/);
   await page.getByLabel('Your name',{exact:true}).fill('Acceptance owner');
   await page.getByLabel('Name buyers will see',{exact:true}).fill('Acceptance signup shop');
-  await page.getByLabel('Page handle',{exact:true}).fill('acceptance-chosen-shop');
+  await page.getByLabel('Link name',{exact:true}).fill('acceptance-chosen-'+Date.now());
   await expect(page.locator('#signup-handle-status')).toHaveText('Available');
   await page.getByLabel('Category',{exact:true}).selectOption('home-living');
   await page.getByLabel('Account phone (private)',{exact:true}).fill('+447700900999');
@@ -108,10 +108,10 @@ test('passwordless signup, private account contacts and sign-out',async({page})=
   await page.getByRole('option').filter({hasText:'Addis Ababa'}).first().click();
   await expect(page.locator('input[name=placeId]')).not.toHaveValue('');
   await expect(page.locator('input[type=file]')).toHaveCount(0);
-  await expect(page.getByText('Page color',{exact:true})).toHaveCount(0);
+  await expect(page.getByText('Showroom color',{exact:true})).toHaveCount(0);
   await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Finish setup',exact:true}).click();
   await expect(page).toHaveURL(/\/dashboard\/page-editor\?view=preview$/);await expect(page.getByLabel('Page preview',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Page color',exact:true}).click();
+  await page.getByRole('button',{name:'Showroom color',exact:true}).click();
   await page.getByLabel('Custom color',{exact:true}).fill('#ff00b8');
   await expect(page.locator('[data-business-profile]')).toHaveAttribute('data-store-accent','#FF00B8');
   await expect(page.locator('[data-business-profile] [class*=coverTint]')).toHaveCSS('opacity','0.08');
@@ -124,7 +124,7 @@ test('passwordless signup, private account contacts and sign-out',async({page})=
   await expect(page).toHaveURL(/\/dashboard\/profile\/showroom\?saved=page$/);
   await expect(page.getByText('Changes saved.',{exact:true})).toBeVisible();
   await page.reload();
-  await page.getByRole('link',{name:'Page color',exact:true}).click();
+  await page.getByRole('link',{name:'Showroom color',exact:true}).click();
   await expect(page).toHaveURL(/task=color&returnTo=showroom$/);
   await expect(page.getByRole('button',{name:'Choose color #B6FF00',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'Default',exact:true}).click();
@@ -132,7 +132,7 @@ test('passwordless signup, private account contacts and sign-out',async({page})=
   await expect(page).toHaveURL(/\/dashboard\/profile\/showroom\?saved=page$/);
   await expect(page.getByText('Changes saved.',{exact:true})).toBeVisible();
   await page.reload();
-  await page.getByRole('link',{name:'Page color',exact:true}).click();
+  await page.getByRole('link',{name:'Showroom color',exact:true}).click();
   await expect(page.locator('[data-business-profile]')).not.toHaveAttribute('data-store-accent');
   await page.goto('/dashboard/business');await expect(page.locator('#owner-business-name')).toHaveCount(0);await expect(page.getByText('Acceptance signup shop',{exact:true}).last()).toBeVisible();
   await page.getByRole('link',{name:'Edit',exact:true}).click();await expect(page.getByLabel('Business name',{exact:true})).toHaveValue('Acceptance signup shop');
@@ -218,7 +218,7 @@ test('administrator and staff remain within workspace permissions',async({page,b
     await expect(readFeaturedOverride(target,dateIso)).resolves.toEqual({day:[],lineup:[]});
     await expect(page.locator('.featured-lineup-capacity strong')).toHaveText('4 of 4 selected');
   }finally{await removeAuditFault();}
-  await page.getByRole('button',{name:'Save lineup',exact:true}).click();await expect(page).toHaveURL(new RegExp(`date=${dateIso}&saved=lineup$`));await expect(page.getByText('The lineup was saved and the public timetable recalculated.',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Save lineup',exact:true}).click();await expect(page).toHaveURL(new RegExp(`date=${dateIso}&saved=lineup$`));await expect(page.getByText('Lineup saved. The public schedule is updated.',{exact:true})).toBeVisible();
   await page.reload();await expect(page.locator('.featured-schedule-summary')).toContainText('Manual lineup');
   const manualOrder=candidates.slice(0,4).reverse();await expect(page.locator('.featured-lineup-panel .compact-business-row strong')).toHaveText(manualOrder.map(business=>business.name));
   await expect(readFeaturedOverride(target,dateIso)).resolves.toEqual({day:[{mode:'manual'}],lineup:manualOrder.map((business,index)=>({businessId:business.id,position:index+1}))});
@@ -372,8 +372,8 @@ test('FE-026 styled owner back links occupy their full height before headings', 
   await loginWithEmailCode(page, 'selam-weave@mirtpage.local');
   await page.goto('/dashboard/profile/handle?returnTo=showroom');
   const main = page.getByRole('main');
-  const back = main.getByRole('link', {name: 'Back to your page', exact: true});
-  const heading = main.getByRole('heading', {name: 'Page address', level: 1, exact: true});
+  const back = main.getByRole('link', {name: 'Back to your showroom', exact: true});
+  const heading = main.getByRole('heading', {name: 'Showroom link', level: 1, exact: true});
   for (const width of [1440, 844, 390, 320]) {
     await page.setViewportSize({width, height: 844});
     await page.evaluate(() => document.fonts.ready);

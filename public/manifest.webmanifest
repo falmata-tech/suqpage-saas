@@ -2,7 +2,7 @@
   "id": "/",
   "name": "AfricMade",
   "short_name": "AfricMade",
-  "description": "Explore digital showrooms from Africa’s producers. See their stories, products and supply details, then send a buying inquiry.",
+  "description": "Visit digital showrooms from Africa’s producers. See what they make, check supply details and contact them directly.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

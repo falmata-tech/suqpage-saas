@@ -45,6 +45,7 @@ for(const screen of ['business','account'])test(`FE-026 owner ${screen} opens sa
       :a.path.endsWith('owner-email-runtime')?`export const ownerEmailChangeEnabled=()=>false;`
       :a.path.endsWith('DashboardShell')?`import React from 'react';export default p=><main>{p.children}</main>;`
       :a.path.endsWith('OwnerBusinessForm')?`import React from 'react';export default p=><div data-editor="OwnerBusinessForm" data-return={p.returnTo} data-cancel={p.cancelHref}><a href={p.cancelHref}>Cancel</a></div>;`
+      :a.path.endsWith('AccountProfileForm')?`import React from 'react';export default p=><div data-editor="AccountProfileForm" data-return={p.returnTo} data-cancel={p.returnTo==='profile'?'/dashboard/profile':'/dashboard/account'}><button>Cancel</button></div>;`
       :a.path.includes('/components/')?`import React from 'react';export default p=><div data-editor="${a.path.split('/').at(-1)}" data-return={p.returnTo}/>;`
       :`export const saveBusinessHandleAction=()=>{},saveOwnerBusinessAction=()=>{},saveProfileAccountAction=()=>{},changePasswordAction=()=>{},logoutAction=()=>{};`}));
     b.onResolve({filter:/^@\/app\/actions$/},a=>({path:a.path,namespace:'ports'}));
@@ -54,9 +55,11 @@ for(const screen of ['business','account'])test(`FE-026 owner ${screen} opens sa
   const render=async(query:Record<string,string>={})=>renderToStaticMarkup(await module.exports.default({searchParams:Promise.resolve(query)}));
   let html=await render();assert.doesNotMatch(html,/data-editor=/);assert.match(html,/QA Owner|QA Store/);assert.match(html,/edit=details/);assert.doesNotMatch(html,/<details/);
   html=await render({edit:'details'});assert.match(html,/data-editor=/);assert.match(html,/Cancel/);
-  assert.ok(html.includes(`href="/dashboard/${screen}">Cancel`),'The one focused editor receives its saved-record Cancel destination');
+  assert.ok(html.includes(screen==='account'?'data-cancel="/dashboard/account"':`href="/dashboard/${screen}">Cancel`),'The one focused editor receives its saved-record Cancel destination');
+  if(screen==='account')assert.doesNotMatch(html,/href="[^"]+">Cancel/,'The shell cannot bypass the editor-owned draft confirmation');
   assert.equal((html.match(/data-editor=/g)||[]).length,1);
   html=await render({returnTo:'profile'});assert.match(html,/data-return="profile"/);assert.match(html,/href="\/dashboard\/profile"/);
   if(screen==='business')assert.match(html,/data-cancel="\/dashboard\/profile"/,'The form owns Cancel and receives the bounded Account return');
-  html=await render({edit:'details',returnTo:'https://evil.test'});assert.doesNotMatch(html,/evil\.test/);assert.ok(html.includes(`href="/dashboard/${screen}">Cancel`),'An unrecognized origin cannot replace the saved-record Cancel destination');
+  html=await render({edit:'details',returnTo:'https://evil.test'});assert.doesNotMatch(html,/evil\.test/);assert.ok(html.includes(screen==='account'?'data-cancel="/dashboard/account"':`href="/dashboard/${screen}">Cancel`),'An unrecognized origin cannot replace the saved-record Cancel destination');
+  if(screen==='account'){html=await render();assert.match(html,/Manage public contact details/);fixture.user.access_role='team_member';html=await render();assert.doesNotMatch(html,/Manage public contact details/,'Staff private account details do not imply ownership of a showroom');}
 });

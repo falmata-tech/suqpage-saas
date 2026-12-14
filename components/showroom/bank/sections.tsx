@@ -168,7 +168,7 @@ function VideoFrame({ block, businessId }: { block: BankSectionRendererProps["co
   return (
     <ControlledVideoFrame
       asset={mediaAsset(block, "video")}
-      title={block?.title || t("Page video")}
+      title={block?.title || t("Showroom video")}
       businessId={businessId}
     />
   );

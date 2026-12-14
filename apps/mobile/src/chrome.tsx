@@ -392,7 +392,7 @@ export function OwnerNavigation({ active = "overview" }: { active?: string }) {
           }}
           style={c.menuRow}
         >
-          <Text style={c.menuText}>{t("Market")}</Text>
+          <Text style={c.menuText}>{t("Showrooms")}</Text>
           <Icon name="shop" />
         </Pressable>
         <Pressable

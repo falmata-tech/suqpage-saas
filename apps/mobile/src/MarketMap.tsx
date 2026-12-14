@@ -5,7 +5,7 @@ import {Map, Camera, Marker,TransformRequestManager, type CameraRef} from '@mapl
 import type {MapProps, MapControls} from './map-contract';
 import {initialMapView, nativeMapStyle, shopCoordinate, nextMapZoom} from './native-map-model';
 import {Button} from './ui';
-import LoadingBar from './LoadingBar';
+import {MapSkeleton} from './ResourceLoading';
 import {useApp} from './runtime';
 import {markerIndex, visibleMarkers, type MapBounds, type MarkerItem} from './map-markers';
 import {MapMarker} from './MapMarker';
@@ -63,7 +63,7 @@ export default forwardRef<MapControls, MapProps>(function MarketMap({shops,group
           nearby={t('Nearby')} onPress={() => select(item)}/>
       </Marker>)}
     </Map>}
-    {!ready && !error && <View pointerEvents="none" style={{position:'absolute',top:60,left:12,right:70}}><LoadingBar/></View>}
+    {!ready && !error && <MapSkeleton/>}
     {error && <View style={{flex: 1, justifyContent: 'center', padding: 24}}><Button label={t('Try again')} onPress={() => {setReady(false); setError(false); setRevision(v => v + 1);}}/></View>}
   </View>;
 });

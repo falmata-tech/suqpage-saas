@@ -68,13 +68,17 @@ a generic website builder, checkout marketplace or unrelated architecture rewrit
 
 Use **AfricMade**, the owner-supplied minimal orange showroom artwork and the canonical
 values/assets in `lib/brand.ts` consistently across web, mobile, mail and store
-media. The Market introduction and search presentation lead with digital
-showroom discovery for Africa's producers. Buyers can explore producer stories,
-products and production details before starting an inquiry. The public entry
-points also give producers a visible path to create a showroom. About explains
-how each audience uses AfricMade. Individual and business buyers share the
-product and inquiry workflows, with order options on the product page. The
-phone Market introduction stays compact. See FE-081.
+media. Use “Digital showrooms from Africa’s producers” on the homepage. Buyers
+can browse without an account, see how producers work, check the price and
+supply facts they list and ask the producer directly. The homepage and About
+give producers a path to create a showroom. The producer explanation covers
+publishing a story and products, sharing one showroom link and following up
+using the buyer's contact details. The phone headline leaves room for the map.
+Individual and business buyers use the same inquiry workflow. See FE-070 and
+FE-081.
+An invalid Market link shows Clear filters on web and mobile. Clearing opens
+the default business map. The same filter rules apply to server and client
+navigation.
 Logos and merchant pictures are not recolored by a showroom accent or locale.
 Launcher and installed-web icons use the approved orange symbol on white with
 mask-safe padding. Android's system splash uses a dedicated padded symbol,
@@ -243,6 +247,19 @@ Remove internal implementation notes, placeholder sales claims and repeated butt
 instructions. Keep necessary privacy, security and failure guidance. Merchant-entered
 text is data, not material to rewrite or translate without authorization.
 Use the same meaning across platforms while adapting wording and layout naturally.
+Review copy in the screen where a person reads it. Let the heading name the task,
+let the action say what it does, and keep a sentence only if it helps someone
+decide, act or recover. Apply the same judgment to hidden labels and public metadata.
+Use showroom/showroom link for the public presence, owner invitation for owner
+access, Price unit for the seller's price label, Quantity unit for order measures,
+and Usual preparation time for the wait before an order is ready. Hidden panels, accessible labels and recovery
+messages follow the same vocabulary. Inquiry, report, staff and alert dates use
+the selected interface language; invitation expiry also names its timezone.
+Staff location/visibility editing uses one bounded form, with the saved summary
+on the read screen. Category choices have wrapping labels beside separate input
+and illustration tracks. Descriptive translated image-theme labels keep their
+stored values; an empty real-business directory offers example showrooms on the
+map. Counted filter names retain each language's visible action wording.
 
 Details: FE-029/FE-036/FE-040/FE-053/FE-054/FE-056 and the relevant current specs.
 
@@ -431,7 +448,15 @@ scroll loading only while open, single-flight requests, ID deduplication, retry 
 an accessible Load more fallback; native is virtualized. Map results are capped at
 200 with matching counts and a narrowing prompt. Only anonymous unfiltered first
 pages share the two 20-second defaults; queries, later pages, filters and exclusions
-bypass them. Do not add polling to discovery.
+bypass them. Web and native use two retained layered
+map/product cards, a slightly narrower front surface and a labeled rear-card
+switch in its own lane. Swiping that target or tapping exchanges their depth,
+with interrupted-animation and reduced-motion support; map/list gestures remain
+independent. Short decks and enlarged native text reuse the mode selector for
+swiping. A nonempty inquiry list reserves its measured action lane so it cannot
+cover the card switch; an empty list preserves the full canvas. Short
+native viewports omit the introductory sentence while retaining the accessible
+page title. Search uses one clear action. Do not add polling to discovery.
 
 Category/country/city choices are clearable multi-select: OR within a set, AND
 across filters, with canonical geography validation. Country precedes City;
@@ -533,7 +558,9 @@ historical aliases and actor/version audit under BE-043.
 
 Verified setup on web/native shares three attempts per normalized verified email
 and a separate 250-attempt shared-IP ceiling per hour (BE-070). Check the principal
-first. After an uncertain setup response, read fresh authenticated setup status
+first. Native setup has a separate 250-request/minute pre-auth IP guard;
+ordinary native writes retain 50/minute and reads 240/minute. After an uncertain
+setup response, read fresh authenticated setup status
 and enter the already-created workspace only when confirmed; retain the form and
 original error otherwise. Preserve identity, tenant and transaction uniqueness.
 
@@ -590,10 +617,11 @@ is explicit; it is not an accidental tenant-query bypass or an owner's Auth sess
 ### Owner (client)
 
 An owner manages only their business plus their own private Account settings.
-Account groups quiet navigation rows under Your showroom, Business information,
-and Account and support, with Your page, Products, Inbox, Business details,
-Producer verification, Account settings and Support. Your page separates Page
-content, Appearance, and Sharing and access. Each destination opens its focused
+Account groups quiet navigation rows under Showroom and inquiries,
+Business information, and Account and support, with Your showroom, Products, Inbox,
+Business details, Producer verification, Account settings and Support. Your showroom
+separates Story and media, Appearance, and Contact and sharing. Showroom link names
+the public address task. Public discovery navigation uses Showrooms on web and Expo. Each destination opens its focused
 summary or task (FE-082).
 Producer verification accepts a description and public production links, shows
 review feedback and supports resubmission on web and native.
@@ -602,8 +630,12 @@ Show canonical visit/offering metrics without reviving business subscriptions, p
 renewals, payment controls or incoming-inquiry counts. Visit attribution uses bounded
 privacy-salted daily deduplication, not raw IPs/contact data; analytics access remains
 scoped under BE-017/FE-018 and never follows queue membership alone.
+Focused editors group Save and Cancel beside their task fields. Color controls and
+their actions precede the long preview; cover loading reserves its image frame.
 Save/Cancel, preview and publication show truthful pending/error states and preserve
-unsaved inputs according to the focused editor contract. Incoming product inquiries
+unsaved inputs according to the focused editor contract. Public-address API error
+keys stay compatible with installed clients; presentation maps them to current
+link-name wording before translation. Incoming product inquiries
 are a primary private business task with independent Support authorization.
 The native Inbox and Support load their own authorized resources independently of
 the showroom. Web and native Support present existing conversations with an
@@ -813,9 +845,13 @@ DEP-022/DEP-026/DEP-027 and the linked ADRs.
 
 Public discovery joins identical public reads while they are running, including
 cold default browsing. It retains no completed arbitrary-search result and bounds
-the in-flight key map; personal exclusions, custom read ports and explicit times
-bypass sharing. Set-based category selection preserves the existing taxonomy,
-facets and spelling behavior (BE-054/BE-070).
+each in-flight key map to 64 entries. Public SQL reads share only identical SQL
+and bound values, including across adjacent result pages; consumers receive
+separate copies. At most 60 normal product rows serve adjacent 12-card pages while
+that read is running. Personal exclusions, custom read ports and explicit times
+bypass sharing. Set-based category selection and bounded indexed spelling probes
+preserve existing taxonomy, facets, exact/fuzzy ordering and visibility
+(BE-054/BE-070).
 
 ## 16. Security requirements
 
@@ -1009,9 +1045,16 @@ headers separate references, dates and actions. Assignment dropdowns retain 44px
 touch height within the available width. A product search with no matches
 offers clearing the search in the same business rather than claiming the catalog
 has never had products.
-On short screens with enlarged text, the Market workspace can scroll to a
-usable map instead of compressing its canvas behind fixed actions. Keep the
-language selector inside the header and its touch target at least 44px.
+Short Market decks and enlarged native text reuse the labeled mode selector
+for card swaps. Reserve a measured lane for a nonempty inquiry action, keeping
+map tools and product scrolling reachable; preserve the full canvas when empty.
+When enlarged web controls leave very little room, the workspace scrolls to a
+usable map; height and text changes restore the fitted view. Keep the language
+selector inside the header and its touch target at least 44px.
+About pairs its audience tabs and readable narrative with a small decorative
+digital-showroom illustration. Native photo-picker launch failures retain the
+current image and show translated retry/save-before-reopen guidance, never SDK
+exceptions.
 
 Solve confusion through page structure and interaction before adding more copy.
 Use workspace → list → record → focused task hierarchy. Lists present summary

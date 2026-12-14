@@ -1,4 +1,5 @@
 "use client";
+import {businessHandleMessage} from '@/lib/business-handle-messages';
 import { useUiText } from "@/lib/i18n/ui";
 
 
@@ -63,7 +64,7 @@ export default function SignupForm({ email, initialName }: { email: string; init
     </> : null}
     {state.kind === "sending" && <div className="full"><LoadingBar/></div>}
     <div className="field full consent-field"><label><input name="consent" type="checkbox" required /> {" "}{t("I agree to the AfricMade Terms and Privacy Policy.")}</label></div>
-    {state.kind === "error" ? <div className="field full error" role="alert">{t(state.message)}</div> : null}
-    <div className="field full"><button className="btn brand" type="submit" disabled={state.kind === "sending" || !handleReady || !place || (locationMode==='storefront'&&!point)}>{state.kind === "sending" ? t("Finishing setup...") : t("Finish setup")}</button></div>
+    {state.kind === "error" ? <div className="field full error" role="alert">{t(businessHandleMessage(state.message))}</div> : null}
+    <div className="field full"><button className="btn brand" type="submit" disabled={state.kind === "sending" || !handleReady || !place || (locationMode==='storefront'&&!point)}>{state.kind === "sending" ? t("Finishing setup…") : t("Finish setup")}</button></div>
   </div></form>;
 }

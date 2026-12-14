@@ -127,7 +127,7 @@ async function main() {
     assert.match(missingShowroom.robots, /noindex/);
     assert.match(missingShowroom.type, /text\/html/);
     assert.match(missingShowroom.body, /<h1>Page not found\.<\/h1>/);
-    assert.match(missingShowroom.body, /href="\/">Back to Market<\/a>/);
+    assert.match(missingShowroom.body, /href="\/">Back to Showrooms<\/a>/);
     assert.ok(!missingShowroom.body.includes("application/ld+json"), "A missing showroom must not expose business data");
     const encodedMissing = await publicGet("/%40no-such-mirtpage-showroom-404-review", "encoded missing showroom");
     assert.equal(encodedMissing.status, 404);

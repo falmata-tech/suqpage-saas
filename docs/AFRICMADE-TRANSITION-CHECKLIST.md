@@ -2683,3 +2683,133 @@ owns final production-release qualification, protected current-head checks,
 merge and ordinary Netlify source/deploy readback. This data-only correction
 requires no new Android binary; fresh Play readback confirms version 7 active
 on internal/closed with the same sole 12-person list and public production off.
+
+
+### Clarity, language and complete-job review (FE-049 / FE-070 / FE-026 / FE-082)
+
+Owner request, December 12: review web and Expo for confusion, natural simple
+language, narrative, hierarchy, placement and functional bugs. Treat structural
+uncertainty as a task-flow problem before adding explanatory copy. Keep this
+batch local; no release PR, remote builds or publication is admitted yet.
+
+- [x] Reconcile all current routes/screens and task variants. Inventory English,
+      Amharic, Afaan Oromo and Somali copy; retain inactive catalogs and literal
+      merchant data. Record real jobs separately from route coverage.
+- [x] Exercise visitor discovery/Featured/showroom/product/inquiry/install and
+      producer entry/setup/account/editor/verification/Inbox/Support journeys.
+      Review staff/admin queues, records, contextual edits and returns on web.
+- [x] Reproduce confusing labels, misplaced actions, misleading narratives and
+      failures at desktop, narrow phone and active languages. Classify each
+      finding and trace siblings; preserve evidence before implementation.
+- [x] Update controlling acceptance scenarios before the smallest coherent
+      repairs. Fix hierarchy and interactions at their shared owner; author
+      concise natural meanings across active languages without translating data.
+- [x] Regenerate catalogs; verify real Chrome/Expo tasks, Save/reload, Cancel,
+      Back/drafts, errors and relevant private/public stored outcomes. Use a
+      short owned emulator session only for affected native behavior/visuals.
+- [x] Refresh the five local Play screenshot candidates after the native
+      Showrooms rename; inspect genuine unedited frames and update source
+      provenance without implying a version7 rebuild or uploading assets.
+- [x] Inspect settled current-language states and record a source-bound visual
+      decision. Run focused regressions during iteration, then a source-bound full
+      quality/production-browser qualification after the batch is ready.
+- [x] Prepare only the reviewed batch for one local commit and provide
+      reproducible findings,
+      completed jobs and remaining coverage/language-review limits. Hold deploys,
+      signed builds and uploads for the owner's batch-publication instruction.
+
+Verification: all82 quality stages pass;523 UI regressions and a fresh33-journey
+production Google Chrome run pass. Mobile checks and Android export pass; five
+current native listing frames are inspected. Synthetic fixtures and disposable
+acceptance providers are cleaned up; the owned emulator is closed. The full
+[review record and limits](../specs/TRACEABILITY.md) distinguish route inventory,
+completed jobs, failed attempts, source-delta qualification and publication hold.
+
+
+### Production-volume follow-up — visitors and showroom owners (BE-070 / BE-054 / BE-027)
+
+Owner request: check the reviewed batch again for hundreds of visitors and
+producers relying on discovery and making their showrooms public. Keep the
+emulator off for API/database work and retain the bundled publication hold.
+
+- [x] Preserve the clean source baseline and existing source-matched checks;
+      inspect current capacity evidence and production runtime boundaries.
+- [x] Qualify an isolated 500-showroom/10,000-product catalog with popular and
+      varied concurrent reads, mixed web/mobile production HTTP and producer
+      transactions. Record successful outcomes, failures and latency separately.
+- [x] Reproduce any bottleneck and trace sibling adapters/query plans; update
+      controlling scenarios before coherent repairs. Retain tenant, visibility,
+      version, idempotency and existing domain/connection/timeout limits; the owner
+      approved a separate 250/minute native setup pre-auth guard on December 12.
+- [x] Verify signup, owner edits/publication, inquiry/readback and responsive
+      browser jobs relevant to repairs; distinguish verified-setup throughput
+      from external OTP/email delivery and local from hosted capacity.
+- [x] Include the production-browser finding in this batch: reserve header space
+      for the map-return drag handle, remove duplicate browser search clearing,
+      and verify actual phone/desktop interaction and native sibling coverage.
+- [x] Freeze fixes, run necessary focused/broad gates without competing timed
+      probes, clean only owned fixtures, record limits and commit this follow-up
+      locally. No push, hosted load traffic, provider changes or publication.
+
+
+### Layered discovery and production experience follow-up — FE-065 / FE-053 / FE-049
+
+Owner request (December 13): another cross-platform UI/bug/placement/structure
+review, a layered map/product swap, and considered public-page graphics. Baseline
+`3a63d274`; keep existing provider/device deferrals and publication hold.
+
+- [x] Reconcile current web/API/mobile routes with the previous outcome ledger;
+      inspect public and role screens at desktop/phone sizes and record concrete
+      findings separately from page coverage. Reuse unchanged saved-outcome tests.
+- [x] Implement the FE-065 layered deck on web and native: narrower front view,
+      visible rear edges/label, dedicated swipe/tap target, smooth interrupted
+      animation and reduced motion. Preserve map gestures, feed scrolling,
+      filters, camera, return state, focus and inactive-pane isolation.
+- [x] Review public-page hierarchy and graphics; improve demonstrated weak spots
+      with restrained authored graphics/approved assets where useful. Preserve
+      truthful examples, meaningful content and coherent web/native presentation.
+- [x] Verify sibling flows, narrow/large-text/landscape/keyboard layouts and four
+      active languages in actual Chrome/Expo; group relevant Android scenarios
+      and a short motion recording, inspect results, close the owned emulator.
+      Include filled-list action clearance and localized picker-failure recovery;
+      fresh native system-picker Cancel and fixture SQL readback pass.
+- [x] Freeze and visually qualify the batch, refresh affected genuine listing
+      frames, run focused/full/release/browser gates once, inspect stored outcomes,
+      clean owned fixtures, update traceability and commit locally. No push, remote
+      CI, hosted writes, cloud build or publishing in this task.
+      All 82 stages are qualified across source-compatible runs; fresh release,
+      35 production-browser tests, mobile gates and Android export pass. The
+      [review record](operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md) preserves
+      initial failures, repeated affected checks and signed-release limits.
+
+### Complete copy and visual review — FE-049 / FE-070 / FE-053
+
+December 13 owner request: inspect every platform-owned word, visible/hidden
+state and visual surface, improve concrete issues for Ethiopian/East African
+visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
+
+- [x] Inventory source text, catalog/alias usage and active routes; review wording,
+      narrative, punctuation, errors, labels and current visual evidence. Separate
+      literal business data, retained designs and private diagnostics.
+- [x] Fix demonstrated terminology, translation, invitation and visual problems
+      across siblings; preserve behavior, public/private meaning and permissions.
+- [x] Exercise changed web/Expo journeys, hidden/error/dialog states and all active
+      languages; inspect narrow/large-text layouts, authoritative outcomes and
+      relevant native states, then close owned native sessions.
+- [x] Freeze and record an agent visual decision; run appropriate focused and
+      full batch gates, document coverage and language/native limits, clean owned
+      fixtures, restore previews and make one scoped local commit. No publishing.
+
+### Homepage stability and bundled release — FE-065 / DEP-027 / DEP-044 / DEP-052
+
+- [x] Reproduce the reported refresh, identify its initiator and compare local
+      web, Expo and the current live site.
+- [x] Fix invalid-link recovery across web and mobile. Verify idle homepage
+      stability, browser navigation and invalid-link recovery in actual Chrome.
+- [ ] Requalify destination and content skeletons on phone and desktop web,
+      Expo and installed Android. Exercise pending, retry and settled states
+      without hiding a usable current page.
+- [ ] Freeze the batch, assign the next unused Android build, pass local and
+      protected GitHub checks, and verify the automatic Netlify publication.
+- [ ] Qualify the signed Android bundle and publish it to the existing Internal
+      and Closed tracks with the same tester access. Record actual track states.

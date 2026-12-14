@@ -757,6 +757,8 @@ type DiscoveryOptions = MarketOfferingFilterInput & {
 };
 
 type DiscoveryReadPort = {
+  /** Internal public-reader window; public pages remain 12 cards. */
+  readonly productPageBatchSize?: number;
   get: <T>(sql: string, values?: Array<string | number>) => Promise<T | undefined>;
   all: <T>(sql: string, values?: Array<string | number>) => Promise<T[]>;
 };
@@ -871,7 +873,14 @@ async function buildIndependentMarketplace(options:DiscoveryOptions,port:Discove
   } else {
    const rank=[query,`${escapeSearchPattern(query)}%`,searchTerms(query,true),query,searchTerms(query,true)];
    const limit=Math.max(0,Math.min(window.limit,normalCount-window.offset));
-   if(limit)products=await port.all<DiscoveryProductResultRow>(productSearchResultSql(productWhere,'LIMIT ? OFFSET ?',false,false,true),[...productParams,...rank,limit,window.offset]);
+   if(limit) {
+    // Nearby pages share only a running bounded SQL read. Each caller slices
+    // its own 12-card window; completed arbitrary searches remain uncached.
+    const batch=Math.max(window.limit,Math.min(60,port.productPageBatchSize||window.limit));
+    const offset=Math.floor(window.offset/batch)*batch;
+    const pageRows=await port.all<DiscoveryProductResultRow>(productSearchResultSql(productWhere,'LIMIT ? OFFSET ?',false,false,true),[...productParams,...rank,Math.min(batch,normalCount-offset),offset]);
+    products=pageRows.slice(window.offset-offset,window.offset-offset+limit);
+   }
    const fuzzy=approximate.slice(Math.max(0,window.offset-normalCount),Math.max(0,window.offset+window.limit-normalCount));
    if(fuzzy.length)products.push(...await port.all<DiscoveryProductResultRow>(productSearchResultSql(productWhere,'',false,true,true),[industry.key,industry.key,JSON.stringify(fuzzy.map(m=>m.id)),...scopeParams,...rank]));
    searchOrder=products.map(p=>({kind:'product',id:p.id}));

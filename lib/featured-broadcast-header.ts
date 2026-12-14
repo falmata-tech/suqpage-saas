@@ -70,7 +70,7 @@ export function featuredBroadcastHeader(input: {
       detail: day.isToday
         ? t("Scheduled window: {value1} EAT", { value1: window })
         : t("Starts at {value1} EAT", { value1: start }),
-      note: tiktokUrl && day.isToday ? t("Check TikTok for the stream") : "",
+      note: tiktokUrl && day.isToday ? t("Open TikTok to see whether the stream is live") : "",
       actionLabel: tiktokUrl ? t("Open TikTok") : "",
       href: tiktokUrl,
     };
@@ -85,7 +85,7 @@ export function featuredBroadcastHeader(input: {
       title: t("Scheduled TikTok Live window is open"),
       detail: t("Today's scheduled window: {value1} EAT", { value1: window }),
       note: tiktokUrl ? t("Open TikTok to see whether the stream is live") : "",
-      actionLabel: tiktokUrl ? t("Check TikTok Live") : "",
+      actionLabel: tiktokUrl ? t("Open TikTok") : "",
       href: tiktokUrl,
     };
   }

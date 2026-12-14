@@ -1,5 +1,5 @@
-import PublicWorkspaceLoading from "@/components/PublicWorkspaceLoading";
+import RouteLoading from "@/components/RouteLoading";
 
 export default function Loading() {
-  return <PublicWorkspaceLoading variant="market" />;
+  return <RouteLoading scope="public"/>;
 }

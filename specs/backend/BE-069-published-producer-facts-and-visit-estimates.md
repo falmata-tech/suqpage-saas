@@ -4,11 +4,20 @@ title: Published producer facts and privacy-preserving visit estimates
 status: in_progress
 related: [BE-070, BE-017, BE-021, BE-054, BE-068, FE-081, DEP-049]
 owners: [backend, privacy, operations]
-last_updated: 2026-12-07
+last_updated: 2026-12-12
 change_level: L3
 ---
 
 # BE-069 — Published producer facts
+
+## December 12 mobile-preview beacon (locally verified; publication held)
+
+GIVEN an Expo showroom loaded from the authorized local API WHEN its anonymous
+visit beacon is sent across origins THEN this one-way request does not require
+reading a response or a CORS permission. Omit credentials and preserve server
+origin/address validation, bounded input, deduplication and non-blocking failures.
+Do not broaden allowed origins or expose analytics responses.
+
 
 ## Problem and scope
 
@@ -82,3 +91,13 @@ The populated-local refresh uses `scripts/reseed-example-showrooms.ts` with the
 loopback runtime environment and `--local-apply`. Hosted refreshes use the exact
 published roster, prepared SQL, and a production readback. The normal fresh
 local setup includes the same example facts.
+
+
+December12 local qualification: all82 manifest quality stages have passing
+receipts, including all523 UI regression tests. The fresh production-mode
+Google Chrome suite passes all33 journeys without skips or retries. Mobile
+types, rendering/build/dependency/link/media checks and Android Hermes export
+pass. Changed active-language states and saved outcomes were inspected. Five
+current genuine Android listing frames are source-bound and visually checked;
+publication and signed-build/native-coverage limits are recorded in
+[Traceability](../TRACEABILITY.md). No deployment or provider publication.

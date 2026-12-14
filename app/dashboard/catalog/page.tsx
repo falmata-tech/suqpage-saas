@@ -34,7 +34,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<{
     :editing?<section className={`panel ${styles.editor}`}><FocusedEditForm key={category?.id||'new'} action={creating?createCategoryAction:updateCategoryAction} cancelHref={listHref} submitLabel={creating?'Add category':'Save changes'} className="form-grid">
       <input type="hidden" name="businessId" value={business.id}/>{category?<input type="hidden" name="categoryId" value={category.id}/>:null}
       <label className="field full"><span>{t('Name')}</span><input name="name" required maxLength={100} defaultValue={category?.name||''}/></label>
-      <label className="field"><span>{t('Slug')}</span><input name="slug" maxLength={80} defaultValue={category?.slug||''}/></label>
+      <label className="field"><span>{t('Link name')} <small>{t('(optional)')}</small></span><input name="slug" maxLength={80} defaultValue={category?.slug||''}/><small>{t('Leave blank to use the category name.')}</small></label>
       <label className="field"><span>{t('Sort order')}</span><input name="sortOrder" type="number" defaultValue={category?.sort_order||0}/></label>
       {category?<label className="field full"><span><input type="checkbox" name="isActive" defaultChecked={Boolean(category.is_active)}/> {t('Active')}</span></label>:null}
     </FocusedEditForm>{category?<div className={styles.remove}><Link className="small-btn danger" href={`${listHref}&edit=${category.id}&view=delete`}>{t('Delete')}</Link></div>:null}</section>

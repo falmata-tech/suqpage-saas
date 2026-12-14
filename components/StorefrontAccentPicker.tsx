@@ -6,7 +6,7 @@ import styles from "./StorefrontAccentPicker.module.css";
 export default function StorefrontAccentPicker({ value, onChange, disabled = false }: { value: string; onChange: (value: string) => void; disabled?: boolean }) {
   const t = useUiText(), id = useId();
   return <fieldset className={styles.picker} disabled={disabled}>
-    <legend className="sr-only">{t("Page color")}</legend>
+    <legend className="sr-only">{t("Showroom color")}</legend>
     <div className={styles.choices}>
       <button type="button" aria-pressed={!value} onClick={() => onChange("")}>{t("Default")}</button>
       {ACCENT_PRESETS.map(color => <button key={color} type="button" className={styles.swatch} aria-label={t("Choose color {color}", { color })} aria-pressed={value === color} onClick={() => onChange(color)} style={{ background: color, color: storefrontAccent(color)!.on }}><span aria-hidden="true">{value === color ? "✓" : ""}</span></button>)}

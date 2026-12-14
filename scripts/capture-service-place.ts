@@ -49,9 +49,9 @@ async function main() {
   await owner.getByLabel('Name',{exact:true}).fill('Equipment support session');
   await owner.getByLabel('Description',{exact:true}).fill('Help choosing practical next steps for your equipment.');
   await owner.getByLabel('Offering type',{exact:true}).selectOption('service');
-  await owner.getByLabel('Offered by',{exact:false}).fill('hour');
+  await owner.getByLabel('Price unit',{exact:false}).fill('hour');
   for(const width of [1440,390]){await owner.setViewportSize({width,height:900});await capture(owner,'service-editor',width);}
-  await owner.getByRole('button',{name:'Add item',exact:true}).click();await expect(owner.getByText('Item saved.',{exact:true})).toBeVisible();
+  await owner.getByRole('button',{name:'Add product',exact:true}).click();await expect(owner.getByText('Item saved.',{exact:true})).toBeVisible();
   const authored=await db.prepare("SELECT offering_kind,quantity_unit FROM products WHERE business_id=? AND name='Equipment support session'").get(created[2]);assert.equal(authored.offering_kind,'service');assert.equal(authored.quantity_unit,'hour');
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:900});await owner.setViewportSize({width,height:900});
@@ -68,7 +68,7 @@ async function main() {
    await page.goto(base+'/about');await expect(page.getByRole('heading',{name:'Your business deserves to be found.'})).toBeVisible();await capture(page,'about',width);
    for(const p of [owner,page]){const scan=await new AxeBuilder({page:p}).include('main').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(scan.violations,[]);}
   }
-  await admin.goto(`${base}/dashboard/admin/discovery/${created[2]}`);await admin.getByText('Advanced visibility',{exact:false}).click();await expect(admin.getByLabel('Latitude',{exact:true})).toHaveValue('9.03581');await expect(admin.getByLabel('Longitude',{exact:true})).toHaveValue('38.75243');await capture(admin,'admin-place-anchor',1440);
+  await admin.goto(`${base}/dashboard/admin/discovery/${created[2]}`);await admin.getByText('Search visibility',{exact:false}).click();await expect(admin.getByLabel('Latitude',{exact:true})).toHaveValue('9.03581');await expect(admin.getByLabel('Longitude',{exact:true})).toHaveValue('38.75243');await capture(admin,'admin-place-anchor',1440);
   await page.goto(base+'/?industry=all&q=inspection&type=products&view=search');await expect(page.getByRole('heading',{name:'Results for “inspection”'})).toBeVisible();await expect(page.locator('.discovery-search-workspace').getByText('Equipment inspection',{exact:true})).toBeVisible();await capture(page,'market-services',320);
   assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'evidence.json'),JSON.stringify({captures,localFixtureSessions:true,productionProviderTested:false,passed:true},null,2));
   console.log(`PASS isolated service/product/mixed pages, service inquiry, keyboard place selection/save/reload, area privacy, admin anchors and six accessibility scans; ${captures.length} screenshots in ${out}.`);

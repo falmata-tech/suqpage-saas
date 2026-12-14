@@ -12,7 +12,7 @@ const home={user:{name:'Private owner',email:'private@example.invalid',phone:'+1
 const bundled=build({entryPoints:['components/OwnerPageEditor.tsx','apps/mobile/src/owner-forms.tsx'],outdir:'/tmp/suqpage-owner-focused-test',bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'focused-owner-ports',setup(b){
  b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default new Proxy({}, {get:(_,key)=>key});'}));
  b.onResolve({filter:/^(react(?:\/jsx-runtime)?|react-native|next\/navigation|expo-router(?:\/react-navigation)?|expo-file-system|expo-crypto|expo-image-picker|lucide-react|@\/lib\/i18n\/ui|\.\/(?:runtime|ui|chrome|image-upload|CitySelector|CountrySelector|OwnerLocationPicker|LocationVisibilityChoices|owner-handle|StorefrontAccentPicker|ShowroomContent|showroom\/ShowroomApp|LoadingBar))$/},a=>({path:a.path,namespace:'ports'}));
- b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'js',contents:
+ b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'js',resolveDir:process.cwd(),contents:
   a.path==='react'?`export const useState=initial=>fixture.state(initial),useRef=initial=>fixture.ref(initial),useEffect=(fn,deps)=>fixture.effect(fn,deps),useMemo=(fn,deps)=>fixture.memo(fn,deps),useDeferredValue=value=>value,useCallback=fn=>fn,createContext=()=>({}),useContext=()=>null;export default {};`
   :a.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
   :a.path==='react-native'?`export const BackHandler={addEventListener:()=>({remove(){}})},View='View',Text='Text',Pressable='Pressable',ScrollView='ScrollView',Platform={OS:'web'},Alert={alert(){throw Error('Unexpected native alert');}};`
@@ -27,7 +27,7 @@ const bundled=build({entryPoints:['components/OwnerPageEditor.tsx','apps/mobile/
   :a.path==='./runtime'?`export const useApp=()=>({t:s=>s,ownerRequest:fixture.ownerRequest}),useLoad=()=>({}),request=async()=>{throw Error('Unexpected public read');},auth={},API='http://127.0.0.1:3102';`
   :a.path==='./ui'?`export const Copy='Copy',Icon='Icon',Card='Card',Field='Field',Button='Button',Chip='Chip',Photo='Photo',Status='Status',s={},colors={},useOpenLink=()=>()=>{};`
   :a.path==='./chrome'?`export const Sheet='Sheet';`
-  :a.path==='./image-upload'?`export const appendPickedImage=async()=>{throw Error('Unexpected upload');};`
+  :a.path==='./image-upload'?`export {readPickedImages} from ${JSON.stringify(process.cwd()+'/apps/mobile/src/image-upload')};export const appendPickedImage=async()=>{throw Error('Unexpected upload');};`
   :a.path==='./owner-handle'?`export const HandleInput='HandleInput',HandleEditor='HandleEditor';`
   :a.path==='./ShowroomContent'?`export const ShowroomContent='ShowroomContent';`
   :`export default '${a.path.split('/').at(-1)}';`
@@ -78,11 +78,11 @@ test('FE-056 focused web tasks have one visible title, accessible fields and pub
   const f=await fixture('web',task),tree=f.render();
   const legend=tree.find(node=>node.type==='legend');assert.ok(legend);assert.equal(legend.props.className,'sr-only');
   assert.equal(tree.filter(node=>node.type==='h1').length,1);
-  assert.ok(!tree.some(node=>node.props['aria-label']==='Page publication'));
+  assert.ok(!tree.some(node=>node.props['aria-label']==='Showroom publication'));
   const field=tree.find(node=>node.type==='label'||node.props.id==='shop-cover-label');assert.ok(field);assert.equal(field.props.className,'sr-only');
  }
  const f=await fixture('web');(f.props.catalog as{business:{status:string}}).business.status='active';f.props.initialPublication={revision:1,content};let tree=f.render();assert.ok(!tree.some(node=>node.type==='button'&&text(node.props.children)==='Restore previous'));
- press(named(tree,'Preview'));tree=f.render();assert.ok(named(tree,'Restore previous'));assert.ok(tree.some(node=>node.props['aria-label']==='Page publication'));
+ press(named(tree,'Preview'));tree=f.render();assert.ok(named(tree,'Restore previous'));assert.ok(tree.some(node=>node.props['aria-label']==='Showroom publication'));
 });
 for(const platform of ['web','native'] as const)test(`FE-081 ${platform} About saves the owner-selected showroom facts as draft content`,async()=>{
  const f=await fixture(platform),tree=f.render();
@@ -103,12 +103,12 @@ for(const platform of ['web','native'] as const)test(`FE-081 ${platform} About s
 });
 
 test('FE-056 focused native tasks hide duplicate visible field labels while retaining accessible names and Preview publication',async()=>{
- for(const task of ['about','video']){const f=await fixture('native',task),tree=f.render();const field=tree.find(node=>node.type==='Field');assert.ok(field);assert.equal(field.props.hideLabel,true);assert.equal(field.props.label,task==='about'?'About the business':'Business video');assert.ok(!tree.some(node=>node.type==='Button'&&node.props.label==='Publish'));press(named(tree,'Preview'));assert.ok(named(f.render(),'Publish'));}
+ for(const task of ['about','video']){const f=await fixture('native',task),tree=f.render();const field=tree.find(node=>node.type==='Field');assert.ok(field);assert.equal(field.props.hideLabel,true);assert.equal(field.props.label,task==='about'?'About the business':'Showroom video');assert.ok(!tree.some(node=>node.type==='Button'&&node.props.label==='Publish'));press(named(tree,'Preview'));assert.ok(named(f.render(),'Publish'));}
  const color=await fixture('native','color');assert.ok(!color.render().some(node=>node.type==='Button'&&node.props.label==='Publish'),'Color changes remain a focused editing task over the full preview');
 });
 test('FE-056 native focused actions pair Save and Cancel and keep quiet navigation accessible',async()=>{
  const f=await fixture('native'),tree=f.render();
- const save=named(tree,'Save changes'),cancel=named(tree,'Cancel'),back=named(tree,'Back to your page'),preview=named(tree,'Preview');
+ const save=named(tree,'Save changes'),cancel=named(tree,'Cancel'),back=named(tree,'Back to your showroom'),preview=named(tree,'Preview');
  assert.equal(save.props.wrapLabel,true);assert.equal(cancel.props.wrapLabel,true);
  const row=tree.find(node=>node.type==='View'&&(node.props.style as{flexDirection?:string})?.flexDirection==='row'&&Array.isArray(node.props.children)&&node.props.children.filter(Boolean).length===2&&nodes(node).includes(save)&&nodes(node).includes(cancel));assert.ok(row);assert.equal((row.props.style as{flexWrap:string}).flexWrap,'wrap');
  for(const control of [back,preview]){assert.equal(control.type,'Pressable');assert.equal(control.props.accessibilityRole,'button');assert.ok(Number((control.props.style as{minHeight:number}).minHeight)>=48);}
@@ -132,10 +132,10 @@ for(const platform of ['web','native'] as const)test(`FE-056 ${platform} opens e
 
 for(const platform of ['web','native'] as const)test(`FE-056 ${platform} failed save retains input, prevents duplicates and permits explicit retry`,async()=>{
  const f=await fixture(platform,'video');
- let tree=f.render();edit(input(tree,platform==='web'?'shop-video':'Business video'),'https://www.youtube.com/watch?v=aqz-KE-bpKQ');
+ let tree=f.render();edit(input(tree,platform==='web'?'shop-video':'Showroom video'),'https://www.youtube.com/watch?v=aqz-KE-bpKQ');
  let release:()=>void=()=>{};f.fixture.defer=()=>new Promise<void>(resolve=>{release=resolve;});
  const save=named(f.render(),platform==='web'?'Save':'Save changes');const first=press(save);press(save);await flush();assert.equal(f.fixture.writes.length,1,'The retained pending handler must not send twice');
- f.fixture.fail=true;release();await first;await flush();tree=f.render();assert.equal(input(tree,platform==='web'?'shop-video':'Business video').props.value,'https://www.youtube.com/watch?v=aqz-KE-bpKQ');assert.equal(f.fixture.routes.length,0);
+ f.fixture.fail=true;release();await first;await flush();tree=f.render();assert.equal(input(tree,platform==='web'?'shop-video':'Showroom video').props.value,'https://www.youtube.com/watch?v=aqz-KE-bpKQ');assert.equal(f.fixture.routes.length,0);
  f.fixture.defer=null;f.fixture.fail=false;await press(named(tree,platform==='web'?'Save':'Save changes'));await flush();assert.equal(f.fixture.writes.length,2);assert.equal(f.fixture.writes[1].version,4,'Failure never invents a new persisted version');
 });
 
@@ -157,4 +157,16 @@ for(const platform of ['web','native'] as const)test(`FE-056 ${platform} publica
  if(platform==='web'){const target=tree.find(node=>node.type==='a'&&text(node.props.children)==='Add your real contact details');assert.ok(target);assert.equal(target.props.href,'?view=edit&task=contacts');(target.props.onClick as(event:unknown)=>void)({preventDefault(){}});}
  else press(named(tree,'Add your real contact details'));
  tree=f.render();assert.equal(tree.filter(node=>node.type==='Field'||node.type==='input').length,8);assert.equal(f.fixture.writes.length,0);assert.equal(input(tree,platform==='web'?'public-whatsapp':'WhatsApp number').props.value,contacts.whatsapp);
+});
+
+
+test('FE-082 web focused showroom tasks pair Save with Cancel and keep the guarded return separate',async()=>{
+ const f=await fixture('web'),tree=f.render(),save=named(tree,'Save'),cancel=named(tree,'Cancel'),back=named(tree,'Back to your showroom');
+ const group=tree.find(node=>node.type==='div'&&Array.isArray(node.props.children)&&node.props.children.includes(save)&&node.props.children.includes(cancel));assert.ok(group,'Save and Cancel belong to one task action group');assert.ok(!nodes(group).includes(back),'The parent return belongs above the task, not beside its save controls');
+});
+
+for(const platform of ['web','native'] as const)test(`FE-082 ${platform} color actions stay before the long showroom preview`,async()=>{
+ const f=await fixture(platform,'color'),tree=f.render(),save=named(tree,platform==='web'?'Save':'Save changes'),cancel=named(tree,'Cancel');
+ const preview=tree.findIndex(node=>node.type===(platform==='web'?'ShowroomApp':'ShowroomContent'));assert.ok(preview>=0);assert.ok(tree.indexOf(save)<preview&&tree.indexOf(cancel)<preview,'Saving or leaving a color preview must not require scrolling through the showroom');
+ assert.equal(tree.filter(node=>node===save).length,1);assert.equal(tree.filter(node=>node===cancel).length,1);
 });

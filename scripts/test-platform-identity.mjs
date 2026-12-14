@@ -46,8 +46,8 @@ const showroomApp = fs.readFileSync("components/showroom/ShowroomApp.tsx", "utf8
 const showroomStyles = fs.readFileSync("components/showroom/showrooms.css", "utf8").toLowerCase();
 assert.match(showroomApp, /className=\{`showroom-host-bar/);
 assert.match(showroomApp, /showroom-host-bar-shell/);
-assert.match(showroomApp, /aria-label=\{t\("Back to Market"\)\}/);
-assert.match(showroomApp, />\{t\("Back to Market"\)\}</);
+assert.match(showroomApp, /aria-label=\{t\("Back"\)\}/);
+assert.match(showroomApp, />\{t\("Back"\)\}</);
 assert.doesNotMatch(showroomApp, /Powered by/);
 assert.match(showroomApp, /style=\{runtimeTokenVariables as CSSProperties/);
 assert.ok(showroomStyles.includes(".showroom-host-bar"));

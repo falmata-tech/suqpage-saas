@@ -19,6 +19,7 @@ async function fixture(){
     'next/navigation':{redirect:(url:string)=>{throw Object.assign(Error('redirect'),{url});},notFound:()=>{throw Error('not found');}},
     '@/lib/auth':{requireUser:async()=>state.actor},
     '@/lib/i18n/server':{getUiText:async()=>(value:string)=>value},
+    'next-intl/server':{getLocale:async()=>'en'},
     '@/lib/catalog-safety':{listingReportReference},
     '@/lib/listing-reports':{canReviewListings},
     '@/lib/listing-report-navigation':navigation,

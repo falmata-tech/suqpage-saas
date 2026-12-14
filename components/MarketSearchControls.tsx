@@ -72,7 +72,7 @@ export default function MarketSearchControls({scope,value,onChange,metadata,read
     <label className={styles.termCheck}><input type="checkbox" checked={Boolean(terms.capacityListed)} onChange={event=>updateTerms({capacityListed:event.target.checked})}/>{t('Supply capacity listed')}</label>
     <div className={styles.termQuantity}>
      <label>{t('Order quantity')}<input inputMode="numeric" maxLength={9} value={String(terms.orderQuantity??'')} onChange={event=>updateTerms({orderQuantity:event.target.value})}/></label>
-     <div className={styles.termField}><label htmlFor={`${scope}-term-unit`}>{t('Supply unit')}</label><select id={`${scope}-term-unit`} value={terms.supplyUnit||''} onChange={event=>updateTerms({supplyUnit:event.target.value})}>
+     <div className={styles.termField}><label htmlFor={`${scope}-term-unit`}>{t('Quantity unit')}</label><select id={`${scope}-term-unit`} value={terms.supplyUnit||''} onChange={event=>updateTerms({supplyUnit:event.target.value})}>
       <option value="">{t('Choose a unit')}</option>{SUPPLY_UNITS.map(([unit,label])=><option key={unit} value={unit}>{t(label)}</option>)}
      </select></div>
     </div>

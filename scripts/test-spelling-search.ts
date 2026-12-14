@@ -48,6 +48,13 @@ async function main() {
   }
   for(const q of ['zzzzzz','hidden secret lotion','ሸሸሸሸ','%_', 'x', "' OR 1=1--"]) assert.equal((await getMarketplaceDiscoveryView({q,industry:'beauty-wellness'})).resultPage.totalItems,0,q);
   assert.equal(spellingTerms('ab %_').some(term=>term.fuzzy),false);
+  // More than32 ineligible nearest products must not crowd out the valid
+  // modern filtered result. Large-fixture index proof belongs to the capacity test.
+  for(let i=0;i<40;i++)await add('seed-noise-'+i,'Lotion','Skin moisturizer','Addis Ababa','active',0,1,'electronics');
+  await db.exec("UPDATE business_discovery_profiles SET country_code='ET'");
+  const modern=await findSpellingMatches({...scope,discovery:{scope:'products',countries:['ET'],cities:[{country:'ET',city:'Addis Ababa'}],madeToOrder:false}},
+    {all:async<T extends Record<string,unknown>>(sql:string,values:Array<string|number>=[])=>{return (await db.runner.query<T>(sql,values)).rows;}});
+  assert.deepEqual(modern.filter(row=>row.kind==='product').map(row=>row.id).sort((a,b)=>a-b),[near.productId,farther.productId].sort((a,b)=>a-b),'Filter before the nearest32 candidate cap');
   await db.prepare("UPDATE products SET name='Nebulacream',description='Fresh care' WHERE id=?").run(normal.productId);
   assert.ok((await getMarketplaceDiscoveryView({q:'nebulacrem'})).searchProducts.some(row=>row.id===normal.productId),'Updates immediately affect expression indexes');
   await db.prepare('UPDATE products SET is_published=0 WHERE id=?').run(normal.productId);

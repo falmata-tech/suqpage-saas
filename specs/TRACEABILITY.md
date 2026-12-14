@@ -1,5 +1,43 @@
 # AfricMade traceability matrix
 
+FE-065 / DEP-027 / DEP-044 December 13 homepage recovery adds an idle Chrome
+check on the actual local preview and isolates release build output from that
+preview. Web and Expo recover from retired discovery links without firing an
+invalid search or reloading the document. The
+[homepage release record](../docs/operations/HOMEPAGE-STABILITY-AND-RELEASE.md)
+owns the reproduction, browser recovery and Android version 8 release scope.
+FE-049 / FE-053 add the owner's loading follow-up to the same release. Current
+route and resource placeholders use the destination's structure, preserve the
+surrounding controls and keep submission feedback beside the action.
+
+FE-049 / FE-026 / FE-053 / FE-070 / FE-071 December 13 copy and visual review
+aligns buyer, owner and staff wording, localizes invitation recovery and dates,
+clarifies directory and product facts, and fixes cramped staff category choices
+and native filter feedback. The
+[review record](../docs/operations/COMPLETE-COPY-AND-VISUAL-REVIEW.md)
+covers the text inventory, role and language states, saved outcomes and source
+digest `688a6c9ee18ab0f35f5cb3cbab155525052e94aa36951634ac5e148a9c48ce4a`.
+All 82 quality stages have passing evidence, including 532 UI cases across the
+main suite and its fixture replay. The 35 production browser cases pass across
+the main run and final search replay. The final homepage and About wording
+passes 60 web and Expo states, and Android QA refreshes two local listing
+frames. Local readback confirms the discarded owner edit never reached the
+database. Publication remains held.
+
+FE-065 / FE-053 / FE-070 / FE-049 December 13 local follow-up: retained layered
+map/product views, compact/large-text and saved-inquiry clearance, native filter
+fit, sanitized photo-picker recovery and authored decorative About art.
+The [launch experience review](../docs/operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md)
+owns route inventory, actual jobs, SQL readback, four-language visible-boundary
+checks and the 711-input digest `0a50e79a65e0026f88dd5a0f9e11c2a607bdcfe96639789dfb5cc72c20d69ad9`.
+All 82 quality stages are qualified across recorded source-compatible runs;
+fresh release and 35 production-browser tests pass without skips. Mobile types,
+rendering, build/link checks and Android Hermes export pass. Installed Android
+QA evidence uses current JS in the existing development client; no new signed
+release, hosted capacity, external tile health or independent fluent-language
+review is claimed. Owned native sessions and synthetic owner data are cleaned.
+Publication remains held; no remote build, push, hosted write or upload occurs.
+
 FE-070 / DEP-044 current showroom narrative: Google approved and published the
 English description, feature graphic and five current native screenshots; public
 support is africmade.support@gmail.com. Version7 remains internal/closed only
@@ -2143,3 +2181,131 @@ absence still fails within12seconds/eight swipes. Existing native focus, Back,
 covered-footer and saved-inquiry assertions remain unchanged. Application/native/
 package/asset inputs are identical to published807ebfca; DEP-052 permits a narrow
 Netlify-only skip while every required GitHub/native gate runs on the new head.
+
+
+### December 12 — clarity, language and complete-job review (local batch)
+
+FE-049/FE-051/FE-082/BE-069: audited navigation, focused tasks, copy and
+error/recovery behavior across web and Expo. The route ledger contains all69
+Next page sources in90 role/query states,42 mobile variants and31 Next API entry
+sources. These are inventories, not90 completed workflows or proof of every API
+method. Nine intentionally retired URLs return410. Staff/admin management stays
+web-only; existing ineligible reviewers remain denied.
+
+Confirmed repairs: consistent Showrooms/Your showroom/Showroom link vocabulary;
+current addresses are not advertised as available or saveable; protected account,
+address and cover drafts; bounded duplicate/pending submissions; cover retry
+reuses its upload; image loading reserves its frame; grouped Save/Cancel and
+color actions before the long preview; one verification-status filter; readable
+phone settings with one editor card; separate discovery-readiness and actual
+public/private status; clearer staff-access and owner-invitation labels; bounded
+offline branding; consistent footer discovery; one-way Expo visit requests.
+Existing installed-app API error keys remain stable; UI presentation translates
+current link-name wording. No access or server-origin policy was broadened.
+
+Private evidence is under ignored `.local/clarity-review/`. Real jobs verified
+PostgreSQL results and reloads for address changes, account details, cover
+upload/failure/retry, showroom contacts/colors, product edits, report
+claim/rejected-unsafe-resolution/dismissal, Support replies/end-chat and the
+owner-upload → eligible-reviewer → administrator verification workflow
+(exact10 events). Visitor jobs retained Featured/search/filter return state.
+Four-language reserved-name/error/retry/Discard paths preserved existing data;
+anonymous availability probes remained401. Narrow changed states were checked
+with Axe, overflow and runtime-error monitoring, separate from job outcomes.
+
+Visual pass by the primary agent covers scoped changed interfaces. English,
+Amharic, Afaan Oromo and Somali changed wording/layouts were inspected; catalogs
+include inactive Tigrinya without enabling it. This is not qualified independent
+native-speaker approval. The13-state Android session used a cached QA development
+APK, current-at-capture Metro source and synthetic map; search survived system
+Back. It was closed afterward. Final owner-only action/message changes were
+checked in Expo afterward. No exact new signed binary, physical-device or iOS
+claim. Initial capture/HMR, stale-selector, cold-boot and test-port failures are
+retained and qualified separately; failed attempts are not counted as passes.
+
+Final local qualification: all82 quality-manifest stages pass, including523 UI
+regressions. The fresh isolated production build and all33 Google Chrome
+acceptance journeys pass with0 skipped,0 unexpected and0 flaky results. Root and
+mobile types, native-render boundaries, dependency/build configuration, links,
+media handling and Android Hermes export pass. The current production dependency
+audit reports0 vulnerabilities. Reproduce the maintained gates with `npm run
+check`, `npm run test:acceptance`, `npm run mobile:typecheck` and the mobile
+build/rendering/link suites; the private receipts retain the installed-Chrome
+configuration and exact source binding.
+
+The only runtime delta after the full run began restored two API fallback
+strings to their baseline installed-client keys. An exact reconstructed hash
+comparison proves that narrow delta; the actual bundled route retains401
+anonymous denial,400 reserved-name and503 controlled-provider-failure keys.
+Four-language Chrome retry/Discard and PostgreSQL address tests requalify it.
+The corrected full UI stage, fresh production suite and remaining gates use
+final runtime digest `0b486f0828fee340a9a07b6126bce417899b5611be100be13ee20780d5224aeb`.
+Original stale-label/mock failures remain in the receipts. Supplemental replay
+logins competed with the earlier disposable nine-message email allowance; its
+last verification attempt showed an email-unavailable alert, then reviewer
+cleanup incorrectly tried to delete an actor with support-assignment history.
+Cleanup now disables the exact disposable reviewer and retains historical
+references until project teardown. The fresh sequential33-case suite passes
+with the same allowance; app permissions and provider quotas were not loosened.
+
+DEP-044's parity guard correctly rejected the old Market-labelled store frames.
+All five replacement1080×1920 Android frames were captured through real public
+navigation, inspected and source-bound, including shared bottom navigation.
+They use current Metro JavaScript on the cached QA client and local fictional
+examples with a synthetic map. SDK Tools was hidden through its own setting;
+no image was edited. Cold-start System UI and QA-loading warnings are retained;
+responsive warm navigation and the images qualify scoped visible UI, not signed
+production cold-start performance. The owned emulator and dedicated Metro are
+closed; the existing web3102/Expo8082 previews remain available.
+
+The exact synthetic local audit owner, private workshop, products, evidence,
+Support thread, owned report, two uploaded files and Auth identity were removed.
+Cleanup readback verifies pre-existing business/product/user/report rows were
+preserved. Disposable production-test projects were independently torn down.
+Web draft confirmation covers Cancel, in-app navigation and before-unload; the
+existing shared guard does not intercept SPA browser-history Back. Native guard
+checks use the installed removal lifecycle; final owner-only layouts were
+qualified in Expo. No independent native-speaker/second-reviewer approval, new
+signed-binary/device/iOS or hosted-capacity claim is made.
+
+This is one locally reviewed batch. Publication remains held: no push, release
+PR, remote CI, Netlify delivery, EAS build or Play upload belongs to this task.
+Existing map-tile, Gmail-SMTP, monitor and device deferrals remain unchanged.
+
+
+### December 12 production-volume follow-up — BE-070 / BE-054 / BE-027 / FE-065
+
+Qualified locally from `cc23bd5c` with frozen runtime/UI digest
+`b9d967575d70da436b05993f202bb419ca92972b0217e040d8302b6fe6621dc5`
+over 709 inputs. See the [capacity review](../docs/operations/LAUNCH-JOURNEY-AND-CAPACITY-REVIEW.md#production-volume-follow-up--december-12-2026)
+for baseline failures, measured outcomes, retained protections and limits.
+
+- `test:search-performance`, spelling, sharing and launch-resilience regressions
+  cover bounded public SQL sharing, exact pages/fuzzy eligibility, mixed producer
+  transactions and the owner-approved separate native setup guard.
+- All 82 quality stages pass, including 528 UI tests with no skips. Stages 1–44
+  are retained from the frozen source; 45–82 pass after the genuine listing
+  screenshot refresh. The failed parity gate was preserved, not bypassed.
+- The backend-matched production replay passes 33 maintained Chrome journeys and
+  two capacity jobs. The final UI-source replay separately passes all 12 affected
+  Chrome/API/capacity jobs, including actual stored owner publication and the
+  public-read burst launched alongside owner work. These are overlapping suites,
+  not 47 unique workflows. Local release/build/privacy/security/dependency checks
+  pass; its delegated HTTP smoke is fulfilled by that local source-current replay,
+  not by remote CI.
+- Twenty actual Chrome web/Expo states in the four active languages and six actual
+  Android QA states pass the source-bound visual checkpoint. Native layout (34),
+  types, rendering, build/dependencies/media/links and Android Hermes export pass.
+  One genuine 1080×1920 Play frame is refreshed; four unchanged-source frames were
+  re-inspected. Their [manifest](../docs/play-store/africmade/screenshots/manifest.json)
+  retains hashes, provenance and signed-release limits.
+
+Private receipts and classified failures remain in
+`.local/launch-capacity-followup/`. Cleanup readback confirms no test schemas,
+disposable browser stack or test-time native/API sessions remain. Fresh development
+previews are restored at web/API 3102 and Expo web 8082, with the emulator off.
+This establishes
+local burst and warm-UI behavior, not hosted/serverless capacity, OTP/email
+throughput, sustained traffic, independent user/language review or a new signed
+Android cold start. Publication stays held: no push, remote CI, deploy, EAS build
+or Play upload. Existing provider/monitor/device deferrals remain unchanged.

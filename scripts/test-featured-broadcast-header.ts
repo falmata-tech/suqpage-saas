@@ -6,7 +6,7 @@ import { publicLiveLink } from "../lib/public-live-link";
 import { DEFAULT_FEATURED_PROGRAM_POLICY } from "../lib/featured-program";
 import { featuredBroadcastHeader } from "../lib/featured-broadcast-header";
 
-const catalogs = Object.fromEntries(["en", "am", "om"].map(locale => [
+const catalogs = Object.fromEntries(["en", "am", "om", "so"].map(locale => [
   locale,
   locale === "en" ? {} : JSON.parse(fs.readFileSync(`lib/i18n/messages/${locale}.json`, "utf8")) as UiMessages,
 ]));
@@ -15,7 +15,7 @@ const day = { dateIso: "2026-10-21", dayLabel: "Wednesday", isToday: true };
 const tiktok = publicLiveLink("https://www.tiktok.com/@mirtpage", "tiktok");
 const youtube = publicLiveLink("https://www.youtube.com/@mirtpage", "youtube");
 
-for (const locale of ["en", "am", "om"] as const) {
+for (const locale of ["en", "am", "om", "so"] as const) {
   test(`FE-021 S159 ${locale}: broadcast header names the scheduled phase and localized next action`, () => {
     const t = createUiText(catalogs[locale]);
     const scheduled = featuredBroadcastHeader({ day, boothCount: 4, now: start - 1, policy: DEFAULT_FEATURED_PROGRAM_POLICY, tiktokUrl: tiktok, youtubeUrl: youtube, t });
@@ -28,7 +28,7 @@ for (const locale of ["en", "am", "om"] as const) {
     const inWindow = featuredBroadcastHeader({ day, boothCount: 4, now: start, policy: DEFAULT_FEATURED_PROGRAM_POLICY, tiktokUrl: tiktok, youtubeUrl: youtube, t });
     assert.equal(inWindow.title, t("Scheduled TikTok Live window is open"));
     assert.equal(inWindow.note, t("Open TikTok to see whether the stream is live"));
-    assert.equal(inWindow.actionLabel, t("Check TikTok Live"));
+    assert.equal(inWindow.actionLabel, t("Open TikTok"));
     assert.equal(inWindow.href, tiktok);
     assert.equal(inWindow.phase, "window");
     assert.equal(inWindow.statusLabel,t("Scheduled now"));

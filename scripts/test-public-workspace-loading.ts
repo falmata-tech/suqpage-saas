@@ -4,15 +4,17 @@ import fs from 'node:fs';
 import {build} from 'esbuild';
 import {chromium,type Browser} from '@playwright/test';
 
-// Real public fallback components and CSS. Only the translation port is controlled;
-// this checks initial geometry/accessibility, not server-streaming or API timing.
+// Real route fallbacks and CSS with controlled pathname/translation ports.
 const compiled=build({stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`
  import React from 'react';import{createRoot}from'react-dom/client';
  import Loading from './components/PublicWorkspaceLoading';
- createRoot(document.getElementById('root')!).render(<Loading variant={new URLSearchParams(location.search).get('variant') as 'market'|'featured'|'page'}/>);
+ import RouteLoading from './components/RouteLoading';
+ const query=new URLSearchParams(location.search);
+ const scope=query.get('scope') as 'root'|'dashboard'|'public'|null;
+ createRoot(document.getElementById('root')!).render(scope?<RouteLoading scope={scope}/>:<Loading variant={query.get('variant') as 'market'|'featured'|'page'}/>);
 `},outfile:'/tmp/mirtpage-public-skeleton.js',bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'translation-only',setup(b){
- b.onResolve({filter:/^@\/lib\/i18n\/ui$/},()=>({path:'text',namespace:'fixture'}));
- b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export const useUiText=()=>value=>value;',loader:'js'}));
+ b.onResolve({filter:/^(?:@\/lib\/i18n\/ui|next\/navigation)$/},args=>({path:args.path,namespace:'fixture'}));
+ b.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:args.path==='next/navigation'?'export const usePathname=()=>location.pathname;':'export const useUiText=()=>value=>value;',loader:'js'}));
 }}]});
 let browser:Browser|undefined;after(async()=>{await browser?.close();});
 for(const variant of ['market','featured','page'] as const)test(`FE-074/036 ${variant} initial skeleton uses real slots, one status and no false actions`,async t=>{
@@ -44,6 +46,32 @@ for(const variant of ['market','featured','page'] as const)test(`FE-074/036 ${va
    assert.equal(categories.overflow,'hidden','Inert category placeholders clip horizontally without adding controls');
    assert.equal(categories.tiles.length,7);
    for(const tile of categories.tiles){assert.ok(tile.width>=176&&tile.height>=92,'Category silhouettes match the readable live tile bounds');assert.equal(tile.artWidth,32);assert.equal(tile.artHeight,32);assert.equal(tile.nameLines,2);assert.equal(tile.dateSlots,1);}
+  }
+ }
+});
+
+test('FE-049 web route loading reserves the destination at desktop and phone widths',async t=>{
+ const bundle=await compiled;browser??=await chromium.launch({channel:'chrome',headless:true});
+ const context=await browser.newContext({reducedMotion:'reduce'});t.after(()=>context.close());
+ const css=bundle.outputFiles.find(file=>file.path.endsWith('.css'))!.text;
+ const js=bundle.outputFiles.find(file=>file.path.endsWith('.js'))!.text;
+ await context.route('http://loading.fixture/**',route=>route.fulfill({contentType:'text/html',body:`<style>*{box-sizing:border-box}body{margin:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden}${css}</style><div id="root"></div><script>${js}</script>`}));
+ const page=await context.newPage();
+ for(const [scope,path,variant] of [
+  ['public','/login','form'],['public','/about','article'],['public','/showrooms','rows'],
+  ['dashboard','/dashboard','cards'],['dashboard','/dashboard/products/24','form'],
+  ['dashboard','/dashboard/support/35','thread'],['dashboard','/dashboard/reports','rows'],
+  ['root','/invite/sample','form'],['root','/discover','market'],
+ ]){
+  await page.goto('http://loading.fixture'+path+'?scope='+scope);
+  const skeleton=page.locator(`[data-loading-layout="${variant}"]`);
+  await skeleton.waitFor();
+  for(const width of [1440,320]){
+   await page.setViewportSize({width,height:760});
+   assert.equal(await page.getByRole('status').count(),1,path);
+   assert.equal(await page.locator('button,input,a,[tabindex]').count(),0,path);
+   assert.ok((await skeleton.boundingBox())!.height>140,path);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,path);
   }
  }
 });

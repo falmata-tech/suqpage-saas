@@ -119,7 +119,7 @@ const mobileLabels: Record<string, string> = {
   "Products": "Items",
   "Platform overview": "Overview",
   "Page project": "Page",
-  "Your page": "Page",
+  "Your showroom": "Showroom",
   "Page draft": "Draft",
   "Page requests": "Requests",
   "Support inbox": "Support",

@@ -27,6 +27,7 @@ import { inquiryReference } from '@/lib/inquiry-reference';
 import { copyBrowserText, openCopiedBrowserLink } from '@/lib/browser-clipboard';
 import { publicContactDisplay, publicContactIsPhone } from '@/lib/public-contact-device';
 import styles from './showroom/InquiryComposer.module.css';
+import ContentSkeleton from './ContentSkeleton';
 
 type ShopLink = ReturnType<typeof inquiryHandoffs>[number];
 function ShopOptions({
@@ -280,7 +281,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
               </h3>
               {shop?.isDemo && <p className={styles.note}>{t('Example business')} · {t('Practice inquiry')}</p>}
               {shop === undefined ? (
-                <p role="status">{t('Loading…')}</p>
+                <ContentSkeleton variant="row" heading={false} label={t('Loading…')}/>
               ) : shop === null ? (
                 <div role="alert">
                   {t('Business not available.')} <button onClick={retry}>{t('Retry')}</button>{' '}

@@ -1,3 +1,4 @@
+import {businessHandleMessage} from '../../../lib/business-handle-messages';
 import ChoiceField from './ChoiceField';
 import {productEditorPanels,type ProductEditorPanel} from '../../../lib/workspace-task-hierarchy';
 import { SUPPLY_UNITS } from "../../../lib/offering-terms";
@@ -8,7 +9,7 @@ import ProductSupply from './ProductSupply';
 import {visibleCatalogProduct} from './catalog-products';
 import {isActiveProductKind} from '../../../lib/offerings';
 import {File as PickedFile} from 'expo-file-system';
-import {appendPickedImage} from './image-upload';
+import {appendPickedImage,readPickedImages} from './image-upload';
 import CitySelector from './CitySelector';
 import CountrySelector from './CountrySelector';
 import OwnerLocationPicker from './OwnerLocationPicker';
@@ -19,6 +20,7 @@ import StorefrontAccentPicker from "./StorefrontAccentPicker";
 import { ShowroomContent } from "./ShowroomContent";
 import {useOwnerEditGuard} from './owner-edit-navigation';
 import OwnerEditConfirmation from './OwnerEditConfirmation';
+import ResourceLoading from './ResourceLoading';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, ScrollView, Platform,Pressable,Text,BackHandler } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -75,7 +77,7 @@ export function ActionStatus({
   const { t } = useApp();
   return (
     <>
-      <Status loading={state.busy} error={state.error} />
+      <Status loading={state.busy} error={businessHandleMessage(state.error)} />
       {Boolean(state.notice) && <Copy>{t(state.notice)}</Copy>}
     </>
   );
@@ -93,13 +95,12 @@ export async function addAsset(
 }
 export async function pickImages(multiple = false) {
   // The system picker grants access only to the selected photos.
-  const result = await ImagePicker.launchImageLibraryAsync({
+  return readPickedImages(() => ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
     allowsMultipleSelection: multiple,
     selectionLimit: 8,
     quality: 0.8,
-  });
-  return result.canceled ? [] : result.assets;
+  }));
 }
 export function Setup() {
   const openLink = useOpenLink();
@@ -144,7 +145,7 @@ export function Setup() {
       </> : null}
       <HandleInput value={handle} onChange={setHandle} onReady={setHandleReady} refreshKey={handleRevision} />
       <Copy>{t("Category")}</Copy>
-      <Status {...categories} retry={categories.reload} />
+      <ResourceLoading load={categories} variant="row"/>
       <View style={s.wrap}>
         {categories.data?.categories.map((c) => (
           <Chip
@@ -212,10 +213,10 @@ export function Setup() {
   );
 }
 export function PageEditor({
-  home, reload, initialPreview = false, initialTask = 'about', onSaved, onCancel,backLabel='Back to your page',
+  home, reload, initialPreview = false, initialTask = 'about', onSaved, onCancel,backLabel='Back to your showroom',
 }: {
   home: OwnerHome; reload: () => void; initialPreview?: boolean;
-  initialTask?: OwnerPageTask; onSaved?: () => void; onCancel?: () => void;backLabel?:'Back to account'|'Back to your page';
+  initialTask?: OwnerPageTask; onSaved?: () => void; onCancel?: () => void;backLabel?:'Back to account'|'Back to your showroom';
 }) {
   const {t,ownerRequest}=useApp(),action=useAction(),flight=useRef(false);
   const fallback:Profile={template:'profile-v1',coverStyle:'blended',introduction:'',about:home.shop.about,heroImage:home.shop.cover,videoUrl:home.shop.videoUrl,accentColor:home.shop.accentColor,contacts:home.shop.contacts};
@@ -263,7 +264,8 @@ export function PageEditor({
   }
   function cancel(){guard.requestLeave(()=>onCancel?.());}
   const showEstimatedVisits=content.showEstimatedVisits===true;
-  const title=preview&&task!=='color'?'Your page':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label;
+  const title=preview&&task!=='color'?'Your showroom':OWNER_PAGE_TASKS.find(item=>item.key===task)!.label;
+  const taskActions=<View style={{flexDirection:'row',alignItems:'stretch',gap:10,flexWrap:'wrap'}}>{(!preview||task==='color'||unsaved)&&<View style={{flex:1,minWidth:120}}><Button label={t('Save changes')} wrapLabel disabled={action.busy} onPress={()=>run(saveTask)}/></View>}<View style={{flex:1,minWidth:120}}><Button secondary label={t('Cancel')} wrapLabel disabled={action.busy} onPress={cancel}/></View></View>;
   return <>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
       <Pressable accessibilityRole="button" accessibilityLabel={t(backLabel)} disabled={action.busy} onPress={cancel} style={{minHeight:48,minWidth:120,flex:1,flexDirection:'row',alignItems:'center',gap:6,paddingVertical:8,opacity:action.busy ? 0.45 : 1}}><Icon name="back" size={18} color={colors.brand}/><Text style={{color:colors.brand,fontSize:14,lineHeight:20,fontWeight:'600',flexShrink:1}}>{t(backLabel)}</Text></Pressable>
@@ -271,11 +273,12 @@ export function PageEditor({
     </View>
     <Copy big heading>{t(title)}</Copy>
     <ActionStatus state={action}/>
-    <Copy muted>{t(unsaved?'Unsaved changes':home.shop.status==='active'?'Your page is live':'Private until you publish')}</Copy>
+    <Copy muted>{t(unsaved?'Unsaved changes':home.shop.status==='active'?'Your showroom is live':'Private until you publish')}</Copy>
     {preview?<>
       <View style={s.row}><View style={{flex:1}}><Button secondary label={t('Edit')} disabled={action.busy} onPress={()=>{setPreview(false);if(task==='color')switchTask('about');}}/></View>{task!=='color'&&home.shop.status==='draft'&&<View style={{flex:1}}><Button label={t('Publish')} disabled={action.busy} onPress={()=>run(reviewPublication,'')}/></View>}</View>
-      {task==='color'&&<Button secondary label={t('Page color')} disabled={action.busy} onPress={()=>setColorOpen(true)}/>}
+      {task==='color'&&<Button secondary label={t('Showroom color')} disabled={action.busy} onPress={()=>setColorOpen(true)}/>}
       {colorOpen&&<StorefrontAccentPicker value={content.accentColor||''} onChange={value=>update('accentColor',value)} disabled={action.busy} onClose={()=>setColorOpen(false)}/>}
+      {taskActions}
       <ShowroomContent preview shop={{
         ...home.shop,
         about: content.about || content.introduction,
@@ -303,15 +306,15 @@ export function PageEditor({
           <Text style={{flex:1,color:colors.ink,fontSize:14,fontWeight:'600'}}>{t('Show estimated visits publicly')}</Text>
         </Pressable>
       </Card>}
-      {task==='video'&&<Card><Copy muted>{t('TikTok, YouTube, Facebook videos or Instagram Reels')}</Copy><Field label={t('Business video')} hideLabel placeholder={t('Video link')} value={content.videoUrl} maxLength={500} editable={!action.busy} onChangeText={value=>update('videoUrl',value)} autoCapitalize="none"/></Card>}
+      {task==='video'&&<Card><Copy muted>{t('TikTok, YouTube, Facebook videos or Instagram Reels')}</Copy><Field label={t('Showroom video')} hideLabel placeholder={t('Video link')} value={content.videoUrl} maxLength={500} editable={!action.busy} onChangeText={value=>update('videoUrl',value)} autoCapitalize="none"/></Card>}
       {task==='cover'&&<Card><Photo refPath={content.heroImage} height={210} privateImage/><Button secondary label={t('Choose cover photo')} disabled={action.busy} onPress={()=>run(async()=>{const picked=await pickImages();if(!picked.length)return false;const form=new FormData();await addAsset(form,'file',picked[0]);const result=await ownerRequest<{ref:string}>('owner/cover',undefined,form);update('heroImage',result.ref);},'Photo ready. Save your page to apply it.')}/></Card>}
       {task==='contacts'&&[
         {label:'Social accounts',fields:publicContactFields.filter(field=>['whatsapp','telegram','tiktok','instagram','facebook'].includes(field.key))},
         {label:'Business contacts',fields:publicContactFields.filter(field=>['phone','email','website'].includes(field.key))},
       ].map(group=><Card key={group.label}><Copy heading>{t(group.label)}</Copy>{group.fields.map(field=><Field key={field.key} label={t(field.label)} value={content.contacts?.[field.key]||''} maxLength={500} editable={!action.busy} autoCapitalize="none" keyboardType={field.type==='tel'?'phone-pad':field.type==='email'?'email-address':'default'} onChangeText={value=>{guard.changed();setContent(current=>({...current,contacts:{...current.contacts,[field.key]:value}}));}}/>)}</Card>)}
     </>}
-    <View style={{flexDirection:'row',alignItems:'stretch',gap:10,flexWrap:'wrap'}}>{(!preview||task==='color'||unsaved)&&<View style={{flex:1,minWidth:120}}><Button label={t('Save changes')} wrapLabel disabled={action.busy} onPress={()=>run(saveTask)}/></View>}<View style={{flex:1,minWidth:120}}><Button secondary label={t('Cancel')} wrapLabel disabled={action.busy} onPress={cancel}/></View></View>
-    {publicationReview&&<Sheet visible title={t('Publish page')} onClose={()=>{if(!action.busy)setPublicationReview(null);}}><ActionStatus state={action}/><Copy muted>{t('Your page and listed products will be visible to customers. You can update them any time.')}</Copy>{publicationReview.issues.map(issue=><Button key={issue.label} secondary label={t(issue.label)} onPress={()=>openMissing(issue.label)}/>)}<Button label={t('Publish page')} disabled={action.busy||publicationReview.issues.length>0} onPress={()=>run(async()=>{const checkpoint=guard.checkpoint();await ownerRequest('owner/publish',{version:publicationReview.version,revision:publicationReview.revision});setPublicationReview(null);guard.complete(onSaved||reload,signature,checkpoint);},'Your page is live')}/><Button secondary label={t('Cancel')} disabled={action.busy} onPress={()=>setPublicationReview(null)}/></Sheet>}
+    {!preview&&taskActions}
+    {publicationReview&&<Sheet visible title={t('Publish showroom')} onClose={()=>{if(!action.busy)setPublicationReview(null);}}><ActionStatus state={action}/><Copy muted>{t('Your page and listed products will be visible to customers. You can update them any time.')}</Copy>{publicationReview.issues.map(issue=><Button key={issue.label} secondary label={t(issue.label)} onPress={()=>openMissing(issue.label)}/>)}<Button label={t('Publish showroom')} disabled={action.busy||publicationReview.issues.length>0} onPress={()=>run(async()=>{const checkpoint=guard.checkpoint();await ownerRequest('owner/publish',{version:publicationReview.version,revision:publicationReview.revision});setPublicationReview(null);guard.complete(onSaved||reload,signature,checkpoint);},'Your showroom is live')}/><Button secondary label={t('Cancel')} disabled={action.busy} onPress={()=>setPublicationReview(null)}/></Sheet>}
     <OwnerEditConfirmation guard={guard}/>
   </>;
 }
@@ -466,19 +469,19 @@ export function ProductEditor({
         keyboardType="decimal-pad"
         editable={!action.busy}
       />
-      <Field label={t("Offered by")} value={quantityUnit} onChangeText={value=>{guard.changed();setQuantityUnit(value);}} editable={!action.busy} />
-      <ChoiceField label={t('Supply unit')} value={supplyUnit} disabled={action.busy} options={[{value:'',label:t('Use no supply unit')},...SUPPLY_UNITS.map(([value,label])=>({value,label:t(label)}))]} onChange={value=>{if(!action.isBusy()){guard.changed();setSupplyUnit(value);}}}/>
+      <Field label={t("Price unit")} value={quantityUnit} onChangeText={value=>{guard.changed();setQuantityUnit(value);}} editable={!action.busy} />
+      <ChoiceField label={t('Quantity unit')} value={supplyUnit} disabled={action.busy} options={[{value:'',label:t('No unit selected')},...SUPPLY_UNITS.map(([value,label])=>({value,label:t(label)}))]} onChange={value=>{if(!action.isBusy()){guard.changed();setSupplyUnit(value);}}}/>
       {!!supplyUnit && <>
         <Field label={t("Minimum quantity per order")} value={minimumOrderQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setMinimumOrderQuantity(value);}} editable={!action.busy}/>
         <Field label={t("Maximum quantity per order")} value={maximumOrderQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setMaximumOrderQuantity(value);}} editable={!action.busy}/>
         <Copy muted>{t("Publish both quantities to appear in quantity searches.")}</Copy>
-        {price.trim()!=='' && <Field label={t("Quantity covered by the price")} value={priceQuantity} keyboardType="number-pad" maxLength={9}
+        {price.trim()!=='' && <Field label={t("Quantity for this price")} value={priceQuantity} keyboardType="number-pad" maxLength={9}
           onChangeText={value=>{guard.changed();setPriceQuantity(value);}} editable={!action.busy}/>}
       </>}
       <Field label={t("Minimum order")} value={minimumOrderSummary} onChangeText={value=>{guard.changed();setMinimumOrderSummary(value);}} editable={!action.busy} />
-      <Field label={t("Typical lead time")} value={leadTimeSummary} onChangeText={value=>{guard.changed();setLeadTimeSummary(value);}} editable={!action.busy} />
+      <Field label={t("Usual preparation time")} value={leadTimeSummary} onChangeText={value=>{guard.changed();setLeadTimeSummary(value);}} editable={!action.busy} />
       <Field label={t("Supply capacity")} value={capacitySummary} onChangeText={value=>{guard.changed();setCapacitySummary(value);}} editable={!action.busy} />
       </View>
       <View style={{gap:16,display:panel==="media"?"flex":"none"}} accessibilityElementsHidden={panel!=="media"} importantForAccessibility={panel==="media"?"auto":"no-hide-descendants"}>

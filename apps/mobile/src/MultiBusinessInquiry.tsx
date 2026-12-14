@@ -24,6 +24,7 @@ import { API, request, secure, useApp } from './runtime';
 import { businessInquiries, useQuoteInventory } from './use-business-inquiry';
 import { useBlockedBusinesses } from './blocked-businesses';
 import { Button, Card, Copy, Field, Status, colors, openLink } from './ui';
+import {ResourceSkeleton} from './ResourceLoading';
 type Group = { id: number; lines: QuoteLine[] };
 const roundKey = (id: number) => 'africmade-quote-' + API.replace(/[^a-z0-9.-]/gi, '_') + '-' + id;
 const visitNonces = new Map<number, string>();
@@ -249,26 +250,17 @@ export default function MultiBusinessInquiry() {
               <ReceiptReference label="Inquiry reference" reference={inquiryReference(shop.inquiryId)}/>
               {!shop.isDemo&&<Copy>{t('The business can contact you using the phone number you provided.')}</Copy>}
             </Card>)}
-            <Status
-              loading={!inventory.ready && !inventory.error}
-              error={inventory.error}
-              retry={inventory.retry}
-            />
+            {!inventory.ready&&!inventory.error?<ResourceSkeleton variant="rows"/>:<Status error={inventory.error} retry={inventory.retry}/>}
           </View>
         }
         renderItem={({ item: g }) => {
           const shop = shops[g.id];
+          if(shop===undefined)return <ResourceSkeleton variant="row"/>;
           if (!shop)
             return (
               <Card>
-                <Status
-                  loading={shop === undefined}
-                  error={shop === null ? t('Business not available.') : ''}
-                  retry={retry}
-                />
-                {shop === null && (
-                  <Button secondary label={t('Remove')} onPress={() => void businessInquiries.clear(g.id)} />
-                )}
+                <Status error={t('Business not available.')} retry={retry}/>
+                <Button secondary label={t('Remove')} onPress={() => void businessInquiries.clear(g.id)} />
               </Card>
             );
           const valid = shop.id === g.id && g.lines.every((l) => resolveQuoteLine(shop, l));

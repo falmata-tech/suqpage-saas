@@ -21,7 +21,7 @@ export async function createPostgresPublicInquiry(runner:PostgresTransactionRunn
   // Serializes concurrent same-key submissions without catching errors in an aborted transaction.
   await runner.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))",[`inquiry:${value.businessId}:${value.idempotencyKey}`]);
   const existing=(await runner.query<{id:number;request_fingerprint:string|null}>("SELECT id,request_fingerprint FROM inquiries WHERE business_id=? AND idempotency_key=? FOR UPDATE",[value.businessId,value.idempotencyKey])).rows[0];
-  if(existing){if(existing.request_fingerprint!==fingerprint)throw new InquiryError("This inquiry key was already used for a different request.",409);return {inquiryId:existing.id,duplicate:true};}
+  if(existing){if(existing.request_fingerprint!==fingerprint)throw new InquiryError("This inquiry has already been sent with different details. Review your message and try again.",409);return {inquiryId:existing.id,duplicate:true};}
   target=(await runner.query<Business>("SELECT b.* FROM businesses b WHERE b.id=? AND b.status='active' AND EXISTS(SELECT 1 FROM business_handles h WHERE h.business_id=b.id) FOR SHARE",[value.businessId])).rows[0];
   if(!target)throw new InquiryError("Business not found.",404);
   await runner.query("SELECT business_id FROM business_handles WHERE business_id=? FOR SHARE",[value.businessId]);

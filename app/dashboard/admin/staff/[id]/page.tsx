@@ -1,3 +1,4 @@
+import {getLocale} from "next-intl/server";
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import DashboardShell from '@/components/DashboardShell';
@@ -18,7 +19,7 @@ export default async function StaffAccountPage({params,searchParams}:{params:Pro
   let account,grant;
   try{[account,grant]=await Promise.all([getStaffAccount(actor,id),getStaffBusinessGrant(actor,id)]);}
   catch(error){if(error instanceof StaffOperationError&&error.status===404)notFound();throw error;}
-  const t=await getUiText(),query=await searchParams;
+  const t=await getUiText(),locale=await getLocale(),query=await searchParams;
   const role=account.access_role==='operations_manager'?'Operations manager':account.queue_scope==='transport'?'Paused':account.queue_scope==='support'?'Support agent':'Team member';
   const returnHref = `/dashboard/admin/staff/${id}`;
   return <DashboardShell user={actor} business={null}>
@@ -38,7 +39,7 @@ export default async function StaffAccountPage({params,searchParams}:{params:Pro
       {account.staff_disabled_at ? <>
         <p className="badge draft">{t('Sign-in disabled')}</p>
         <p>{account.disabled_by_name && <>{account.disabled_by_name} · </>}
-          <time dateTime={new Date(Number(account.staff_disabled_at)).toISOString()}>{new Date(Number(account.staff_disabled_at)).toLocaleDateString('en-GB',{timeZone:'UTC'})}</time>
+          <time dateTime={new Date(Number(account.staff_disabled_at)).toISOString()}>{new Date(Number(account.staff_disabled_at)).toLocaleDateString(locale,{timeZone:'UTC'})}</time>
         </p>
       </> : query.edit === 'offboard' ?
         <FocusedEditForm action={offboardStaffAccountAction} cancelHref={returnHref} submitLabel="Disable staff sign-in">
@@ -46,7 +47,7 @@ export default async function StaffAccountPage({params,searchParams}:{params:Pro
           <label className="field full check-field"><input type="checkbox" name="confirmOffboard" value="1" required/>
             <span>{t('Disable sign-in and return this staff member’s open cases to the queue.')}</span>
           </label>
-        </FocusedEditForm> : <Link className="small-btn" href={returnHref+'?edit=offboard'}>{t('Offboard staff member')}</Link>}
+        </FocusedEditForm> : <Link className="small-btn" href={returnHref+'?edit=offboard'}>{t('Disable staff sign-in')}</Link>}
     </section>
   </DashboardShell>;
 }

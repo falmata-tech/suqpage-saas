@@ -135,7 +135,7 @@ test('FE-081 the phone supply filters apply together, preserve criteria across v
  await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
  await expect(dialog.getByRole('alert')).toBeVisible();
  await expect(page).not.toHaveURL(/orderQuantity/);
- await dialog.getByLabel('Supply unit',{exact:true}).selectOption('kg');
+ await dialog.getByLabel('Quantity unit',{exact:true}).selectOption('kg');
  await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
  await expect(dialog).toHaveCount(0);await expect(trigger).toBeFocused();
  await expect(page).toHaveURL(url=>url.searchParams.get('p.availability')==='limited'&&url.searchParams.get('p.capacityListed')==='true'&&url.searchParams.get('p.orderQuantity')==='20');
@@ -212,7 +212,7 @@ for(const width of[320,390])test(`FE-065 S181 compact filters keep one dialog, c
  assert.deepEqual(errors,[]);
 });
 
-for(const width of[320,390])test(`FE-065 S181 phone drawer uses full-width travel and retains saved camera on drag return at ${width}px`,async t=>{
+for(const width of[320,390])test(`FE-065 layered cards swap without losing the saved camera at ${width}px`,async t=>{
  const {page,errors}=await boot(t,{url:'/?view=map',realStyles:true,width,withShops:true,seedShops:true});
  const viewport=page.locator('[data-dragging]'),panel=page.locator('#discovery-search-panel'),map=page.locator('.discovery-map-shell');
  await page.getByRole('button',{name:'Move fixture map',exact:true}).click();
@@ -220,20 +220,19 @@ for(const width of[320,390])test(`FE-065 S181 phone drawer uses full-width trave
  const expectedView={center:[1.25,36.75],zoom:11};await expect.poll(savedView).toEqual(expectedView);
  const mountedMap=await page.locator('[data-fixture-map]').elementHandle();assert.ok(mountedMap);
  const bounds=await viewport.boundingBox();assert.ok(bounds);
- assert.ok(Math.abs((await map.boundingBox())!.width-bounds.width)<=1);
- const handle=await page.getByRole('button',{name:'View products',exact:true}).boundingBox();assert.ok(handle);
+ const initialMap=(await map.boundingBox())!,rear=(await panel.boundingBox())!;
+ assert.ok(initialMap.x>bounds.x&&initialMap.width<bounds.width);assert.ok(rear.width>initialMap.width&&rear.y>initialMap.y,'The rear card is visible around and below the front');
+ const handle=await page.getByRole('button',{name:'View products',exact:true}).boundingBox();assert.ok(handle);assert.ok(handle.y>=initialMap.y+initialMap.height-1);
  await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await page.mouse.down();
  await page.mouse.move(handle.x+handle.width/2-bounds.width*.4,handle.y+handle.height/2,{steps:6});
- const travel=await panel.evaluate(element=>new DOMMatrix(getComputedStyle(element).transform).m41);
- assert.ok(Math.abs(travel-bounds.width*.6)<=1,JSON.stringify({travel,width:bounds.width}));
- await page.mouse.up();await expect(page.getByRole('button',{name:'Product listings',exact:true})).toHaveAttribute('aria-pressed','true');
- assert.ok(Math.abs((await panel.boundingBox())!.width-bounds.width)<=1);
- const back=await page.getByRole('button',{name:'Map only',exact:true}).boundingBox();assert.ok(back);
+ const inMotion=(await panel.boundingBox())!;assert.ok(inMotion.x<bounds.x+bounds.width&&inMotion.x+inMotion.width>bounds.x,'Both retained cards remain on screen during the exchange');
+ await page.mouse.up();await expect(page.getByRole('button',{name:'Product listings',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');
+ const frontProduct=(await panel.boundingBox())!,backMap=(await map.boundingBox())!;assert.ok(frontProduct.width<backMap.width&&frontProduct.y<backMap.y);
+ const back=await page.getByRole('button',{name:'Map only',exact:true}).boundingBox();assert.ok(back);assert.ok(back.y>=frontProduct.y+frontProduct.height-1);
  await page.mouse.move(back.x+back.width/2,back.y+back.height/2);await page.mouse.down();
- await page.mouse.move(back.x+back.width/2+bounds.width*.7,back.y+back.height/2,{steps:6});await page.mouse.up();
- await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');
- assert.deepEqual(await savedView(),expectedView);assert.equal(await mountedMap.evaluate(element=>element.isConnected),true);
- assert.ok(Math.abs((await map.boundingBox())!.width-bounds.width)<=1);assert.deepEqual(errors,[]);
+ await page.mouse.move(back.x+back.width/2+bounds.width*.3,back.y+back.height/2,{steps:6});await page.mouse.up();
+ await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');
+ assert.deepEqual(await savedView(),expectedView);assert.equal(await mountedMap.evaluate(element=>element.isConnected),true);assert.deepEqual(errors,[]);
 });
 
 test('FE-065 S181 closing a compact filter after widening restores a visible filter control',async t=>{
@@ -364,7 +363,7 @@ test('FE-065 queued router state cannot let local persistence overwrite incoming
 
 test('FE-065 S143 no information overlay and About return preserves criteria and switching carries them',async t=>{
  const {page,errors}=await boot(t,{url:'/?view=map&b.q=Workshop&p.q=Cup'});
- await expect(page.getByRole('heading',{name:'AfricMade Market',exact:true})).toHaveClass('sr-only');
+ await expect(page.getByRole('heading',{name:'AfricMade Showrooms',exact:true})).toHaveClass('sr-only');
  const businesses=page.getByRole('button',{name:'Business locations',exact:true}),products=page.getByRole('button',{name:'Product listings',exact:true});
  await expect(businesses).toHaveAttribute('aria-pressed','true');await expect(products).toBeVisible();
  await expect(page.getByRole('button',{name:'About AfricMade',exact:true})).toHaveCount(0);await expect(page.locator('dialog')).toHaveCount(0);
@@ -397,7 +396,7 @@ test('FE-065 S128 aborting a pending search back to its resolved key clears the 
  const {page,errors}=await boot(t,{url:'/?view=map&b.q=Addis',serverParams:'view=map&b.q=Addis',holdBusiness:true,ignoreAbort:true,withShops:true});
  const search=page.getByRole('searchbox',{name:'Search businesses',exact:true});await search.fill('Other');
  await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.pendingReads.length)).toBe(1);
- await expect(page.getByRole('status').filter({hasText:'Updating Market results'})).toHaveCount(1);await search.fill('Addis');await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.abortedReads)).toBe(1);
+ await expect(page.getByRole('status').filter({hasText:'Updating showrooms'})).toHaveCount(1);await search.fill('Addis');await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.abortedReads)).toBe(1);
  await expect(page.locator('.africmade-loading')).toHaveCount(0);const saved=await page.evaluate(key=>sessionStorage.getItem(key),DISCOVERY_KEY);await releaseBusinessReads(page);await page.waitForTimeout(50);await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','0');assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),DISCOVERY_KEY),saved,'A late aborted response cannot replace the cached projection or write return memory');assert.deepEqual(errors,[]);
 });
 
@@ -415,7 +414,7 @@ test('FE-074 web product updates retain canonical cards and scroll until a match
  await expect(page.locator('.discovery-product-card')).toHaveCount(1);
  await expect(page.locator('.discovery-product-link')).toHaveAttribute('href',/@fixture-shop\?product=101/);
  await expect(page.locator('.discovery-search-workspace')).toHaveAttribute('data-snapshot-current','false');
- await expect(page.getByRole('status').filter({hasText:'Updating Market results'})).toHaveCount(1);
+ await expect(page.getByRole('status').filter({hasText:'Updating showrooms'})).toHaveCount(1);
  await expect(page.locator('.africmade-loading')).toHaveCount(0);
  await expect(page.getByText("You've seen all the results.",{exact:true})).toHaveCount(0);
  assert.equal(await page.evaluate(()=>(window as unknown as{fixture:{scrolls:number}}).fixture.scrolls),0,'Typing does not reset the displayed result list');
@@ -491,4 +490,39 @@ test('FE-065 old browser preferences do not exclude current public listings',asy
  await expect(page.locator('.discovery-product-card')).toHaveCount(1);
  await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-fixture-shops','2');
  assert.deepEqual(errors,[]);
+});
+
+for(const width of[320,390,1440])test(`FE-065 rear-card switch stays below product actions at ${width}px`,async t=>{
+ const {page,errors}=await boot(t,{url:'/?view=search&p.q=Cup',realStyles:true,width});
+ const handle=page.getByRole('button',{name:'Map only',exact:true});
+ const card=page.locator('.discovery-product-card').first();await expect(card).toBeVisible();
+ const action=card.getByRole('button',{name:'Add to inquiry list',exact:true});await expect(action).toBeVisible();
+ const control=await handle.boundingBox(),product=await card.boundingBox();assert.ok(control&&product);
+ assert.ok(control.width>=44&&control.height>=44);
+ const surface=await page.locator('#discovery-search-panel').boundingBox();assert.ok(surface&&control.y>=surface.y+surface.height-1,'The switch has its own lane below all product and inquiry content');
+ await handle.click();await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');
+ assert.deepEqual(errors,[]);
+});
+
+test('FE-065 interrupted swaps and a cancelled drag return to a usable retained map',async t=>{
+ const {page,errors}=await boot(t,{realStyles:true,width:390,withShops:true,seedShops:true});const viewport=page.locator('[data-dragging]');
+ const mounted=await page.locator('[data-fixture-map]').elementHandle();assert.ok(mounted);
+ await page.getByRole('button',{name:'View products',exact:true}).click();await page.waitForTimeout(70);
+ await page.getByRole('button',{name:'Map only',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
+ const handle=page.getByRole('button',{name:'View products',exact:true}),box=(await handle.boundingBox())!;
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-90,box.y+box.height/2,{steps:5});
+ await handle.dispatchEvent('pointercancel',{pointerId:1,pointerType:'mouse'});await page.mouse.up();await expect(viewport).toHaveAttribute('data-swapping','false');
+ await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:'Move fixture map',exact:true}).click();
+ assert.equal(await mounted.evaluate(e=>e.isConnected),true);assert.deepEqual(errors,[]);
+});
+
+test('FE-065 a short deck keeps map controls reachable and moves swapping to the mode selector',async t=>{
+ const {page,errors}=await boot(t,{realStyles:true,width:390,withShops:true,seedShops:true});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addStyleTag({content:'.discovery-workbench{height:200px!important;min-height:0!important}'});
+ const viewport=page.locator('[data-dragging]'),modes=page.getByRole('navigation',{name:'Search for',exact:true});await expect(viewport).toHaveAttribute('data-compact','true');await expect(modes).toHaveAttribute('data-deck-swipe','true');
+ await expect(page.getByRole('button',{name:'View products',exact:true})).toHaveCount(0);
+ const map=(await page.locator('.discovery-map-shell').boundingBox())!;
+ for(const control of await page.locator('.discovery-floating-buttons button').all()){const box=(await control.boundingBox())!;assert.ok(box.width>=44&&box.height>=44);assert.ok(box.y>=map.y&&box.y+box.height<=map.y+map.height+1,'All map controls fit inside the short front card');}
+ const box=(await modes.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-65,box.y+box.height/2,{steps:5});await page.mouse.up();
+ await expect(page.getByRole('button',{name:'Product listings',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');assert.deepEqual(errors,[]);
 });

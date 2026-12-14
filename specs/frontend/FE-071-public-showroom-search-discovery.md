@@ -2,9 +2,9 @@
 id: FE-071
 title: Search discovery for public AfricMade showrooms and products
 status: in_progress
-related: [BE-070, FE-070, BE-054, DEP-049, FE-081]
+related: [BE-070, FE-070, BE-054, DEP-049, FE-081, FE-049]
 owners: [product, frontend, search]
-last_updated: 2026-12-07
+last_updated: 2026-12-13
 change_level: L2
 ---
 
@@ -47,8 +47,9 @@ without changing the approved visual design or promising search placement.
 - Give visitors a simple server-rendered `/showrooms` directory linked from
   About. It provides a real internal path to eligible businesses that may not
   appear in the Market's initial map/product batch, without taking map space.
-- If the first eligible-business page is empty, tell visitors no public business
-  showrooms are listed yet and link directly to the showroom map in Market,
+- If the first eligible-business page is empty, say business showrooms will
+  appear as they are published and offer “Explore example
+  showrooms,” linking directly to the showroom map in Market,
   where they can explore clearly labelled examples. The examples remain
   outside directory results, canonicals and sitemaps.
 

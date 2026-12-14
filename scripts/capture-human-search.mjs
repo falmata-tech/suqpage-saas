@@ -7,8 +7,8 @@ assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname),'Local brow
 assert.ok(!process.argv.some(value=>value==='--actual-tiles'||value.startsWith('--actual-tiles=')),'Automated reviews require synthetic map tiles.');
 const out=process.env.SUQPAGE_SEARCH_CAPTURE_DIR||'.local/human-search-review';
 fs.mkdirSync(out,{recursive:true,mode:0o700});
-const browser=await chromium.launch();const evidence=[],tiles=[];
-const market=page=>page.getByRole('main').getByRole('region',{name:'AfricMade Market',exact:true});
+const browser=await chromium.launch(process.env.SUQPAGE_QA_GOOGLE_CHROME==='1'?{channel:'chrome',headless:false}:{});const evidence=[],tiles=[];
+const market=page=>page.getByRole('main').getByRole('region',{name:'AfricMade Showrooms',exact:true});
 const results=page=>market(page).getByRole('region',{name:'Products',exact:true});
 const visibleIds=page=>results(page).locator('.discovery-product-link').evaluateAll(links=>links.map(link=>Number(new URL(link.href).searchParams.get('product'))));
 async function expectCategoryCount(page,count){

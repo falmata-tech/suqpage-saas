@@ -178,7 +178,7 @@ assert sponsor_events == [
     ['find', 'Fixture producer'], ['adb', 'shell', 'dumpsys', 'window', 'displays'],
     ['find', 'Search this business'], ['capture', '01-featured-sponsor-showroom'],
     ['adb', 'shell', 'input', 'keyevent', '4'], ['find', 'Next sponsor'],
-    ['capture', '01-featured-sponsor-return'], ['tap', 'Market'], ['find', 'Business locations']]
+    ['capture', '01-featured-sponsor-return'], ['tap', 'Showrooms'], ['find', 'Business locations']]
 sponsor_state.update(current=2, outside=True)
 try:
     sponsor_ports['visit_featured_sponsor'](1, 'Fixture producer')

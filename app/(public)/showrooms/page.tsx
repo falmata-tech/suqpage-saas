@@ -51,7 +51,7 @@ export default async function ShowroomDirectory({ searchParams }: { searchParams
           </span>
         </Link>
       </article>;
-    })}</div> : <div className={styles.empty}><p>{t("No public showrooms are listed yet.")}</p><Link className={styles.open} href="/?view=map">{t("Explore the map")} <span aria-hidden="true">→</span></Link></div>}
+    })}</div> : <div className={styles.empty}><p>{t("Business showrooms will appear here as they are published.")}</p><Link className={styles.open} href="/?view=map">{t("Explore example showrooms")} <span aria-hidden="true">→</span></Link></div>}
     {nextCursor ? <nav className={styles.pagination} aria-label={t("Digital showrooms")}>
       <Link href={`/showrooms?after=${nextCursor}`}>{t("Next")} <span aria-hidden="true">→</span></Link>
     </nav> : null}

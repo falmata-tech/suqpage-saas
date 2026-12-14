@@ -5,6 +5,16 @@ menu lists Somali as **Soomaali**. A person returning with a saved Somali choice
 gets Somali immediately. Tigrinya is retained for compatibility. Inactive and
 unknown choices render English without changing the saved preference.
 
+Use **showroom** for a business's public presence and **showroom link** for its
+shareable address. Owners accept owner invitations; buyers browse without an
+account. Use familiar quantity and preparation labels: **Quantity unit** means
+pieces, kilograms, boxes and similar measures; **Usual preparation time** means
+the time before an order is ready. Neither label promises delivery or verified
+stock. Keep stored identifiers and merchant-entered values literal.
+The pricing form's **Price unit** is its free-text price label (for example, a
+piece or box); it is not the seller's name. Preserve counted controls' visible
+action words in their accessible names across languages.
+
 For Somali, write what happens in the person's own task. For example,
 *Inta ganacsigu keeni karo* tells a buyer how much the business can supply.
 *Inta dalabku caadi ahaan ku diyaar noqdo* describes the usual wait before
@@ -115,8 +125,9 @@ the social-post problem, nearby/distant businesses and direct availability
 questions. About separates customer browsing from business presentation and
 sharing. An inquiry list contains selected products, not a list of questions or
 a shopping cart. Publish means making the page visible to customers, not printing
-it. Stock is merchant-listed; capacity/timing are descriptions or questions, not
-verified inventory or new structured features. Brands and merchant content stay
+it. Availability, optional order quantities, price units, capacity and preparation
+details are supplied by the business. They are not verified inventory; filters
+can use only the facts a business publishes. Brands and merchant content stay
 literal. Check those meanings in full screens, not isolated strings.
 
 Scope: shared Market/About/map/account copy and the unclear discovery, product,

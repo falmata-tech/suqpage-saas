@@ -6,6 +6,8 @@ import { ABOUT_INTRO, ABOUT_STOREFRONT_SECTIONS } from "../../../../lib/storefro
 import { Screen, Button, Icon, colors } from "../../src/ui";
 import { useApp } from "../../src/runtime";
 import { createMarketNavigationIntent } from "../../src/incoming-link";
+import {SvgXml} from "react-native-svg";
+import {SHOWROOM_ART} from "../../../../lib/showroom-art";
 import PublicSiteFooter from '../../src/PublicSiteFooter';
 
 export default function About() {
@@ -17,7 +19,7 @@ export default function About() {
   function select(index:number,focus=false){setAudience(ABOUT_STOREFRONT_SECTIONS[index].id);scroll.current?.scrollTo({y:0,animated:false});if(focus)tabs.current[index]?.focus();}
   function navigate(event:KeyboardEvent<HTMLElement>,index:number){const next=event.key==='Home'?0:event.key==='End'?ABOUT_STOREFRONT_SECTIONS.length-1:event.key==='ArrowRight'?(index+1)%ABOUT_STOREFRONT_SECTIONS.length:event.key==='ArrowLeft'?(index+ABOUT_STOREFRONT_SECTIONS.length-1)%ABOUT_STOREFRONT_SECTIONS.length:null;if(next!==null){event.preventDefault();select(next,true);}}
   return <Screen scroll={false}><ScrollView ref={scroll} contentContainerStyle={[s.page,{paddingBottom:Math.max(30,bottomInset)}]}>
-    <Text accessibilityRole="header" style={s.heading}>{t("About AfricMade")}</Text>
+    <View style={s.headerRow}><Text accessibilityRole="header" style={s.heading}>{t("About AfricMade")}</Text><View testID="about-showroom-art" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={s.graphic}><SvgXml xml={SHOWROOM_ART} width="100%" height="100%"/></View></View>
     <Text style={s.intro}>{t(ABOUT_INTRO)}</Text>
     <View style={s.tabs} accessibilityRole="tablist" accessibilityLabel={t('About AfricMade')}>{ABOUT_STOREFRONT_SECTIONS.map((item,index)=><Pressable key={item.id} ref={node=>{tabs.current[index]=node;}} nativeID={`about-tab-${item.id}`} accessibilityRole="tab" accessibilityState={{selected:audience===item.id}} aria-selected={audience===item.id} {...(Platform.OS==='web'?{tabIndex:audience===item.id?0:-1,'aria-controls':`about-panel-${item.id}`,onKeyDown:(event:KeyboardEvent<HTMLElement>)=>navigate(event,index)}:{})} onPress={()=>select(index)} style={[s.tab,audience===item.id&&s.selectedTab]}><Text style={s.tabText}>{t(item.label)}</Text></Pressable>)}</View>
     <View key={section.id} nativeID={`about-panel-${section.id}`} testID={`about-${section.id}`} role="tabpanel" aria-labelledby={`about-tab-${section.id}`} style={[s.section, section.id === "businesses" && s.business]}>
@@ -34,7 +36,8 @@ export default function About() {
 }
 const s = StyleSheet.create({
   page:{padding:16,paddingBottom:30,gap:18,maxWidth:780,width:"100%",alignSelf:"center"},
-  heading:{fontSize:22,fontWeight:"700",color:colors.ink},
+  heading:{flex:1,minWidth:0,fontSize:22,lineHeight:28,fontWeight:"700",color:colors.ink},
+  headerRow:{flexDirection:"row",alignItems:"center",gap:12},graphic:{width:128,height:68,flexShrink:0},
   tabs:{flexDirection:'row',gap:8},
   tab:{flex:1,minWidth:48,minHeight:48,justifyContent:'center',alignItems:'center',padding:10,borderWidth:1,borderColor:colors.line,borderRadius:8,backgroundColor:'white'},
   selectedTab:{borderColor:colors.brand,backgroundColor:colors.soft},

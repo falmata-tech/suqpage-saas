@@ -14,7 +14,7 @@ import { privateProducerCheckLabel, privateProducerChecks } from '@/lib/producer
 import { reviewProducerCase } from './actions';
 
 const path = '/dashboard/verification';
-const filters = [['active','Active'],['recommended','Waiting for administrator approval'],
+const reviewStatusOptions = [['active','Active'],['recommended','Waiting for administrator approval'],
   ['needs_changes','Changes requested'],['verified','Verified producer'],['revoked','Verification revoked'],['all','All']] as const;
 const eventLabels = {submit:'Submitted for review',claim:'Claimed for review',assign:'Assigned',request_changes:'Changes requested',
   recommend:'Recommended for approval',approve:'Approved',revoke:'Verification revoked',submit_check:'Submitted for review',
@@ -140,9 +140,10 @@ export default async function ProducerReviewPage({searchParams}: {searchParams: 
       <Link className="small-btn" href={path+queryString(filters)}>{t('Back to verification queue')}</Link>
       {queue.selected ? <ReviewDetail item={queue.selected} queue={queue} filters={filters} t={t} locale={locale}/> : <p>{t('Verification case not found.')}</p>}
     </> : <>
-      <nav className="toolbar" aria-label={t('Request status')}>{filtersList(queue.status,q.q,t)}</nav>
-      <CollectionToolbar action={path} search={q.q ?? ''} placeholder={t('Business name or handle')}
-        hidden={{status:queue.status==='active' ? undefined : queue.status}}/>
+      <CollectionToolbar action={path} search={q.q ?? ''} placeholder={t('Business name or link name')}
+        activeFilters={Boolean(q.q || queue.status!=='active')}>
+        <label><span>{t('Status')}</span><select name="status" defaultValue={queue.status}>{reviewStatusOptions.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></label>
+      </CollectionToolbar>
       {queue.page.items.length ? <ul className="panel">{queue.page.items.map(item=><li key={item.businessId}>
         <Link href={path+queryString(filters,item.businessId)}>{item.businessName}</Link>
         <p>{t(producerStatusLabel(item.status))} · {item.assignedName ?? t('Unassigned')}</p>
@@ -150,9 +151,4 @@ export default async function ProducerReviewPage({searchParams}: {searchParams: 
       <PaginationNav result={queue.page} pathname={path} params={{status:queue.status,q:q.q}}/>
     </>}
   </DashboardShell>;
-}
-
-function filtersList(status: string, q: string | undefined, t: UiText) {
-  return filters.map(([value,label])=><Link key={value} className="small-btn" aria-current={value===status?'page':undefined}
-    href={path+queryString({status:value,q})}>{t(label)}</Link>);
 }

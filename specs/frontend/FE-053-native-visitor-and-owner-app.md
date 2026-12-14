@@ -2,13 +2,21 @@
 id: FE-053
 title: Native visitor and business-owner app
 status: in_progress
-related: [BE-070, FE-082, DEP-053, FE-079, FE-078, FE-074, FE-066, FE-026, FE-021, FE-061, FE-060, FE-059, FE-058, FE-056, FE-051, FE-055, FE-054, BE-044, DEP-042, FE_BASE, FE-019, FE-049, ADR-0023, FE-036, FE-052, FE-057, FE-062, FE-063, FE-064, FE-065, DEP-043, BE-018, FE-067, FE-041, FE-047, BE-050, BE-023, FE-068, FE-069, BE-058, DEP-048, FE-072, BE-060, FE-073, FE-076, FE-075, FE-081, FE-024]
+related: [FE-070, BE-070, FE-082, DEP-053, FE-079, FE-078, FE-074, FE-066, FE-026, FE-021, FE-061, FE-060, FE-059, FE-058, FE-056, FE-051, FE-055, FE-054, BE-044, DEP-042, FE_BASE, FE-019, FE-049, ADR-0023, FE-036, FE-052, FE-057, FE-062, FE-063, FE-064, FE-065, DEP-043, BE-018, FE-067, FE-041, FE-047, BE-050, BE-023, FE-068, FE-069, BE-058, DEP-048, FE-072, BE-060, FE-073, FE-076, FE-075, FE-081, FE-024]
 owners: [product, frontend, backend, security]
-last_updated: 2026-12-07
+last_updated: 2026-12-13
 change_level: L3
 ---
 
 # FE-053 — Native visitor and business-owner app
+
+## Initial Android screen loading
+
+Use the existing resource skeletons during first-load checks for Account,
+inquiries, blocked-business preferences and alerts. Preserve the route chrome
+and use a map placeholder inside the map frame until it is available. Keep
+same-resource data visible during refresh. A pending submit and a video in
+its reserved player continue to show progress beside the action or player.
 
 ## Sponsor showroom navigation
 
@@ -174,7 +182,7 @@ public actions render THEN content remains visible/scrollable to the bottom
 navigation and no opaque fixed band extends beyond the actual controls. GIVEN
 long labels or a business inquiry count WHEN the measured dock height changes
 THEN the final content can scroll fully above it. Private Account/editor and
-Market placement keep their existing layouts; no copy, role or API change.
+Market now follows FE-065’s nonempty-inquiry exception: its fixed deck reserves the measured action lane only while the saved list contains eligible items; an empty list preserves the full canvas. No copy, role or API change.
 
 Plan: retain the existing measured root height in a presentation-only inset
 context; clear Stack viewport padding; append the measured inset to the existing
@@ -607,8 +615,8 @@ Mapped focused regressions: `scripts/test-public-transport-launcher.ts`, `script
 ## S109 — spacious native Market (ready)
 
 FE-065 S109 governs compact native exploration: active search/filter controls,
-48px switch/toggle targets, a restrained alternate-pane edge, finger-following
-handle-only gestures, reduced motion and preserved map/list state. The accepted
+48px switch/toggle targets, two retained layered cards, dedicated swap gestures,
+compact-height recovery, reduced motion and preserved map/list state. The accepted
 marketing narrative stays available in an intentional About/intro disclosure.
 Use React Native layout/PanResponder/Animated and existing sheets; do not embed
 web dashboard UI or add a gesture provider merely to restyle this page. Staff and
@@ -671,6 +679,13 @@ Android verification remains a separate build/device gate.
 
 ## Test plan
 
+December 13 layered discovery and picker recovery: `test-mobile-market-layout.ts`
+covers retained layers, compact/large-text layouts and filled inquiry clearance;
+`test-mobile-image-upload.ts` covers Cancel, sanitized launch failure and retry.
+Owner-focused/navigation tests retain save/discard behavior with the real picker
+wrapper. Actual Expo/Android journeys and SQL readback are qualified in the
+[launch experience review](../../docs/operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md).
+
  `scripts/test-mobile-contracts.ts`, `scripts/test-mobile-api.ts`,
 mobile typecheck/export, focused Expo web-preview screenshots, and actual Android/iOS
 build/device checks before calling a native release ready.
@@ -695,7 +710,7 @@ No WebView replacement, new provider, schema change or production rollout.
 
 - GIVEN Market opens THEN the compact brand/locale header and introduction sit
   above a full-height map, with Market/Featured/About/More bottom navigation.
-  Search & results opens a left drawer over the mounted map. Search, side-by-side
+  The current FE-065 layered map/product deck keeps both views mounted and exchanges their front/back depth. Search, side-by-side
   category/location controls, independent result-type choices and one paginated
   list remain inside it. No separate scrolling feed beneath a miniature map.
 - WHEN hiding/reopening the drawer or visiting/returning from a product THEN query,
@@ -818,6 +833,12 @@ must not claim an upload succeeded. Existing public/storefront location rules st
 Photo selection uses the operating system picker without requiring broad library
 permission. Selecting individual photos remains available when that permission is
 denied; cancelling selection leaves the current image and success notice unchanged.
+GIVEN the native picker rejects its launch WHEN the owner selects photos THEN
+show a short localized recovery message, retain the existing photo and draft,
+release the busy state and permit retry. Never display native contracts, SDK
+exception text or provider details in that message. Any reopen-app guidance
+first tells the owner to save pending work; reopening never promises that an
+unsaved draft was persisted.
 Malformed inquiry-option deep links must not crash the screen or become trusted
 selection data. After a successful video request, a new request gets a new
 idempotency key while retries of an unfinished request retain the existing key.

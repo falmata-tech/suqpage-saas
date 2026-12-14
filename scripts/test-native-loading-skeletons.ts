@@ -7,15 +7,15 @@ const compiled=build({entryPoints:['apps/mobile/src/ResourceLoading.tsx'],bundle
  b.onResolve({filter:/^(?:react(?:\/jsx-runtime)?|react-native|\.\/(?:ui|runtime))$/},a=>({path:a.path,namespace:'port'}));
  b.onLoad({filter:/.*/,namespace:'port'},a=>({loader:'js',contents:a.path==='react'?`export const useState=initial=>{const i=fixture.cursor++;if(!(i in fixture.states))fixture.states[i]=initial;return[fixture.states[i],value=>fixture.states[i]=value];};export default {};`
  :a.path==='react/jsx-runtime'?`export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
- :a.path==='react-native'?`export const View='View',Text='Text',StyleSheet={create:value=>value},useWindowDimensions=()=>fixture.dimensions;`
+ :a.path==='react-native'?`export const View='View',Text='Text',StyleSheet={create:value=>value,absoluteFill:{position:'absolute',top:0,bottom:0,left:0,right:0}},useWindowDimensions=()=>fixture.dimensions;`
  :a.path==='./runtime'?`export const useApp=()=>({t:key=>key});`
  :`export const Status='Status',colors={line:'#dbe2e3',muted:'#63737a',background:'#f7f9f8'};`}));
 }}]});
 function nodes(value:unknown):Element[]{if(Array.isArray(value))return value.flatMap(nodes);if(!value||typeof value!=='object')return[];const node=value as Element;if(typeof node.type==='function')return nodes(node.type(node.props));return[node,...nodes(node.props.children)];}
 const style=(node:Element)=>Object.assign({},...[node.props.style].flat(Infinity).filter(value=>value&&typeof value==='object')) as Record<string,unknown>;
-async function fixture(){const fixture={cursor:0,states:[] as unknown[],dimensions:{width:390,height:844,fontScale:1}},module={exports:{} as Record<string,(props:Record<string,unknown>)=>unknown>};vm.runInNewContext((await compiled).outputFiles[0].text,{module,exports:module.exports,fixture});return{fixture,render:(props:Record<string,unknown>)=>{fixture.cursor=0;return nodes(module.exports.default(props));}};}
+async function fixture(){const fixture={cursor:0,states:[] as unknown[],dimensions:{width:390,height:844,fontScale:1}},module={exports:{} as Record<string,(props:Record<string,unknown>)=>unknown>};vm.runInNewContext((await compiled).outputFiles[0].text,{module,exports:module.exports,fixture});return{fixture,render:(props:Record<string,unknown>,exportName='default')=>{fixture.cursor=0;return nodes(module.exports[exportName](props));}};}
 test('FE-074 native initial silhouettes match media and responsive catalog rows, with one announcement and no fake controls',async()=>{
- for(const variant of['featured','showroom','product','profile','editor','list','rows','thread','search']){
+ for(const variant of['featured','showroom','product','profile','editor','list','row','rows','thread','search']){
   const f=await fixture(),load={data:null,loading:true,initialLoading:true,error:'',reload(){}};let tree=f.render({load,variant});
   assert.ok(tree.some(node=>node.props.testID==='resource-skeleton-'+variant));assert.equal(tree.filter(node=>node.props.accessibilityLiveRegion==='polite').length,1);
   assert.ok(tree.some(node=>node.props.accessibilityElementsHidden===true&&node.props.importantForAccessibility==='no-hide-descendants'&&node.props['aria-hidden']===true));
@@ -30,6 +30,16 @@ test('FE-074 native initial silhouettes match media and responsive catalog rows,
    }
   }
  }
+});
+test('FE-053 map skeleton stays inside the frame and has no interactive map objects',async()=>{
+ const f=await fixture(),tree=f.render({},'MapSkeleton');
+ const frame=tree.find(node=>node.props.testID==='resource-skeleton-map')!;
+ assert.equal(frame.props.pointerEvents,'none');
+ assert.equal(style(frame).position,'absolute');
+ assert.equal(style(frame).bottom,0);
+ assert.equal(tree.filter(node=>node.props.accessibilityLiveRegion==='polite').length,1);
+ assert.ok(tree.some(node=>node.props.importantForAccessibility==='no-hide-descendants'));
+ assert.ok(!tree.some(node=>['Button','Marker','LoadingBar'].includes(String(node.type))));
 });
 test('FE-074 native refresh and error feedback leaves readable content to its caller and never emits an initial skeleton',async()=>{
  const f=await fixture(),reload=()=>{};

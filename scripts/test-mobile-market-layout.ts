@@ -27,8 +27,8 @@ type Effect = { deps: unknown[]; cleanup?: () => void };
 const bundled = build({ entryPoints: ["apps/mobile/app/(tabs)/index.tsx", "apps/mobile/app/(tabs)/about.tsx", "apps/mobile/src/MarketSearchControls.tsx"], outdir: "/tmp/suqpage-market-components", bundle: true, write: false, platform: "node", format: "cjs", define: {"process.env.EXPO_PUBLIC_API_ORIGIN": '"https://mirtpage.com"'}, plugins: [{
   name: "market-component-ports",
   setup(b) {
-    b.onResolve({ filter: /^(react(?:\/jsx-runtime)?|react-native|react-native-safe-area-context|expo-router)$/ }, args => ({ path: args.path, namespace: "ports" }));
-    b.onResolve({ filter: /(?:^|\/)(runtime|ui|chrome|blocked-businesses|MarketMap|MapGroupPicker|use-market-feed|use-app-foreground|PublicActionDock|use-business-inquiry)$/ }, args => ({ path: args.path.split("/").at(-1)!, namespace: "ports" }));
+    b.onResolve({ filter: /^(react(?:\/jsx-runtime)?|react-native|react-native-svg|react-native-safe-area-context|expo-router)$/ }, args => ({ path: args.path, namespace: "ports" }));
+    b.onResolve({ filter: /(?:^|\/)(runtime|ui|chrome|blocked-businesses|MarketMap|MapGroupPicker|use-market-feed|use-app-foreground|PublicActionDock|use-business-inquiry|public-scroll-inset)$/ }, args => ({ path: args.path.split("/").at(-1)!, namespace: "ports" }));
     b.onLoad({ filter: /.*/, namespace: "ports" }, args => ({ loader: "js", contents:
       args.path === "react" ? `
         export const createContext=initial=>({Provider:'ContextProvider',initial}),useContext=context=>context.initial;export const useState=initial=>{const i=fixture.stateCursor++;if(!(i in fixture.states))fixture.states[i]=typeof initial==='function'?initial():initial;return [fixture.states[i],value=>{fixture.states[i]=typeof value==='function'?value(fixture.states[i]):value;}];};
@@ -36,21 +36,23 @@ const bundled = build({ entryPoints: ["apps/mobile/app/(tabs)/index.tsx", "apps/
         export const useEffect=(create,deps)=>{const i=fixture.effectCursor++,old=fixture.effects[i];if(!old||deps.some((value,j)=>value!==old.deps[j]))fixture.pendingEffects.push(()=>{old?.cleanup?.();fixture.effects[i]={deps,cleanup:create()};});};
         export const useCallback=fn=>fn,useMemo=fn=>fn();export default {};
       ` : args.path === "react/jsx-runtime" ? `export const jsx=(type,props)=>({type,props}),jsxs=jsx,Fragment='Fragment';`
+        : args.path === "react-native-svg" ? `export const SvgXml="SvgXml";`
         : args.path === "react-native" ? `
           export const View='View',Text='Text',Pressable='Pressable',FlatList='FlatList',TextInput='TextInput',ScrollView='ScrollView';
           export const Platform={get OS(){return fixture.platform;}},useWindowDimensions=()=>fixture.dimensions,StyleSheet={create:value=>value};
           export const Keyboard={dismiss:()=>fixture.keyboardDismissals++},BackHandler={addEventListener:(_,fn)=>{fixture.back=fn;return {remove(){if(fixture.back===fn)fixture.back=undefined;}}}},AccessibilityInfo={isReduceMotionEnabled:async()=>false,addEventListener:(_,fn)=>{fixture.reduce=fn;return {remove(){}}}};
           export const PanResponder={create:handlers=>{fixture.gesture=handlers;return {panHandlers:{onMoveShouldSetResponderCapture:handlers.onMoveShouldSetPanResponderCapture,onResponderMove:handlers.onPanResponderMove}}}};
-          export const Animated={View:'AnimatedView',Value:class {constructor(value){this.value=value;this.listeners=new Map();fixture.values.push(this);}addListener(fn){const id=String(this.listeners.size);this.listeners.set(id,fn);return id;}removeListener(id){this.listeners.delete(id);}setValue(value){this.value=value;for(const fn of this.listeners.values())fn({value});}interpolate(options){return options;}},timing:(value,options)=>({start(){fixture.animations.push(options);value.setValue(options.toValue);},stop(){}})};
+          export const Animated={View:'AnimatedView',Value:class {constructor(value){this.value=value;this.listeners=new Map();fixture.values.push(this);}addListener(fn){const id=String(this.listeners.size);this.listeners.set(id,fn);return id;}removeListener(id){this.listeners.delete(id);}setValue(value){this.value=value;for(const fn of this.listeners.values())fn({value});}interpolate(options){return options;}},timing:(value,options)=>({start(callback){fixture.animations.push(options);value.setValue(options.toValue);callback?.({finished:true});},stop(){}})};
         ` : args.path === "react-native-safe-area-context" ? `export const useSafeAreaInsets=()=>({top:0,bottom:0,left:0,right:0});`
-        : args.path === "expo-router" ? `import {useEffect} from 'react';export const router={push:path=>{fixture.routes.push(path);fixture.focused=false;},navigate:path=>fixture.routes.push(path)},useIsFocused=()=>fixture.focused,useLocalSearchParams=()=>fixture.params,useFocusEffect=create=>useEffect(()=>fixture.focused?create():undefined,[fixture.focused,create]);`
+        : args.path === "expo-router" ? `import {useEffect} from 'react';export const router={push:path=>{fixture.routes.push(path);fixture.focused=false;},navigate:path=>fixture.routes.push(path),replace:path=>fixture.routes.push(path)},useIsFocused=()=>fixture.focused,useLocalSearchParams=()=>fixture.params,useFocusEffect=create=>useEffect(()=>fixture.focused?create():undefined,[fixture.focused,create]);`
         : args.path === "use-app-foreground" ? `export const useAppForeground=()=>true;`
         : args.path === "runtime" ? `export const API='https://suqpage.example',useApp=()=>({t:fixture.t,locale:fixture.locale}),request=async()=>{throw Error('No API request expected in the component fixture');};`
-        : args.path === "use-market-feed" ? `export const useMarketFeed=()=>fixture.feed;`
+        : args.path === "use-market-feed" ? `export const useMarketFeed=(_key,_load,_initial,options)=>{fixture.feedEnabled.push(options.enabled);return fixture.feed;};`
         : args.path === "blocked-businesses" ? `export const useBlockedBusinesses=()=>({ready:true,list:[]});`
         : args.path === "MarketMap" ? `export default 'MarketMap';`
         : args.path === "MapGroupPicker" ? `export default 'MapGroupPicker';`
-        : args.path === "use-business-inquiry" ? "export const businessInquiries={};"
+        : args.path === "use-business-inquiry" ? "export const businessInquiries={},useQuoteInventory=()=>({groups:fixture.inquiryGroups});"
+        : args.path === "public-scroll-inset" ? "export const usePublicScrollInset=()=>fixture.actionClearance;"
         : args.path === "PublicActionDock" ? `export default 'PublicActionDock';`
         : args.path === "chrome" ? `export const BuyingLauncher='BuyingLauncher',IconButton='IconButton',Sheet='Sheet',CategoryArt='CategoryArt';`
         : `export const Screen='Screen',Copy='Copy',Photo='Photo',Status='Status',Icon='Icon',Button='Button',Field='Field',Chip='Chip',colors={ink:'#222',line:'#ddd',brand:'#c43a00',soft:'#fff1e9'},useOpenLink=()=>async url=>{fixture.openedLinks.push(url);};`,
@@ -60,12 +62,12 @@ const bundled = build({ entryPoints: ["apps/mobile/app/(tabs)/index.tsx", "apps/
 
 function fixture() {
   return {
-    states: [] as unknown[], refs: [] as { current: unknown }[], effects: [] as Effect[], pendingEffects: [] as (() => void)[], stateCursor: 0, refCursor: 0, effectCursor: 0,
+    inquiryGroups: [] as {id:number;lines:unknown[]}[],actionClearance:96,states: [] as unknown[], refs: [] as { current: unknown }[], effects: [] as Effect[], pendingEffects: [] as (() => void)[], stateCursor: 0, refCursor: 0, effectCursor: 0,
     values: [] as Array<{ value: number }>, animations: [] as Array<{ toValue: number; duration: number }>, gesture: undefined as Handlers | undefined,
     reduce: undefined as ((value: boolean) => void) | undefined, back: undefined as (() => boolean) | undefined,
     platform: 'android',dimensions:{width:390,height:844,fontScale:1},focused:true,params:{} as Record<string,string|string[]>,storage:new Map<string,string>(),storageDenied:false,storageWrites:[] as string[],
     browserListeners:new Map<string,()=>void>(),historyWrites:[] as Array<{state:unknown;url:string}>,historyState:{key:'framework-history-key'},locationSearch:'',locationPathname:'/',
-    locale:'en',keyboardDismissals: 0, routes: [] as unknown[],openedLinks:[] as string[], t: (value: string,values?:Record<string,string|number>) => values?value.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g,(token,key:string)=>Object.hasOwn(values,key)?String(values[key]):token):value,
+    locale:'en',keyboardDismissals: 0, routes: [] as unknown[],feedEnabled:[] as boolean[],openedLinks:[] as string[], t: (value: string,values?:Record<string,string|number>) => values?value.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g,(token,key:string)=>Object.hasOwn(values,key)?String(values[key]):token):value,
     feed: { batch: { data: { showrooms: [], categories: [], places: [], countries: [] }, items: [] as unknown[] }, loading: false, snapshotCurrent:true,initialLoading:false,displayedSnapshotKey:'scope=products',get updating():boolean{return this.loading;}, error: "", moreError: "", retry() {}, loadMore() {} },
   };
 }
@@ -80,6 +82,22 @@ test('FE-074 native Market retains the displayed feed/scroll during criteria upd
  state.feed.loading=false;state.feed.snapshotCurrent=true;state.feed.displayedSnapshotKey='scope=products&q=new';tree=render();assert.equal(scrolled.length,1,'Only the committed new result key resets the list');
 });
 const nodes = (element: Element): Element[] => [element, ...[element.props.children].flat(Infinity).filter((value): value is Element => value !== null && typeof value === "object" && "props" in value).flatMap(nodes)];
+test('FE-065 an obsolete mobile Market link shows recovery without enabling either search',async()=>{
+ const state=fixture();
+ state.params={offeringType:'service'};
+ const render=await component('index',state),tree=render();
+ assert.ok(tree.some(node=>node.props.accessibilityRole==='alert'));
+ assert.ok(!tree.some(node=>node.type==='MarketMap'));
+ assert.equal(state.feedEnabled.length,2);
+ assert.ok(state.feedEnabled.every(enabled=>enabled===false));
+ assert.deepEqual(state.storageWrites,[]);
+ const clear=tree.find(node=>node.type==='Button'&&node.props.label==='Clear filters');
+ assert.ok(clear);
+ (clear.props.onPress as ()=>void)();
+ assert.deepEqual(state.routes,['/?view=map']);
+ state.params={view:'map'};
+ assert.ok(render().some(node=>node.type==='MarketMap'));
+});
 function style(element: Element) { return Object.assign({}, ...[element.props.style].flat().filter(value => value && typeof value === "object")) as Record<string, unknown>; }
 test('FE-065 S181 native Market replaces the marketing paragraph with one compact visible heading',async()=>{
  const state=fixture();state.dimensions={width:320,height:700,fontScale:1};
@@ -93,7 +111,7 @@ test('FE-065 S181 native Market replaces the marketing paragraph with one compac
  assert.ok(tree.indexOf(intro)<tree.findIndex(node=>node.props.testID==='market-stage'));
  assert.equal(style(intro).position,undefined,'Introduction takes layout space instead of blocking the map');
 });
-test('FE-065 S181 attribution belongs to the full-width map and has no public transport dock',async()=>{
+test('FE-065 S181 attribution belongs to the retained foreground map and has no public transport dock',async()=>{
  for(const viewport of [{width:390,height:844,stage:500,legalHeight:17},{width:320,height:480,stage:164,legalHeight:32},{width:844,height:390,stage:74,legalHeight:17}]){
   const state=fixture();state.dimensions={width:viewport.width,height:viewport.height,fontScale:1};
   const render=await component('index',state);let tree=render();
@@ -101,12 +119,12 @@ test('FE-065 S181 attribution belongs to the full-width map and has no public tr
   let attribution=tree.find(node=>node.props.testID==='market-map-attribution')!;
   assert.ok(nodes(tree.find(node=>node.props.testID==='market-map-panel')!).includes(attribution),'The legal link floats inside the same hidden/mounted map pane');
   assert.equal(style(attribution).position,'absolute');assert.equal(style(attribution).bottom,0);assert.equal(attribution.props.accessibilityRole,'link');
-  assert.ok(nodes(attribution).some(node=>node.type==='Text'&&node.props.children==='© OpenStreetMap contributors'));
+  assert.ok(nodes(attribution).some(node=>node.type==='Text'&&[node.props.children].flat().join('')==='© OpenStreetMap contributors'));
   (attribution.props.onLayout as(event:{nativeEvent:{layout:{height:number}}})=>void)({nativeEvent:{layout:{height:viewport.legalHeight}}});tree=render();attribution=tree.find(node=>node.props.testID==='market-map-attribution')!;
   const a=style(attribution);assert.ok(Number(a.maxWidth)<=viewport.width);
   assert.equal(tree.filter(node=>node.props.testID==='market-public-actions').length,0,'Market has no public transport dock');
   await(attribution.props.onPress as()=>Promise<void>)();assert.deepEqual(state.openedLinks,['https://www.openstreetmap.org/copyright']);
-  assert.equal(style(tree.find(node=>node.props.testID==='market-map-panel')!).width,viewport.width,'No counterpart strip is reserved beside the canvas');
+  assert.equal(Number(style(tree.find(node=>node.props.testID==='market-map-panel')!).width)+24,viewport.width,'The front card is slightly narrower, leaving visible rear edges');
  }
 });
 function resetHooks(state:ReturnType<typeof fixture>) {
@@ -147,32 +165,32 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.equal(controls()[0].props.scope, "businesses");
   (controls()[0].props.onChange as (value: Record<string, unknown>) => void)({ ...(controls()[0].props.value as Record<string, unknown>), query: "Local workshop" });
   tree = render();
-  assert.equal(map().props.height, 500, "No permanent70px spacer is subtracted from the map");
   const mapPane=tree.find(node=>node.props.testID==='market-map-panel')!,drawer=tree.find(node=>node.props.testID==='search-drawer')!;
-  assert.equal(style(mapPane).width,390,'S181 removes the reserved blank right strip from the map');
-  assert.equal(style(drawer).width,390);assert.equal(style(drawer).left,0,'The product pane fills the canvas behind its floating handle');
-  assert.deepEqual(Array.from((style(mapPane).transform as Array<{translateX:{outputRange:number[]}}>)[0].translateX.outputRange),[0,-390]);
-  assert.deepEqual(Array.from((style(drawer).transform as Array<{translateX:{outputRange:number[]}}>)[0].translateX.outputRange),[390,0]);
-  assert.equal(style(tree.find(node => node.type === "AnimatedView" && style(node).left === 0)!).top, 0);
-  assert.equal(style(tree.find(node=>node.type==='AnimatedView'&&style(node).left===0)!).pointerEvents,'auto');assert.equal(style(tree.find(node=>node.props.testID==='search-drawer')!).pointerEvents,'none');
+  assert.equal(Number(map().props.height)+Number(style(mapPane).top)+Number(style(mapPane).bottom),500,'Map height follows the actual front card, including its reserved rear switch lane');
+  for(const pane of[mapPane,drawer]){assert.ok(Number(style(pane).left)>0);assert.equal(Number(style(pane).width)+Number(style(pane).left)*2,390);}
+  const mapTransforms=style(mapPane).transform as Array<Record<string,{outputRange:number[]}>>;
+  const productTransforms=style(drawer).transform as Array<Record<string,{outputRange:number[]}>>;
+  assert.equal(mapTransforms[0].translateX.outputRange.at(-1),0,'The rear map stays on screen');
+  assert.equal(productTransforms[0].translateX.outputRange[0],0,'The rear product view stays on screen');
+  assert.ok(mapTransforms[1].translateY.outputRange.at(-1)!>0);assert.ok(productTransforms[1].translateY.outputRange[0]>0);
+  assert.equal(style(mapPane).pointerEvents,'auto');assert.equal(style(drawer).pointerEvents,'none');
   assert.ok(!tree.filter(node=>node.type==='AnimatedView').some(node=>Object.hasOwn(node.props,'pointerEvents')),'RNWeb pane hit testing uses supported style properties');
-  assert.equal(style(handle()).minWidth, 48); assert.equal(style(handle()).minHeight, 48);
-  const handleFrame=tree.find(node=>node.type==='AnimatedView'&&style(node).width===48&&style(node).height===48)!;
-  assert.equal(style(handleFrame).left,16,"Handle remains inset from the screen edge");
-  const travel=(style(handleFrame).transform as Array<{translateX:{outputRange:number[]}}>)[0].translateX.outputRange;
-  assert.deepEqual(Array.from(travel),[310,0],"Products starts on the right and its handle travels to the left");
+  assert.ok(Number(style(handle()).minHeight)>=48);
+  const handleFrame=tree.find(node=>node.props.testID==='market-pane-handle')!;
+  const footerTop=500-Number(style(handleFrame).bottom)-Number(style(handleFrame).height);
+  assert.ok(footerTop>=Number(style(mapPane).top)+Number(map().props.height),'The rear switch never covers the foreground map or list');
   assert.equal(typeof handleFrame.props.onMoveShouldSetResponderCapture,'function','The wrapper owns drag capture because Pressable overwrites supplied responder handlers');
   assert.ok(!('onResponderMove' in handle().props),'Pressable keeps its independent click/keyboard responder');
   const modes = tree.filter(node => node.props.accessibilityRole === "tab");
-  assert.ok(modes.every(mode => style(mode).minHeight === 44),'Compact mode tabs keep 44px touch targets');
+  assert.ok(modes.every(mode => Number(style(mode).minHeight)>=48),'Mode tabs keep 48px touch targets');
   assert.deepEqual(modes.map(mode=>mode.props['aria-selected']),[true,false],"Browser selection aliases match the native state");
-  assert.ok(tree.some(node => node.type === "Text" && node.props.accessibilityRole === "header" && node.props.children === "AfricMade Market"));
+  assert.ok(tree.some(node => node.type === "Text" && node.props.accessibilityRole === "header" && node.props.children === "AfricMade Showrooms"));
   const gesture = state.gesture!;
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 5, dy: 0, vx: 0 }), false);
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 20, dy: 30, vx: 0 }), false, "Vertical motion is not a pane swipe");
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 20, dy: 1, vx: 0 }), true);
   assert.equal(gesture.onMoveShouldSetPanResponderCapture({}, { dx: 20, dy: 1, vx: 0 }), true, "The wrapper can take over a horizontal drag from the inner Pressable");
-  assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'back','Initial handle points left to reveal Products');
+  assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'package','The rear product card has a recognizable product label and icon');
   gesture.onPanResponderGrant();
   gesture.onPanResponderMove({}, { dx: -40, dy: 0, vx: 0 });
   gesture.onPanResponderRelease({}, { dx: -40, dy: 0, vx: 0 });
@@ -183,14 +201,16 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   gesture.onPanResponderRelease({}, { dx: -200, dy: 0, vx: 0 });
   tree = render();
   assert.equal(controls()[0].props.scope, "products");
-  assert.equal(style(tree.find(node=>node.props.testID==='search-drawer')!).pointerEvents,'auto');assert.equal(style(tree.find(node=>node.type==='AnimatedView'&&style(node).left===0)!).pointerEvents,'none');
+  assert.equal(style(tree.find(node=>node.props.testID==='search-drawer')!).pointerEvents,'none','Touch remains fenced while the granted swipe settles');
+  tree=render();
+  assert.equal(style(tree.find(node=>node.props.testID==='search-drawer')!).pointerEvents,'auto');assert.equal(style(tree.find(node=>node.props.testID==='market-map-panel')!).pointerEvents,'none');
   assert.equal((controls()[0].props.value as { query: string }).query, "Local workshop", "Products use the last map criteria");
   (controls()[0].props.onChange as (value: Record<string, unknown>) => void)({ ...(controls()[0].props.value as Record<string, unknown>), query: "Chair" });
   tree = render();
   assert.equal(tree.filter(node => node.type === "MarketMap").length, 1, "Switching does not conditionally remove the map");
   assert.equal(tree.filter(node => node.type === "FlatList").length, 1, "The same list remains mounted when switching");
   assert.equal(state.values[0].value, 1);
-  assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'arrow','Open Products handle points right to restore the map');
+  assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'map','The rear map retains a recognizable label and icon');
   state.gesture!.onPanResponderGrant();
   state.gesture!.onPanResponderMove({}, { dx: 220, dy: 0, vx: 0 });
   assert.ok(state.values[0].value < 0.5);
@@ -227,7 +247,7 @@ test('FE-053 S153 inactive Market panes preserve native hiding and explicitly is
   const state=fixture();state.platform=platform;const render=await component('index',state);let tree=render();
   for(const products of[false,true,false]){
    selectMode(tree,products);tree=render();
-   const map=tree.find(node=>node.type==='AnimatedView'&&style(node).left===0)!,drawer=tree.find(node=>node.props.testID==='search-drawer')!;
+   const map=tree.find(node=>node.props.testID==='market-map-panel')!,drawer=tree.find(node=>node.props.testID==='search-drawer')!;
    for(const[pane,hidden,label]of[[map,products,'Map control'],[drawer,!products,'Product control']] as const){
     assert.equal(pane.props.accessibilityElementsHidden,hidden);assert.equal(pane.props.importantForAccessibility,hidden?'no-hide-descendants':'auto');
     assert.equal(pane.props['aria-hidden'],hidden,'The installed Web adapter needs explicit hidden state');assert.equal(pane.props.inert,platform==='web'?hidden:undefined,'Only Web receives the DOM inert property');
@@ -307,7 +327,7 @@ test('FE-081 native supply filters keep incomplete quantities out of requests un
 });
 
 test('FE-065 S181 native filter readiness distinguishes an initial read from loaded empty facets',async()=>{
- for(const width of [390,844]){
+ for(const width of [390,1100]){
   const state=fixture();state.dimensions={width,height:844,fontScale:1};const render=await component('MarketSearchControls',state);
   const props={scope:'businesses',value:emptyMarketSearch(),onChange(next:MarketSearch){props.value=next;},metadata:null as null|{categories:never[];countries:never[];places:never[]}};
   let tree=render(props);const entry=()=>tree.find(node=>width===390?node.props.testID==='businesses-filter-trigger':node.props.accessibilityLabel==='Category')!;
@@ -352,7 +372,7 @@ test('FE-065 S181 wide filter dismissal restores its direct trigger without rela
 });
 test('FE-065 S181 native filter dismissal returns to a visible enabled trigger after responsive changes',async()=>{
  for(const startsWide of [false,true]){
-  const state=fixture();state.dimensions={width:startsWide?844:390,height:startsWide?390:844,fontScale:1};
+  const state=fixture();state.dimensions={width:startsWide?1100:390,height:startsWide?390:1100,fontScale:1};
   const render=await component('MarketSearchControls',state),value={...emptyMarketSearch(),query:'retained search',countries:['ET']},props={scope:'businesses',value,onChange(){},metadata:{categories:[],countries:[],places:[]}};
   let tree=render(props),oldFocus=0,newFocus=0;
   if(startsWide){
@@ -364,8 +384,8 @@ test('FE-065 S181 native filter dismissal returns to a visible enabled trigger a
    (trigger.props.ref as {current:unknown}).current={focus:()=>oldFocus++};(trigger.props.onPress as()=>void)();tree=render(props);
    (trigger.props.ref as {current:unknown}).current=null;
   }
-  state.dimensions={width:startsWide?390:844,height:startsWide?844:390,fontScale:1};
-  (tree.find(node=>node.props.testID==='businesses-controls')!.props.onLayout as(event:{nativeEvent:{layout:{width:number}}})=>void)({nativeEvent:{layout:{width:startsWide?366:820}}});tree=render(props);
+  state.dimensions={width:startsWide?390:1100,height:startsWide?1100:390,fontScale:1};
+  (tree.find(node=>node.props.testID==='businesses-controls')!.props.onLayout as(event:{nativeEvent:{layout:{width:number}}})=>void)({nativeEvent:{layout:{width:startsWide?366:1076}}});tree=render(props);
   if(startsWide)(tree.find(node=>node.props.testID==='businesses-filter-trigger')!.props.ref as {current:unknown}).current={focus:()=>newFocus++};
   else(tree.find(node=>node.props.accessibilityLabel==='Category')!.props.ref as(value:{focus:()=>void})=>void)({focus:()=>newFocus++});
   (tree.find(node=>node.type==='Sheet'&&node.props.visible===true)!.props.onClose as()=>void)();tree=render(props);
@@ -569,31 +589,20 @@ test('FE-053 S140 group picker and retained detail require a current terminal re
   (tree.find(n=>n.type==='MarketMap')!.props.onSelect as(value:typeof shops[number])=>void)(shops[2]);tree=render();assert.ok(tree.some(n=>n.type==='Sheet'&&n.props.title==='Business'&&n.props.visible===true),'An isolated shop keeps its existing preview behavior at every zoom');
 });
 
-test('FE-053 S127 short portrait and landscape keep48px map controls clear of the peek without public transport',async()=>{
-  type Box={x:number;y:number;width:number;height:number};
-  const overlaps=(a:Box,b:Box)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
-  // Existing Chrome's320x480 stage was116px; its duplicated48px Market strip
-  // is part of the short-height budget.844x390 has26px before that recovery.
-  for(const viewport of [{width:320,height:480,baseStage:116},{width:844,height:390,baseStage:26}]){
-    const state=fixture();state.dimensions={width:viewport.width,height:viewport.height,fontScale:1};
-    const render=await component('index',state);let tree=render();
-    const heading=tree.find(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Market')!;
-    assert.equal(style(heading).position,'absolute');assert.equal(style(heading).height,1,'The localized primary heading remains programmatic without a duplicate visual title row');
-    const stageHeight=viewport.baseStage+48;
-    (tree.find(n=>n.props.testID==='market-stage')!.props.onLayout as(event:{nativeEvent:{layout:{height:number}}})=>void)({nativeEvent:{layout:{height:stageHeight}}});tree=render();
-    for(const products of [false,true]){
-      selectMode(tree,products);tree=render();
-      const paneWidth=viewport.width-16,tools=style(tree.find(n=>n.props.testID==='map-tools')!),buttons=tree.filter(n=>n.type==='IconButton'&&['Zoom in','Zoom out','Reset map'].includes(String(n.props.label)));
-      assert.equal(buttons.length,3);assert.ok(buttons.every(n=>n.props.touchSize===48),'The actual map IconButtons request full48px pressable targets');
-      assert.equal(tools.flexDirection,'row');const toolsWidth=3*48+2*Number(tools.gap),toolsX=tools.left===undefined?paneWidth-Number(tools.right)-toolsWidth:Number(tools.left);
-      const toolBoxes=buttons.map((_,i)=>({x:toolsX+i*(48+Number(tools.gap)),y:Number(tools.top),width:48,height:48}));
-      const peek=style(tree.find(n=>n.type==='AnimatedView'&&style(n).width===48&&style(n).height===48)!),travel=(peek.transform as Array<{translateX:{outputRange:number[]}}>)[0].translateX.outputRange;
-      const peekBox={x:Number(peek.left)+travel[products?1:0],y:stageHeight/2+Number(peek.marginTop),width:Number(peek.width),height:Number(peek.height)};
-      assert.equal(tree.filter(n=>n.props.testID==='market-public-actions').length,0);
-      for(const box of [...(products?[]:toolBoxes),peekBox]){assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width&&box.y+box.height<=stageHeight,JSON.stringify({viewport,products,box}));assert.ok(box.width>=48&&box.height>=48);}
-      if(!products)for(const box of toolBoxes)assert.ok(!overlaps(box,peekBox),'Visible zoom/reset cannot be blocked by the peek');
-    }
+test('FE-053 short portrait and landscape reuse the selector for swaps and preserve map targets',async()=>{
+ for(const viewport of[{width:320,height:480,stage:164},{width:844,height:390,stage:74}]){
+  const state=fixture();state.dimensions={width:viewport.width,height:viewport.height,fontScale:1};const render=await component('index',state);let tree=render();
+  (tree.find(n=>n.props.testID==='market-stage')!.props.onLayout as(event:unknown)=>void)({nativeEvent:{layout:{height:viewport.stage,width:viewport.width}}});tree=render();
+  for(const products of[false,true]){
+   selectMode(tree,products);tree=render();const pane=style(tree.find(n=>n.props.testID==='market-map-panel')!),map=tree.find(n=>n.type==='MarketMap')!,tools=style(tree.find(n=>n.props.testID==='map-tools')!);
+   assert.equal(tree.filter(n=>n.props.testID==='market-pane-handle').length,0,'A short viewport does not lose another footer lane');
+   const swipe=tree.find(n=>n.props.testID==='compact-deck-swipe')!;assert.ok(swipe);assert.equal(typeof swipe.props.onMoveShouldSetResponderCapture,'function');
+   const tabs=nodes(swipe).filter(n=>n.props.accessibilityRole==='tab');assert.equal(tabs.length,2);assert.ok(tabs.every(n=>Number(style(n).minHeight)>=48));
+   assert.equal(tools.flexDirection,'row');const buttons=tree.filter(n=>n.type==='IconButton');assert.equal(buttons.length,3);assert.ok(buttons.every(n=>n.props.touchSize===48));
+   assert.ok(Number(tools.top)+48<=Number(map.props.height),'Zoom/reset stay inside the foreground map');assert.ok(12+3*48+2*Number(tools.gap)<=Number(pane.width));
+   assert.equal(tree.filter(n=>n.type==='MarketMap').length,1);assert.equal(tree.filter(n=>n.type==='FlatList').length,1);
   }
+ }
 });
 
 test('FE-053 Expo short-map toolbar clears its compiled right inset instead of intercepting empty map background',async()=>{
@@ -620,7 +629,7 @@ test('FE-065 S143 actual Market keeps full-width compact modes and one non-layou
   for(const width of [320,390,844,1440]){
     const state=fixture();state.dimensions={width,height:width===844?390:844,fontScale:1};
     const render=await component('index',state);let tree=render();
-    const headings=tree.filter(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Market');
+    const headings=tree.filter(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Showrooms');
     assert.equal(headings.length,1);assert.equal(style(headings[0]).position,'absolute');assert.equal(style(headings[0]).width,1);assert.equal(style(headings[0]).height,1);
     const row=tree.find(n=>n.props.testID==='market-mode-row')!,children=nodes(row).filter(node=>node.props.accessibilityRole==='tablist');
     assert.equal(children.length,1);assert.equal(style(row).justifyContent,'center');assert.equal(style(row).paddingBottom,undefined);assert.equal(style(children[0]).padding,undefined);assert.equal(style(children[0]).width,'100%','The phone switch spans the map width');
@@ -653,7 +662,7 @@ test('FE-065 S181 native controls retain direct wide filters and a single labell
       const state=fixture();state.dimensions=dimensions;const render=await component('MarketSearchControls',state);
       const props={scope,value:{query:'chairs',categories:['furniture'],countries:['ET'],cities:['ET:Addis Ababa'],madeToOrder:true,page:1},onChange(){},metadata:{categories:[],countries:[],places:[]}};
       let tree=render(props),root=tree.find(n=>n.props.testID===scope+'-controls')!,search=tree.find(n=>n.props.testID===scope+'-search')!;
-      const wide=dimensions.width-24>=760&&dimensions.fontScale<=1.3;
+      const wide=dimensions.width-24>=960&&dimensions.fontScale<=1.3;
       assert.equal(style(root).flexDirection,'row');assert.equal(style(search).minWidth,wide?220:0);
       assert.equal(style(nodes(search).find(node=>node.type==='TextInput')!).fontSize,16,'Search text remains readable and avoids phone-web focus magnification');
       if(!wide){
@@ -672,7 +681,7 @@ test('FE-065 S181 native controls retain direct wide filters and a single labell
       if(dimensions.fontScale>1.3)assert.ok(choices.every(n=>style(n).flexBasis==='auto'&&style(n).flexShrink===0&&nodes(n).filter(c=>c.type==='Text').every(c=>c.props.numberOfLines===undefined)),'Enlarged text keeps intrinsic wrapping rows in the existing vertical sheet');
       if(wide){
         (root.props.onLayout as(event:{nativeEvent:{layout:{width:number}}})=>void)({nativeEvent:{layout:{width:700}}});tree=render(props);assert.ok(tree.some(n=>n.props.testID===scope+'-filter-trigger'),'Measured space, not screen width alone, chooses compact controls');
-        (tree.find(n=>n.props.testID===scope+'-controls')!.props.onLayout as(event:{nativeEvent:{layout:{width:number}}})=>void)({nativeEvent:{layout:{width:760}}});tree=render(props);assert.ok(!tree.some(n=>n.props.testID===scope+'-filter-trigger'));assert.ok(tree.some(n=>n.props.testID===scope+'-filters'));
+        (tree.find(n=>n.props.testID===scope+'-controls')!.props.onLayout as(event:{nativeEvent:{layout:{width:number}}})=>void)({nativeEvent:{layout:{width:960}}});tree=render(props);assert.ok(!tree.some(n=>n.props.testID===scope+'-filter-trigger'));assert.ok(tree.some(n=>n.props.testID===scope+'-filters'));
       }
     }
   }
@@ -694,7 +703,7 @@ test('FE-065 S128 actual RNWeb View receives no raw idle status text while loadi
     }finally{console.error=originalError;}
     assert.deepEqual(reported.filter(message=>message.includes('Unexpected text node')),[],'Actual RNWeb must not emit a LogBox warning for the settled empty error');
     assert.ok(children.every(child=>typeof child!=='string'&&typeof child!=='number'),'Conditional status cannot leak a falsy text primitive under View');
-    const list=tree.find(node=>node.type==='FlatList')!;const header=nodes(list.props.ListHeaderComponent as Element);const statuses=[...tree,...header].filter(n=>n.type==='Status');assert.equal(statuses.length,status.loading||status.error?1:0);
+    const statuses=tree.filter(n=>n.type==='Status');assert.equal(statuses.length,status.loading||status.error?1:0);
     if(status.loading)assert.equal(statuses[0].props.refreshing,true,'Pending read feedback stays local to the map overlay or product header');
     if(status.error){assert.equal(statuses[0].props.error,status.error);assert.equal(typeof statuses[0].props.retry,'function');}
   }
@@ -752,4 +761,37 @@ test('FE-065 S181 installed RNWeb filter overview keeps intrinsic rows above act
   const details=JSON.stringify({locale,width,fontScale,scope,geometry});assert.equal(geometry.rows.length,5,details);assert.ok(geometry.height>=geometry.rows.reduce((sum,row)=>sum+row.height,0)+(geometry.rows.length-1)*8-1,'Overview reserves intrinsic height for every complete row '+details);assert.ok(geometry.rows.every(row=>row.height>=48&&row.top>=geometry.top-.5&&row.bottom<=geometry.bottom+.5),'Rows stay inside the intrinsic overview '+details);assert.ok(geometry.actions.top>=geometry.rows.at(-1)!.bottom+7,'Actions cannot overlay any filter choice '+details);
   await sheet.getByRole('button',{name:t('Category'),exact:true}).click();await sheet.getByText(t('Categories'),{exact:true}).waitFor();await sheet.getByRole('button',{name:t('Back to filters'),exact:true}).click();await sheet.getByRole('button',{name:t('Done'),exact:true}).click();await page.getByTestId(scope+'-filter-trigger').waitFor();assert.equal(await sheet.count(),0);assert.deepEqual(errors,[]);await page.close();
  }}finally{await browser.close();}
+});
+
+test('FE-065 rear-card switch stays outside both panes and below the foreground content',async()=>{
+ const state=fixture(),render=await component('index',state);let tree=render();selectMode(tree,true);tree=render();
+ const header=tree.find(n=>n.props.testID==='product-feed-heading')!,feed=tree.find(n=>n.props.testID==='product-feed')!,handle=tree.find(n=>n.props.testID==='market-pane-handle')!,pane=tree.find(n=>n.props.testID==='search-drawer')!;
+ assert.ok(header&&feed&&handle);assert.ok(!nodes(feed).includes(header));assert.ok(!nodes(pane).includes(handle));
+ assert.ok(Number(style(handle).height)>=48);assert.ok(Number(style(pane).bottom)>=Number(style(handle).bottom)+Number(style(handle).height),'No feed item or inquiry action can extend beneath the switch');
+ assert.ok(!nodes(tree.find(n=>n.props.testID==='market-map-panel')!).includes(handle));
+});
+
+test('FE-065 short native viewports give introductory space back to the product feed',async()=>{
+ for(const dimensions of[{width:320,height:480,fontScale:1},{width:844,height:390,fontScale:1}]){
+  const state=fixture();state.dimensions=dimensions;const render=await component('index',state);const tree=render();
+  assert.ok(!tree.some(node=>node.props.testID==='market-introduction'));
+  assert.ok(tree.some(node=>node.type==='Text'&&node.props.accessibilityRole==='header'&&node.props.children==='AfricMade Showrooms'),'The accessible page title remains');
+ }
+});
+
+
+test('FE-065 enlarged native text reuses intrinsic mode targets instead of a fixed-height rear strip',async()=>{
+ for(const fontScale of[1.5,2]){const state=fixture();state.dimensions={width:390,height:844,fontScale};const render=await component('index',state);let tree=render();
+  assert.ok(!tree.some(n=>n.props.testID==='market-pane-handle'),'A fixed rear strip cannot constrain scaled labels');
+  const target=tree.find(n=>n.props.testID==='compact-deck-swipe')!;assert.ok(target);const modes=nodes(target).filter(n=>n.props.accessibilityRole==='tab');assert.equal(modes.length,2);assert.ok(modes.every(n=>Number(style(n).minHeight)>=48));
+  selectMode(tree,true);tree=render();assert.equal(marketControls(tree).props.scope,'products');assert.equal(tree.filter(n=>n.type==='MarketMap').length,1);assert.equal(tree.filter(n=>n.type==='FlatList').length,1);
+ }
+});
+
+test('FE-065 filled inquiry reserves its measured lane without wasting the empty Market viewport',async()=>{
+ const state=fixture(),render=await component('index',state);let tree=render();
+ assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
+ state.inquiryGroups=[{id:22,lines:[{}]}];tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,96);
+ state.actionClearance=144;tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,144);
+ state.inquiryGroups=[];tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
 });

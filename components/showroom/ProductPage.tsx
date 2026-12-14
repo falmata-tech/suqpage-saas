@@ -48,7 +48,7 @@ export default function ProductPage({ product, backHref, onBack, onAdd, onInquir
         {(minimumOrder || maximumOrder || product.lead_time_summary || product.capacity_summary) ? <dl className={styles.facts}>
           {minimumOrder ? <div><dt>{t("Minimum order")}</dt><dd>{minimumOrder}</dd></div> : null}
           {maximumOrder ? <div><dt>{t("Maximum order")}</dt><dd>{maximumOrder}</dd></div> : null}
-          {product.lead_time_summary ? <div><dt>{t("Typical lead time")}</dt><dd>{product.lead_time_summary}</dd></div> : null}
+          {product.lead_time_summary ? <div><dt>{t("Usual preparation time")}</dt><dd>{product.lead_time_summary}</dd></div> : null}
           {product.capacity_summary ? <div><dt>{t("Supply capacity")}</dt><dd>{product.capacity_summary}</dd></div> : null}
         </dl> : null}
         {product.description ? <p className={styles.description}>{product.description}</p> : null}

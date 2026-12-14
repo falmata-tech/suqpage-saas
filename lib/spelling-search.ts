@@ -34,12 +34,15 @@ const publicationJoin = `LEFT JOIN owner_page_publications publication ON public
   AND publication.revision=(SELECT max(revision) FROM owner_page_publications WHERE business_id=b.id)`;
 const businessFields = ['b.name','b.handle','b.tagline',"COALESCE(publication.content_json::jsonb->>'about',b.description)",'p.city','p.zone','p.region'];
 const seedSources = [
-  { from: `products product JOIN businesses b ON b.id=product.business_id ${businessJoin}`, id: 'product.id', text: indexedSearchText(['product.name','product.description']), extra: "AND product.is_published=1 AND product.offering_kind<>'service'" },
+  { from: 'products product CROSS JOIN scope', product: true, id: 'product.id', text: indexedSearchText(['product.name','product.description']), extra: "AND product.is_published=1 AND product.offering_kind<>'service'" },
   { from: `businesses b ${businessJoin}`, id: 'NULL::bigint', text: indexedSearchText(['b.name','b.handle','b.tagline','b.description']), extra: '' },
   { from: `businesses b ${businessJoin}`, id: 'NULL::bigint', text: indexedSearchText(['p.city','p.zone','p.region']), extra: '' },
   { from: `owner_page_publications publication JOIN businesses b ON b.id=publication.business_id ${businessJoin}`, id: 'NULL::bigint', text: indexedSearchText(["publication.content_json::jsonb->>'about'"]), extra: 'AND publication.revision=(SELECT max(revision) FROM owner_page_publications WHERE business_id=b.id)' },
 ];
 
+// Keep product eligibility inside a correlated predicate (OFFSET 0 prevents
+// flattening it into a full-catalog taxonomy join/sort before the KNN limit).
+// Filters still run before LIMIT 32; no ineligible seed consumes that budget.
 // KNN probes are bounded before scoring; no full catalog is transferred to JS.
 export const SPELLING_SEARCH_SQL = `WITH scope AS MATERIALIZED (
   SELECT ?::text industry,?::jsonb locations,?::text scale,ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint) exact_businesses
@@ -49,8 +52,10 @@ export const SPELLING_SEARCH_SQL = `WITH scope AS MATERIALIZED (
   FROM jsonb_array_elements(?::jsonb) term
 ), seeds AS MATERIALIZED (
   ${seedSources.map(source => `SELECT nearest.business_id,nearest.product_id FROM terms term
-    CROSS JOIN LATERAL (SELECT b.id business_id,${source.id} product_id
-      FROM ${source.from} WHERE term.fuzzy AND ${eligible} ${source.extra}
+    CROSS JOIN LATERAL (SELECT ${source.product?'product.business_id':'b.id'} business_id,${source.id} product_id
+      FROM ${source.from} WHERE term.fuzzy AND ${source.product?`EXISTS (
+        SELECT 1 FROM businesses b JOIN business_discovery_profiles p ON p.business_id=b.id /* seed taxonomy */
+        WHERE b.id=product.business_id AND ${eligible} /* product seed */ OFFSET 0)`:eligible} ${source.extra}
       ORDER BY ${source.text} OPERATOR(extensions.<->>) term.word
       LIMIT ${CANDIDATES_PER_FIELD}) nearest`).join('\nUNION\n')}
 ), candidate_products AS MATERIALIZED (
@@ -111,9 +116,8 @@ export async function findSpellingMatches(scope: SpellingScope, port: SpellingSe
     const productScope=`(scope.industry='all' OR department.industry=ANY(string_to_array(scope.industry,',')))
       AND (scope.discovery->>'subcategory' IS NULL OR ${MARKET_SUBCATEGORY_SQL}=scope.discovery->>'subcategory')${offeringWhere}`;
     sql=sql.replaceAll(businessCategory,'TRUE')
-     .replace(`products product JOIN businesses b ON b.id=product.business_id ${businessJoin}`,
-      `products product JOIN businesses b ON b.id=product.business_id ${businessJoin} ${MARKET_TAXONOMY_JOIN}`)
-     .replace("AND product.is_published=1 AND product.offering_kind<>'service'", `AND product.is_published=1 AND product.offering_kind<>'service' AND ${productScope}`)
+     .replace('/* seed taxonomy */', MARKET_TAXONOMY_JOIN)
+     .replace('/* product seed */', `AND ${productScope}`)
      .replace('/* product group */', `AND ${productScope}`)
      .replace(`JOIN businesses b ON b.id=product.business_id ${businessJoin} ${publicationJoin}`,
       `JOIN businesses b ON b.id=product.business_id ${businessJoin} ${publicationJoin} ${MARKET_TAXONOMY_JOIN}`);

@@ -20,9 +20,11 @@ const bundle = build({
   format: "cjs", platform: "node",
   plugins: [{ name: "transport-device-ports", setup(builder) {
     builder.onResolve({ filter: /^\.\/runtime$/ }, args => args.importer.endsWith("use-transport-unread.ts") ? { path: "../src/runtime", namespace: "ports" } : undefined);
+    builder.onResolve({filter:/^\.\/ResourceLoading$/},args=>args.importer.endsWith('/BusinessTransportWorkspace.tsx')?{path:'transport-skeleton',namespace:'ports'}:undefined);
     builder.onResolve({ filter: /^(react(?:\/jsx-runtime)?|react-native|expo-router|expo-crypto|\.\.\/src\/(runtime|ui|ChatReadSentinel|AttentionAlerts|TransportPlanView|TransportCoordinator))$/ }, args => ({ path: args.path, namespace: "ports" }));
     builder.onLoad({ filter: /.*/, namespace: "ports" }, args => ({ loader: "js", contents:
-      args.path === "react" ? `
+      args.path === "transport-skeleton" ? `export const ResourceSkeleton='ResourceSkeleton';`
+        : args.path === "react" ? `
         export const useState=initial=>{const i=fixture.stateCursor++;if(!(i in fixture.states))fixture.states[i]=typeof initial==='function'?initial():initial;return [fixture.states[i],value=>{fixture.updates++;fixture.states[i]=typeof value==='function'?value(fixture.states[i]):value;}];};
         export const useRef=initial=>{const i=fixture.stateCursor++;if(!(i in fixture.states))fixture.states[i]={current:initial};return fixture.states[i];};
         export const useEffect=(create,deps)=>{const i=fixture.effectCursor++,old=fixture.effects[i];if(!old||deps.some((value,j)=>value!==old.deps[j]))fixture.pendingEffects.push(()=>{old?.cleanup?.();fixture.effects[i]={deps,cleanup:create()};});};
@@ -70,22 +72,23 @@ async function screen(reads: Promise<string | null>[], t: UiText = value => valu
 const settle = () => new Promise<void>(resolve => setImmediate(resolve));
 const button = (tree: Element[], label: string) => tree.find(node => node.type === "Button" && node.props.label === label);
 const status = (tree: Element[]) => tree.find(node => node.type === "Status")!;
+const skeleton = (tree: Element[]) => tree.find(node => node.type === "ResourceSkeleton");
 
 test("FE-053 failed device recovery shows localized Retry and never offers a new chat until storage is known", async () => {
   for (const messages of [{}, am, om, so, ti]) {
     const t = createUiText(messages), first = deferred<string | null>(), retry = deferred<string | null>();
     const { fixture, render, unmount } = await screen([first.promise, retry.promise], t);
-    let tree = render(); assert.equal(status(tree).props.loading, true);
+    let tree = render(); assert.equal(skeleton(tree)?.props.variant, "editor");
     first.reject(new Error("private device-key detail")); await settle(); tree = render();
-    assert.equal(status(tree).props.loading, false);
+    assert.equal(skeleton(tree), undefined);
     assert.equal(status(tree).props.error, "Unable to connect. Please try again.");
     assert.ok(!JSON.stringify(tree).includes("private device-key detail"));
     assert.equal(button(tree, t("Start chat")), undefined);
     const retryButton = button(tree, t("Try again")); assert.ok(retryButton);
     (retryButton.props.onPress as () => void)(); render(); tree = render();
-    assert.equal(status(tree).props.loading, true); assert.equal(button(tree, t("Start chat")), undefined);
+    assert.equal(skeleton(tree)?.props.variant, "editor"); assert.equal(button(tree, t("Start chat")), undefined);
     retry.resolve(null); await settle(); tree = render();
-    assert.equal(status(tree).props.loading, false); assert.ok(button(tree, t("Start chat")));
+    assert.equal(skeleton(tree), undefined); assert.ok(button(tree, t("Start chat")));
     assert.deepEqual(fixture.readKeys, ["suqpage-transport", "suqpage-transport"]);
     assert.deepEqual(fixture.removals, []); assert.deepEqual(fixture.requests, []);
     unmount();
@@ -98,9 +101,9 @@ test("FE-053 recovery Retry restores its saved conversation without deleting or 
   render(); first.reject(new Error("storage unavailable")); await settle();
   (button(render(), "Try again")!.props.onPress as () => void)(); render();
   retry.resolve("LOCAL_RECOVERY_TOKEN"); await settle();
-  let tree = render(); assert.equal(status(tree).props.loading, true); assert.equal(button(tree, "Start chat"), undefined);
+  let tree = render(); assert.equal(skeleton(tree)?.props.variant, "thread"); assert.equal(button(tree, "Start chat"), undefined);
   const stop = fixture.focus!(); await settle(); tree = render();
-  assert.equal(status(tree).props.loading, false); assert.ok(button(tree, "Send reply"));
+  assert.equal(skeleton(tree), undefined); assert.equal(status(tree).props.refreshing, false); assert.ok(button(tree, "Send reply"));
   assert.equal(fixture.requests.length, 1); assert.equal(fixture.requests[0].path, "transport");
   assert.equal(fixture.requests[0].options.buyingToken, "LOCAL_RECOVERY_TOKEN");
   assert.equal(fixture.requests[0].options.body, undefined); assert.deepEqual(fixture.removals, []);

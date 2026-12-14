@@ -1,4 +1,5 @@
 'use client';
+import {businessHandleMessage} from '@/lib/business-handle-messages';
 import {useEffect, useState} from 'react';
 import {Check, LoaderCircle, X} from 'lucide-react';
 import {parseBusinessHandle} from '@/lib/business-handle';
@@ -16,7 +17,7 @@ export default function HandleField({onReady, refreshKey = 0, currentHandle = ""
   const current = check?.handle === handle ? check : null;
   const available = Boolean(handle && (handle===currentHandle || current?.kind === 'available'));
   useEffect(() => {setMounted(true);}, []);
-  useEffect(() => {onReady(available);}, [available, onReady, value]);
+  useEffect(() => {onReady(available && handle !== currentHandle);}, [available, onReady, value, handle, currentHandle]);
   useEffect(() => {
     if (!handle) {setCheck(null); return;}
     if(handle===currentHandle){setCheck({handle,kind:'available'});return;}
@@ -36,16 +37,17 @@ export default function HandleField({onReady, refreshKey = 0, currentHandle = ""
     return () => {active = false; window.clearTimeout(timer); controller.abort();};
   }, [handle, retry, refreshKey, currentHandle]);
   return <div className="field full handle-field">
-    <label htmlFor="signup-handle">{t('Page handle')}</label>
+    <label htmlFor="signup-handle">{t('Link name')}</label>
     <input id="signup-handle" name="handle" value={value} onChange={event => {onReady(false); setValue(event.target.value);}}
       disabled={!mounted} required maxLength={61} autoCapitalize="none" autoCorrect="off" spellCheck={false}
       autoComplete="off" aria-describedby="signup-handle-address signup-handle-status" aria-invalid={Boolean(invalid || current?.kind === 'taken')} />
     <small id="signup-handle-address" dir="ltr">africmade.com/@{handle || value.trim().replace(/^@/, '').toLowerCase()}</small>
     <small id="signup-handle-status" role="status" aria-live="polite">
-      {invalid ? <><X size={16} aria-hidden="true" />{t(invalid)}</> : !handle ? null
+      {invalid ? <><X size={16} aria-hidden="true" />{t(businessHandleMessage(invalid))}</> : !handle ? null
+        : handle === currentHandle ? <><Check size={16} aria-hidden="true" />{t('Current link')}</>
         : current?.kind === 'available' ? <><Check size={16} aria-hidden="true" />{t('Available')}</>
-        : current?.kind === 'taken' ? <><X size={16} aria-hidden="true" />{t('This handle is already taken. Choose another.')}</>
-        : current?.kind === 'error' ? <>{t('Could not check this handle. Try again.')} <button type="button" className="platform-link-button" onClick={() => setRetry(value => value + 1)}>{t('Retry')}</button></>
+        : current?.kind === 'taken' ? <><X size={16} aria-hidden="true" />{t('This link name is already in use. Choose another.')}</>
+        : current?.kind === 'error' ? <>{t('Could not check this link name. Try again.')} <button type="button" className="platform-link-button" onClick={() => setRetry(value => value + 1)}>{t('Retry')}</button></>
         : <><LoaderCircle size={16} aria-hidden="true" />{t('Checking…')}</>}
     </small>
   </div>;

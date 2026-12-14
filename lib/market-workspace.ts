@@ -42,6 +42,15 @@ export function marketWorkspaceFromParams(params: URLSearchParams): MarketWorksp
   return state;
 }
 
+export function tryMarketWorkspaceFromParams(params: URLSearchParams): MarketWorkspaceState | null {
+  try {
+    return marketWorkspaceFromParams(params);
+  } catch (error) {
+    if (!(error instanceof MarketSearchError)) throw error;
+    return null;
+  }
+}
+
 function canonicalParams(state: MarketWorkspaceState): URLSearchParams {
   if (state.mode !== 'businesses' && state.mode !== 'products') throw new MarketSearchError();
   return marketWorkspaceParams(state.mode,

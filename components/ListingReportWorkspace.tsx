@@ -1,3 +1,4 @@
+import {getLocale} from "next-intl/server";
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {requireUser} from '@/lib/auth';
@@ -18,7 +19,7 @@ function statusLabel(report:ListingReport){return report.status==='resolved'?'Re
 function Origin({view}:{view:ReportListView}){return <>{Object.entries(view).map(([key,value])=><input key={key} type="hidden" name={'nav_'+key} value={value}/>)}</>;}
 export default async function ListingReportWorkspace({query,id}:{query:Query;id?:string}) {
   const actor=await requireUser();if(!canReviewListings(actor))redirect('/dashboard');
-  const t=await getUiText(),admin=actor.access_role==='platform_admin',manager=admin||actor.access_role==='operations_manager';
+  const t=await getUiText(),locale=await getLocale(),admin=actor.access_role==='platform_admin',manager=admin||actor.access_role==='operations_manager';
   const view=reportListView(id?{status:query.nav_status,q:query.nav_q,page:query.nav_page}:query);
   const reports=await listingReportPort.list(actor,id?{report:id}:view),report=id?reports.items[0]:undefined;
   if(id&&!report)notFound();
@@ -36,7 +37,7 @@ export default async function ListingReportWorkspace({query,id}:{query:Query;id?
       </CollectionToolbar>
       {!reports.items.length?<div className="empty-state">{t('No reports in this view.')}</div>:<section className={styles.queue} aria-label={t('Listing reports')}>
         {reports.items.map(item=><article key={item.id} className={styles.row}>
-          <div className={styles.rowTop}><span className={styles.reference}>{listingReportReference(item.receipt)}</span><time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleDateString('en-GB',{timeZone:'UTC'})}</time></div>
+          <div className={styles.rowTop}><span className={styles.reference}>{listingReportReference(item.receipt)}</span><time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleDateString(locale,{timeZone:'UTC'})}</time></div>
           <h2>{item.productName||item.businessName}</h2><p>{item.businessName} · {t(item.reason)}</p>
           <div className={styles.rowBottom}><span className={styles.status}>{t(statusLabel(item))}</span><Link href={reportDetailHref(item.id,{...view,page:String(reports.page)})} className={styles.open}>{t('View details')} <span aria-hidden="true">→</span></Link></div>
         </article>)}
@@ -44,7 +45,7 @@ export default async function ListingReportWorkspace({query,id}:{query:Query;id?
       <PaginationNav result={reports} pathname="/dashboard/reports" params={{status:view.status,q:view.q}}/>
     </>:<div className={styles.record}>
       <section className={`panel ${styles.summary}`}><span className={styles.status}>{t(statusLabel(report))}</span><h2>{report.productName||report.businessName}</h2><p><Link href={'/@'+report.handle}>{report.businessName}</Link> · {t(report.reason)}</p>
-        <time dateTime={new Date(report.createdAt).toISOString()}>{new Date(report.createdAt).toLocaleDateString('en-GB',{timeZone:'UTC'})}</time>
+        <time dateTime={new Date(report.createdAt).toISOString()}>{new Date(report.createdAt).toLocaleDateString(locale,{timeZone:'UTC'})}</time>
         {report.details&&<p className={styles.description}>{report.details}</p>}
         <dl><div><dt>{t('Assigned to')}</dt><dd>{report.escalatedAt!==null?report.administratorName??t('Platform administrator'):report.assignedName??t('Unassigned')}</dd></div></dl>
         {admin&&report.businessId&&<Link className={styles.open} href={(report.productId?`/dashboard/products/${report.productId}`:'/dashboard/access')+'?'+new URLSearchParams({business:String(report.businessId),report:String(report.id),...reportRelatedParams(view)})}>{t(report.productId?'Manage product':'Manage business')} <span aria-hidden="true">→</span></Link>}

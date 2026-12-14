@@ -1,6 +1,6 @@
 import {Setup} from '../../src/owner-forms';
 import {OwnerProfile} from "../../src/owner-profile";
-import ResourceLoading from '../../src/ResourceLoading';
+import ResourceLoading, { ResourceSkeleton } from '../../src/ResourceLoading';
 import React, { useEffect, useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -48,7 +48,7 @@ export default function Account() {
     setError("");
     clearAuthIssue();
     try {
-      if (!auth) throw Error("Sign-in is not configured.");
+      if (!auth) throw Error("Sign-in is temporarily unavailable.");
       if(sent)requestAccountEntry();
       if (!sent) {
         const mode = await request<{mode:'otp'|'password'}>('auth/mode',{body:{email:email.trim()}});
@@ -89,7 +89,7 @@ export default function Account() {
   if (!ready&&!session)
     return (
       <Screen>
-        <Status loading />
+        <ResourceSkeleton variant="profile" />
       </Screen>
     );
   return (

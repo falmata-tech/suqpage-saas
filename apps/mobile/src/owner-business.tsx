@@ -95,7 +95,7 @@ function Form({ data, onSaved,onCancel }: { data: Details; onSaved?: () => void;
       <Button secondary disabled={action.busy} label={t("Logo")} onPress={()=>void action.run(async()=>{const picked=await pickImages();if(picked.length){guard.changed();setLogo(picked[0]);setRemoveLogo(false);}},"")}/>
       <Button secondary disabled={action.busy} label={t("Remove logo")} onPress={()=>{if(action.isBusy())return;guard.changed();setLogo(null);setRemoveLogo(true);}}/>
       <Copy>{t("Category")}</Copy>
-      <Status {...categories} retry={categories.reload}/>
+      <ResourceLoading load={categories} variant="row"/>
       <View style={s.wrap}>
         {categories.data && [...categories.data.categories,...(data.category==="other-manufacturing" && !categories.data.categories.some(c=>c.key===data.category)?[{key:data.category,label:"Other products"}]:[])].map((c) => (
           <Chip

@@ -38,9 +38,11 @@ const bundle = build({
     builder.onResolve({filter:/^react(?:\/jsx(?:-dev)?-runtime)?$/},args=>({path:require.resolve(args.path)}));
     builder.onResolve({filter:/\.css$/},args=>({path:args.path,namespace:'css-port'}));
     builder.onLoad({filter:/.*/,namespace:'css-port'},()=>({loader:'js',contents:'export default {};'}));
+    builder.onResolve({filter:/^\.\/ResourceLoading$/},args=>args.importer.endsWith('/BusinessTransportWorkspace.tsx')?{path:'transport-skeleton',namespace:'ports'}:undefined);
     builder.onResolve({ filter: /^(?:next\/navigation|next\/link|next-intl|@\/lib\/i18n\/ui|react-native|expo-router|expo-crypto|\.\.\/src\/(runtime|ui|ChatReadSentinel|AttentionAlerts|TransportPlanView|TransportCoordinator)|\.\/(ChatReadObserver|AttentionAlerts|LoadingBar|TransportCoordinator))$/ }, args => ({ path: args.path, namespace: "ports" }));
     builder.onLoad({ filter: /.*/, namespace: "ports" }, args => ({ loader: "jsx", resolveDir: process.cwd(), contents:
-      args.path === "next/navigation" ? `import {useMemo} from 'react';export const usePathname=()=>location.pathname;export const useSearchParams=()=>useMemo(()=>new URLSearchParams(location.search),[location.search]);`
+      args.path === "transport-skeleton" ? `import React from 'react';export const ResourceSkeleton=({variant})=><div role="status" data-loading-layout={variant}>Loading</div>;`
+        : args.path === "next/navigation" ? `import {useMemo} from 'react';export const usePathname=()=>location.pathname;export const useSearchParams=()=>useMemo(()=>new URLSearchParams(location.search),[location.search]);`
         : args.path === "next/link" ? `import React from 'react';export default props=><a {...props}/>;`
         : args.path === "next-intl" ? `export const useLocale=()=> 'en';`
         : args.path === "@/lib/i18n/ui" ? `export const useUiText=()=>window.harness.t;`

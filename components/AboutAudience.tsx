@@ -2,6 +2,8 @@
 
 import {useRef,useState,type KeyboardEvent} from "react";
 import Link from "next/link";
+import Image from "next/image";
+import {SHOWROOM_ART_DATA_URI} from "@/lib/showroom-art";
 import {ArrowRight,MessageCircle,Search,Store} from "lucide-react";
 import {useUiText} from "@/lib/i18n/ui";
 import {ABOUT_INTRO,ABOUT_STOREFRONT_SECTIONS} from "@/lib/storefront-copy";
@@ -17,8 +19,9 @@ export default function AboutAudience(){
   if(next===null)return;event.preventDefault();setAudience(ABOUT_STOREFRONT_SECTIONS[next].id);tabs.current[next]?.focus();
  }
  return <div className={styles.page+" public-about-experience"}>
-  <header className={styles.header}><h1>{t("About AfricMade")}</h1><p className={styles.aboutIntro}>{t(ABOUT_INTRO)}</p>
-   <div role="tablist" aria-label={t("About AfricMade")} className={styles.audiences}>{ABOUT_STOREFRONT_SECTIONS.map((section,index)=><button key={section.id} ref={node=>{tabs.current[index]=node;}} type="button" role="tab" id={`about-tab-${section.id}`} aria-controls={`for-${section.id}`} aria-selected={audience===section.id} tabIndex={audience===section.id?0:-1} onClick={()=>setAudience(section.id)} onKeyDown={event=>navigate(event,index)}>{t(section.label)}</button>)}</div>
+  <header className={styles.header}><div className={styles.headerCopy}><h1>{t("About AfricMade")}</h1><p className={styles.aboutIntro}>{t(ABOUT_INTRO)}</p>
+   <div role="tablist" aria-label={t("About AfricMade")} className={styles.audiences}>{ABOUT_STOREFRONT_SECTIONS.map((section,index)=><button key={section.id} ref={node=>{tabs.current[index]=node;}} type="button" role="tab" id={`about-tab-${section.id}`} aria-controls={`for-${section.id}`} aria-selected={audience===section.id} tabIndex={audience===section.id?0:-1} onClick={()=>setAudience(section.id)} onKeyDown={event=>navigate(event,index)}>{t(section.label)}</button>)}</div></div>
+   <Image className={styles.graphic} src={SHOWROOM_ART_DATA_URI} width={600} height={280} alt="" aria-hidden="true" unoptimized/>
   </header>
   {ABOUT_STOREFRONT_SECTIONS.map(section=><section key={section.id} id={`for-${section.id}`} role="tabpanel" aria-labelledby={`about-tab-${section.id}`} hidden={audience!==section.id} className={`${styles.section} ${section.id==="businesses"?styles.business:""}`}>
    <div className={styles.intro}><h2>{t(section.title)}</h2><p>{t(section.description)}</p>

@@ -87,7 +87,7 @@ try {
         await expect(page.locator(".featured-card").first()).toBeVisible();
         await page.locator(".featured-card").first().click();
         await expect(page.getByRole("dialog")).toBeVisible();
-        await page.getByRole("button", { name: "Close page preview", exact: true }).click();
+        await page.getByRole("button", { name: "Close showroom preview", exact: true }).click();
       } else if (name === "login") {
         await expect(page.getByRole("button", { name: "Continue with email", exact: true })).toBeVisible();
         await expect(page.locator('input[type="password"]')).toHaveCount(0);

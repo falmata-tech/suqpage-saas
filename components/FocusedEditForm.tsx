@@ -31,6 +31,6 @@ export default function FocusedEditForm({action,children,cancelHref,submitLabel=
     {busy&&<div className="field full"><LoadingBar/></div>}
     {error&&<p className="error field full" role="alert">{t(error)}</p>}
     <fieldset disabled={busy} style={{display:'contents',border:0,padding:0,margin:0}}>{children}</fieldset>
-    <div className="field full inline-actions"><button className="btn brand" disabled={busy||disabled}>{t(busy?"Saving...":submitLabel)}</button><Link className="btn secondary" href={cancelHref} aria-disabled={busy} onClick={event=>{if(pending.current)event.preventDefault();}}>{t("Cancel")}</Link></div>
+    <div className="field full inline-actions"><button className="btn brand" disabled={busy||disabled}>{t(busy?"Saving…":submitLabel)}</button><Link className="btn secondary" href={cancelHref} aria-disabled={busy} onClick={event=>{if(pending.current)event.preventDefault();}}>{t("Cancel")}</Link></div>
   </form>;
 }

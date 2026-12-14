@@ -1267,7 +1267,7 @@ Login	ይግቡ	Seenaa	Gal	እቶ
 Account settings	የመለያ ቅንብሮች	Qindaaʼina herregaa	Dejinta akoonka	ቅንብራት መለያ
 Manage your business	ንግድዎን ያስተዳድሩ	Daldala kee bulchi	Maamul ganacsigaaga	ንግድኻ ኣመሓድር
 Manage your page, products and customer inquiries.	የንግድ ገጽዎን፣ ምርቶችዎንና የደንበኞችን ጥያቄዎች ከዚህ ያስተዳድሩ።	Fuula daldalaa, oomishaalee fi gaaffii maamiltootaa asitti bulchi.	Halkan ka maamul boggaaga, alaabtaada iyo weydiimaha macaamiisha.	ገጽካ፣ ፍርያትካን ሕቶታት ዓማዊልካን ካብዚ ኣመሓድር።
-Preview and edit your showroom.	ገጽዎ እንዴት እንደሚታይ ይመልከቱና ያስተካክሉ።	Fuulli kee akkam akka mulʼatu ilaali; yoo barbaadde gulaali.	Eeg sida boggaagu u muuqdo, waxna ka beddel.	ገጽካ ከመይ ከም ዝርአ ርአ፣ ኣስተኻኽሎ እውን።
+Preview and edit your showroom.	ማሳያ ገጽዎን ይመልከቱና ያስተካክሉ።	Fuula agarsiisaa kee ilaali, gulaali.	Eeg oo wax ka beddel boggaaga bandhigga.	ገጽካ ከመይ ከም ዝርአ ርአ፣ ኣስተኻኽሎ እውን።
 Add and update your offerings.	ምርቶችንና አገልግሎቶችን ይጨምሩ፤ ዝርዝራቸውንም ያዘምኑ።	Oomishaa fi tajaajila dabali; odeeffannoo isaanii haaromsi.	Ku dar alaab iyo adeegyo, faahfaahintoodana cusboonaysii.	ፍርያትን ኣገልግሎታትን ወስኽ፣ ሓበሬታኦም እውን ኣሐድስ።
 Read and follow up on customer inquiries.	የደንበኞችን ጥያቄዎች ያንብቡና ምላሽ ይስጡ።	Gaaffii maamiltootaa dubbisi; deebii kennuun hordofi.	Akhri weydiimaha macaamiisha oo la xiriir.	ሕቶታት ዓማዊል ኣንብብ፣ መልሲ ንምሃብ ተኸታተሎም።
 Back to dashboard	ወደ ስራ ገጽ ይመለሱ	Gara fuula hojii deebiʼi	Ku noqo bogga maamulka	ናብ ገጽ ስራሕ ተመለስ
@@ -1316,7 +1316,7 @@ Business not found.	ንግዱ አልተገኘም።	Daldalli hin argamne.	Ganacs
 Back to account	ወደ መለያዎ ይመለሱ	Gara herrega keetti deebiʼi	Ku noqo akoonka	ናብ መለያኻ ተመለስ
 Name, category and business location.	የንግድዎ ስም፣ ዘርፍና አድራሻ።	Maqaa, ramaddii fi bakka daldalaa.	Magaca, nooca iyo goobta ganacsigaaga.	ስም፣ ዓውድን ቦታን ንግድኻ።
 Private details and sign-in.	የግል መረጃዎና ወደ መለያዎ መግባት።	Odeeffannoo dhuunfaa fi seensa herregaa.	Xogtaada gaarka ah iyo gelitaanka akoonka.	ናይ ብሕቲ ሓበሬታኻን ናብ መለያ ምእታውን።
-See your showroom as customers see it.	ደንበኞችዎ እንደሚያዩት ገጽዎን ይመልከቱ።	Fuula kee akkuma maamiltoonni arganitti ilaali.	Boggaaga u eeg sida macaamiishu u arkaan.	ዓማዊልካ ከም ዝርእይዎ ገጽካ ርአ።
+See your showroom as customers see it.	ደንበኞች ማሳያ ገጽዎን እንዴት እንደሚያዩት ይመልከቱ።	Fuula agarsiisaa kee akka maamiltoonni arganitti ilaali.	U eeg boggaaga bandhigga sida ay macaamiishu u arkaan.	ዓማዊልካ ከም ዝርእይዎ ገጽካ ርአ።
 Update your showroom and social links.	የገጽዎን ይዘትና የማኅበራዊ ሚዲያ ሊንኮች ያስተካክሉ።	Qabiyyee fuula keetii fi liinkiiwwan miidiyaa hawaasaa haaromsi.	Wax ka beddel boggaaga iyo xiriirrada baraha bulshada.	ትሕዝቶ ገጽካን መላግቦታት ማሕበራዊ ሚድያን ኣስተኻኽል።
 Choose the photo at the top of your page.	በገጽዎ አናት ላይ የሚታየውን ፎቶ ይምረጡ።	Suuraa gubbaa fuula keetii irratti mulʼatu filadhu.	Dooro sawirka ka muuqda qaybta sare ee boggaaga.	ኣብ ላዕሊ ገጽካ ዝርአ ስእሊ ምረጽ።
 Your page handle and shareable link.	የገጽዎ @ስምና ለሌሎች የሚልኩት ሊንክ።	Maqaa @ fuula keetii fi liinkii warra kaaniif qooddu.	Magaca @ ee boggaaga iyo xiriirka aad dadka la wadaagayso.	ናይ ገጽካ @ስምን ንሰባት እተካፍሎ መላግቦን።
@@ -1899,7 +1899,7 @@ After verifying a deletion request, we remove the account, business page, associ
 We count business page visits and record when chat messages are read to show business activity and conversation status.	የንግድ ገጽዎን የጎበኙ ሰዎች ብዛትና በውይይት ውስጥ የታዩ መልእክቶች ይመዘገባሉ። ይህ የገጽዎን እንቅስቃሴና የመልእክቶችን ሁኔታ ለማሳየት ይረዳል።	Baayʼina namoota fuula daldalaa daawwatan fi yeroo ergaan marii dubbifame galmeessina. Kun sochii daldalaa fi haala marii agarsiisuuf oola.	Waxaan tirinnaa booqashooyinka bogga ganacsiga, waxaana diiwaangelinnaa marka farriin la akhriyo si loo muujiyo dhaqdhaqaaqa bogga iyo halka uu wadahadalku marayo.	We count business page visits and record when chat messages are read to show business activity and conversation status.
 Jigjiga, Somali Region, Ethiopia	ጅግጅጋ፣ የሶማሌ ክልል፣ ኢትዮጵያ	Jigjiga, Naannoo Somaalee, Itoophiyaa	Jigjiga, Deegaanka Soomaalida, Itoobiya	Jigjiga, Somali Region, Ethiopia
 Back to filters	ወደ ማጣሪያዎች ይመለሱ	Gara calaltuutti deebi’aa	Ku noqo kala xulashada	Back to filters
-Filters, {count} selected	{count} ማጣሪያዎች ተመርጠዋል	Calaltuuwwan {count} filatamaniiru	Kala xulo, {count} la doortay	Filters, {count} selected
+Filters, {count} selected	ያጣሩ፣ {count} ተመርጠዋል	Calali, {count} filatamaniiru	Kala xulo, {count} la doortay	Filters, {count} selected
 Daily Featured on TikTok Live	የዕለቱ ተመራጮች በTikTok Live	Filannoo guyyaa TikTok Live irratti	Bandhigga maanta ee TikTok Live	Daily Featured on TikTok Live
 Scheduled now	የፕሮግራሙ ሰዓት ነው	Yeroon sagantaa gaheera	Hadda ayuu jadwalku ku beegan yahay	Scheduled now
 Ended	ተጠናቋል	Xumurame	Wuu dhammaaday	Ended
@@ -2183,7 +2183,7 @@ If you submit a photo to verify your business location, business license or iden
 Install to desktop	በኮምፒውተር ላይ ጫን	Kompiitara irratti fe’i	Ku rakib kombiyuutarka	ኣብ ኮምፒዩተር ጽዓን
 Get it on Google Play	ከGoogle Play ያውርዱ	Google Play irraa buufadhu	Ka soo degso Google Play	ካብ Google Play ኣውርድ
 Get it on	ከዚህ ያውርዱ	Irraa buufadhu	Ka soo degso	ካብዚ ኣውርድ
-Showrooms	ማሳያ ክፍሎች	Galma agarsiisaa	Goobaha bandhigga	ክፍልታት ምርኢት
+Showrooms	ማሳያዎች	Agarsiisota	Bandhigyada	ክፍልታት ምርኢት
 Producer sign-in	የአምራቾች መግቢያ	Seensa oomishtootaa	Gelitaanka soo-saarayaasha	መእተዊ ኣፍረይቲ
 Sign in to your showroom	ወደ ማሳያ ገጽዎ ይግቡ	Fuula agarsiisaa keetti seeni	Soo gal boggaaga bandhigga	ናብ ገጽ ምርኢትካ እቶ
 For producers and business owners managing their digital showroom.	ዲጂታል ማሳያ ገጻቸውን ለሚያስተዳድሩ አምራቾችና የንግድ ባለቤቶች።	Oomishtootaa fi abbootii daldalaa fuula agarsiisaa dijitaalaa isaanii bulchaniif.	Waxaa loogu talagalay soo-saarayaasha iyo milkiilayaasha ganacsiga ee maamula boggooda bandhigga dijitaalka ah.	ንገጽ ምርኢቶም ዘመሓድሩ ኣፍረይትን ወነንቲ ንግድን።
@@ -2214,3 +2214,118 @@ Decision	ውሳኔ	Murtii	Go’aan	ውሳነ
 Choose a decision	ውሳኔ ይምረጡ	Murtii filadhu	Dooro go’aan	ውሳነ ምረጹ
 Assigned to	የተመደበለት ሰው	Nama itti ramadame	Loo xilsaaray	ዝተመደበሉ
 Limited	ውስን	Murtaa’aa	Xaddidan	ውሱን
+Back to your showroom	ወደ ማሳያ ገጽዎ ይመለሱ	Gara fuula agarsiisaa keetti deebi’i	Ku noqo boggaaga bandhigga	Back to your showroom
+Your showroom is live	ማሳያ ገጽዎ ለሁሉም ክፍት ነው	Fuulli agarsiisaa kee namootaaf banaadha	Boggaaga bandhigga waa la arki karaa	Your showroom is live
+Showroom link	የማሳያ ገጽ ሊንክ	Liinkii fuula agarsiisaa	Xiriirka bogga bandhigga	Showroom link
+Link name	የሊንኩ ስም	Maqaa liinkii	Magaca xiriirka	Link name
+Current link	አሁን ያለው ሊንክ	Liinkii ammaa	Xiriirka hadda jira	Current link
+Save link	ሊንኩን ያስቀምጡ	Liinkii olkaa’i	Kaydi xiriirka	Save link
+Showroom color	የማሳያ ገጽ ቀለም	Halluu fuula agarsiisaa	Midabka bogga bandhigga	Showroom color
+Story and media	ታሪክ፣ ፎቶና ቪዲዮ	Seenaa, suuraa fi viidiyoo	Sheekada, sawirrada iyo fiidyowga	Story and media
+Contact and sharing	መገናኛና ማጋሪያ	Quunnamtii fi qoodinsa	Xiriirka iyo wadaagista	Contact and sharing
+Preview showroom	ማሳያ ገጹን ቀድመው ይመልከቱ	Fuula agarsiisaa dursee ilaali	Hore u eeg bogga bandhigga	Preview showroom
+Back to Showrooms	ወደ ማሳያዎች ይመለሱ	Gara agarsiisotaatti deebi’i	Ku noqo bandhigyada	Back to Showrooms
+AfricMade Showrooms	የAfricMade ማሳያዎች	Agarsiisota AfricMade	Bandhigyada AfricMade	AfricMade Showrooms
+Updating showrooms	ማሳያዎች እየታደሱ ነው	Agarsiisonni haaromaa jiru	Bandhigyada waa la cusboonaysiinayaa	Updating showrooms
+Showroom and inquiries	ማሳያ ገጽና የደንበኞች ጥያቄዎች	Fuula agarsiisaa fi gaaffilee	Bogga bandhigga iyo weydiimaha	Showroom and inquiries
+Manage public contact details	ለደንበኞች የሚታዩ መገናኛዎችን ያስተካክሉ	Odeeffannoo quunnamtii maamiltoonni argan gulaali	Maamul xiriirrada ay macaamiishu arkaan	Manage public contact details
+Enter a link name.	የሊንኩን ስም ያስገቡ።	Maqaa liinkii galchi.	Geli magaca xiriirka.	Enter a link name.
+This link name is not available.	ይህን ስም ለሊንኩ መጠቀም አይቻልም።	Maqaa kana liinkiif fayyadamuu hin dandeessu.	Magacan xiriirka lama isticmaali karo.	This link name is not available.
+This link name is already in use. Choose another.	ይህ የሊንክ ስም ተወስዷል። ሌላ ስም ይምረጡ።	Maqaan liinkii kun duraan qabameera. Kan biraa filadhu.	Magacan xiriirka waa la qaatay. Dooro magac kale.	This link name is already in use. Choose another.
+Could not check this link name. Try again.	የሊንኩን ስም ማረጋገጥ አልተቻለም። እንደገና ይሞክሩ።	Maqaa liinkii mirkaneessuu hin dandeenye. Irra deebi’i.	Magaca xiriirka lama hubin karin. Mar kale isku day.	Could not check this link name. Try again.
+You can change your link once every 30 days.	የሊንኩን ስም በ30 ቀናት አንድ ጊዜ መቀየር ይችላሉ።	Maqaa liinkii guyyoota 30 keessatti al tokko jijjiiruu dandeessa.	Magaca xiriirka hal mar ayaad beddeli kartaa 30 maalmood kasta.	You can change your link once every 30 days.
+You can change your link once every 30 days. Contact support for help.	የሊንኩን ስም በ30 ቀናት አንድ ጊዜ መቀየር ይችላሉ። እርዳታ ከፈለጉ ድጋፍ ይጠይቁ።	Maqaa liinkii guyyoota 30 keessatti al tokko jijjiiruu dandeessa. Gargaarsaaf garee deeggarsaa quunnami.	Magaca xiriirka hal mar ayaad beddeli kartaa 30 maalmood kasta. La xiriir taageerada haddii aad caawimo u baahan tahay.	You can change your link once every 30 days. Contact support for help.
+Discovery setup	የፍለጋ ዝግጅት	Qophii barbaachaa	Diyaarinta raadinta	Discovery setup
+Showroom status	የማሳያ ገጽ ሁኔታ	Haala fuula agarsiisaa	Xaaladda bogga bandhigga	Showroom status
+Public	ለሁሉም ክፍት	Namootaaf banaa	La arki karo	Public
+Private	የግል	Dhuunfaa	Gaar ah	Private
+Live status	የቀጥታ ስርጭት ሁኔታ	Haala tamsaasa kallattii	Xaaladda baahinta tooska ah	Live status
+Search and sharing	ፍለጋና ማጋራት	Barbaacha fi qoodinsa	Raadinta iyo wadaagista	Search and sharing
+Enable business management	የንግድ ማስተዳደር ፈቃድ ይስጡ	Daldala bulchuuf hayyami	Oggolow maamulka ganacsiyada	Enable business management
+Any reply status	ማንኛውም የምላሽ ሁኔታ	Haala deebii kamiyyuu	Xaalad kasta oo jawaabta ah	Any reply status
+Send your request from the email you use to sign in. Include your showroom link, if you have one.	ጥያቄዎን ለመግባት ከሚጠቀሙበት ኢሜይል ይላኩ። ካለዎት የማሳያ ገጽዎን ሊንክ ያክሉ።	Gaaffii kee imeelii ittiin seentu irraa ergi. Yoo qabaatte, liinkii fuula agarsiisaa kee dabali.	Codsiga ka soo dir iimaylka aad ku gasho. Ku dar xiriirka boggaaga bandhigga, haddii aad leedahay.	Send your request from the email you use to sign in. Include your showroom link, if you have one.
+Owner name	የንግዱ ባለቤት ስም	Maqaa abbaa daldalaa	Magaca milkiilaha	Owner name
+Owner email	የንግዱ ባለቤት ኢሜይል	Imeelii abbaa daldalaa	Iimaylka milkiilaha	Owner email
+Business, link name or owner email	የንግዱ ስም፣ የሊንኩ ስም ወይም የባለቤቱ ኢሜይል	Maqaa daldalaa, maqaa liinkii ykn imeelii abbaa daldalaa	Ganacsiga, magaca xiriirka ama iimaylka milkiilaha	Business, link name or owner email
+The owner can add products and edit their showroom after accepting the invitation.	ባለቤቱ ግብዣውን ከተቀበለ በኋላ ምርቶችን ማከልና ማሳያ ገጹን ማስተካከል ይችላል።	Abbaan daldalaa affeerraa erga fudhatee booda oomisha dabaluu fi fuula agarsiisaa isaa gulaaluu danda’a.	Milkiiluhu wuxuu ku dari karaa badeecooyin, waxna ka beddeli karaa bogga bandhigga marka uu aqbalo casuumaadda.	The owner can add products and edit their showroom after accepting the invitation.
+Could not open your photos. Try again, or reopen the app after saving your changes.	ፎቶዎችዎን መክፈት አልተቻለም። እንደገና ይሞክሩ፣ ወይም ለውጦችዎን አስቀምጠው መተግበሪያውን ዘግተው እንደገና ይክፈቱ።	Suuraawwan kee banuun hin danda’amne. Irra deebi’ii yaali; yoo appicha deebistee bante, dura jijjiiramoota kee olkaa’i.	Sawirradaada lama furi karin. Mar kale isku day, ama kaydi isbeddelladaada ka hor inta aadan app-ka dib u furin.	ስእልታትካ ክንከፍት ኣይከኣልናን። ደጊምካ ፈትን፣ ወይ ለውጥታትካ ኣቐሚጥካ ነቲ ኣፕ ዓጺኻ እንደገና ክፈቶ።
+Owner invitation	የባለቤት ግብዣ	Affeerraa abbaa daldalaa	Martiqaadka milkiilaha	ዕድመ ወናኒ
+Private owner invitation	የግል የባለቤት ግብዣ	Affeerraa dhuunfaa abbaa daldalaa	Martiqaad gaar ah oo milkiilaha ah	ናይ ብሕቲ ዕድመ ወናኒ
+Use this invitation to set up your account and manage your showroom, products and customer inquiries.	ይህን ግብዣ ተጠቅመው መለያዎን ያዘጋጁ። ከዚያ የንግድ ገጽዎን፣ ምርቶችዎንና የደንበኞችን ጥያቄዎች ማስተዳደር ይችላሉ።	Affeerraa kanaan herrega keessan qopheessaa. Itti aansuun fuula daldalaa, oomishaalee fi gaaffii maamiltootaa bulchuu dandeessu.	Martiqaadkan ku samee akoonkaaga si aad u maamusho bogga ganacsigaaga, alaabtaada iyo weydiimaha macaamiisha.	በዚ ዕድመ መለያኹም ኣዳልዉ። ድሕሪኡ ገጽ ንግድኹም፣ ፍርያትኩምን ሕቶታት ዓማዊልን ከተመሓድሩ ትኽእሉ።
+Set up your account	መለያዎን ያዘጋጁ	Herrega keessan qopheessaa	Diyaari akoonkaaga	መለያኹም ኣዳልዉ
+Business name or link name	የንግድ ስም ወይም የአገናኝ ስም	Maqaa daldalaa ykn maqaa geessituu	Magaca ganacsiga ama magaca xiriirka	ስም ንግዲ ወይ ስም መላግቦ
+Business, link name or location	ንግድ፣ የአገናኝ ስም ወይም ቦታ	Daldala, maqaa geessituu ykn iddoo	Ganacsi, magaca xiriirka ama goob	ንግዲ፣ ስም መላግቦ ወይ ቦታ
+Sort by link name	በመለያ ስም ደርድር	Maqaa fuulaatiin tartiibessi	Ku kala hormari magaca bogga	ብስም ገጽ ስራዕ
+Showroom preview image	የንግድ ገጽ ቅድመ እይታ ምስል	Suuraa durtii fuula daldalaa	Sawirka hordhaca bogga ganacsiga	ስእሊ ቅድመ ትርኢት ገጽ ንግዲ
+{value1} showroom preview	የ{value1} የንግድ ገጽ ቅድመ እይታ	Durtii fuula daldalaa {value1}	Hordhaca bogga ganacsiga {value1}	ቅድመ ትርኢት ገጽ ንግዲ {value1}
+Preview image style	የቅድመ እይታ ምስል ቅጥ	Akkaataa suuraa durtii	Qaabka sawirka hordhaca	ቅዲ ስእሊ ቅድመ ትርኢት
+Business {value1}	ንግድ {value1}	Daldala {value1}	Ganacsi {value1}	ንግዲ {value1}
+Break between businesses	ወደ ቀጣዩ ንግድ መሸጋገሪያ	Gara daldala itti aanuutti ce'umsa	U gudbidda ganacsiga xiga	ናብ ዝቕጽል ንግዲ መሰጋገሪ
+Lineup saved. The public schedule is updated.	የንግዶቹ ዝርዝር ተቀምጧል። የሕዝብ ፕሮግራሙም ተዘምኗል።	Tarreen daldaltootaa kuufameera. Sagantaan uummataa haaromfameera.	Liiska ganacsiyada waa la kaydiyay. Jadwalka dadweynaha waa la cusboonaysiiyay.	ዝርዝር ንግድታት ተቐሚጡ። ናይ ህዝቢ መደብ ተሓዲሱ።
+Schedule preview	የፕሮግራም ቅድመ እይታ	Durtii sagantaa	Hordhaca jadwalka	ቅድመ ትርኢት መደብ
+Sponsor a showroom	የAfricMade ገጽን ስፖንሰር ያድርጉ	Fuula AfricMade ispoonsara godhi	Kafaala-qaad bog AfricMade ah	ገጽ AfricMade ስፖንሰር ግበሩ
+Usual preparation time	የዝግጅት ጊዜ	Yeroo qophii barbaachisu	Inta dalabku caadi ahaan ku diyaar noqdo	Typical lead time
+Quantity unit	የመጠን መለኪያ	Safartuu baayʼinaa	Halbeegga tirada	Supply unit
+No unit selected	መለኪያ አልጠቀምም	Safartuu hin fayyadamin	Halbeeg ha adeegsan	Use no supply unit
+Quantity for this price	ዋጋው የሚሸፍነው መጠን	Baayʼina gatiin kun hammatu	Tirada uu qiimuhu daboolayo	Quantity covered by the price
+One highlight per line	በእያንዳንዱ መስመር አንድ ባህሪ ያስገቡ	Amala tokko sarara tokko irratti galchi	Hal sifo geli sadar kasta	ኣብ ነፍሲ ወከፍ መስመር ሓደ ባህሪ ኣእትዉ
+Search visibility	ተጨማሪ የታይነት ቅንብሮች	Filannoo mul'achuu dabalataa	Dejinta muuqashada dheeraadka ah	ተወሳኺ ምርጫ ምርኣይ
+Showroom video	የንግድ ገጽ ቪዲዮ	Viidiyoo fuula daldalaa	Fiidyowga bogga ganacsiga	ቪድዮ ገጽ ንግዲ
+Close showroom preview	ይዝጉ	Cufi	Xir	ዕጸዉ
+Showroom editor	ገጽዎን ያስተካክሉ	Fuula keessan gulaalaa	Wax ka beddel boggaaga	ገጽኩም ኣስተኻኽሉ
+Showroom publication	ገጹን ለደንበኞች ያሳዩ	Fuula maamiltootaaf mul’isaa	Bogga macaamiisha u muuji	ገጽ ንዓማዊል ኣርእዩ
+Showroom suspended — contact support	ገጽ ታግዷል — ድጋፍ ያግኙ	Fuulli dhaabbateera — deeggarsa quunnami	Bogga waa la hakiyey — la xiriir taageerada	ገጽ ተኣጊዱ — ንደገፍ ተወከስ
+Restore the previous showroom version?	ያለፈውን ገጽ ይመልሱ?	Fuula duraa deebisuu?	Soo celi boggii hore?	ነቲ ዝሓለፈ ገጽ ንመልሶ?
+Visitors will see the previous published version. Your draft will stay saved.	ጎብኚዎች ቀድሞ ይፋ የነበረውን ገጽ ያያሉ። ረቂቅዎ ተቀምጦ ይቆያል።	Daawwattoonni fuula duraan ifa ture argu. Wixineen kee olkaa'amee hafa.	Booqdayaashu waxay arki doonaan boggii hore ee la soo bandhigay. Qabyadaadu way kaydsanaanaysaa.	በጻሕቲ ነቲ ቅድሚ ሕጂ ዕላዊ ዝነበረ ገጽ ይርእዩ። ንድፍኻ ተዓቂቡ ይጸንሕ።
+Publish showroom	ገጹን ለደንበኞች ያሳዩ	Fuula maamiltootaaf mul’isaa	Bogga macaamiisha u muuji	ገጽ ንዓማዊል ኣርእዩ
+Showroom visits	የገጽ ጉብኝቶች	Daawwannaa fuulaa	Booqashooyinka bogga	ምብጻሕ ገጽ
+Showroom title	ስም	Maqaa	Magac	ስም
+Opening showrooms…	የፍለጋ ውጤቶችን በማዘመን ላይ	Bu'aa barbaachaa haaromsaa jira	Natiijooyinka raadinta waa la cusboonaysiinayaa	ውጽኢታት ምድላይ ይሕደሱ ኣለዉ
+Sending code…	ኮድ በመላክ ላይ…	Koodiin ergamaa jira…	Koodhka waa la dirayaa…	ኮድ ይስደድ ኣሎ…
+Checking code…	ኮድ በማረጋገጥ ላይ…	Koodiin mirkanaa'aa jira…	Koodhka waa la hubinayaa…	ኮድ ይረጋገጽ ኣሎ…
+Finishing setup…	ዝግጅቱ እየተጠናቀቀ ነው…	Qophiin xumuramaa jira…	Diyaarinta waa la dhammaystirayaa…	ምድላው ይዛዘም ኣሎ…
+Uploading image…	ምስል በመጫን ላይ…	Suuraan fe'amaa jira…	Sawirka waa la soo gelinayaa…	ስእሊ ይጽዓን ኣሎ…
+Uploading your cover image…	የሽፋን ምስልዎ በመጫን ላይ…	Suuraan haguuggii kee fe'amaa jira…	Sawirka daboolka waa la soo gelinayaa…	ስእሊ ሽፋንካ ይጽዓን ኣሎ…
+The passwords do not match.	የይለፍ ቃሎቹ አይዛመዱም።	Jechoonni icciitii wal hin siman.	Furayaasha sirta ahi isma waafaqaan.	ቃላት ምስጢር ኣይሰማምዑን።
+This invitation expired or was replaced. Ask AfricMade for a new link.	ይህ ግብዣ ጊዜው አልፎበታል ወይም ተተክቷል። አዲስ አገናኝ ለማግኘት AfricMadeን ያነጋግሩ።	Affeerraan kun yeroon isaa darbeera ykn bakka buufameera. Geessituu haaraa argachuuf AfricMade gaafadhaa.	Martiqaadkan wuu dhacay ama waa la beddelay. AfricMade ka codso xiriir cusub.	እዚ ዕድመ ግዜኡ ሓሊፉ ወይ ተተኪኡ። ሓድሽ መላግቦ ንምርካብ AfricMade ሕተቱ።
+This invitation has already been used.	ይህ ግብዣ አስቀድሞ ጥቅም ላይ ውሏል።	Affeerraan kun duraan itti fayyadamameera.	Martiqaadkan horay ayaa loo isticmaalay.	እዚ ዕድመ ድሮ ተጠቒሞምሉ ኣለዉ።
+An account already exists for this email. Contact AfricMade for help.	በዚህ ኢሜይል መለያ አስቀድሞ አለ። ለእርዳታ AfricMadeን ያነጋግሩ።	Imeelii kanaan herregni duraan jira. Gargaarsaaf AfricMade qunnamaa.	Iimaylkan akoon ayaa horay ugu jira. La xiriir AfricMade si laguu caawiyo.	በዚ ኢመይል መለያ ድሮ ኣሎ። ንሓገዝ AfricMade ርኸቡ።
+The invitation could not be accepted.	ግብዣውን መቀበል አልተቻለም።	Affeerraa fudhachuu hin dandeenye.	Martiqaadka lama aqbali karin.	ነቲ ዕድመ ምቕባል ኣይተኻእለን።
+Navigation	አሰሳ	Naannaʼuu	Dhex socodka	ምድህሳስ
+Public position	በሕዝብ ዝርዝር የሚታይበት ቅደም ተከተል	Tartiiba tarree uummataa	Kala horreynta liiska dadweynaha	ቅደም ተኸተል ዝርዝር ህዝቢ
+Lower numbers appear first.	አነስተኛ ቁጥር ያላቸው መጀመሪያ ይታያሉ።	Lakkoofsi xiqqaan dura mulʼata.	Tirooyinka yaryar ayaa marka hore muuqda.	ዝነኣሱ ቁጽርታት ቅድሚት ይረኣዩ።
+Leave blank to use the category name.	የምድቡን ስም ለመጠቀም ባዶ ይተዉት።	Maqaa ramaddii fayyadamuuf duwwaa dhiisaa.	Bannaan uga tag si magaca qaybta loo isticmaalo.	ስም ምድብ ንምጥቃም ባዶ ግደፉዎ።
+Support could not be refreshed.	የድጋፍ ውይይቱን ማደስ አልተቻለም።	Marii gargaarsaa haaromsuu hin dandeenye.	Wada sheekaysiga taageerada lama cusboonaysiin karin.	ዝርርብ ደገፍ ምሕዳስ ኣይተኻእለን።
+Support could not be updated.	የድጋፍ ውይይቱን ማዘመን አልተቻለም።	Marii gargaarsaa fooyyessuu hin dandeenye.	Isbeddelka wada sheekaysiga taageerada lama kaydin karin.	ዝርርብ ደገፍ ምምሕያሽ ኣይተኻእለን።
+Attachments must be 5 MB or smaller.	የፋይሉ መጠን 5 MB ወይም ከዚያ በታች መሆን አለበት።	Faayilli 5 MB ykn isaa gadi taʼuu qaba.	Faylku waa inuu ahaadaa 5 MB ama ka yar.	ፋይል 5 MB ወይ ትሕቲኡ ክኸውን ኣለዎ።
+Attachment was not found.	ፋይሉ አልተገኘም።	Faayilli hin argamne.	Faylka lama helin.	ፋይል ኣይተረኽበን።
+File sharing is unavailable.	ፋይል ማጋራት አሁን አይቻልም።	Amma faayila qooduun hin dandaʼamu.	Wadaagista faylka hadda lama heli karo.	ፋይል ምክፋል ሕጂ ኣይከኣልን።
+Enter a valid price.	ትክክለኛ ዋጋ ያስገቡ።	Gatii sirrii galchaa.	Geli qiime sax ah.	ትኽክለኛ ዋጋ ኣእትዉ።
+Use up to 8 photos.	እስከ 8 ፎቶዎች ይጠቀሙ።	Hanga suuraa 8 fayyadamaa.	Isticmaal ugu badnaan 8 sawir.	ክሳብ 8 ስእልታት ተጠቐሙ።
+The draft has changed. Reload and review it before publishing.	ረቂቁ ተለውጧል። ከማተምዎ በፊት እንደገና ጭነው ይመልከቱት።	Wixineen jijjiirameera. Uummataaf mulʼisuu dura irra deebiʼaa feʼaatii ilaalaa.	Qabyo-qoraalku wuu isbeddelay. Dib u soo rar oo hubi ka hor intaadan daabicin.	ረቂቕ ተቐይሩ። ቅድሚ ምዝርጋሕኩም ዳግም ጽዓኑን ርኣዩን።
+Business showrooms will appear here as they are published.	የንግድ ገጾች ሲታተሙ እዚህ ይታያሉ።	Fuulonni daldalaa uummataaf yeroo banaman asitti mulʼatu.	Bogagga ganacsiyada waxay halkan ka muuqan doonaan marka la daabaco.	ገጻት ንግዲ ምስ ተዘርግሑ ኣብዚ ይረኣዩ።
+Explore example showrooms	የንግድ ገጽ ምሳሌዎችን ይመልከቱ	Fakkeenya fuula daldalaa ilaalaa	Eeg tusaalooyinka bogagga ganacsiga	ኣብነታዊ ገጻት ንግዲ ርኣዩ
+Workshop	አውደ ጥበብ	Bakka oomishaa	Goob farsamo	ቤት ዕዮ
+Plants	ተክሎች	Biqiltoota	Dhir	ተኽልታት
+Textiles	ጨርቃ ጨርቅ	Uffataafi huccuu	Dhar iyo maro	ጨርቂ
+Food	ምግብ	Nyaata	Cunto	መግቢ
+Home decor	የቤት ማስዋቢያ	Miidhagina manaa	Qurxinta guriga	መመላኽዒ ገዛ
+Technology	ቴክኖሎጂ	Teeknooloojii	Tiknoolajiyad	ቴክኖሎጂ
+This inquiry has already been sent with different details. Review your message and try again.	ይህ ጥያቄ በተለየ መረጃ አስቀድሞ ተልኳል። መልዕክትዎን ይመልከቱና እንደገና ይሞክሩ።	Gaaffiin kun odeeffannoo biraatiin duraan ergameera. Ergaa keessan ilaalaatii irra deebiʼaa yaalaa.	Weydiintan horay ayaa loogu diray faahfaahin ka duwan. Hubi farriintaada oo mar kale isku day.	እዚ ሕቶ ብዝተፈልየ ሓበሬታ ድሮ ተላኢኹ። መልእኽትኹም ርኣዩ እሞ ዳግም ፈትኑ።
+Choose a valid quantity unit.	ትክክለኛ የመጠን መለኪያ ይምረጡ።	Safartuu baayʼinaa sirrii fili.	Dooro halbeeg sax ah.	Choose a valid supply unit.
+Choose a quantity unit for these amounts.	ለእነዚህ መጠኖች መለኪያ ይምረጡ።	Baayʼina kanaaf safartuu fili.	Tirooyinkan u dooro halbeeg.	Choose a supply unit for these quantities.
+Price unit	የዋጋ መለኪያ	Safartuu gatii	Halbeegga qiimaha	መለክዒ ዋጋ
+Digital showrooms from Africa’s producers	የአፍሪካ አምራቾች ዲጂታል ማሳያ ገጾች	Fuulota agarsiisaa dijitaalaa oomishtoota Afrikaa	Bandhigyada dijitaalka ah ee wax-soo-saarayaasha Afrika	ዲጂታላዊ ገጻት ምርኢት ኣፍረይቲ ኣፍሪቃ
+See how producers work and what they make. Check listed prices, availability and how much they can supply.	አምራቾች እንዴት እንደሚሠሩና ምን እንደሚያመርቱ ይመልከቱ። የተገለጸውን ዋጋ፣ የምርት መኖርና ሊያቀርቡ የሚችሉትን መጠን ይመልከቱ።	Akka oomishtoonni itti hojjetanii fi waan oomishan ilaali. Gatii ibsame, oomisha jiru fi hamma dhiheessii isaanii ilaali.	Eeg sida wax-soo-saarayaashu u shaqeeyaan iyo waxa ay sameeyaan. Eeg qiimaha la qoray, waxa la heli karo iyo inta ay keeni karaan.	ኣፍረይቲ ከመይ ከም ዝሰርሑን እንታይ ከም ዘፍርዩን ርአ። ዝተገልጸ ዋጋ፣ ዘሎ ፍርያትን ከቕርብዎ ዝኽእሉ መጠንን ርአ።
+AfricMade is home to digital showrooms for Africa’s producers. See what they make and contact them directly.	AfricMade የአፍሪካ አምራቾች ዲጂታል ማሳያ ገጾች የሚገኙበት ነው። ምርቶቻቸውን ይመልከቱና አምራቾቹን በቀጥታ ያነጋግሩ።	AfricMade fuulota agarsiisaa dijitaalaa oomishtoota Afrikaa qaba. Waan oomishan ilaali, kallattiidhaan isaan qunnami.	AfricMade waxaa ku yaal bandhigyada dijitaalka ah ee wax-soo-saarayaasha Afrika. Eeg waxa ay sameeyaan oo si toos ah ula xiriir.	AfricMade ዲጂታላዊ ገጻት ምርኢት ኣፍረይቲ ኣፍሪቃ ዝርከብሉ እዩ። ዘፍርይዎ ርአ፣ ብቐጥታ ድማ ተወከሶም።
+Find a producer for your order	ለትዕዛዝዎ የሚስማማ አምራች ያግኙ	Oomishaa ajaja keetiif ta'u barbaadi	Hel soo-saare ku habboon dalabkaaga	ንትእዛዝካ ዝሰማማዕ ኣፍራዪ ርኸብ
+Visit the showrooms of farms, workshops and factories. You can browse without an account.	የእርሻዎች፣ የወርክሾፖችና የፋብሪካዎች ማሳያ ገጾችን ይጎብኙ። ለማየት መለያ አያስፈልግም።	Fuulota agarsiisaa qonnaa, bakka hojii xixiqqaa fi warshaalee daawwadhu. Daawwachuuf herrega hin barbaachisu.	Booqo bandhigyada beeraha, goobaha farsamada iyo warshadaha. Waxaad daalacan kartaa adigoon akoon lahayn.	ገጻት ምርኢት ሕርሻታት፣ ቦታታት ስራሕን ፋብሪካታትን ተመልከት። ንምርኣይ መለያ ኣየድልን።
+Look for prices, order sizes and production capacity where the producer has shared them.	አምራቹ ካሳያቸው ዋጋዎችን፣ የትዕዛዝ መጠኖችንና የማምረት አቅሙን ይመልከቱ።	Oomishtichi yoo ibse, gatii, hamma ajajaa fi dandeettii oomishaa isaa ilaali.	Eeg qiimaha, tirada la dalban karo iyo awoodda wax-soo-saarka haddii soo-saaruhu qoray.	እቲ ኣፍራዪ እንተ ኣካፊልዎም፣ ዋጋ፣ መጠን ትእዛዝን ዓቕሚ ምፍራይን ርአ።
+Ask the producer about price, quantity or delivery for one product or several items from their showroom.	ለአንድ ምርት ወይም በማሳያ ገጹ ላይ ላሉ ብዙ ምርቶች ዋጋ፣ መጠን ወይም ማድረስን በተመለከተ አምራቹን ይጠይቁ።	Oomisha tokko ykn oomisha hedduu fuula agarsiisaa isaa irraa filadhu. Gatii, hamma ykn geejjiba isaa oomishticha gaafadhu.	Soo-saaraha weydii qiimaha, tirada ama gaarsiinta hal badeecad ama dhowr badeecadood oo bandhiggiisa ku jira.	ንሓደ ፍርያት ወይ ኣብ ገጽ ምርኢቱ ዘለዉ ብዙሓት ፍርያት ብዛዕባ ዋጋ፣ መጠን ወይ ኣቕርቦት ነቲ ኣፍራዪ ሕተቶ።
+Give buyers one place to find you	ገዢዎች በአንድ ቦታ እንዲያገኙዎት ያድርጉ	Bitoonni bakka tokkotti akka si argatan godhi	Sii iibsadayaasha hal meel ay kaa heli karaan	ዓደግቲ ኣብ ሓደ ቦታ ክረኽቡኻ ግበር
+Create a showroom for your farm, workshop, factory or shop. Add your story, products and contact details.	ለእርሻዎ፣ ለወርክሾፕዎ፣ ለፋብሪካዎ ወይም ለሱቅዎ ማሳያ ገጽ ይፍጠሩ። ታሪክዎን፣ ምርቶችዎንና መገናኛ መረጃዎን ያክሉ።	Qonna, bakka hojii, warshaa ykn suuqii keetiif fuula agarsiisaa uumi. Seenaa, oomisha fi odeeffannoo qunnamtii kee dabali.	U samee bandhig beertaada, goobtaada farsamada, warshaddaada ama dukaankaaga. Ku dar sheekadaada, badeecadahaaga iyo sida lagula soo xiriiro.	ንሕርሻኻ፣ ቦታ ስራሕካ፣ ፋብሪካኻ ወይ ድኳንካ ገጽ ምርኢት ፍጠር። ታሪኽካ፣ ፍርያትካን ሓበሬታ መራኸቢኻን ወስኽ።
+Share one showroom link	የማሳያ ገጽዎን ሊንክ ያጋሩ	Linkii fuula agarsiisaa kee qoodi	Wadaag xiriirka bandhiggaaga	ሊንክ ገጽ ምርኢትካ ኣካፍል
+Send buyers your link on WhatsApp, by email or wherever you already talk to them.	ሊንክዎን ለገዢዎች በWhatsApp፣ በኢሜይል ወይም በሌላ የተለመደ መገናኛዎ ይላኩ።	Linkii kee bitoonni akka argatan WhatsApp, imeelii ykn bakka itti isaan qunnamtuun ergi.	Xiriirkaaga ugu dir iibsadayaasha WhatsApp, iimayl ama meesha aad caadi ahaan kula hadasho.	ሊንክካ ናብ ዓደግቲ ብWhatsApp፣ ኢመይል ወይ ኣብቲ ልሙድ መራኸቢኹም ስደድ።
+Follow up with buyers	የገዢዎችን ጥያቄ ይከታተሉ	Gaaffii bitootaa hordofi	La soco weydiimaha iibsadayaasha	ሕቶታት ዓደግቲ ተኸታተል
+Read new inquiries in your AfricMade inbox. Use the buyer’s contact details to follow up.	አዳዲስ ጥያቄዎችን በAfricMade ገቢ መልዕክትዎ ያንብቡ። ለመከታተል የገዢውን መገናኛ መረጃ ይጠቀሙ።	Gaaffii haaraa saanduqa ergaa AfricMade keetii keessaa dubbisi. Hordofuuf odeeffannoo qunnamtii bitataa fayyadami.	Weydiimaha cusub ka akhri sanduuqa AfricMade. Adeegso xogta xiriirka iibsadaha si aad ula socoto.	ሓደስቲ ሕቶታት ኣብ ሳንዱቕ መልእኽቲ AfricMade ኣንብብ። ንምክትታል ሓበሬታ መራኸቢ እቲ ዓዳጊ ተጠቐም።
+That showroom is unavailable. You can explore other showrooms here.	ያ ማሳያ ገጽ አይገኝም። ሌሎች ማሳያ ገጾችን እዚህ ማየት ይችላሉ።	Fuulli agarsiisaa sun hin argamu. Fuulota agarsiisaa biroo asitti daawwadhu.	Bandhiggaas lama heli karo. Halkan waxaad ka eegi kartaa bandhigyo kale.	እቲ ገጽ ምርኢት ኣይርከብን። ካልኦት ገጻት ምርኢት ኣብዚ ርአ።

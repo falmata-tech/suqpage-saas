@@ -76,7 +76,7 @@ export default function PasswordlessLoginForm({ emailEnabled, initialError = "" 
       ? <div className="field"><label htmlFor="login-password">{t('Password')}</label><input id="login-password" name="password" type="password" value={password} onChange={event=>setPassword(event.target.value)} autoComplete="current-password" maxLength={128} required autoFocus /></div>
       : <div className="field"><label htmlFor="login-code">{t("Six-digit code")}</label><input id="login-code" name="code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus /></div>}
     {message ? <p className={requestState === "error" ? "error" : "platform-form-note"} role={requestState === "error" ? "alert" : "status"}>{t(message)}</p> : null}
-    <button type="submit" disabled={requestState === "sending" || (stage === 'password' ? !password : code.length !== 6)}>{requestState === "sending" ? t(stage === 'password' ? 'Signing in…' : "Checking code...") : t(stage === 'password' ? 'Sign in' : "Continue")}</button>
+    <button type="submit" disabled={requestState === "sending" || (stage === 'password' ? !password : code.length !== 6)}>{requestState === "sending" ? t(stage === 'password' ? 'Signing in…' : "Checking code…") : t(stage === 'password' ? 'Sign in' : "Continue")}</button>
     {stage === 'code' && <button className="platform-text-button" type="button" disabled={requestState === "sending"} onClick={() => void requestCode()}>{t("Send another code")}</button>}
   </form>;
 
@@ -84,7 +84,7 @@ export default function PasswordlessLoginForm({ emailEnabled, initialError = "" 
     {requestState==='sending'&&<LoadingBar/>}
     <div className="field"><label htmlFor="login-email">{t("Email")}</label><input id="login-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={!ready} required maxLength={160} /></div>
     {message ? <p className="error" role="alert">{t(message)}</p> : null}
-    <button type="submit" disabled={!ready || requestState === "sending"}>{requestState === "sending" ? t("Sending code...") : t("Continue with email")}</button>
+    <button type="submit" disabled={!ready || requestState === "sending"}>{requestState === "sending" ? t("Sending code…") : t("Continue with email")}</button>
     <noscript><p>{t("Sign-in is temporarily unavailable.")}</p></noscript>
   </form>;
 }

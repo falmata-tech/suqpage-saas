@@ -28,7 +28,7 @@ function ProductFormControls({ children, pending }: { children: ReactNode; pendi
   return (
     <>
       <div className="field full" hidden={!busy}>
-        {busy && <LoadingBar label={pending ? t("Saving...") : undefined} />}
+        {busy && <LoadingBar label={pending ? t("Saving…") : undefined} />}
       </div>
       <fieldset style={{ display: "contents" }} aria-label={t("Products")} aria-busy={busy} disabled={busy}>
         {children}
@@ -152,7 +152,7 @@ export default function ProductForm({
           <strong>{name || t("Name preview")}</strong>
           {description ? <p>{description}</p> : null}
           {price ? <strong>ETB {price}</strong> : null}
-          {quantityUnit ? <p>{t("Offered by")}{" "}{quantityUnit}</p> : null}
+          {quantityUnit ? <p>{t("Sold by {value1}",{value1:quantityUnit})}</p> : null}
           {highlights.trim() ? <ul className="product-upkeep-facts">{highlights.split(/\r?\n/).filter(Boolean).slice(0, 6).map((item) => <li key={item}>{item}</li>)}</ul> : null}
         </div>
       </aside>
@@ -221,7 +221,7 @@ export default function ProductForm({
           maxLength={485}
           value={highlights}
           onChange={(event) => setHighlights(event.target.value)}
-          placeholder={t("One highlight per line Locally serviceable Food-safe stainless steel")}
+          placeholder={t("One highlight per line")}
         />
         <small>{t("Up to six highlights, each 80 characters or fewer.")}</small>
       </div>
@@ -274,7 +274,7 @@ export default function ProductForm({
         </select>
       </div>
       <div className="field">
-        <label htmlFor="product-unit">{t("Offered by")}{" "}<span className="optional">{t("(optional)")}</span></label>
+        <label htmlFor="product-unit">{t("Price unit")}{" "}<span className="optional">{t("(optional)")}</span></label>
         <input
           id="product-unit"
           name="quantityUnit"
@@ -286,9 +286,9 @@ export default function ProductForm({
       </div>
 
       <div className="field">
-        <label htmlFor="product-supply-unit">{t("Supply unit")} <span className="optional">{t("(optional)")}</span></label>
+        <label htmlFor="product-supply-unit">{t("Quantity unit")} <span className="optional">{t("(optional)")}</span></label>
         <select id="product-supply-unit" name="supplyUnit" value={supplyUnit} onChange={event => setSupplyUnit(event.target.value)}>
-          <option value="">{t("Use no supply unit")}</option>
+          <option value="">{t("No unit selected")}</option>
           {SUPPLY_UNITS.map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
         </select>
       </div>
@@ -303,7 +303,7 @@ export default function ProductForm({
           <small>{t("Publish both quantities to appear in quantity searches.")}</small>
         </div>
         {price.trim() !== "" && <div className="field">
-          <label htmlFor="product-price-quantity">{t("Quantity covered by the price")} <span className="optional">{t("(optional)")}</span></label>
+          <label htmlFor="product-price-quantity">{t("Quantity for this price")} <span className="optional">{t("(optional)")}</span></label>
           <input id="product-price-quantity" name="priceQuantity" type="number" min={1} max={MAX_SUPPLY_QUANTITY} step={1} inputMode="numeric" value={priceQuantity} onChange={event => setPriceQuantity(event.target.value)}/>
         </div>}
       </>}
@@ -313,7 +313,7 @@ export default function ProductForm({
         <input id="product-minimum-order" name="minimumOrderSummary" maxLength={140} value={minimumOrderSummary} onChange={event => setMinimumOrderSummary(event.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="product-lead-time">{t("Typical lead time")} <span className="optional">{t("(optional)")}</span></label>
+        <label htmlFor="product-lead-time">{t("Usual preparation time")} <span className="optional">{t("(optional)")}</span></label>
         <input id="product-lead-time" name="leadTimeSummary" maxLength={140} value={leadTimeSummary} onChange={event => setLeadTimeSummary(event.target.value)} />
       </div>
       <div className="field full">
@@ -367,7 +367,7 @@ export default function ProductForm({
       <div className="field full inline-actions product-task-actions">
         {error ? <p className="error" role="alert">{t(error)}</p> : null}
         <button className="btn brand" type="submit" disabled={saving}>
-          {saving ? t("Saving...") : product ? t("Save changes") : t("Add item")}
+          {saving ? t("Saving…") : product ? t("Save changes") : t("Add product")}
         </button>
         <button className="btn secondary" type="button" disabled={saving} onClick={() => exit.requestExit(cancelHref)}>{t("Cancel")}</button>
       </div>

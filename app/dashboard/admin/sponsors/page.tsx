@@ -71,8 +71,8 @@ export default async function SponsorPlacementsPage({ searchParams }: {
     </section>
 
     <section className="panel">
-      <div className="dashboard-section-head"><div><span className="eyebrow">{t("AfricMade accounts")}</span><h2>{t("Sponsor a AfricMade page")}</h2><p>{t("Find a business and choose its sponsor position.")}</p></div></div>
-      <CollectionToolbar action="/dashboard/admin/sponsors" search={query.q || ""} placeholder={t("Business, handle, or location")} activeFilters={Boolean(query.q)}/>
+      <div className="dashboard-section-head"><div><span className="eyebrow">{t("AfricMade accounts")}</span><h2>{t("Sponsor a showroom")}</h2><p>{t("Find a business and choose its sponsor position.")}</p></div></div>
+      <CollectionToolbar action="/dashboard/admin/sponsors" search={query.q || ""} placeholder={t("Business, link name or location")} activeFilters={Boolean(query.q)}/>
       {businesses.items.length ? <div className="table-wrap admin-data-surface"><table className="data-table"><thead><tr><th>{t("Business")}</th><th>{t("Marketplace")}</th><th>{t("Paid placement")}</th></tr></thead><tbody>{businesses.items.map((business) => <tr key={business.businessId}>
         <td data-label="Business"><strong>{business.businessName}</strong><br/><small>@{business.handle}</small></td>
         <td data-label="Marketplace"><span className={`badge ${business.approved && !business.excluded ? "active" : "limited"}`}>{business.approved && !business.excluded ? t("eligible profile") : t("setup required")}</span></td>

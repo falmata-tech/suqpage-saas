@@ -9,7 +9,7 @@ export async function showroomNotFoundHtml(locale: EnabledLocale): Promise<strin
   const messages: UiMessages = locale === "en" ? {} : (await import(`./i18n/messages/${locale}.json`)).default;
   const text = createUiText(messages);
   const title = escapeHtml(text("Page not found."));
-  const back = escapeHtml(text("Back to Market"));
+  const back = escapeHtml(text("Back to Showrooms"));
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title} · AfricMade</title><style>
     *{box-sizing:border-box}body{margin:0;min-height:100svh;background:#f4f4f2;color:#202428;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     header{height:74px;padding:0 clamp(18px,4vw,44px);display:flex;align-items:center;background:#fff;border-bottom:1px solid #dedfdd}header img{width:181px;height:auto;max-height:48px}

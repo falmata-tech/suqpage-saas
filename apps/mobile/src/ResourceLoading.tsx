@@ -4,9 +4,19 @@ import {useApp} from './runtime';
 import {Status,colors} from './ui';
 import {catalogCardStyle,CATALOG_CARD_GAP} from './catalog-card-layout';
 
-type Variant='featured'|'showroom'|'product'|'profile'|'editor'|'list'|'rows'|'thread'|'search';
+type Variant='featured'|'showroom'|'product'|'profile'|'editor'|'list'|'row'|'rows'|'thread'|'search';
 function Block({height,width='100%'}:{height:number;width?:number|`${number}%`}){return <View style={{height,width,borderRadius:5,backgroundColor:colors.line}}/>;}
 function Lines(){return <View style={{gap:8}}><Block height={18} width="74%"/><Block height={12}/><Block height={12} width="86%"/></View>;}
+
+export function MapSkeleton(){
+  const {t}=useApp();
+  return <View testID="resource-skeleton-map" pointerEvents="none" style={[StyleSheet.absoluteFill,styles.map]}>
+    <Text accessibilityLiveRegion="polite" style={[styles.status,styles.mapStatus]}>{t('Loading…')}</Text>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={styles.mapShapes}>
+      <Block height={16} width="42%"/><Block height={16} width="73%"/><Block height={16} width="58%"/>
+    </View>
+  </View>;
+}
 
 /** Static silhouettes only: never focusable, editable, or exposed as fake records. */
 export function ResourceSkeleton({variant}:{variant:Variant}){
@@ -21,7 +31,7 @@ export function ResourceSkeleton({variant}:{variant:Variant}){
       :variant==='profile'?<><Block height={31} width="40%"/><View style={styles.panel}><View style={{flexDirection:'row',gap:12}}><Block height={48} width={48}/><View style={{flex:1,gap:10}}><Block height={22} width="80%"/><Block height={16} width="54%"/></View></View><Block height={16} width="60%"/></View><View style={{flexDirection:'row',gap:8}}>{[0,1,2].map(index=><View key={index} style={[styles.panel,{flex:1}]}><Block height={24} width="48%"/><Block height={12}/></View>)}</View><View style={styles.panel}>{[0,1,2,3,4,5].map(index=><View key={index} style={{height:64,justifyContent:'center',gap:7}}><Block height={17} width="55%"/><Block height={12} width="84%"/></View>)}</View></>
       :variant==='search'?<>{[0,1,2,3].map(index=><View key={index} style={[styles.panel,{flexDirection:'row',gap:12}]}><Block height={98} width={78}/><View style={{flex:1,gap:10}}><Lines/><Block height={12} width="60%"/></View></View>)}</>
       :variant==='list'?<><Block height={31} width="42%"/><Block height={48}/>{[0,1].map(index=><View key={index} style={styles.panel}><Block height={150}/><Lines/><Block height={48}/></View>)}</>
-      :variant==='rows'?<>{[0,1,2].map(index=><View key={index} style={styles.panel}><Lines/></View>)}</>
+      :variant==='row'||variant==='rows'?<>{(variant==='row'?[0]:[0,1,2]).map(index=><View key={index} style={styles.panel}><Lines/></View>)}</>
       :variant==='thread'?<><Block height={24} width="65%"/><View style={{gap:16,minHeight:260,padding:12,backgroundColor:colors.background}}>{[0,1,2].map(index=><View key={index} style={[styles.panel,{width:'78%',alignSelf:index%2?'flex-end':'flex-start'}]}><Block height={12} width="42%"/><Block height={16}/><Block height={12} width="64%"/></View>)}</View><Block height={90}/><Block height={48}/></>
       :<><Block height={31} width="58%"/>{[0,1,2].map(index=><View key={index} style={{gap:8}}><Block height={15} width="38%"/><Block height={48}/></View>)}<Block height={105}/><Block height={48}/></>}
     </View>
@@ -38,4 +48,7 @@ const styles=StyleSheet.create({
   card:{overflow:'hidden',borderRadius:7,borderWidth:1,borderColor:colors.line,backgroundColor:'white'},
   panel:{padding:16,gap:12,borderWidth:1,borderColor:colors.line,borderRadius:8,backgroundColor:'white'},
   inset:{padding:10,gap:10},
+  map:{backgroundColor:colors.background,padding:12,justifyContent:'space-between'},
+  mapStatus:{alignSelf:'flex-start',paddingHorizontal:8,paddingVertical:4,borderRadius:5,backgroundColor:'white'},
+  mapShapes:{gap:10,marginBottom:12},
 });

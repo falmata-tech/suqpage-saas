@@ -174,7 +174,7 @@ async function captureMarket(browser, viewport, suffix) {
   const searchPreview = page.locator(".discovery-preview-layer-map .discovery-preview");
   await searchPreview.waitFor();
   assert.equal(new URL(page.url()).pathname, "/", `${suffix} result selection opens the inspector before navigation`);
-  await searchPreview.getByRole("button", { name: "Close page preview" }).click();
+  await searchPreview.getByRole("button", { name: "Close showroom preview" }).click();
   await searchWorkspace.getByRole("link", { name: "Map", exact: true }).click();
   await page.waitForURL((url) => url.searchParams.get("view") === "map" && url.searchParams.get("q") === "soap");
   await page.locator(".discovery-map.leaflet-container").waitFor();

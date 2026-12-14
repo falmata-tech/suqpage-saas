@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {appendPickedImage} from '../apps/mobile/src/image-upload';
+import {appendPickedImage,readPickedImages} from '../apps/mobile/src/image-upload';
 import {readPrivateImage,preparePrivateImage} from '../apps/mobile/src/private-image';
 
 test('FE-056/FE-053: picked images are serialized as binary multipart with MIME and filename',async()=>{
@@ -30,4 +30,11 @@ test('FE-056: obsolete private image loads do not create cache files and dispose
  assert.equal(await preparePrivateImage(response(),create,()=>current),null);assert.equal(creates,0);
  current=true;const resource=await preparePrivateImage(response(),create,()=>current);assert.equal(resource?.uri,'file:///app/cache/private.png');resource?.dispose();assert.equal(disposes,1);
  assert.equal(await preparePrivateImage(response(),()=>{current=false;return create();},()=>current),null);assert.equal(disposes,2);
+});
+
+test('FE-053 native photo launch failures are safe and retryable; Cancel returns no selections',async()=>{
+ const asset={uri:'content://selected-photo'};let calls=0;
+ assert.deepEqual(await readPickedImages(async()=>({canceled:true,assets:null})),[]);
+ await assert.rejects(()=>readPickedImages(async()=>{calls++;throw Error('ActivityResultLauncher native contract and private provider details');}),error=>{assert.ok(error instanceof Error);assert.equal(error.message,'Could not open your photos. Try again, or reopen the app after saving your changes.');return true;});
+ assert.deepEqual(await readPickedImages(async()=>{calls++;return {canceled:false,assets:[asset]};}),[asset]);assert.equal(calls,2);
 });

@@ -223,7 +223,7 @@ export default async function SupportThread({
       ) : null}
       {videoRequest ? <section className="panel form-grid">
         <h2 className="full">{t("Video request")}</h2>
-        <p className="full">{videoRequest.target_kind === "header" ? t("Business video") : videoRequest.target_label} · {t(videoRequest.status === "pending" ? "Awaiting review" : videoRequest.status === "approved" ? "Approved" : "Declined")}</p>
+        <p className="full">{videoRequest.target_kind === "header" ? t("Showroom video") : videoRequest.target_label} · {t(videoRequest.status === "pending" ? "Awaiting review" : videoRequest.status === "approved" ? "Approved" : "Declined")}</p>
         <a className="full" href={videoRequest.source_url} target="_blank" rel="noreferrer">{t("Open submitted video")}</a>
         {canPublicReply && videoRequest.status === "pending" ? <form className="full form-grid" action={reviewVideoRequestAction}>
           <SupportNavigationFields state={view}/><input type="hidden" name="conversationId" value={id} />

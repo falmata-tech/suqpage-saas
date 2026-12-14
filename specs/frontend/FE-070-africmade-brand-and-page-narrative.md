@@ -2,9 +2,9 @@
 id: FE-070
 title: AfricMade identity and supplier-focused digital showroom experience
 status: in_progress
-related: [BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029, FE-081]
+related: [FE-053, BE-059, DEP-029, DEP-044, DEP-049, DEP-051, FE-041, FE-049, FE-052, FE-055, FE-065, FE-071, FE-076, ADR-0029, FE-081]
 owners: [product, frontend, localization]
-last_updated: 2026-12-09
+last_updated: 2026-12-13
 change_level: L2
 ---
 
@@ -22,22 +22,32 @@ developer sign-in account and managed SMTP are separate. The beta invitation
 uses the same public support identity. Existing verification-before-erasure and
 mail-app failure recovery remain; SMTP configuration does not change.
 
-## Showroom-first public copy (2026-12-02)
+## Showroom-first public copy (2026-12-13)
 
-Market and its metadata lead with what buyers can explore in the digital
-showrooms of Africa's producers. The desktop introduction names stories,
-products, how producers work and the capacity and supply details they choose
-to publish. A secondary showroom-creation action leads to the existing
-account flow. The compact phone and native Market headline gives the map
-priority, and the producer action remains available from About.
+The homepage and its metadata lead with “Digital showrooms from Africa’s
+producers”. The desktop introduction tells buyers what they can see before
+contacting a producer. The phone layout uses the same headline and gives the
+map the space. Create your showroom leads to the existing account flow.
 
-About opens on For buyers and leads to the showroom map. For producers
-explains how to present production, choose which details to publish and
-handle inquiries. Web and Expo share the audience order and wording.
-Locations, prices, stock and quantities are only described as listed or
-discussed with the producer. Merchant copy and public visibility rules stay
-with their existing owners. Verify active-language copy, route metadata,
-the homepage producer link and both About paths.
+About opens on For buyers. It explains account-free browsing, how to evaluate
+the information a producer shares and how to ask about an order. For producers
+explains what to publish, how to share the showroom link and how to follow up
+with a buyer from the inquiry details. The shared web and mobile wording keeps
+optional prices, quantities and production capacity conditional on what each
+producer lists. Verify the four active languages, page metadata and both calls to
+action. The [copy review](../../docs/operations/COMPLETE-COPY-AND-VISUAL-REVIEW.md)
+records the current evidence.
+
+## Authored public-page illustration (December 13)
+
+GIVEN About on web or native WHEN its header is shown THEN a restrained,
+authored vector illustration helps explain the digital showroom without posing
+as a real producer photograph, customer result or verification claim. Keep the
+existing brand palette, buyer/producer tabs, full localized narrative and real
+entry actions. It is decorative, noninteractive and hidden from accessibility;
+all meaning remains in readable text. Fit narrow and enlarged-language layouts
+without clipping or displacing the audience controls into the graphic. Legal,
+privacy and account forms do not acquire irrelevant decorative graphics.
 
 ## Current store and campaign narrative
 
@@ -768,6 +778,12 @@ THEN it is classified with a compatibility/history reason rather than blindly
 rewritten or misreported as newly visible MirtPage branding.
 
 ## Test plan
+
+December 13 About art: `test-about-audiences.ts` verifies audience actions and
+layout with decorative image/SVG ports. Actual Chrome/Expo and Android captures
+verify the rendered authored vector; refreshed listing frames retain their source
+qualification in the screenshot manifest and
+[launch experience review](../../docs/operations/LAYERED-DISCOVERY-AND-LAUNCH-REVIEW.md).
 
 Focused identity/assets/alias tests, narrative and localization/catalog checks,
 PWA/favicon/email-branding/mobile-link tests and affected TypeScript checks.

@@ -1,3 +1,4 @@
+import {businessHandleMessage} from '@/lib/business-handle-messages';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import DashboardShell from '@/components/DashboardShell';
@@ -15,7 +16,7 @@ import {LIVE_PLATFORMS,LIVE_PLATFORM_LABELS} from '@/lib/live-showroom';
 import type {BusinessSettingsSection} from '@/lib/business-settings-runtime';
 
 export const dynamic='force-dynamic';
-const tasks=[{key:'identity',label:'Business identity'},{key:'live',label:'Live presentation'},{key:'sharing',label:'Browser and sharing details'}] as const;
+const tasks=[{key:'identity',label:'Identity'},{key:'live',label:'Live status'},{key:'sharing',label:'Search and sharing'}] as const;
 
 export default async function SettingsPage({searchParams}:{searchParams:Promise<{business?:string;section?:string;edit?:string;user?:string;saved?:string;error?:string;accessError?:string}>}){
   const t=await getUiText(),actor=await requireUser(),query=await searchParams;
@@ -34,12 +35,12 @@ export default async function SettingsPage({searchParams}:{searchParams:Promise<
   return <DashboardShell user={actor} business={business}>
     <div className="dashboard-head standard-page-heading"><h1>{t('Business details')}</h1></div>
     {query.saved?<p className="notice" role="status">{t('Business details saved.')}</p>:null}
-    {query.error?<p className="error" role="alert">{t(query.error)}</p>:null}
+    {query.error?<p className="error" role="alert">{t(businessHandleMessage(query.error))}</p>:null}
     <div className={styles.workspace}>
       <nav className={styles.tasks} aria-label={t('Business details')}>{tasks.map(task=><Link key={task.key} href={`/dashboard/settings?business=${business.id}&section=${task.key}`} aria-current={task.key===section?'page':undefined}>{t(task.label)}</Link>)}</nav>
       <section className="panel">
-        <div className="dashboard-section-head"><h2>{t(handle?'Page address':title)}</h2>{!editing&&!handle?<Link className="btn brand" href={`${readHref}&edit=details`}>{t('Edit')}</Link>:null}</div>
-        {handle?<><HandleSettingsForm key={business.content_version} settings={await readHandleSettings(actor,business.id)} businessId={business.id} admin={actor.access_role==='platform_admin'} action={saveBusinessHandleAction}/><Link className="btn secondary" href={readHref}>{t('Cancel')}</Link></>:editing?
+        <div className="dashboard-section-head"><h2>{t(handle?'Showroom link':title)}</h2>{!editing&&!handle?<Link className="btn brand" href={`${readHref}&edit=details`}>{t('Edit')}</Link>:null}</div>
+        {handle?<><HandleSettingsForm embedded key={business.content_version} settings={await readHandleSettings(actor,business.id)} businessId={business.id} admin={actor.access_role==='platform_admin'} action={saveBusinessHandleAction} cancelHref={readHref}/></>:editing?
           <FocusedEditForm action={updateBusinessAction} cancelHref={readHref} submitLabel="Save business details" className="form-grid">
             <input type="hidden" name="businessId" value={business.id}/><input type="hidden" name="expectedVersion" value={business.content_version}/><input type="hidden" name="section" value={section}/>
             {section==='identity'?<>
@@ -51,13 +52,13 @@ export default async function SettingsPage({searchParams}:{searchParams:Promise<
               <div className="field full"><label htmlFor="business-live-url">{t('Live-session link')}</label><input id="business-live-url" type="url" name="liveUrl" defaultValue={business.live_url} placeholder="https://..."/></div>
               <label className="check-field field full"><input type="checkbox" name="isLive" defaultChecked={Boolean(business.is_live)}/>{t('Show this business as live now on its page and across the AfricMade Market')}</label>
             </>:<>
-              <div className="field full"><label htmlFor="business-title">{t('Page title')}</label><input id="business-title" name="siteTitle" maxLength={120} defaultValue={business.site_title||business.name}/></div>
+              <div className="field full"><label htmlFor="business-title">{t('Showroom title')}</label><input id="business-title" name="siteTitle" maxLength={120} defaultValue={business.site_title||business.name}/></div>
               <div className="field full"><label htmlFor="business-description">{t('Search and sharing description')}</label><textarea id="business-description" name="siteDescription" maxLength={240} rows={4} defaultValue={business.site_description||business.description}/></div>
             </>}
           </FocusedEditForm>:
-          section==='identity'?<>{business.logo_path?<img src={business.logo_path} alt={t('Current business logo')} width={80} height={80} style={{objectFit:'contain'}}/>:null}<dl className={recordStyles.facts}><dt>{t('Business name')}</dt><dd>{business.name}</dd><dt>{t('Page address')}</dt><dd>@{business.handle} · <Link href={`${readHref}&edit=handle`}>{t('Edit')}</Link></dd><dt>{t('Notification email')}</dt><dd>{business.contact_email||t('Not configured')}</dd></dl></>:
+          section==='identity'?<>{business.logo_path?<img src={business.logo_path} alt={t('Current business logo')} width={80} height={80} style={{objectFit:'contain'}}/>:null}<dl className={recordStyles.facts}><dt>{t('Business name')}</dt><dd>{business.name}</dd><dt>{t('Showroom link')}</dt><dd>@{business.handle} · <Link href={`${readHref}&edit=handle`}>{t('Edit')}</Link></dd><dt>{t('Notification email')}</dt><dd>{business.contact_email||t('Not configured')}</dd></dl></>:
           section==='live'?<dl className={recordStyles.facts}><dt>{t('Live platform')}</dt><dd>{business.live_platform||t('Not configured')}</dd><dt>{t('Live-session link')}</dt><dd>{business.live_url||t('Not configured')}</dd><dt>{t('Live')}</dt><dd>{t(business.is_live?'Yes':'No')}</dd></dl>:
-          <dl className={recordStyles.facts}><dt>{t('Page title')}</dt><dd>{business.site_title||business.name}</dd><dt>{t('Search and sharing description')}</dt><dd>{business.site_description||business.description||t('Not set')}</dd></dl>}
+          <dl className={recordStyles.facts}><dt>{t('Showroom title')}</dt><dd>{business.site_title||business.name}</dd><dt>{t('Search and sharing description')}</dt><dd>{business.site_description||business.description||t('Not set')}</dd></dl>}
       </section>
     </div>
   </DashboardShell>;

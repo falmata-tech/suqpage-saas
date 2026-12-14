@@ -5,6 +5,7 @@ import type { Map as LeafletMap, Marker, GridLayer } from "leaflet";
 import { mapProviderConfig } from "../lib/map-provider";
 import { createMapTileLoader } from "../lib/map/map-tile-loader";
 import styles from "./OwnerLocationPicker.module.css";
+import ContentSkeleton from "./ContentSkeleton";
 
 export type MapPoint = { latitude: number; longitude: number };
 type Props = {
@@ -141,9 +142,11 @@ export default function OwnerLocationPicker({ city, point, disabled = false, t, 
 
   return <div className={styles.picker}>
     <p className={styles.status}>{t("Customers will see this exact public location.")}</p>
-    <div ref={element} className={styles.map} role="application" aria-label={t("Storefront location map")} data-testid="owner-location-map" />
+    <div className={styles.frame}>
+      <div ref={element} className={styles.map} role="application" aria-label={t("Storefront location map")} data-testid="owner-location-map" />
+      {!tileError&&!mapReady&&<div className={styles.loading}><ContentSkeleton variant="map" heading={false} label={t("Loading…")}/></div>}
+    </div>
     {tileError ? <p className={`${styles.status} ${styles.alert}`} role="alert">{t("The map could not load. Retry before choosing a public location.")}</p> : null}
-    {!tileError&&!mapReady ? <p className={styles.status} role="status">{t("Loading…")}</p> : null}
     <div className={styles.actions}>
       <button className="btn secondary" type="button" disabled={disabled || !mapReady || tileError} onClick={placeAtCenter}>{t("Place pin at map center")}</button>
       {tileError ? <button className="btn secondary" type="button" disabled={disabled} onClick={() => { readyRef.current=false;errorRef.current=false;setMapReady(false);setTileRevision(value => value + 1); }}>{t("Retry map")}</button> : null}

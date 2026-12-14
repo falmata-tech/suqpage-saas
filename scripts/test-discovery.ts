@@ -34,7 +34,7 @@ async function runPostgresFixture() {
     assert.match(independentSearchSource, /fetch\('\/api\/discovery\?'\+params,\{signal\}\)/);
     assert.match(independentSearchSource, /batch\(initial\)/);
     assert.match(independentSearchSource, /scopeKey:'\/api\/discovery:public:'\+scope/);
-    assert.match(discoveryMapSource, /useIndependentSearch\('businesses',businessSearch,discovery,initialBusiness,!panelOpen\)/);
+    assert.match(discoveryMapSource, /useIndependentSearch\('businesses',businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters\)/);
     assert.match(discoveryMapSource, /marketSearchParams\('products',productSearch\)/);
     assert.match(discoveryMapSource, /window\.history\.replaceState\(window\.history\.state/);
     assert.doesNotMatch(discoveryUiSource, /type="submit">Search/);

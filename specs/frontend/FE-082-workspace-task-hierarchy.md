@@ -4,11 +4,41 @@ title: Clear workspace sections and focused record tasks
 status: done
 related: [FE_BASE, FE-026, FE-047, FE-053, FE-056, FE-063, FE-080]
 owners: [product, frontend, design]
-last_updated: 2026-12-07
+last_updated: 2026-12-12
 change_level: L2
 ---
 
 # FE-082 — Clear workspace sections and focused record tasks
+
+## December 12 clarity follow-up (locally verified; publication held)
+
+Use Your showroom consistently for the public business presence. Its task
+sections name Story and media, Appearance, and Contact and sharing; its public
+address is a Showroom link. Account groups showroom work separately from
+business facts and private account/support work. Preserve current destinations
+and role boundaries. Private account details provide an owner-only route to public contact management; staff account screens do not imply that staff own a showroom. Focused address, private account-details and cover-photo tasks present one Save/Cancel group,
+pending protection and the existing dirty-exit confirmation. Cover selection becomes available only after hydration installs its draft guard. Its preview reserves a bounded cover frame while the image loads, keeping the picker and actions in place. These labels and
+interactions require web/Expo sibling checks. Cover retries reuse an uploaded file after a draft-save failure; no duplicate upload or navigation loses that recovery state. Saved-outcome and sibling checks establish this contract. Master §§13,18,19
+describe the current behavior. Local qualification is recorded below; publication
+remains held.
+
+
+### Additional observed phone and status gaps
+
+GIVEN the verification queue WHEN filtering THEN one labelled status selection
+and search form replace the wrapping wall of status buttons. Applying preserves
+the query and resets pagination; record/queue returns retain the selected filter.
+GIVEN a focused showroom story/contact/video/color editor WHEN editing on web THEN Save and Cancel share one group after the task, with its guarded return above the heading, matching the native task structure. In preview/color mode, that group stays beside the preview controls before the long business preview on web and native. Users must not scroll through their entire showroom to save a color or leave the preview. Preview and publication retain their existing authority and draft behavior.
+GIVEN contextual business settings WHEN using a narrow screen THEN short section
+names wrap at words and a focused link form does not create a second padded card.
+GIVEN a private business with an approved location WHEN an admin reviews its row
+THEN discovery setup is Ready and showroom status is Private; no badge calls it
+publicly visible. Active, excluded and incomplete cases remain distinct, with no
+change to publication or discovery rules. Staff access actions use concrete
+Enable/Disable labels rather than restoration/offboarding jargon. Recovery and
+account deletion use the current showroom-link vocabulary. The offline recovery
+card uses the shared brand at a fitting size, readable type and a clear retry.
+
 
 ## Problem and outcome
 
@@ -121,3 +151,13 @@ WHEN displayed on a narrow phone THEN the complete business name wraps within
 its own area and the action occupies a separate row; neither overlaps the other.
 Desktop uses two columns for these two-part records, without an unused third
 column. Existing three-part business workspace rows retain their structure.
+
+
+December12 local qualification: all82 manifest quality stages have passing
+receipts, including all523 UI regression tests. The fresh production-mode
+Google Chrome suite passes all33 journeys without skips or retries. Mobile
+types, rendering/build/dependency/link/media checks and Android Hermes export
+pass. Changed active-language states and saved outcomes were inspected. Five
+current genuine Android listing frames are source-bound and visually checked;
+publication and signed-build/native-coverage limits are recorded in
+[Traceability](../TRACEABILITY.md). No deployment or provider publication.

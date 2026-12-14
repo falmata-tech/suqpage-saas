@@ -39,7 +39,7 @@ const bundled=build({entryPoints:['apps/mobile/src/owner-forms.tsx','apps/mobile
     export const useBusinessInquiry=shop=>({items:restored(shop),ready:true,error:'',retry(){},setItems:change=>{fixture.basket={shop,items:change(restored(shop))};}});`
     :args.path==='./ui'?`export const Screen='Screen',LinkedText='LinkedText',Copy='Copy',Card='Card',Field='Field',Button='Button',Chip='Chip',Photo='Photo',Status='Status',Icon='Icon',s={wrap:{flexDirection:'row'}},useOpenLink=()=>()=>{},openLink=async()=>{throw Error('Unexpected external navigation');},colors={ink:'#222',muted:'#667',line:'#ddd',brand:'#c43a00',soft:'#fff1e9'};`
     :args.path==='./chrome'?`export const Sheet='Sheet',CategoryArt='CategoryArt';`
-    :args.path==='./image-upload'?`export const appendPickedImage=async()=>{throw Error('Unexpected upload');};`
+    :args.path==='./image-upload'?`export {readPickedImages} from ${JSON.stringify(process.cwd()+'/apps/mobile/src/image-upload')};export const appendPickedImage=async()=>{throw Error('Unexpected upload');};`
     :args.path==='./blocked-businesses'?`export const useBlockedBusinesses=()=>({ready:true,list:[]});`
     :args.path==='./CatalogSafety'?`export const CatalogSafety='CatalogSafety';`
     :args.path==='./owner-handle'?`export const HandleInput='HandleInput',HandleEditor='HandleEditor';`

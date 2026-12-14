@@ -49,7 +49,7 @@ export default function ShowroomDirectory({
             <span className="sr-only">{t("Sort")}</span>
             <select name="showroomSort" defaultValue={sort} aria-label={t("Sort selector")}>
               <option value="name">{t("Sort by name")}</option>
-              <option value="handle">{t("Sort by handle")}</option>
+              <option value="handle">{t("Sort by link name")}</option>
             </select>
           </label>
           <button type="submit">{t("Apply")}</button>

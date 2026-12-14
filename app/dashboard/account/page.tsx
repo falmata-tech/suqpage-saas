@@ -27,7 +27,6 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     <div className="navigation-trail"><Link className="btn secondary" href={params.returnTo==='profile'?'/dashboard/profile':'/dashboard/account'}>{t(params.returnTo==='profile'?'Back to account':'Account settings')}</Link></div>
     <div className="dashboard-head"><h1>{t('Edit account details')}</h1></div>
     <AccountProfileForm name={user.name} email={user.email} phone={contacts?.account_phone||''} action={saveProfileAccountAction} returnTo={params.returnTo==='profile'?'profile':'account'}/>
-    <Link className="btn secondary" href={params.returnTo==='profile'?'/dashboard/profile':'/dashboard/account'}>{t('Cancel')}</Link>
   </DashboardShell>;
 
   return <DashboardShell user={user} business={business}>
@@ -37,7 +36,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <div className="dashboard-head"><h2>{t('Private contact details')}</h2><Link className="small-btn" href="/dashboard/account?edit=details">{t('Edit account details')}</Link></div>
       {params.contact==='saved'?<p className="notice" role="status">{t('Changes saved.')}</p>:null}
       <dl className="form-grid"><div><dt>{t('Name')}</dt><dd>{user.name}</dd></div><div><dt>{t('Account email')}</dt><dd>{user.email}</dd></div><div><dt>{t('Account phone')}</dt><dd>{contacts?.account_phone||t('Not configured')}</dd></div></dl>
-      <p className="muted">{t('These details belong to your account. Public business contacts are managed separately in your page editor.')}</p>
+      {user.access_role==='client'?<p><Link href="/dashboard/profile/showroom">{t('Manage public contact details')}</Link></p>:null}
     </section>}
 
     {managed ? <section className="panel"><h2>{t("Email sign-in")}</h2><p className="muted">{t("Use a one-time code sent to your account email.")}</p>{user.access_role==='client'&&ownerEmailChangeEnabled()?<Link className="btn secondary" href="/dashboard/account/email">{t('Change sign-in email')}</Link>:null}</section> : <>

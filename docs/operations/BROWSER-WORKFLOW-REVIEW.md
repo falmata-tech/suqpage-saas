@@ -207,3 +207,9 @@ release, container or remote CI checks without a separate owner sign-off under
 DEP-002 S165. An untested or failed affected journey does not pass this gate.
 Hosted configuration, signing, recovery and protected-branch actions retain
 their separate controls.
+
+For fixed headers, bottom navigation, layered panes and floating actions, verify
+target rectangles against the visible viewport and every covering surface.
+Hit-test target centres in browser checks. Include empty and filled inquiry
+lists, short landscape and enlarged text, then recover through a height-only
+resize. Record actual content scrolling separately from a clipped control.
