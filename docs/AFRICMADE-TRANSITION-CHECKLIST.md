@@ -2824,3 +2824,10 @@ visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
       Chrome and Expo. Retain the startup ANR from the Android QA retry and
       the outstanding installed gesture check for release admission.
 - [x] Record the focused evidence and commit locally for the next review batch.
+
+### Prevent the recurring local preview reload — DEP-027
+
+- [x] Capture the browser reload signal and disable Turbopack's persistent
+      development cache.
+- [x] Restart the preview with desktop, phone and Expo tabs open. Verify the
+      demo catalog and one full polling interval with no repeat reloads.

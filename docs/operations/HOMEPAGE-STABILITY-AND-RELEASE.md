@@ -18,6 +18,14 @@ The standalone typecheck also clears generated Next development types and
 rewrites framework declarations, so it runs in the isolated test checkout
 while the browsing preview is active.
 
+On December 14 the loop returned after a normal preview start with the persisted
+Turbopack development cache enabled. Chrome captured a `restart` update followed
+by a reload. Disabling the persistent development cache addresses the restart
+path reported in [Next.js issue #100251](https://github.com/vercel/next.js/issues/100251).
+With the fix, desktop and phone Chrome tabs each reloaded once across a deliberate
+server restart, then stayed on that document for 22 seconds while the local API
+served demo products. Expo stayed on its initial document through the same check.
+
 Expo also threw an application error when opening a retired filter link.
 Web could request a document reload after an invalid browser history entry.
 The server and both clients now share the same parser and reject invalid
