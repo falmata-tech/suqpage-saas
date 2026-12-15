@@ -1,8 +1,8 @@
 # Public launch checklist
 
-Reviewed December 15, 2026 against production `a379fc4e` and the local SEO/link
-repair branch. This is an action list with evidence, not a claim that search
-engines have indexed the site. Check an item only after its stated outcome is
+Reviewed December 15, 2026 against production `463de947` (PR #157). This is
+an action list with evidence; checked indexing outcomes below come from Google
+Search Console, not from sitemap validity alone. Check an item only after its stated outcome is
 observed. FE-071 owns indexing eligibility, FE-053 owns mobile routing and
 DEP-042/DEP-049 own signed Android association.
 
@@ -23,13 +23,15 @@ DEP-042/DEP-049 own signed Android association.
 - [x] Inspect existing sitemap queries and structured data. Discovery-approved,
   active real producers with published products qualify. Fictional examples,
   drafts and private records are excluded. JSON-LD escaping has focused coverage.
-- [ ] Verify the africmade.com property in Google Search Console. Confirm the
+- [x] Verify the africmade.com property in Google Search Console. Confirm the
   owner or authorized account has access, submit `/sitemap.xml`, and retain the
-  provider's accepted status. The authorized MarketVision session supplied a public verification tag;
-  the tag is in this release batch, awaiting deployed verification.
+  provider's accepted status. The authorized MarketVision account has access;
+  Google read `/sitemap.xml` on December 15 and reports Success.
 - [ ] Use URL Inspection for homepage, About and one eligible real showroom and
   product after publication. Record crawl, selected canonical and indexing status.
-  Search Console completion and actual indexing are separate outcomes.
+  December 15 inspection reports homepage and About indexed. Requests to recrawl
+  both updated pages were accepted. Eligible real showroom/product inspection
+  awaits a real public producer; fictional examples remain intentionally excluded.
 - [x] Confirm a newly approved real producer appears in the directory and sitemap
   after publication, and disappears after suspension/exclusion. Exercise the
   positive case on an isolated fixture before a real producer publishes.
@@ -41,9 +43,10 @@ DEP-042/DEP-049 own signed Android association.
 
 - [x] Add explicit noindex response headers for login, signup, account dashboard,
   invitations, previews, Auth, completion, blocked-business and offline routes.
-  Add login/signup metadata protection. These changes are implemented locally for the admitted release batch.
-- [ ] Verify those directives in deployed HTTP responses after release. Preserve
-  public media crawl access and the public pages' indexing eligibility.
+  Add login/signup metadata protection. These changes are deployed in `463de947`.
+- [x] Verify those directives in deployed HTTP responses after release. Preserve
+  public media crawl access and the public pages' indexing eligibility. Live
+  login/setup responses reject indexing; homepage, About and directory remain indexable.
 - [ ] Confirm no private file, message, recipient, verification document or draft
   appears in sitemap output, sharing metadata or public structured data after
   each change to publication permissions. Existing FE-071 tests cover this boundary.
@@ -66,7 +69,7 @@ DEP-042/DEP-049 own signed Android association.
   account destinations in the existing native routing tests on cold/warm intents.
 - [x] Repair ordinary shared Market links so country, city, availability, price,
   supply quantity and made-to-order filters survive. Reject invalid/duplicate
-  filters consistently with web. These changes are implemented locally for the admitted release batch.
+  filters consistently with web. These changes are deployed in `463de947`.
 - [x] Replace the stale tracking test with the current retired-route recovery
   contract. Denied domains, malformed handles and private Auth paths remain tested.
 - [ ] Install the next Play-delivered build and inspect OS domain verification.

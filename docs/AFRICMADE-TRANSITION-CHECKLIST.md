@@ -2893,7 +2893,10 @@ internal testing and closed Alpha.
 - [x] Fix shared Market URLs losing geographic and supply criteria in Android.
 - [x] Verify denied inputs, cold/warm parsing and existing public link routes.
 - [x] Record prioritized launch actions and distinguish tested from pending items: [public launch checklist](operations/PUBLIC-LAUNCH-CHECKLIST.md).
-- [ ] Commit the reviewed local batch and complete the admitted publication.
+- [x] Commit the reviewed batch, deploy web and submit admitted Android testing releases.
+  PR #157/main `463de947` and the matching live Netlify source are verified.
+  Internal 10 is available; Alpha 10/listing changes are submitted with Google
+  checks/approval pending. [Current receipt](../specs/deployment/DEP-044-google-play-testing-rollout.md#december-15-seosearch-release--android-version-10).
 
 ### Showrooms and Products shared search — FE-065 / FE-053
 
@@ -2906,6 +2909,11 @@ internal/closed Alpha tester lists.
 - [x] Match published product text in showroom search and retain one-offering filter consistency.
 - [x] Verify search/filter transfer, typo suggestions, private/example exclusion and bounded reads.
 - [x] Review real Chrome desktop/phone and Expo layouts in all active languages.
-- [ ] Run focused and required release gates, update store presentation when affected.
-  Current native QA discovery → product → showroom → About → producer login passes; the refreshed discovery capture is inspected and source-bound. Android startup/typing driver failures are retained separately.
-- [ ] Deploy web, produce one signed Android build, publish admitted testing tracks and read back results.
+- [x] Run focused and required release gates, update store presentation when affected.
+  PR #157 and main Quality/Native Android QA pass. English listing copy and the
+  current discovery image are saved for Google review. Current native QA discovery → product → showroom → About → producer login passes; the refreshed discovery capture is inspected and source-bound. Android startup/typing driver failures are retained separately.
+- [x] Deploy web, produce one signed Android build, publish internal and submit closed Alpha; read back each result.
+  One local compilation and one AAB upload, reused for Alpha. Both tracks retain
+  the same selected 12-person list. Google approval is external and pending.
+- [ ] Confirm Alpha 10 and the updated listing are available after Google approval.
+  Console currently reports Changes in review; do not announce closed availability yet.

@@ -10,10 +10,15 @@ until the owner explicitly requests public publication. A general request to
 publish or continue keeps this destination. Production eligibility does not
 authorize a public rollout.
 
-AfricMade version 6 is available to selected testers on Alpha at 100% rollout
-across its two selected countries. The exact release detail page confirms its
-publication. Verify the track's actual availability before announcing a newer
+December 15: version **10** is available to internal testers. The same bundle
+is submitted to closed Alpha at 100% of its existing test audience in the same
+two countries, with the English description and phone screenshots. Console
+reports **Changes in review**; quick checks and Google approval are pending.
+Version 9 remains the last approved Alpha release until that approval. Both
+tracks retain only the same selected AfricMade Closed Test list of 12.
+Verify the track's actual availability before announcing a newer closed
 version can be installed. Google review is part of closed testing publication.
+See [the version 10 receipt](../specs/deployment/DEP-044-google-play-testing-rollout.md#december-15-seosearch-release--android-version-10).
 
 ## Required account selection
 
