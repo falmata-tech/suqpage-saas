@@ -4,7 +4,7 @@ title: Independent business-map and product-card discovery
 status: in_progress
 related: [FE-079, FE-074, FE-026, BE-054, BE-070, DEP-045, FE-030, FE-042, FE-049, FE-053, FE-059, BE-047, ADR-0027, FE-067, BE-044, FE-021, FE-052, FE-070]
 owners: [product, frontend]
-last_updated: 2026-12-13
+last_updated: 2026-12-15
 change_level: L2
 ---
 
@@ -509,30 +509,20 @@ These principles inform Suqpage's own styling; do not add a UI framework.
   Long marketing heading/body are available deliberately through About/intro
   disclosure rather than consuming the map/list viewport permanently. Preserve
   the accepted narrative unchanged in that disclosure and desktop presentation.
-- GIVEN the Market on web or native WHEN either view is selected THEN map and
-  product list form two retained cards. The front card has slightly narrower
-  edges; the rear card remains visible at the sides and below, with a clearly
-  labeled 48px-or-larger switch in its own bottom lane. Both selections use the
-  same geometry, without sliding a full page offscreen. When the available deck
-  height is below 240px or native text scale exceeds 1.3, retain the rear edge but reuse the labeled mode selector
-  as the dedicated swipe target instead of consuming another bottom lane. Preserve useful content
-  space at 320px/390px, landscape and enlarged text. On web, measure the actual
-space above fixed navigation, including an empty inquiry list. If enlarged
-controls leave less than 112px, keep the compact selector and allow workspace
-scrolling to a 240px map instead of clipping controls. Native direct filters require
-  at least 960px of usable control width; narrower phone/tablet windows retain
-  one Filters entry rather than breaking a label inside a word.
-- GIVEN switching by the centered selector, rear-card button or dedicated
-  horizontal swipe THEN the cards exchange front/back depth with a short smooth
-  animation. An interrupted transition continues from its visible position; a
-  cancelled or short swipe settles back. Swiping either horizontal direction on
-  the dedicated target can exchange the views. Reduced motion switches directly.
-  This December 13 owner decision supersedes earlier opposing side-drawer geometry.
-- GIVEN either card or its pending/error content WHEN switching or scrolling THEN
-  a nonempty saved inquiry reserves a measured action lane outside the deck (including compact layouts); the floating inquiry and rear-card switch remain separately reachable. With an empty list no action lane is reserved. The rear-card switch never covers product/inquiry controls, map tools or legal
-  attribution. Keep it outside both inactive-pane accessibility boundaries. The
-  front pane is interactive; rear controls are inert/hidden to assistive tools.
-  Map pan/pinch, product vertical scroll and OS edge Back never become deck swipes.
+- GIVEN the Market on web or native WHEN either view is selected THEN keep both
+  cards mounted. Float one compact selector at the bottom by default. Filters
+  or Display options can move it alongside search and filters. Remember the
+  choice locally. Use the labelled destinations Map and Products. The inactive destination shows the
+  switching direction. On touch, drag the selector left to show Products or
+  right to show Map, with a fill that tracks the gesture. Click, tap and
+  keyboard activation use the same selector. A short, canceled, vertical or
+  opposite drag keeps the selected view.
+- GIVEN the inquiry list has items THEN keep its launcher floating. It takes no
+  height from either card. The product feed can scroll past the launcher, and
+  the map attribution and zoom controls remain accessible. Keep the selector
+  outside both cards. The front pane is interactive and its rear counterpart
+  is inert and hidden from assistive tools. Map pan/pinch, product vertical
+  scroll and OS edge Back never become deck swipes.
   Preserve keyboard/tap alternatives, Android Back and visible focus recovery.
   Short native viewports omit the introductory sentence but retain the accessible
   page title. A search field with a separate clear action has no duplicate browser

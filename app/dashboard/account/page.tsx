@@ -1,3 +1,5 @@
+import {ExampleVisibilitySetting} from '@/components/ExampleVisibility';
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 
 import { getUiText } from "@/lib/i18n/server";
 import AccountProfileForm from "@/components/AccountProfileForm";
@@ -39,6 +41,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       {user.access_role==='client'?<p><Link href="/dashboard/profile/showroom">{t('Manage public contact details')}</Link></p>:null}
     </section>}
 
+    {!passwordEditor&&<section className="panel"><ExampleVisibilitySetting initialHidden={await hideExamplesOnWeb()}/></section>}
     {managed ? <section className="panel"><h2>{t("Email sign-in")}</h2><p className="muted">{t("Use a one-time code sent to your account email.")}</p>{user.access_role==='client'&&ownerEmailChangeEnabled()?<Link className="btn secondary" href="/dashboard/account/email">{t('Change sign-in email')}</Link>:null}</section> : <>
       {params.required ? <p className="notice">{t("Change the temporary password before using the dashboard.")}</p> : null}
       {params.error ? <p className="error">{params.error}</p> : null}

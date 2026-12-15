@@ -24,7 +24,7 @@ const bundle=build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
   args.path==='@/lib/i18n/ui'?`export const useUiText=()=>window.fixture.t;`:
   args.path==='next-intl'?`export const useLocale=()=> 'en';`:
   args.path==='react-native'?`import React from 'react';const style=value=>Object.assign({},...[value].flat(Infinity).filter(Boolean));
-   export const AppState={get currentState(){return window.fixture.appState;}},View=({children,style:s})=><div style={style(s)}>{children}</div>,ScrollView=View,Text=({children,style:s})=><span style={style(s)}>{children}</span>,Pressable=({children,onPress,accessibilityLabel,disabled,style:s})=><button type='button' aria-label={accessibilityLabel} disabled={disabled} style={style(s)} onClick={onPress}>{children}</button>,StyleSheet={create:v=>v},useWindowDimensions=()=>({width:390,height:844,fontScale:1});`:
+   export const Platform={OS:'android'},AppState={get currentState(){return window.fixture.appState;}},View=({children,style:s})=><div style={style(s)}>{children}</div>,ScrollView=View,Text=({children,style:s})=><span style={style(s)}>{children}</span>,Pressable=({children,onPress,accessibilityLabel,disabled,style:s})=><button type='button' aria-label={accessibilityLabel} disabled={disabled} style={style(s)} onClick={onPress}>{children}</button>,StyleSheet={create:v=>v},useWindowDimensions=()=>({width:390,height:844,fontScale:1});`:
   args.path==='expo-router'?`export const router={push:()=>{},replace:()=>{}};import {useEffect} from 'react';
           // Every focus hook owns its cleanup; route focus/blur fans out to all mounted subscriptions.
           const subscriptions=new Set();let focused=true;

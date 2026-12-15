@@ -54,7 +54,7 @@ function inquiryNodes(value:unknown):Element[]{
  if(Array.isArray(value))return value.flatMap(inquiryNodes);
  if(!value||typeof value!=='object')return [];
  const n=value as Element;
- if(typeof n.type==='function'&&['LegacyBusinessInquiry','SingleBusinessInquiry','MultiBusinessInquiry','ShopOptions'].includes(n.type.name))return inquiryNodes(n.type(n.props));
+ if(typeof n.type==='function'&&['LegacyBusinessInquiry','SingleBusinessInquiry','MultiBusinessInquiry','ShopOptions','ExampleBadge'].includes(n.type.name))return inquiryNodes(n.type(n.props));
  if(n.type==='FlatList'){
    const render=n.props.renderItem as (args:{item:unknown})=>unknown;
    return [n,...inquiryNodes(n.props.ListHeaderComponent),...(n.props.data as unknown[]).flatMap(item=>inquiryNodes(render({item}))),...inquiryNodes(n.props.ListFooterComponent)];

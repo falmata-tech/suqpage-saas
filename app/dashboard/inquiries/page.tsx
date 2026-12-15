@@ -1,3 +1,5 @@
+import {hasPracticeInquiry} from '@/lib/workspace-examples';
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 import {getLocale} from "next-intl/server";
 import {redirect} from "next/navigation";
 import {workspaceHomeHref} from "@/lib/capabilities";
@@ -23,8 +25,10 @@ export default async function InquiriesPage({ searchParams }: { searchParams:Pro
   const query = await searchParams;
   const business = await resolveBusiness(user, query.business);
   if (!business) redirect(workspaceHomeHref(user));
-  const inquiries = await listInquiriesPage(business.id, query);
-  const detail=query.inquiry?(await listInquiriesPage(business.id,{inquiryId:query.inquiry})).items[0]:null;
+  const hideExamples=await hideExamplesOnWeb();
+  const inquiries = await listInquiriesPage(business.id, {...query,hideExamples});
+  const practiceInquiry=!hideExamples&&!query.inquiry&&!query.q&&!query.status&&inquiries.totalItems===0&&await hasPracticeInquiry(business.id);
+  const detail=query.inquiry?(await listInquiriesPage(business.id,{inquiryId:query.inquiry,hideExamples})).items[0]:null;
   const base=new URLSearchParams({business:String(business.id),...(query.q?{q:query.q}:{}),...(query.status?{status:query.status}:{}),...(query.page?{page:query.page}:{})});
   const followUp = query.status === 'follow_up';
   const viewHref = (next: boolean) => {
@@ -55,14 +59,14 @@ export default async function InquiriesPage({ searchParams }: { searchParams:Pro
     <div className="inquiry-inbox" data-detail-open={Boolean(query.inquiry)}>
       <div className="inquiry-inbox-list" aria-label={t("Inquiries")}>
         {inquiries.items.length?inquiries.items.map(inquiry=><a key={inquiry.id} className="panel inquiry-inbox-row" href={href(inquiry.id)} aria-current={detail?.id===inquiry.id?"page":undefined}>
-          <div className="record-head"><strong>{inquiry.customer_name}</strong>{!inquiry.read_at&&<span className="badge new">{t("Unread")}</span>}</div>
+          <div className="record-head"><strong>{inquiry.customer_name}</strong>{inquiry.is_example&&<small className="example-badge">{t("Example")}</small>}{!inquiry.read_at&&<span className="badge new">{t("Unread")}</span>}</div>
           <span className={`badge ${inquiry.status}`}>{t(inquiry.status)}</span><p>{inquiry.note.slice(0,140)}</p><small>{new Date(inquiry.created_at).toLocaleString(locale,{hour12:true})}</small>
-        </a>):<div className="empty-state">{t("No customer inquiries match this view.")}</div>}
+        </a>):practiceInquiry?<details className="panel inquiry-inbox-row"><summary>{t("Customer message")} <span className="example-badge">{t("Example")}</span></summary><p>{t("Could you tell me how many you can supply and when they would be ready?")}</p></details>:<div className="empty-state">{t("No customer inquiries match this view.")}</div>}
       </div>
       {detail?<section className="panel inquiry-inbox-detail" aria-label={t("Inquiry details")}>
         <a className="small-btn inquiry-back" href={href()}>{t("Back to inbox")}</a>
         <InquiryReadMarker inquiryId={detail.id} businessId={business.id} readAt={detail.read_at}/>
-        <h2>{detail.customer_name}</h2><p>{t("Inquiry reference")} <strong>{inquiryReference(detail.id)}</strong></p><p>{new Date(detail.created_at).toLocaleString(locale,{hour12:true})}</p>
+        <h2>{detail.customer_name} {detail.is_example&&<small className="example-badge">{t("Example")}</small>}</h2><p>{t("Inquiry reference")} <strong>{inquiryReference(detail.id)}</strong></p><p>{new Date(detail.created_at).toLocaleString(locale,{hour12:true})}</p>
         <p><strong>{t("Phone number")}</strong><br/><span className="inquiry-contact-value">{detail.contact}</span></p>
         <div className="inline-actions">{inquiryContactLinks(detail.contact_method,detail.contact).map(link=><a key={link.label} className="small-btn" href={link.href}>{t(link.label)}</a>)}</div>
         <h3>{t("Customer message")}</h3><p className="inquiry-message">{detail.note}</p>

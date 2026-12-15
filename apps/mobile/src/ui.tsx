@@ -47,8 +47,11 @@ export function Icon({
   color?: string;
 }) {
   const paths: Record<string, string> = {
+    sliders: "M4 7h16 M4 17h16 M8 4v6 M16 14v6",
     back: "m15 5-7 7 7 7 M8 12h13",
+    "arrow-right": "m13 5 7 7-7 7 M20 12H3",
     down: "m5 9 7 7 7-7",
+    up: "M12 19V5 M5 12l7-7 7 7",
     menu: "M4 5h16 M4 12h16 M4 19h16",
     grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     list: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",

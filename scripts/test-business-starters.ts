@@ -11,6 +11,8 @@ import { ownerPagePort } from '../lib/owner-page-runtime';
 import { readOwnerPage, saveOwnerPage } from '../lib/owner-page-service';
 import { parsePublicContacts, publicContactFields } from '../lib/business-profile-contacts';
 import { getDiscoveryView } from '../lib/discovery';
+import {listProductsPage,listInquiriesPage} from '../lib/scalable-queries';
+import {hasPracticeInquiry} from '../lib/workspace-examples';
 import {categoryStarter} from '../lib/category-starter';
 import type {BusinessCategoryKey} from '../lib/business-categories';
 import {BUSINESS_CATEGORY_OPTIONS} from '../lib/business-categories';
@@ -67,6 +69,16 @@ async function main() {
       return catalog;
     }
     const catalog = await assertComplete(created.businessId);
+    assert.equal(await hasPracticeInquiry(created.businessId),true);
+    assert.equal((await listInquiriesPage(created.businessId,{})).totalItems,0,'Practice copy creates no actual inquiry');
+    const starters=await listProductsPage(created.businessId,{labelExamples:true});
+    assert.equal(starters.items.filter(product=>product.is_example).length,3);
+    const ownProduct=await db.prepare("INSERT INTO products(business_id,name,slug,description) VALUES(?,'Custom steel bracket','custom-steel-bracket','Brackets fitted to your measurements')").run(created.businessId);
+    const visible=await listProductsPage(created.businessId,{hideExamples:true});
+    assert.equal(visible.totalItems,1);
+    assert.deepEqual(visible.items.map(product=>product.id),[ownProduct.insertedId]);
+    assert.equal((await listProductsPage(created.businessId,{labelExamples:true})).totalItems,4,'Hiding demo rows does not alter storage');
+    await db.prepare('DELETE FROM products WHERE business_id=? AND id=?').run(created.businessId,ownProduct.insertedId);
     assert.equal(catalog.business.contact_email, identity.email);
     const account = await db.prepare('SELECT email,account_phone FROM users WHERE id=?').get(created.userId);
     assert.deepEqual({...account}, {email: identity.email, account_phone: signup.phone});

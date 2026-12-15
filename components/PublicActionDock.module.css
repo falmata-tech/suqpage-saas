@@ -54,21 +54,19 @@
   .inquiry { font-size: 13px; }
   .scope :global(.public-app-showroom-main) :global(.runtime-root) { padding-bottom: calc(var(--public-action-clearance, 72px) + 64px + env(safe-area-inset-bottom)); }
 }
-/* Reserve a lane only while a real saved-list action is present. */
-.scope:has([data-inquiry-floating]) :global(.public-market-experience) { grid-template-rows:auto minmax(0,1fr); overflow:hidden; }
-.scope:has([data-inquiry-floating]) :global(.public-market-experience) :global(.discovery-drawer-workbench) { height:100%; min-height:0; padding-bottom:var(--public-action-clearance,72px); box-sizing:border-box; }
-.scope:has([data-inquiry-floating]) :global(.discovery-drawer-workbench) [data-dragging]:not([data-tiny=true]) { min-height:0; }
-.scope:has([data-inquiry-floating]) :global(.public-market-experience):has([data-tiny=true]) { grid-template-rows:auto minmax(min-content,1fr); overflow-y:auto; }
-/* Map zoom/location tools remain reachable on short screens. */
-@media (max-width: 900px) and (max-height: 650px) {
-  .scope:has(:global(.discovery-drawer-workbench)) .dock { left: 50%; right: auto; transform: translateX(-50%); display:flex; align-items:stretch; width:244px; max-width:calc(100vw - 24px); }
-  .scope:has(:global(.discovery-drawer-workbench)) .dock > :global(.public-support-launcher) { flex:1; min-width:0; width:auto; }
-  .scope:has(:global(.discovery-drawer-workbench)) .dock .inquiry { width:auto; height:100%; padding:8px; gap:6px; }
-  .scope:has(:global(.discovery-drawer-workbench)) .dock .inquiry > span { display:none; }
+/* The floating inquiry clears scrollable content without reducing the canvas. */
+.scope:has(.dock [data-inquiry-floating]) :global(.public-market-experience) :global(.discovery-search-results) {
+  scroll-padding-bottom: max(88px,var(--public-action-clearance,72px));
 }
-@media (max-width: 900px) and (max-height: 600px) {
-  .scope:has(:global(.discovery-drawer-workbench)) .dock { left:max(12px,env(safe-area-inset-left)); right:auto; transform:none; width:auto; }
-  .scope:has(:global(.discovery-drawer-workbench[data-panel-open=true])) .dock { left:auto; right:max(12px,env(safe-area-inset-right)); }
-  .scope:has(:global(.discovery-drawer-workbench)) .dock > :global(.public-support-launcher) { flex:0 0 168px; width:168px; }
-  .scope:has(:global(.discovery-drawer-workbench)) .dock .inquiry { min-width:68px; }
+.scope:has(.dock [data-inquiry-floating]) :global(.public-market-experience) :global(.discovery-search-results)::after {
+  display:block;
+  content:"";
+  height:max(88px,var(--public-action-clearance,72px));
+}
+@media (max-width: 480px), (max-height: 600px) {
+  .scope:has(:global(.discovery-drawer-workbench)) .dock .inquiry { min-width:64px; padding:8px; gap:6px; }
+  .scope:has(:global(.discovery-drawer-workbench)) .dock .inquiry > span { display:none; }
+  .scope:has(.dock [data-inquiry-floating]) :global(.discovery-drawer-workbench) :global(.leaflet-control-attribution) {
+    max-width: calc(100vw - 106px);
+  }
 }

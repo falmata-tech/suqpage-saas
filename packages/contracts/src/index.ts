@@ -136,6 +136,7 @@ export type Featured = {
   tiktokUrl: string;
   youtubeUrl: string;
   sponsors: Array<{
+    isDemo?: boolean;
     id: string;
     name: string;
     details: string;
@@ -178,6 +179,7 @@ export type Profile = {
   showEstimatedVisits?: boolean;
 };
 export type OwnerHome = {
+  exampleProductIds?: number[];
   exampleVideoRef?: string;
   activity?: {visitsTotal:number;visits30Days:number;newInquiries:number;products:number};
   user: { name: string; email: string; phone: string };
@@ -188,6 +190,7 @@ export type OwnerHome = {
 };
 export type InquiryReceipt={inquiryId:number;duplicate:boolean;status:"received"};
 export type Inquiry = {
+  isExample?: boolean;
   id: number;
   createdAt: string;
   readAt: string | null;
@@ -215,6 +218,7 @@ export type TransportPlanLeg = {
 export type TransportPlan = { version: number; legs: TransportPlanLeg[] };
 
 export type Conversation = {
+  isExample?: boolean;
   id: number;
   subject: string;
   status: string;
@@ -233,6 +237,7 @@ export type Conversation = {
 };
 export type SupportAttachment = { id:number; originalName:string; mimeType:string; byteSize:number };
 export type Message = {
+  isExample?:boolean;
   id: number;
   body: string;
   createdAt: number;

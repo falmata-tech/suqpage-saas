@@ -55,7 +55,7 @@ function Carousel({ sponsors, onOpenShowroom }: { sponsors: SponsorPlacement[]; 
         target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}
         onClick={sponsor.kind === "showroom" ? onOpenShowroom : undefined}>
         {sponsor.imagePath ? <img src={sponsor.imagePath} alt="" /> : <span className={styles.fallback} aria-hidden="true">{sponsor.name.slice(0, 1)}</span>}
-        <span className={styles.copy}><b>{sponsor.name}</b><span className={styles.details}>{sponsor.details}</span><em>{t(sponsor.actionLabel)} <ChevronRight aria-hidden="true" /></em></span>
+        <span className={styles.copy}><b>{sponsor.name}</b>{sponsor.isDemo&&<small className="example-badge">{t("Example")}</small>}<span className={styles.details}>{sponsor.details}</span><em>{t(sponsor.actionLabel)} <ChevronRight aria-hidden="true" /></em></span>
       </a>
     </div>
   </aside>;

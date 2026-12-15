@@ -11,6 +11,7 @@ export interface SpellingSearchPort {
   all<T extends Record<string, unknown>>(sql: string, values?: Array<string | number>): Promise<T[]>;
 }
 export type SpellingScope = { query: string; industry: string; city: string; region: string; locations?: readonly { city: string; region: string }[]; scale: string; exactBusinessIds: readonly number[];excludedBusinessIds?:readonly number[];
+ hideExamples?:boolean;
  discovery?:MarketOfferingFilters & {subcategory?:string;scope:'businesses'|'products';countries:readonly string[];cities:readonly {country:string;city:string}[];madeToOrder:boolean;publicMapLocations?:boolean;legacyCountry?:'ET'} };
 const CANDIDATES_PER_FIELD = 32;
 export const MAX_SPELLING_MATCHES = 100;
@@ -106,6 +107,7 @@ export async function findSpellingMatches(scope: SpellingScope, port: SpellingSe
   if (!normalizeSearchText(scope.query) || !terms.some(term => term.fuzzy)) return [];
   const excluded=excludedBusinessIds(scope.excludedBusinessIds);
   let sql=excluded.length?SPELLING_SEARCH_SQL.replace('SELECT ?::text industry','SELECT ?::jsonb excluded,?::text industry').replaceAll("b.status='active'","NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(scope.excluded)::bigint)) AND b.status='active'"):SPELLING_SEARCH_SQL;
+  if(scope.hideExamples)sql=sql.replaceAll("b.status='active'","b.is_demo=0 AND b.status='active'");
   if(scope.discovery) {
    const hasOfferingFilters=marketOfferingFilterCount(scope.discovery)>0;
    const offeringWhere=hasOfferingFilters?` AND ${marketOfferingPredicate('scope.discovery')}`:'';

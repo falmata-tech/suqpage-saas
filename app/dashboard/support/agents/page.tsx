@@ -1,4 +1,5 @@
 import { getUiText } from "@/lib/i18n/server";
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { updateSupportAgentSettingEditAction } from "@/app/support-actions";
@@ -31,8 +32,11 @@ export default async function SupportAgents({ searchParams }: {
   if (!hasCapability(user,"operations:manage")) redirect("/dashboard/support");
   const query = await searchParams;
   const status=query.status === "available" ? "enabled" : query.status === "enabled" || query.status === "disabled" ? query.status : "";
-  const result = await listSupportAgentWorkloadsPage(user,{...query,status});
-  const summary = await getSupportAgentSummary(user);
+  const hideExamples=await hideExamplesOnWeb();
+  const [result,summary]=await Promise.all([
+    listSupportAgentWorkloadsPage(user,{...query,status,hideExamples}),
+    getSupportAgentSummary(user,hideExamples),
+  ]);
   const view=workloadViewState({...query,status,page:String(result.page)});
   const editId=query.edit && /^[1-9]\d{0,14}$/.test(query.edit) && Number.isSafeInteger(Number(query.edit)) ? Number(query.edit) : null;
   const selected=editId ? result.items.find(agent=>agent.userId===editId) : undefined;
@@ -76,7 +80,7 @@ export default async function SupportAgents({ searchParams }: {
     <section className="admin-data-surface" aria-label={t("Support agent settings")}>
       {result.items.length ? <table className="data-table"><thead><tr><th>{t("Name")}</th><th>{t("Queue")}</th><th>{t("Open conversations")}</th><th>{t("Availability")}</th><th>{t("Edit")}</th></tr></thead><tbody>
         {result.items.map(agent=><tr key={agent.userId}>
-          <td data-label={t("Name")}><div className="support-agent-identity"><strong>{agent.name}</strong><small>{agent.email}</small></div></td>
+          <td data-label={t("Name")}><div className="support-agent-identity"><strong>{agent.name}</strong>{agent.isExample&&<small className="example-badge">{t('Example')}</small>}<small>{agent.email}</small></div></td>
           <td data-label={t("Queue")}>{t(agent.queueScope==='all'?"All requests":agent.queueScope==='transport'?"Paused":"Business support")}</td>
           <td data-label={t("Open conversations")}><strong>{agent.openConversations}</strong></td>
           <td data-label={t("Availability")}><span className={'badge '+(agent.enabled?'active':'draft')}>{t(agent.enabled?"Receives new chats":"Paused")}</span></td>

@@ -102,7 +102,7 @@ test('FE-081 switches producer panels beside the desktop catalog and on a catalo
     const verification=page.getByRole('region',{name:'Verification',exact:true});
     const contact=page.getByRole('region',{name:'Connect with this business'});
     await expect(catalog).toBeVisible();
-    for(const label of ['Example business','Addis Ababa','Estimated visits','0 Last 30 days']){
+    for(const label of ['Example','Addis Ababa','Estimated visits','0 Last 30 days']){
       await expect(page.getByText(label,{exact:true})).toBeVisible();
     }
     if(width===390){

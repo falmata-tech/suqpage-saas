@@ -153,6 +153,14 @@ async function main() {
         const selectedBusinessRequests = await listRequestsPage(manager, { page: 1, business: businessIds[1] });
         assert.equal(selectedBusinessRequests.totalItems, 1);
         assert.ok(selectedBusinessRequests.items.every((request) => request.business_id === businessIds[1]));
+        await db.prepare('UPDATE businesses SET is_demo=1 WHERE id=?').run(businessIds[0]);
+        await db.prepare("UPDATE inquiries SET idempotency_key='seed-query-business-1' WHERE business_id=? AND idempotency_key='query-inquiry-1'").run(businessIds[0]);
+        const exampleInquiry={q:'buyer-1@example.test'};
+        const realInquiry={q:'buyer-2@example.test'};
+        assert.equal((await listInquiriesPage(businessIds[0],exampleInquiry)).items[0]?.is_example,true);
+        assert.equal((await listInquiriesPage(businessIds[0],{...exampleInquiry,hideExamples:true})).totalItems,0);
+        assert.equal((await listInquiriesPage(businessIds[0],{...realInquiry,hideExamples:true})).totalItems,1);
+        assert.equal((await listInquiriesPage(businessIds[0],exampleInquiry)).totalItems,1);
         assert.ok(await db.prepare("SELECT 1 FROM schema_migrations WHERE version=20").get(), "additive scale indexes are migrated");
         const indexes = await db.prepare("SELECT indexname FROM pg_indexes WHERE schemaname=current_schema() AND tablename='products'").all();
         assert.ok(indexes.some(row => row.indexname === "product_business_published_order_idx"), "product pages have the scoped ordering index");

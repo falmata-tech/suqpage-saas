@@ -1,6 +1,12 @@
 /** Shared geometry for the retained web/native discovery cards. */
-export const MARKET_DECK = { inset: 12, rearInset: 4, top: 8, gap: 56, bottom: 8, duration: 360, compactHeight: 240 } as const;
+export const MARKET_DECK = { inset: 12, rearInset: 4, top: 8, gap: 8, bottom: 8, duration: 360, compactHeight: 240, compactTextScale: 1.3, dragSlop: 8, swipeThreshold: 56, swipeTravel: 108 } as const;
 export const MARKET_DECK_STOPS = [0, 0.5, 1];
+
+/** The map is left of the products, matching the order of the tabs. */
+export function marketDeckSwipe(dx: number, dy: number, productsOpen: boolean) {
+ const distance = productsOpen ? dx : -dx;
+ return distance > Math.abs(dy) * 1.3 ? distance : 0;
+}
 export function marketDeckFrames(width: number, gap: number = MARKET_DECK.gap) {
  const rearScale = Math.max(1, (width - MARKET_DECK.rearInset * 2) / Math.max(1, width - MARKET_DECK.inset * 2));
  const shift = Math.min(42, width * 0.075);

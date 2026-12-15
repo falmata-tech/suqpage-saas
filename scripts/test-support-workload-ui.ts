@@ -20,13 +20,14 @@ test("FE-019/FE-026 workload is read-first with uncapped counts and one delibera
     name: "workload-controlled-ports",
     setup(b) {
       b.onResolve({filter:/\.module\.css$/},a=>({path:a.path,namespace:'css'}));b.onLoad({filter:/.*/,namespace:'css'},()=>({contents:'export default new Proxy({}, {get:(_,key)=>key});'}));
-      b.onResolve({ filter: /^(?:next\/(?:link|navigation)|@\/(?:app\/support-actions|lib\/(?:auth|capabilities|support|i18n\/server)|components\/(?:DashboardShell|CollectionToolbar|PaginationNav|FocusedEditForm|TransportSupport\.module\.css)))$/ }, args => ({ path: args.path, namespace: "ports" }));
+      b.onResolve({ filter: /^(?:next\/(?:link|navigation)|@\/(?:app\/support-actions|lib\/(?:auth|capabilities|support|i18n\/server|example-visibility-server)|components\/(?:DashboardShell|CollectionToolbar|PaginationNav|FocusedEditForm|TransportSupport\.module\.css)))$/ }, args => ({ path: args.path, namespace: "ports" }));
       b.onLoad({ filter: /.*/, namespace: "ports" }, args => ({ loader: "js", contents:
         args.path === "next/navigation" ? `export const redirect=url=>{throw Object.assign(new Error("redirect"),{url})};`
           : args.path === "next/link" ? `import React from "react";export default props=>React.createElement("a",props);`
           : args.path === "@/lib/auth" ? `export const requireUser=async()=>({id:1,access_role:"platform_admin"});`
           : args.path === "@/lib/capabilities" ? `export const hasCapability=(_,capability)=>fixture.allowed&&(capability!=='platform:admin'||fixture.admin);`
           : args.path === "@/lib/i18n/server" ? `export const getUiText=async()=>((text,values={})=>text.replace(/\{([^}]+)\}/g,(_,key)=>String(values[key]??"")));`
+          : args.path === "@/lib/example-visibility-server" ? `export const hideExamplesOnWeb=async()=>false;`
           : args.path === "@/lib/support" ? `export const getSupportAgentSummary=async()=>fixture.summary,listSupportAgentWorkloadsPage=async(_,query)=>{fixture.queries.push(query);return fixture.result};`
           : args.path === "@/app/support-actions" ? `export const updateSupportAgentSettingEditAction=()=>{};`
           : args.path.endsWith(".css") ? `export default {agentList:"fixture-agent-list"};`

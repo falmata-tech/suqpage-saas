@@ -94,6 +94,7 @@ type DiscoveryProductResultRow = {
 };
 
 type SponsorPlacementRow = {
+  is_demo?:number;
   kind: "showroom" | "external";
   source_id: number;
   handle: string;
@@ -136,6 +137,7 @@ export type DiscoveryShowroom = {
 };
 
 export type SponsorPlacement = {
+  isDemo?:boolean;
   id: string;
   kind: "showroom" | "external";
   handle: string;
@@ -330,6 +332,7 @@ function toSponsorPlacement(row: SponsorPlacementRow): SponsorPlacement {
     : externalWebsite || `tel:${row.phone}`;
   return {
     id: `${row.kind}-${row.source_id}`,
+    ...(row.is_demo?{isDemo:true}:{}),
     kind: row.kind,
     handle: row.handle,
     name: row.name,
@@ -405,7 +408,7 @@ function selectSponsoredSql() {
       'showroom' AS kind,b.id AS source_id,b.handle,b.name,
       COALESCE(NULLIF(b.tagline,''),NULLIF(b.description,''),'AfricMade page') AS details,
       COALESCE(NULLIF(p.booth_image_path,''),NULLIF(b.hero_image_path,''),NULLIF(b.logo_path,''),'') AS image_path,
-      NULL AS website_url,NULL AS phone,s.position AS sponsor_position
+      NULL AS website_url,NULL AS phone,s.position AS sponsor_position,b.is_demo
     FROM discovery_sponsorships s
     JOIN businesses b ON b.id=s.business_id
     JOIN business_discovery_profiles p ON p.business_id=b.id
@@ -418,7 +421,7 @@ function selectSponsoredSql() {
     SELECT
       'external' AS kind,a.id AS source_id,'' AS handle,a.name,a.description AS details,
       a.image_path,NULLIF(a.website_url,'') AS website_url,NULLIF(a.phone,'') AS phone,
-      a.position AS sponsor_position
+      a.position AS sponsor_position,0 AS is_demo
     FROM external_sponsor_ads a
     WHERE a.active=1
     ) sponsor_placements
@@ -745,6 +748,7 @@ type DiscoveryOptions = MarketOfferingFilterInput & {
   offeringType?:string;
   madeToOrder?:boolean|string;
   excludedBusinessIds?:readonly number[];
+  hideExamples?:boolean;
   page?: string | number;
   type?: string;
   industry?: string | readonly string[];
@@ -771,12 +775,12 @@ type MarketplaceBase = Omit<MarketplaceDiscoveryView, "featuredNowBusinessId">;
 
 /** Each facet omits its own restriction. Country also owns the dependent city selection. */
 async function independentFacets(port:DiscoveryReadPort, scope:MarketScope, search:MarketSearch,
-  eligibility:string, eligibilityParams:(string|number)[], excluded:number[], spelling?:SpellingMatch[]) {
+  eligibility:string, eligibilityParams:(string|number)[], excluded:number[], hideExamples:boolean, spelling?:SpellingMatch[]) {
   const map=scope==='businesses';
   const activeOfferingFilters=marketOfferingFilterCount(search)>0;
   const offeringFilters=marketOfferingFilters(search);
   const fuzzy=spelling??(search.query ? await findSpellingMatches({query:search.query,industry:'all',city:'',region:'',scale:'',
-    excludedBusinessIds:excluded,exactBusinessIds:[],discovery:{scope,countries:[],cities:[],madeToOrder:false,publicMapLocations:map,...offeringFilters}},port) : []);
+    excludedBusinessIds:excluded,hideExamples,exactBusinessIds:[],discovery:{scope,countries:[],cities:[],madeToOrder:false,publicMapLocations:map,...offeringFilters}},port) : []);
   const criteria={categories:search.categories,countries:search.countries,cities:search.cities,sub:search.subcategory||'',custom:search.madeToOrder,...offeringFilters};
   const id=map?'b.id':'product.id';
   const fuzzyIds=fuzzy.filter(m=>m.kind===(map?'business':'product')).map(m=>m.id);
@@ -848,7 +852,8 @@ async function buildIndependentMarketplace(options:DiscoveryOptions,port:Discove
       WHERE product.business_id=b.id AND product.is_published=1 AND product.offering_kind<>'service'
       AND (?='all' OR department.industry=ANY(string_to_array(?,',')))${subcategoryWhere}${kindWhere}${offeringWhere})`:subcategoryWhere+offeringWhere;
  const mapIndustry=mapOfferingFilter?'all':industry.key;
- const scopeWhere=geography+legacyWhere+excludeWhere+mapPinWhere+groupWhere;
+ const realBusinessWhere=options.hideExamples?' AND b.is_demo=0':'';
+ const scopeWhere=geography+legacyWhere+excludeWhere+mapPinWhere+groupWhere+realBusinessWhere;
  const scopeParams=[...geoParams,...(legacyLocations.length?[JSON.stringify(legacyLocations)]:[]),...excludeParams,
   ...(mapOfferingFilter?[industry.key,industry.key]:[]),...(search.subcategory?[search.subcategory]:[]),...(activeOfferingFilters?[JSON.stringify(offeringFilters)]:[])];
  let unrestrictedSpelling:SpellingMatch[]|undefined;
@@ -862,7 +867,7 @@ async function buildIndependentMarketplace(options:DiscoveryOptions,port:Discove
   const productWhere=scopeWhere+kindWhere;
   const productParams=[industry.key,industry.key,searchTerms(query),...scopeParams];
   const normalCount=options.scope==='businesses'?Number((await port.get<{total:number}>(`SELECT count(*) total FROM (${selectSql(queryWhere+scopeWhere)}) matches`,businessParams))?.total||0):Number((await port.get<{total:number}>(productSearchResultSql(productWhere,'',true,false,true),productParams))?.total||0);
-  const spelling=options.scope==='businesses'&&normalCount>=MARKET_MAP_LIMIT?[]:await findSpellingMatches({query,industry:industry.key,city:'',region:'',locations:legacyLocations,scale:'',exactBusinessIds:rows.map(r=>r.id),excludedBusinessIds:excluded,
+  const spelling=options.scope==='businesses'&&normalCount>=MARKET_MAP_LIMIT?[]:await findSpellingMatches({query,industry:industry.key,city:'',region:'',locations:legacyLocations,scale:'',exactBusinessIds:rows.map(r=>r.id),excludedBusinessIds:excluded,hideExamples:options.hideExamples,
    discovery:{scope:options.scope!,subcategory:search.subcategory,countries:search.countries,cities:locationsFilter.filter((l):l is {country:string;city:string}=>Boolean(l)),madeToOrder:search.madeToOrder,...offeringFilters,...(options.scope==='businesses'?{publicMapLocations:true}:{}),...(legacyLocations.length?{legacyCountry:'ET' as const}:{})}},port);
   if(!search.categories.length&&!search.countries.length&&!search.cities.length&&!search.madeToOrder&&!legacyLocations.length&&!(options.scope==='businesses'&&normalCount>=MARKET_MAP_LIMIT))unrestrictedSpelling=spelling;
   const approximate=spelling.filter(m=>m.kind===(options.scope==='businesses'?'business':'product'));
@@ -888,8 +893,8 @@ async function buildIndependentMarketplace(options:DiscoveryOptions,port:Discove
  }
  const showrooms=rows.map(toShowroom);
  const {items:_items,...resultPage}=pageResult(products,total,request);
- const facets=await independentFacets(port,options.scope!,search,excludeWhere+mapPinWhere+legacyWhere,
-   [...excludeParams,...(legacyLocations.length?[JSON.stringify(legacyLocations)]:[])],excluded,unrestrictedSpelling);
+ const facets=await independentFacets(port,options.scope!,search,excludeWhere+mapPinWhere+legacyWhere+realBusinessWhere,
+   [...excludeParams,...(legacyLocations.length?[JSON.stringify(legacyLocations)]:[])],excluded,Boolean(options.hideExamples),unrestrictedSpelling);
  return {industry,...facets,query,suggestions:[],searchProducts:products.map(toProductResult),searchBusinesses:[],searchOrder,
   resultCounts:{products:options.scope==='products'?total:0,businesses:options.scope==='businesses'?total:0},resultPage,place:search.cities.join('|'),
   productionScale:'',total:showrooms.length,sponsoredCount:showrooms.filter(s=>s.sponsored).length,
@@ -905,7 +910,7 @@ async function buildMarketplaceBase(options: DiscoveryOptions, port: DiscoveryRe
   const productionScale = normalizeProductionScale(options.scale);
   const projectionIndustryKey = industry.key || ALL_DISCOVERY_INDUSTRIES.key;
   const excluded=excludedBusinessIds(options.excludedBusinessIds);
-  const excludeWhere=excluded.length?' AND NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint))':'';
+  const excludeWhere=(excluded.length?' AND NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint))':'')+(options.hideExamples?' AND b.is_demo=0':'');
   const excludeParams=excluded.length?[JSON.stringify(excluded)]:[];
   const where = discoveryWhere(productionScale)+excludeWhere;
   const params = [...discoveryParameters(projectionIndustryKey, query, productionScale),...excludeParams];
@@ -945,7 +950,7 @@ async function buildMarketplaceBase(options: DiscoveryOptions, port: DiscoveryRe
   // Reuse that server-side count instead of sorting/hydrating it a second time.
   const businessCount = rows.length;
   const spelling = await findSpellingMatches({query,industry:projectionIndustryKey,
-    city:"", region:"", locations:locationScope,scale:productionScale || "",exactBusinessIds:rows.map(row=>row.id),excludedBusinessIds:excluded},port);
+    city:"", region:"", locations:locationScope,scale:productionScale || "",exactBusinessIds:rows.map(row=>row.id),excludedBusinessIds:excluded,hideExamples:options.hideExamples},port);
   const type = options.type === "products" || options.type === "businesses" ? options.type : "all";
   const approximate = spelling.filter(match=>type === "all" || (type === "products" ? match.kind === "product" : match.kind === "business"));
   const normalTotal = type === "products" ? productCount : type === "businesses" ? businessCount : productCount + businessCount;
@@ -1021,7 +1026,7 @@ async function buildFeaturedProjection(options: DiscoveryOptions, port: Discover
   const programPolicy = await getFeaturedProgramPolicy();
   const featuredRowsForDay = async (day: WeeklyFeaturedDay) => {
     const excluded=excludedBusinessIds(options.excludedBusinessIds);
-    const extra=excluded.length?' AND NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint))':'';
+    const extra=(excluded.length?' AND NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint))':'')+(options.hideExamples?' AND b.is_demo=0':'');
     let eligibleRows = await all<DiscoveryRow>(selectSql("AND b.hero_image_path LIKE '/%' "+extra), [day.industryKey, day.industryKey,...(excluded.length?[JSON.stringify(excluded)]:[])]);
     if (day.industryKey === "agriculture-growers" && eligibleRows.length === 0) {
       // Retained category rows are missing for some reviewed growers. Only use
@@ -1097,18 +1102,18 @@ export async function getMarketplaceDiscoveryView(options: DiscoveryOptions = {}
   if(options.scope==='products')return {...await buildMarketplaceBase(options,port),featuredNowBusinessId:null};
   const [marketplace, featured] = await Promise.all([
     buildMarketplaceBase(options, port),
-    buildFeaturedProjection({ now: options.now }, port),
+    buildFeaturedProjection({ now: options.now, hideExamples:options.hideExamples }, port),
   ]);
   return { ...marketplace, featuredNowBusinessId: featured.featuredNowBusinessId };
 }
 
-export async function getFeaturedShowroomsView(options: Pick<DiscoveryOptions, "featuredDay" | "now" | "readPort" | "excludedBusinessIds"> = {}): Promise<FeaturedShowroomsView> {
+export async function getFeaturedShowroomsView(options: Pick<DiscoveryOptions, "featuredDay" | "now" | "readPort" | "excludedBusinessIds" | "hideExamples"> = {}): Promise<FeaturedShowroomsView> {
   return buildFeaturedProjection(options, discoveryReadPort(options.readPort));
 }
 
-export async function getSponsoredShowrooms(options: Pick<DiscoveryOptions, "readPort" | "excludedBusinessIds"> = {}): Promise<SponsorPlacement[]> {
+export async function getSponsoredShowrooms(options: Pick<DiscoveryOptions, "readPort" | "excludedBusinessIds" | "hideExamples"> = {}): Promise<SponsorPlacement[]> {
   const excluded=excludedBusinessIds(options.excludedBusinessIds);
-  const sql=excluded.length?selectSponsoredSql().replace('WHERE s.active=1','WHERE s.active=1 AND NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint))'):selectSponsoredSql();
+  const sql=selectSponsoredSql().replace('WHERE s.active=1',`WHERE s.active=1${options.hideExamples?' AND b.is_demo=0':''}${excluded.length?' AND NOT b.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint))':''}`);
   return (await discoveryReadPort(options.readPort).all<SponsorPlacementRow>(sql,excluded.length?[JSON.stringify(excluded)]:[])).map(toSponsorPlacement);
 }
 
@@ -1117,7 +1122,7 @@ export async function getDiscoveryView(options: DiscoveryOptions = {}): Promise<
   const [marketplace, featured, sponsoredShowrooms] = await Promise.all([
     buildMarketplaceBase(options, port),
     buildFeaturedProjection(options, port),
-    port.all<SponsorPlacementRow>(selectSponsoredSql()).then((rows) => rows.map(toSponsorPlacement)),
+    getSponsoredShowrooms(options),
   ]);
   return { ...marketplace, ...featured, sponsoredShowrooms };
 }

@@ -77,6 +77,15 @@ async function main() {
     assert.deepEqual(ids(all), [a,b,cross,outside], 'Clearing all scopes never exposes private records');
     const single = await getMarketplaceDiscoveryView({ industry: 'electronics' });
     assert.deepEqual(ids(single), [b,cross], 'Legacy single-category URLs keep working');
+    await db.prepare('UPDATE businesses SET is_demo=1 WHERE id=?').run(a);
+    for(const q of ['','Lotion','Lotoin']) {
+      const show=await getMarketplaceDiscoveryView({scope:'products',industry:'beauty-wellness',q});
+      const hide=await getMarketplaceDiscoveryView({scope:'products',industry:'beauty-wellness',q,hideExamples:true});
+      assert.ok(show.searchProducts.some(product=>product.businessId===a));
+      assert.ok(hide.searchProducts.every(product=>product.businessId!==a));
+      assert.ok(show.resultPage.totalItems>hide.resultPage.totalItems);
+      assert.ok(!hide.subcategories?.includes('Skin & body care'));
+    }
     console.log('PASS real PostgreSQL: canonical category sets, exact/fuzzy union, privacy, deduplication, bounded paging, retained location and clearing.');
   } finally { await closeDbForTests(); }
 }

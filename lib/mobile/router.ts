@@ -1,3 +1,4 @@
+import {hasPracticeInquiry} from '../workspace-examples';
 import {isRetiredMobileTransport} from '../retired-transport';
 import {currentBusinessAuthority} from "../staff-business-authority";
 import {readPublicShopRevision} from '../public-shop-revision';
@@ -150,6 +151,7 @@ async function dispatch(
         page: q.get("page") || "1",
         type: "products", // Businesses are discovered on the map, not in result pages.
         excludedBusinessIds:excludedBusinessIds(q.get('exclude')),
+        hideExamples:q.get('examples')==='0',
     });
     return marketDto(await withProducerMapStatus(market), showroomPresentation);
   }
@@ -163,9 +165,11 @@ async function dispatch(
     return {access_token:session.accessToken, refresh_token:session.refreshToken};
   }
   if (method === "GET" && key === "featured") {
+    const hideExamples=q.get('examples')==='0';
     const v = await getFeaturedShowroomsView({
       featuredDay: q.get("day") || undefined,
       excludedBusinessIds:excludedBusinessIds(q.get('exclude')),
+      hideExamples,
     });
     return {
       title: v.featured.title,
@@ -176,8 +180,9 @@ async function dispatch(
           v.featured.programPolicy.startMinute,
           v.featured.programPolicy.endMinute,
         ) + " EAT",
-      sponsors: (await getSponsoredShowrooms({excludedBusinessIds:excludedBusinessIds(q.get('exclude'))})).map((s) => ({
+      sponsors: (await getSponsoredShowrooms({excludedBusinessIds:excludedBusinessIds(q.get('exclude')),hideExamples})).map((s) => ({
         id: s.id,
+        isDemo:s.isDemo,
         name: s.name,
         details: s.details,
         imagePath: s.imagePath,
@@ -294,10 +299,13 @@ async function dispatch(
       status: q.get("status"),
       q: q.get("q"),
       inquiryId:q.get('inquiry'),
+      hideExamples:q.get('examples')==='0',
     });
     return {
+      practiceInquiry:q.get('examples')!=='0'&&!q.get('inquiry')&&!q.get('q')&&!q.get('status')&&p.totalItems===0&&await hasPracticeInquiry(bid),
       items: p.items.map((i) => ({
         id: i.id,
+        isExample:i.is_example||undefined,
         customerName: i.customer_name,
         contact: i.contact,
         contactMethod: i.contact_method,
@@ -321,10 +329,12 @@ async function dispatch(
     const p = await listSupportConversations(actor, {
       page: q.get("page"),
       status: q.get("status"),
+      hideExamples:q.get('examples')==='0',
     });
     return {
       items: p.items.map((c) => ({
         id: c.id,
+        isExample:c.isExample,
         subject: c.subject,
         status: c.status,
         publicRef: c.publicRef,
@@ -344,10 +354,11 @@ async function dispatch(
     };
   }
   if (method === "GET" && path[1] === "support" && path.length === 3) {
-    const c = await getSupportConversation(actor, numericId(path[2]));
+    const c = await getSupportConversation(actor, numericId(path[2]),q.get('examples')==='0');
     return {
       conversation: {
         id: c.conversation.id,
+        isExample:c.conversation.isExample,
         category:c.conversation.assistanceCategory,
         assistanceCategory:c.conversation.assistanceCategory,
         resolvedAt:c.conversation.resolvedAt,
@@ -364,6 +375,7 @@ async function dispatch(
       },
       messages: c.messages.map((m) => ({
         id: m.id,
+        isExample:m.isExample,
         body: m.body,
         createdAt: m.createdAt,
         senderName: m.senderName,

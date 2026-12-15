@@ -1,3 +1,4 @@
+import {ExampleBadge} from '../../src/ExampleVisibility';
 import {Redirect} from 'expo-router';
 import {CoverEditor,ShowroomMenu} from "../../src/owner-profile";
 import ProductSupply from '../../src/ProductSupply';
@@ -59,7 +60,7 @@ export default function OwnerScreen() {
 }
 
 function OwnerWorkspace({ screen, id, view, returnTo }: {screen: string; id?: string; view?: string; returnTo?: string}) {
-  const { t, ownerRequest } = useApp();
+  const { t, ownerRequest,exampleVisibility } = useApp();
   const navigate=useOwnerNavigation();
   const load = useLoad(
     () => ownerRequest<OwnerHome>("owner/home"),
@@ -110,8 +111,9 @@ function OwnerWorkspace({ screen, id, view, returnTo }: {screen: string; id?: st
                     })
                   }
                 />
-                {load.data.shop.products.map((p) => (
+                {load.data.shop.products.filter(p=>!exampleVisibility?.hideExamples||!load.data?.exampleProductIds?.includes(p.id)).map((p) => (
                   <Card key={p.id}>
+                    {load.data?.exampleProductIds?.includes(p.id)&&<ExampleBadge/>}
                     <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
                     <View style={{width:72,flexShrink:0}}><Photo
                       refPath={

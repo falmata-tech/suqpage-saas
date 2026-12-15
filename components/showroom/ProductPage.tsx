@@ -32,13 +32,13 @@ export default function ProductPage({ product, backHref, onBack, onAdd, onInquir
   const maximumOrder = supplyUnit && maximumOrderQuantity ? formatSupplyQuantity(maximumOrderQuantity, supplyUnit, t) : "";
   return <article className={styles.page} data-product-page>
     <div className={styles.navigation}><a href={backHref} onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />{t("Back to {value1}", { value1: t(catalogLabel).toLowerCase() })}</a>{product ? <button type="button" onClick={copyLink}><Copy size={16} aria-hidden="true" />{t("Copy {value1} link", { value1: t(noun) })}</button> : null}</div>
-    {!product ? <div className={styles.unavailable}><PackageOpen size={36} aria-hidden="true" /><h2 ref={heading} tabIndex={-1}>{t("Item unavailable")}</h2>{isDemo && <small>{t("Example business")}</small>}<p>{t("This item is no longer listed. Browse the shop’s other products.")}</p></div> : <div className={styles.layout}>
+    {!product ? <div className={styles.unavailable}><PackageOpen size={36} aria-hidden="true" /><h2 ref={heading} tabIndex={-1}>{t("Item unavailable")}</h2>{isDemo && <small className="example-badge">{t("Example")}</small>}<p>{t("This item is no longer listed. Browse the shop’s other products.")}</p></div> : <div className={styles.layout}>
       <div className={styles.identity}>
         <div className={styles.labels}>
           {product.category_name ? <span className={styles.category}>{product.category_name}</span> : null}
         </div>
         <h2 ref={heading} tabIndex={-1}>{product.name}</h2>
-        {isDemo && <small>{t("Example business")}</small>}
+        {isDemo && <small className="example-badge">{t("Example")}</small>}
         <div className={styles.priceRow}><strong>{product.price_minor !== null ? formatEtbOfferPrice(product.price_minor, priceQuantity, supplyUnit, t) : t("Ask for price")}</strong>{unit && !priceQuantity ? <span>{unit}</span> : null}</div>
         <p className={styles.availability}>{t(productSupplyLabel(product.offering_kind, product.availability))}</p>
       </div>

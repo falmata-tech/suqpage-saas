@@ -2813,3 +2813,75 @@ visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
       protected GitHub checks, and verify the automatic Netlify publication.
 - [ ] Qualify the signed Android bundle and publish it to the existing Internal
       and Closed tracks with the same tester access. Record actual track states.
+
+### Market rear-card switch — FE-065 / FE-053
+
+- [x] Identify the two competing labels and the hidden horizontal gesture in
+      the web and native controls. Define the visible destination and upward action.
+- [x] Implement the matching destination, upward cue and gesture on both clients.
+      Keep tap/keyboard switching and the mode buttons in compact layouts.
+- [x] Verify tap, lift, cancellation and state retention in narrow and desktop
+      Chrome and Expo. Retain the startup ANR from the Android QA retry and
+      the outstanding installed gesture check for release admission.
+- [x] Record the focused evidence and commit locally for the next review batch.
+
+### Prevent the recurring local preview reload — DEP-027
+
+- [x] Capture the browser reload signal and disable Turbopack's persistent
+      development cache.
+- [x] Restart the preview with desktop, phone and Expo tabs open. Verify the
+      demo catalog and one full polling interval with no repeat reloads.
+
+### Example visibility — FE-023 / FE-053 / FE-065
+
+- [x] Identify public demo flags, private starter workflows, and seeded inbox
+      provenance. Place the visitor preference in Marketplace filters.
+- [x] Implement reversible visibility and compact example badges on web and Expo.
+- [x] Verify both visibility states, search and pagination, private starter
+      isolation, and preference persistence.
+
+Local Chrome covered Marketplace, Featured, account settings, signup starters,
+the staff inbox and admin lists. The four active languages passed on web and
+Expo at phone widths, using synthetic map tiles. PostgreSQL verified that real
+records and replies survive the filter. The local production-mode build passed.
+The disposable acceptance stack timed out during startup. The focused acceptance
+journeys passed on the running development stack. Installed Android and rollout
+are pending batch release.
+
+### Market horizontal swipe and action row — FE-065 / FE-053
+
+- [x] Trace the repeated destination label and the empty inquiry clearance.
+- [x] Replace the lift with directional drag feedback and combine both actions.
+- [x] Verify pointer, touch, cancellation, keyboard, layout and inquiry access.
+
+Installed Chrome verified both directions in the four active languages on web
+and Expo. The local acceptance checks covered reduced motion, short viewports
+and the inquiry drawer. The Chrome replay also opened Featured with a saved
+inquiry and returned to the active Market search. The installed Android QA
+client passed left and right swipes and opposite-direction cancellation after
+relaunch and a longer swipe. Browser and Android checks used synthetic tiles.
+
+### Market toolbar and floating inquiry — FE-065 / FE-053
+
+- [x] Trace the redundant rows, platform gesture support and inquiry placement.
+- [x] Float the selector at the bottom, offer saved toolbar placement and restore the floating inquiry.
+- [x] Verify swipes, saved placement, canvas clearance and inquiry access in the local previews.
+
+Chrome exercised touch swipes and clicks, reduced motion, desktop and phone
+layouts, the saved toolbar choice after reload, and short screens with enlarged
+text. Web and Expo previews covered English, Amharic, Afaan Oromo, and Somali.
+The map and search remain mounted when switching, and opening the inquiry list
+leaves the map height unchanged. The installed Android QA app stalled before
+Market loaded. The emulator and its temporary Metro server were stopped.
+
+### Example visibility release review — FE-023 / FE-053 / FE-065 / DEP-044
+
+- [x] Remove the extra page refresh during Marketplace visibility changes and cache the two default browse variants separately.
+- [x] Wait for the saved preference before starting Android and Expo discovery reads.
+- [x] Verify PostgreSQL signup and example isolation, browser visibility switching, and Android swipes and example restoration.
+- [x] Prepare version 9 release notes, English listing copy and five inspected Android screenshots.
+
+The native walkthrough recovered from a System UI stall on warm launch and
+completed on fictional local catalog data. The signed version 9 artifact and
+provider rollout have separate verification records. The target tracks are
+internal testing and closed Alpha.

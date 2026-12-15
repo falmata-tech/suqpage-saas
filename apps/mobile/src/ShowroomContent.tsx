@@ -1,3 +1,4 @@
+import {ExampleBadge} from './ExampleVisibility';
 import * as Clipboard from "expo-clipboard";
 import {openCopiedBrowserLink} from "../../../lib/browser-clipboard";
 import {buildSocialInquiryMessage,inquiryHandoffs,MAX_INQUIRY_SELECTIONS,selectionKey} from "../../../lib/product-inquiry";
@@ -149,7 +150,7 @@ export function ShowroomContent({ shop, preview = false, catalogReady = true }: 
               {!shop.isDemo && <Text style={[v.handle, accent && {color: accent.ink}]}>@{shop.handle}</Text>}
             </View>
           </View>
-          {shop.isDemo && <View style={v.badges}><Text style={[v.badgeText, v.demo]}>{t('Example business')}</Text></View>}
+          {shop.isDemo && <ExampleBadge/>}
         </View>
       </View>
       <View accessibilityRole="tablist" accessibilityLabel={t('Showroom sections')} style={v.sections}>

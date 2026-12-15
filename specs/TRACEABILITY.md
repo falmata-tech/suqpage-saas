@@ -1,5 +1,34 @@
 # AfricMade traceability matrix
 
+FE-065 / FE-053 December 15 floats the Map and Products selector at the bottom
+and offers a saved toolbar placement. Inquiry access floats separately. Local
+Chrome and Expo checks cover touch, click, localized layouts and inquiry
+clearance. A short-layout acceptance check covers enlarged text and usable map
+controls. See the [Market checklist](../docs/AFRICMADE-TRANSITION-CHECKLIST.md#market-toolbar-and-floating-inquiry--fe-065--fe-053)
+for browser and Android evidence.
+
+FE-065 / FE-053 December 15 replaces the upward lift with horizontal swipes on
+both clients. The direction and fill track the gesture. Marketplace puts the
+saved inquiry action in the same row. Focused input, layout and inquiry tests
+passed alongside actual Chrome in all four active languages. See the
+[Market checklist](../docs/AFRICMADE-TRANSITION-CHECKLIST.md#market-horizontal-swipe-and-action-row--fe-065--fe-053).
+
+FE-023 / FE-053 / FE-065 controls example visibility in Marketplace filters
+and signed-in Account settings. The visitor and passwordless signup browser
+tests exercise hiding and restoring examples. Local Chrome covered web and
+Expo in English, Amharic, Afaan Oromo, and Somali, plus admin, staff and
+producer workspaces. PostgreSQL exercises filtering before pagination and
+preservation of real inquiries and replies. Evidence and release status are in
+the [active checklist](../docs/AFRICMADE-TRANSITION-CHECKLIST.md#example-visibility--fe-023--fe-053--fe-065).
+
+FE-065 / FE-053 Market rear-card switch uses the same destination names as
+the top selector. Its upward cue matches the direction that lifts the rear
+card. Focused web and native component tests cover cancellation, keyboard or
+tap activation, retained views, and compact layouts. Local Chrome touch checks
+exercised each destination and retained search in all four active languages.
+The Android QA client stopped during startup on the warm retry. Installed
+gesture verification remains pending for the next release batch.
+
 FE-065 / DEP-027 / DEP-044 December 13 homepage recovery adds an idle Chrome
 check on the actual local preview and isolates release build output from that
 preview. Web and Expo recover from retired discovery links without firing an

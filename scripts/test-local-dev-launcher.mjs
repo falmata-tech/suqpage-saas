@@ -4,6 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
+assert.match(fs.readFileSync('next.config.ts','utf8'), /\bturbopackFileSystemCacheForDev:\s*false\b/,
+  'Local restarts must avoid the persistent Turbopack cache associated with repeated page reloads');
+
 const root = fs.mkdtempSync(path.join(os.tmpdir(),'suqpage-dev-launcher-'));
 const source = path.resolve('scripts/start-local-dev.mjs');
 const launcher = path.join(root,'launcher.mjs');

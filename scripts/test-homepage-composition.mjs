@@ -33,8 +33,8 @@ const nextConfig = read("next.config.ts");
 
 // FE-065 supersedes the shared Market query. Keep both server projections and
 // their initial criteria distinct; Featured retains its separate cache contract.
-assert.match(market, /getIndependentPublicMarketplace\(['"]businesses['"],\s*initialBusiness\)/);
-assert.match(market, /getIndependentPublicMarketplace\(['"]products['"],\s*initialProduct\)/);
+assert.match(market, /getIndependentPublicMarketplace\(['"]businesses['"],\s*initialBusiness,hideExamples\)/);
+assert.match(market, /getIndependentPublicMarketplace\(['"]products['"],\s*initialProduct,hideExamples\)/);
 assert.match(market, /const workspace=tryMarketWorkspaceFromParams\(params\)/);
 assert.match(market, /if\(!workspace\)[\s\S]*Clear filters[\s\S]*\{business:initialBusiness,product:initialProduct,mode\}=workspace/);
 assert.match(market, /productDiscovery=\{productDiscovery\}[\s\S]*initialBusiness=\{initialBusiness\}[\s\S]*initialProduct=\{initialProduct\}/);
@@ -99,12 +99,14 @@ assert.match(productLoader, /return productBatch\(await response\.json\(\) as Ma
 assert.match(businessLoader, /const key=marketSearchParams\(scope,search\)\.toString\(\)/);
 assert.match(businessLoader, /useMarketFeed\(key,async\(params,signal\)=>/);
 assert.match(businessLoader, /return batch\(await response\.json\(\) as MarketplaceDiscoveryView\)/);
-assert.match(businessLoader, /batch\(initial\),\{scopeKey:['"]\/api\/discovery:public:['"]\+scope,initialSnapshotKey:marketSearchParams\(scope,initialSearch\)\.toString\(\)/, 'Business retention and initial data require the same public collection, criteria and exclusions');
+assert.match(businessLoader,/initialMatches\?batch\(initial\):undefined/);
+assert.match(businessLoader,/scopeKey:'\/api\/discovery:public:'\+scope\+':'\+hideExamples/);
 // FE-079: only the visible scope polls; the inactive pane keeps its own criteria.
-assert.match(discoveryMapUi, /const businesses=useIndependentSearch\(['"]businesses['"],businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters\)/);
+assert.match(discoveryMapUi, /const businesses=useIndependentSearch\(['"]businesses['"],businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters,hideExamples,matchingExampleSnapshot\)/);
 assert.match(businessLoader, /refreshMs:15000,active,enabled\}/, 'Business feed polling follows the visible pane and rejects invalid links');
 assert.match(discoveryMapUi, /const productKey=marketSearchParams\(['"]products['"],productSearch\)\.toString\(\)/);
-assert.match(discoveryMapUi, /const products=useMarketFeed\(productKey,loadProductBatch,productBatch\(productDiscovery\|\|discovery\),\{scopeKey:['"]\/api\/discovery:public:products['"],initialSnapshotKey:marketSearchParams\(['"]products['"],initialProduct\)\.toString\(\),refreshMs:15000,active:panelOpen,enabled:!invalidFilters\}\)/);
+assert.match(discoveryMapUi,/matchingExampleSnapshot\?productBatch\(productDiscovery\|\|discovery\):undefined/);
+assert.match(discoveryMapUi,/scopeKey:'\/api\/discovery:public:products:'\+hideExamples/);
 assert.match(marketFeed, /\},\s*250\);/, 'Criteria changes retain the bounded debounce');
 assert.match(marketFeed, /return \(\) => \{clearTimeout\(timer\); controller\.abort\(\); more\.current\?\.abort\(\);\}/);
 assert.match(marketFeed, /!controller\.signal\.aborted && generation\.current === version && activeKey\.current === key && activeScope\.current === scopeKey/, 'Only the latest correct-scope request may replace results');
@@ -157,8 +159,9 @@ assert.match(discoveryUi, /function MarketplaceSearchResults/);
 assert.match(discoveryMapUi, /className="discovery-results-heading">\{t\("Products"\)\}/);
 assert.doesNotMatch(discoveryMapUi, /discovery-search-result-types|discovery-result-filters|renderBusiness|toggleResultType/);
 assert.match(marketSearch, /view:mode===['"]products['"]\?['"]search['"]:['"]map['"]/);
-// S22/S24: the drawer hide control replaces the former separate map action.
-assert.match(discoveryMapUi, /aria-label=\{t\(panelOpen\?['"]Map only['"]:['"]View products['"]\)\}/);
+// FE-065 one toolbar hosts the named destinations, search and swipe feedback.
+assert.match(discoveryMapUi, /className=\{independentStyles.toolbar\}[\s\S]*data-products-open=\{panelOpen\}[\s\S]*<MarketSearchControls/);
+assert.match(discoveryMapUi, /onPointerMove=\{panelDragMove\}/);
 assert.match(discoveryRuntime, /searchProducts:\s*DiscoveryProductResult\[\]/);
 // FE-065 AC9 keeps bounded SQL pages and replaces visible Previous/Next links
 // with a single-flight append feed, explicit fallback and end announcement.

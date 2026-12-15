@@ -1,3 +1,4 @@
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 
 import { getUiText } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -47,9 +48,10 @@ export default async function SponsorPlacementsPage({ searchParams }: {
     if(adId&&!ad||businessId&&!business)redirect(readHref);
     return <DashboardShell user={user} business={null}><nav className="workspace-breadcrumbs" aria-label={t('Breadcrumb')}><Link href={readHref}>{t('Sponsor placements')}</Link><span aria-hidden="true">/</span><strong aria-current="page">{t(query.edit==='new'?'Create sponsor ad':'Edit')}</strong></nav><div className="dashboard-head"><h1>{t(query.edit==='new'?'Create sponsor ad':'Edit')}</h1></div><SponsorPlacementEditor ad={ad} business={business||undefined} origin={origin} cancelHref={readHref}/></DashboardShell>;
   }
+  const hideExamples=await hideExamplesOnWeb();
   const [publicPlacements, businesses, externalAds] = await Promise.all([
-    getSponsoredShowrooms(),
-    listDiscoveryProfilesPage({ q: query.q, page: query.businessPage }),
+    getSponsoredShowrooms({hideExamples}),
+    listDiscoveryProfilesPage({ q: query.q, page: query.businessPage,hideExamples }),
     listExternalSponsorAdsPage({ page: query.adPage }),
   ]);
 
@@ -61,7 +63,7 @@ export default async function SponsorPlacementsPage({ searchParams }: {
 
     <section className="panel sponsor-public-preview">
       <div><span className="eyebrow">{t("Currently public")}</span><h2>{t("Current sponsors")}</h2><p>{t("Up to five active sponsors appear in this order.")}</p></div>
-      {publicPlacements.length ? <ol>{publicPlacements.map((placement) => <li key={placement.id}><img src={placement.imagePath} alt=""/><span><small>{placement.kind === "showroom" ? t("AfricMade page") : t("External advertiser")}</small><strong>{placement.name}</strong><em>{t("Position")}{" "}{placement.position}</em></span></li>)}</ol> : <div className="empty-state">{t("No active sponsor placement is currently eligible.")}</div>}
+      {publicPlacements.length ? <ol>{publicPlacements.map((placement) => <li key={placement.id}><img src={placement.imagePath} alt=""/><span><small>{placement.kind === "showroom" ? t("AfricMade page") : t("External advertiser")}</small><strong>{placement.name}</strong>{placement.isDemo&&<small className="example-badge">{t("Example")}</small>}<em>{t("Position")}{" "}{placement.position}</em></span></li>)}</ol> : <div className="empty-state">{t("No active sponsor placement is currently eligible.")}</div>}
     </section>
 
     <section className="panel">
@@ -74,7 +76,7 @@ export default async function SponsorPlacementsPage({ searchParams }: {
       <div className="dashboard-section-head"><div><span className="eyebrow">{t("AfricMade accounts")}</span><h2>{t("Sponsor a showroom")}</h2><p>{t("Find a business and choose its sponsor position.")}</p></div></div>
       <CollectionToolbar action="/dashboard/admin/sponsors" search={query.q || ""} placeholder={t("Business, link name or location")} activeFilters={Boolean(query.q)}/>
       {businesses.items.length ? <div className="table-wrap admin-data-surface"><table className="data-table"><thead><tr><th>{t("Business")}</th><th>{t("Marketplace")}</th><th>{t("Paid placement")}</th></tr></thead><tbody>{businesses.items.map((business) => <tr key={business.businessId}>
-        <td data-label="Business"><strong>{business.businessName}</strong><br/><small>@{business.handle}</small></td>
+        <td data-label="Business"><strong>{business.businessName}</strong> {business.isExample&&<small className="example-badge">{t("Example")}</small>}<br/><small>@{business.handle}</small></td>
         <td data-label="Marketplace"><span className={`badge ${business.approved && !business.excluded ? "active" : "limited"}`}>{business.approved && !business.excluded ? t("eligible profile") : t("setup required")}</span></td>
         <td data-label="Paid placement"><span>{business.sponsored?t('Active · position {value1}',{value1:business.sponsorPosition}):t('Inactive')}</span> · <Link className="small-btn" href={editHref('business-'+business.businessId)}>{t('Edit')}</Link></td>
       </tr>)}</tbody></table></div> : <div className="empty-state">{t("No businesses match this search.")}</div>}

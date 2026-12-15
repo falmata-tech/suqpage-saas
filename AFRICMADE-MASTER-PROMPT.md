@@ -276,7 +276,7 @@ screen-footprint clustering combines them only as zoom makes markers overlap;
 no special always-separate marker rule applies. Hosted location changes require
 an admitted demo-only correction; a code deployment does not move existing data.
 Keep examples clearly marked
-with one “Example business” badge per page; the story, product description and
+with one “Example” badge per page; the story, product description and
 simulated status text state useful facts directly instead of repeating that label.
 Never present them as real merchants or as factual availability, capacity or
 production evidence. Generated demo illustrations are illustrative, not
@@ -354,7 +354,12 @@ availability/supply context and source-business city/link where relevant. Keep
 product and business targets distinct. Support card-level Add when a valid
 selection can be formed, plus navigable `/@handle?product=<id>` details for more
 information and option choices. Missing, foreign or unpublished items fail safely.
-Public example listings show one “Example business” marker near the supplier in
+The visitor’s Show examples preference lives with Marketplace filters and applies
+to the map, products, and Featured. Producers and staff can change the same
+browser or app preference in Account settings. Private starter listings and a
+sample inbox message give new producers a place to begin. The sample inquiry
+has no live recipient, unread counter, or notification.
+Public example listings show one “Example” marker near the supplier in
 product results and details. Mark example inquiry choices and each example in a
 grouped inquiry. Name a submission to an example as a practice inquiry in its
 receipt. Individual receipts keep that distinction when the same request includes
@@ -449,12 +454,11 @@ an accessible Load more fallback; native is virtualized. Map results are capped 
 200 with matching counts and a narrowing prompt. Only anonymous unfiltered first
 pages share the two 20-second defaults; queries, later pages, filters and exclusions
 bypass them. Web and native use two retained layered
-map/product cards, a slightly narrower front surface and a labeled rear-card
-switch in its own lane. Swiping that target or tapping exchanges their depth,
-with interrupted-animation and reduced-motion support; map/list gestures remain
-independent. Short decks and enlarged native text reuse the mode selector for
-swiping. A nonempty inquiry list reserves its measured action lane so it cannot
-cover the card switch; an empty list preserves the full canvas. Short
+map/product cards. The selector floats at the bottom and labels both
+destinations. A saved display preference moves it into the search toolbar. It fills during a touch swipe left for Products or right for Map.
+Click and keyboard activate the same destinations. A saved inquiry floats above
+the workspace. Only the feed's scroll content reserves clearance for it.
+Map and list gestures remain independent. Short
 native viewports omit the introductory sentence while retaining the accessible
 page title. Search uses one clear action. Do not add polling to discovery.
 
@@ -568,7 +572,7 @@ Verified signup or an individual invitation atomically creates a complete privat
 starter business; successful setup opens the populated preview. Starter products,
 media and public examples are editable private content until replaced. New starter
 fields have no repeated sample labels; the publication guard still rejects
-unchanged starter content. Public demos carry one "Example business" marker. No public page,
+unchanged starter content. Public demos carry one "Example" marker. No public page,
 custom-design request or fabricated project is created merely by signing up.
 Account and public page management stay together under Account but open focused
 tasks. Owners can edit only their linked business and their own private profile.

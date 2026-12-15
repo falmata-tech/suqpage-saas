@@ -4,11 +4,30 @@ title: Complete demo showroom portfolio
 status: in_progress
 related: [FE-014, FE-022, FE-024, BE-013, BE-022, DEP-011, DEP-019]
 owners: [product, frontend, design]
-last_updated: 2026-12-09
+last_updated: 2026-12-15
 change_level: L2
 ---
 
 # FE-023 - Complete demo showroom portfolio
+
+## Show examples
+
+Visitors can clear **Show examples** in Marketplace filters. The same browser
+or app preference applies to the map, product results, and Featured. Counts,
+filters, pagination, and clusters describe the visible businesses. Rechecking
+restores the examples with the current search intact. Direct showroom links
+remain usable and carry one compact Example badge.
+
+Signed-in workspaces offer the same preference in account settings. Real rows
+remain visible. Starter products and the practice inbox message give a new
+producer material to explore. Practice messages have no live recipient, unread
+count, or staff notification. Seeded people and conversations have a compact
+Example badge based on their provenance. The preference never edits records.
+
+Marketplace requests carry the selected visibility explicitly. Toggling it
+preserves the current search and refreshes the two discovery views through the
+discovery API. The default browse cache separates the two visibility states.
+On mobile the first public discovery read waits for the saved preference.
 
 ## Problem and outcome
 
@@ -128,6 +147,8 @@ Scenario: Demo portfolio represents small-scale production
 | Reviewed showroom and offering video families | fixture/integration | `scripts/test-demo-client-portfolio.ts` |
 | Valid distinct recipes and palettes | contract | `scripts/test-showroom-benchmarks.ts`, `scripts/test-demo-client-portfolio.ts` |
 | Desktop/mobile presentation | production browser | `scripts/capture-demo-client-portfolio.ts` |
+| Example visibility, saved preference, and signup starter UI | browser | `tests/acceptance/discovery.spec.ts`, `tests/acceptance/app.spec.ts` |
+| Visibility before counts, private draft isolation, and retention of real conversations | PostgreSQL | `scripts/test-discovery-multicategory.ts`, `scripts/test-business-starters.ts`, `scripts/test-scalable-queries.ts`, `scripts/test-support.ts` |
 | Existing inquiry, tenant, and recipe behavior | regression/security | `npm run check`, `npm run test:acceptance` |
 
 ## Rollout and rollback

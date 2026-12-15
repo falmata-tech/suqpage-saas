@@ -55,7 +55,12 @@ const nextConfig: NextConfig = {
   distDir,
   typescript: { tsconfigPath },
   allowedDevOrigins: isDev ? originPolicy.devResourceHostnames : undefined,
-  experimental: { serverActions: { bodySizeLimit: "6mb", allowedOrigins: serverActionOrigins } },
+  experimental: {
+    // A restored Turbopack dev cache can repeatedly reload open tabs after a restart.
+    // https://github.com/vercel/next.js/issues/100251
+    turbopackFileSystemCacheForDev: false,
+    serverActions: { bodySizeLimit: "6mb", allowedOrigins: serverActionOrigins },
+  },
   async rewrites() { return [...platformAssetRewrites]; },
   async redirects() {
     return [

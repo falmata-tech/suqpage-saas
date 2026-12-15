@@ -75,7 +75,7 @@ assert.match(read("components/MarketSearchControls.tsx"), /Search products/);
 assert.match(discovery, /Open page/);
 // FE-030/S54: the list contains offerings; businesses remain map results.
 assert.match(discovery, /className="discovery-results-heading">\{t\("Products"\)\}/);
-assert.match(discovery, /useIndependentSearch\('businesses',businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters\)/, "The shared active toolbar retains an independent business search controller");
+assert.match(discovery, /useIndependentSearch\('businesses',businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters,hideExamples,matchingExampleSnapshot\)/, "The shared active toolbar retains an independent business search controller and honors example visibility");
 assert.match(discovery, /marketSearchParams\('products',productSearch\)/, "The shared active toolbar retains a separate product feed/query");
 assert.doesNotMatch(publicNarrative, /water bottling|bottled water|diaper (?:company|factory|manufacturer)/i);
 
@@ -140,9 +140,9 @@ assert.doesNotMatch(directory,/Explore example showrooms in the Market/);
 assert.doesNotMatch(discovery,/Example product|Example page/);
 assert.doesNotMatch(read('components/FeaturedShowroomsWorkspace.tsx'),/Example page/);
 assert.doesNotMatch(read('apps/mobile/app/(tabs)/featured.tsx'),/Example page/);
-assert.match(read('components/showroom/ShowroomApp.tsx'),/Example business/);
-assert.match(read('components/showroom/BusinessProfile.tsx'),/Example business/);
-assert.match(read('apps/mobile/src/ShowroomContent.tsx'),/Example business/);
+assert.match(read('components/showroom/ShowroomApp.tsx'),/['"]Example['"]/);
+assert.match(read('components/showroom/BusinessProfile.tsx'),/['"]Example['"]/);
+assert.match(read('apps/mobile/src/ShowroomContent.tsx'),/<ExampleBadge/);
 assert.doesNotMatch(read('components/showroom/ProductPage.tsx'),/Example product/);
 assert.doesNotMatch(read('apps/mobile/src/YouTubeVideo.tsx'),/Illustrative video/);
 assert.doesNotMatch(read('scripts/setup.ts'),/Custom inquiry|Standard/,'Demo setup does not seed generic database-like product choices');

@@ -1,3 +1,4 @@
+import {ExampleBadge} from './ExampleVisibility';
 import ReceiptReference from './ReceiptReference';
 import React, { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Text, View } from 'react-native';
@@ -275,7 +276,7 @@ export default function MultiBusinessInquiry() {
               <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 18, color: colors.ink }}>
                 {shop.name}
               </Text>
-              {shop.isDemo && <Copy muted>{t('Example business')} · {t('Practice inquiry')}</Copy>}
+              {shop.isDemo && <ExampleBadge/>}
               {g.lines.map((l) => {
                 const p = resolveQuoteLine(shop, l);
                 return (

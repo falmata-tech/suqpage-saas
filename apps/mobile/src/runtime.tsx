@@ -20,6 +20,7 @@ import {
 import { PUBLIC_ORIGIN } from "./public-origin";
 import { credentialStorageKeys } from "./credential-storage-keys";
 import {useResourceLoad} from './use-resource-load';
+import {examplePreferenceKey,hidesExamples,type ExampleVisibility} from '../../../lib/example-visibility';
 import { createUiText, languageNames, locales, enabledLocales, localeCookie, parseLocale } from "../../../lib/i18n/core";
 import am from "../../../lib/i18n/messages/am.json";
 import om from "../../../lib/i18n/messages/om.json";
@@ -127,6 +128,7 @@ export type BasketItem = {
   options: Record<string, string>;
 };
 type Runtime = {
+  exampleVisibility: ExampleVisibility & {ready:boolean};
   session: Session | null;
   ready: boolean;
   authIssue: string;
@@ -166,6 +168,27 @@ export function RuntimeProvider({ children }: { children: React.ReactNode }) {
     [basket, setBasket] = useState<Runtime["basket"]>(null);
   const logoutFence = useRef(false), logoutTask = useRef<Promise<void> | null>(null);
   const languageWasChosen = useRef(false);
+  const [hideExamples,setHiddenExamples] = useState(false);
+  const [examplesReady,setExamplesReady] = useState(false);
+  const examplesWereChosen = useRef(false);
+  const exampleWrite = useRef(Promise.resolve());
+  useEffect(()=>{
+    let active=true;
+    const read=async()=>Platform.OS==='web'?window.localStorage.getItem(examplePreferenceKey):secure.getItem(examplePreferenceKey);
+    read().then(value=>{if(active&&!examplesWereChosen.current)setHiddenExamples(hidesExamples(value));})
+      .catch(()=>{}).finally(()=>{if(active)setExamplesReady(true);});
+    return ()=>{active=false;};
+  },[]);
+  function setHideExamples(hidden:boolean) {
+    examplesWereChosen.current=true;
+    setHiddenExamples(hidden);
+    setExamplesReady(true);
+    const store=async()=>{
+      if(Platform.OS==='web')window.localStorage.setItem(examplePreferenceKey,hidden?'1':'0');
+      else await secure.setItem(examplePreferenceKey,hidden?'1':'0');
+    };
+    exampleWrite.current=exampleWrite.current.then(store).catch(()=>{});
+  }
   const accountEntryRequested = useRef(false);
   const requestAccountEntry = useCallback(() => {accountEntryRequested.current = true;}, []);
   const cancelAccountEntry = useCallback(() => {accountEntryRequested.current = false;}, []);
@@ -285,6 +308,7 @@ export function RuntimeProvider({ children }: { children: React.ReactNode }) {
   return (
     <Context.Provider
       value={{
+        exampleVisibility:{hideExamples,setHideExamples,ready:examplesReady},
         session,
         ready,
         authIssue,
@@ -324,9 +348,10 @@ export function useLoad<T>(
   loader: () => Promise<T>,
   deps: React.DependencyList = [],
   refreshOnFocus = false,
+  enabled = true,
 ) {
   const runtime=useContext(Context);
-  return useResourceLoad(loader,[API,runtime?.session?.user.id??null,Boolean(runtime?.logoutPending||runtime?.logoutIssue),...deps],refreshOnFocus);
+  return useResourceLoad(loader,[API,runtime?.session?.user.id??null,Boolean(runtime?.logoutPending||runtime?.logoutIssue),...deps],refreshOnFocus,enabled);
 }
 export const mediaUrl = (ref: string) =>
   /^(https?:|file:|blob:|data:)/.test(ref) ? ref : `${API}${ref}`;

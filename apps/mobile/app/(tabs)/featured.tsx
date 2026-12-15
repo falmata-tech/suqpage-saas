@@ -1,3 +1,4 @@
+import {ExampleBadge} from '../../src/ExampleVisibility';
 import {usePublicScrollInset} from '../../src/public-scroll-inset';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -30,7 +31,7 @@ import { featuredBroadcastHeader } from "../../../../lib/featured-broadcast-head
 import {featuredBoothWalkthroughs} from '../../../../lib/featured-program';
 export default function FeaturedScreen() {
   const blocked=useBlockedBusinesses();
-  const { t } = useApp(),
+  const { t, exampleVisibility } = useApp(),
     openLink = useOpenLink(),
     { fontScale } = useWindowDimensions();
   const [day, setDay] = useState("");
@@ -41,7 +42,8 @@ export default function FeaturedScreen() {
   const [gridWidth,setGridWidth] = useState(0);
   const sponsorVisible = sponsorBounds.height > 0 && Math.min(sponsorBounds.y + sponsorBounds.height, scrollY + viewportHeight) - Math.max(sponsorBounds.y, scrollY) >= sponsorBounds.height / 2;
   const exclude=blocked.list.map(v=>v.id).join(',');
-  const load = useLoad(() => request<Featured>("featured?day=" + day+(exclude?'&exclude='+exclude:'')), [day,exclude], true);
+  const hideExamples=Boolean(exampleVisibility?.hideExamples);
+  const load = useLoad(() => request<Featured>("featured?day=" + day+(exclude?'&exclude='+exclude:'')+(hideExamples?'&examples=0':'')), [day,exclude,hideExamples], true, exampleVisibility?.ready!==false&&blocked.ready);
   const program = blocked.ready ? load.data : null,
     current = program?.schedule.find((d) =>
       day ? String(d.weekday) === day : d.isToday,
@@ -181,7 +183,7 @@ export default function FeaturedScreen() {
                 {current?.isToday&&slot.revealed&&slot.shop ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={slot.shop.name}
+                    accessibilityLabel={slot.shop.isDemo?`${slot.shop.name}. ${t('Example')}`:slot.shop.name}
                     onPress={() =>
                       router.push({
                         pathname: "/shop/[handle]",
@@ -191,7 +193,7 @@ export default function FeaturedScreen() {
                   >
                     <Photo refPath={slot.shop.heroImagePath} height={145} />
                     <View style={{ padding: 10, gap: 6 }}>
-                      <Text style={f.name}>{slot.shop.name}</Text>
+                      <Text style={f.name}>{slot.shop.name}</Text>{slot.shop.isDemo&&<ExampleBadge/>}
                       <Text style={f.small}>{slot.shop.city}</Text>
                       <Text testID={`featured-presentation-${slot.slot}`} style={f.presentationTime}>{presentationTimes.get(slot.slot)} {t('EAT')}</Text>
                     </View>

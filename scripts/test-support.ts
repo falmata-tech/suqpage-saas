@@ -21,7 +21,7 @@ async function main() {
     delete process.env.SUQPAGE_TELEGRAM_BOT_TOKEN;
     delete process.env.SUQPAGE_TELEGRAM_SUPPORT_CHAT_ID;
     const { closeDbForTests, getDb } = await import("./testing/postgres-fixture");
-    const { claimSupportConversation, closePublicSupportConversation, closeSupportConversation, createPublicSupportConversation, createSupportConversation, getPublicSupportConversation, getPublicSupportAttachment, getSupportConversation, getSupportAttachment, getSupportAgentSummary, listSupportAgentWorkloads, listSupportAgentWorkloadsPage, postSupportMessage, postPublicSupportMessage, reassignSupportConversation, reopenSupportConversation, SupportError, updateSupportAgentSetting, } = await import("../lib/support");
+    const { claimSupportConversation, closePublicSupportConversation, closeSupportConversation, createPublicSupportConversation, createSupportConversation, getPublicSupportConversation, getPublicSupportAttachment, getSupportConversation, getSupportAttachment, getSupportAgentSummary, listSupportAgentWorkloads, listSupportAgentWorkloadsPage, listSupportConversations, postSupportMessage, postPublicSupportMessage, reassignSupportConversation, reopenSupportConversation, SupportError, updateSupportAgentSetting, } = await import("../lib/support");
     const { readSupportAttachment, stageSupportAttachment } = await import("../lib/support-media");
     const db = await getDb();
     assert.ok(await db.prepare("SELECT 1 FROM schema_migrations WHERE version=36").get(), "migration 36 installs private support attachments");
@@ -227,6 +227,28 @@ async function main() {
         idempotencyKey: "public-support-closed-0001",
     }, "visitor-ip-one", visitorNow + 9), (error: unknown) => error instanceof SupportError && error.code === "closed");
     await assert.rejects(() => getPublicSupportConversation(visitor.token, visitor.expiresAt + 1), SupportError);
+
+    const example = await create(clientB, 99);
+    await db.prepare('UPDATE businesses SET is_demo=1 WHERE id=?').run(businessB);
+    await db.prepare("UPDATE support_conversations SET public_ref='DEMO-SUP-00099' WHERE id=?").run(example.id);
+    await db.prepare("UPDATE support_messages SET idempotency_key='demo-support-client-99' WHERE conversation_id=?").run(example.id);
+    const searchExample={q:'DEMO-SUP-00099'};
+    assert.equal((await listSupportConversations(clientB,searchExample)).items[0]?.isExample,true);
+    assert.equal((await listSupportConversations(clientB,{...searchExample,hideExamples:true})).totalItems,0);
+    assert.equal((await getSupportConversation(clientB,example.id)).messages[0].isExample,true);
+    const realReply=await postSupportMessage(clientB,example.id,{
+      message:'Please check my actual delivery schedule.',
+      idempotencyKey:'real-customer-reply-99',
+    });
+    assert.equal((await listSupportConversations(clientB,{...searchExample,hideExamples:true})).items[0]?.id,example.id);
+    assert.deepEqual((await getSupportConversation(clientB,example.id,true)).messages.map(message=>message.id),[realReply.id]);
+    assert.equal((await getSupportConversation(clientB,example.id)).messages.length,2);
+    await db.prepare("UPDATE users SET email='team-99@demo.mirtpage.local' WHERE id=?").run(agentOneId);
+    const agentExample={q:'team-99@demo.mirtpage.local'};
+    assert.equal((await listSupportAgentWorkloadsPage(operations,agentExample)).items[0]?.isExample,true);
+    assert.equal((await listSupportAgentWorkloadsPage(operations,{...agentExample,hideExamples:true})).totalItems,0);
+    assert.equal((await getSupportAgentSummary(operations,true)).totalAgents,2);
+
     assert.equal((await db.prepare("SELECT COUNT(*) total FROM pg_constraint WHERE connamespace=current_schema()::regnamespace AND NOT convalidated").get()).total, 0);
     await closeDbForTests();
     fs.rmSync(root, { recursive: true, force: true });

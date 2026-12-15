@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import DiscoveryWorkspace from "@/components/DiscoveryWorkspace";
 import { MarketWorkspaceLoading } from "@/components/PublicWorkspaceLoading";
 import { getIndependentPublicMarketplace } from "@/lib/public-discovery-cache";
+import { hideExamplesOnWeb } from '@/lib/example-visibility-server';
 import { BRAND_SOCIAL_IMAGE, publicSeoImageUrl, publicSeoUrl, safeJsonLd } from "@/lib/public-seo";
 import type { Metadata } from "next";
 
@@ -33,7 +34,8 @@ async function MarketWorkspace({ searchParams }: { searchParams: MarketSearchPar
   }
   const {business:initialBusiness,product:initialProduct,mode}=workspace;
   const selectedView=mode==='products'?'search':'map';
-  const [discovery,productDiscovery]=await Promise.all([getIndependentPublicMarketplace('businesses',initialBusiness),getIndependentPublicMarketplace('products',initialProduct)]);
+  const hideExamples=await hideExamplesOnWeb();
+  const [discovery,productDiscovery]=await Promise.all([getIndependentPublicMarketplace('businesses',initialBusiness,hideExamples),getIndependentPublicMarketplace('products',initialProduct,hideExamples)]);
 
   return <>
     {query.showroom === "inactive" ? <div className="landing-account-notice" role="status">{t("That showroom is unavailable. You can explore other showrooms here.")}</div> : null}
@@ -42,6 +44,7 @@ async function MarketWorkspace({ searchParams }: { searchParams: MarketSearchPar
       productDiscovery={productDiscovery}
       initialBusiness={initialBusiness}
       initialProduct={initialProduct}
+      initialHideExamples={hideExamples}
       hideIntro
       view={selectedView}
     />
