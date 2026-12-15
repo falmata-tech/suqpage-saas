@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import FeaturedShowroomsWorkspace from "@/components/FeaturedShowroomsWorkspace";
 import { FeaturedWorkspaceLoading } from "@/components/PublicWorkspaceLoading";
 import { getPublicFeaturedView, getPublicSponsors } from "@/lib/public-discovery-cache";
+import { hideExamplesOnWeb } from '@/lib/example-visibility-server';
 import { getUiText } from "@/lib/i18n/server";
 import { MARKET_STOREFRONT_COPY } from "@/lib/storefront-copy";
 import { BRAND_SOCIAL_IMAGE, publicSeoImageUrl, publicSeoUrl } from "@/lib/public-seo";
@@ -22,9 +23,10 @@ type FeaturedSearchParams = Promise<{ featuredDay?: string }>;
 
 async function FeaturedWorkspace({ searchParams }: { searchParams: FeaturedSearchParams }) {
   const query = await searchParams;
+  const hideExamples=await hideExamplesOnWeb();
   const [discovery, sponsoredShowrooms] = await Promise.all([
-    getPublicFeaturedView(query.featuredDay),
-    getPublicSponsors(),
+    getPublicFeaturedView(query.featuredDay,hideExamples),
+    getPublicSponsors(hideExamples),
   ]);
 
   return <FeaturedShowroomsWorkspace discovery={discovery} sponsoredShowrooms={sponsoredShowrooms} />;

@@ -10,7 +10,7 @@ test('FE-040 a two-paragraph demo story expands fully at phone width', async ({ 
   const more = introduction.getByRole('button', { name: 'Read more' });
   const less = introduction.getByRole('button', { name: 'Read less' });
   const description = introduction.locator('p[id]');
-  await expect(page.getByText('Example business', { exact: true }).filter({visible:true})).toHaveCount(1);
+  await expect(page.getByText('Example', { exact: true }).filter({visible:true})).toHaveCount(1);
   await expect(description).not.toHaveText(demoShowroomAbout(handle));
   await expect(async () => {
     if (await more.isVisible()) await more.click();

@@ -196,7 +196,7 @@ export default function BusinessProfile(p: DesignProps & { profile: ShopPageCont
           </div>
         </div>
         <div className={styles.identityAside}>
-          {Boolean(business.is_demo) && !detailOpen ? <span className={styles.exampleBadge}>{t("Example business")}</span> : null}
+          {Boolean(business.is_demo) && !detailOpen ? <span className={styles.exampleBadge}>{t("Example")}</span> : null}
           {visits !== null ? <dl className={styles.businessFacts}>
             <div><dt>{t("Estimated visits")}</dt><dd>{visits} <span>{t("Last 30 days")}</span></dd></div>
           </dl> : null}

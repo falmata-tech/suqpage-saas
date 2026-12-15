@@ -58,7 +58,7 @@ async function verifyGroupedInquiry(page: Page, chosen: InquirySelection[]) {
   for (const {shop, name} of chosen) {
     await page.getByRole('searchbox', {name: 'Search products', exact: true}).fill(name);
     const card = page.locator('article.discovery-product-card').filter({hasText: shop.name}).filter({hasText:name}).first();
-    await expect(card.getByText('Example business',{exact:true})).toHaveCount(shop.isDemo ? 1 : 0);
+    await expect(card.getByText('Example',{exact:true})).toHaveCount(shop.isDemo ? 1 : 0);
     await card.getByRole('button', {name: 'Add to inquiry list', exact: true}).click();
     await expect(card.getByRole('status')).toHaveText('Added to inquiry list.');
   }
@@ -68,7 +68,7 @@ async function verifyGroupedInquiry(page: Page, chosen: InquirySelection[]) {
   for (const {shop, name} of chosen) {
     const region = dialog.getByRole('region', {name:shop.name});
     await expect(region).toContainText(name);
-    await expect(region.getByText('Example business · Practice inquiry',{exact:true})).toHaveCount(shop.isDemo ? 1 : 0);
+    await expect(region.getByText('Example',{exact:true})).toHaveCount(shop.isDemo ? 1 : 0);
   }
 
   const receipts: Array<{shop:number; id:number; key:string}> = [];

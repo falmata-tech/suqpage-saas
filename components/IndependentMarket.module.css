@@ -70,7 +70,7 @@
 .filterMenu button>span{flex:1;min-width:0;overflow-wrap:anywhere}.filterMenu button>svg{flex-shrink:0}.filterMenu button:disabled{opacity:.6;cursor:default}
 .filterMenu button[data-active=true]{border-color:#d34a08;color:#bc3d05;background:#fff3eb}
 .filterMenu button:focus-visible,.compactFilters:focus-visible{outline:3px solid #2459cc;outline-offset:2px}
-.dialogFooter{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #e1e8e6;padding-top:12px;margin-top:12px}.dialogFooter button{min-height:48px;padding:8px 18px;border:1px solid #d4dfdc;border-radius:8px;background:white}.dialogFooter :global(.brand){background:#c54100;color:white;border-color:#c54100}
+.dialogFooter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:stretch;gap:10px;border-top:1px solid #e1e8e6;padding-top:12px;margin-top:12px}.dialogFooter button{min-width:0;min-height:48px;padding:8px;border:1px solid #d4dfdc;border-radius:8px;background:white;white-space:normal;overflow-wrap:anywhere}.dialogFooter :global(.brand){background:#c54100;color:white;border-color:#c54100}
 @media(max-width:760px){.switch button{font-size:.75rem;padding:0 10px;gap:5px}.activeControls{padding:6px 10px 8px}.panelControls{padding:10px}.panelBody :global(.discovery-search-workspace){padding:10px}.panelBody :global(.discovery-product-result-copy strong){font-size:15px}.panelBody :global(.discovery-product-result-copy p){font-size:12px}.emptyMap{left:12px;top:12px}.stage{min-height:300px}}
 @media(prefers-reduced-motion:reduce){.stage .panel,.stage .mapPanel{transition:none}}
 @media(max-width:760px){

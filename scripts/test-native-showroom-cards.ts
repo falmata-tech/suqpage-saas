@@ -68,7 +68,11 @@ test('FE-081 native showroom distinguishes example verification and displays onl
  assert.ok(find(tree,'showroom-product-details-1'),'Catalog is the default panel.');
  press(find(tree,'showroom-section-verification'));
  const examples=textIn(shop);
- for(const value of ['Example business','Example verification','Addis Ababa','Business location','Business license','Owner identity','Not verified'])assert.ok(examples.includes(value),value);
+ const badges=f.render(shop).filter(node=>typeof node.type==='function'&&(node.type as Function).name==='ExampleBadge');
+ assert.equal(badges.length,1);
+ const renderBadge=badges[0].type as unknown as ()=>Element;
+ assert.equal(renderedText(renderBadge()),'Example');
+ for(const value of ['Example verification','Addis Ababa','Business location','Business license','Owner identity','Not verified'])assert.ok(examples.includes(value),value);
  assert.ok(!examples.includes('Verified'));
  const real:Shop={...shop,isDemo:false,showroomFacts:{verification:{location:'verified',businessLicense:'pending',ownerIdentity:'pending'}}};
  assert.ok(textIn(real).includes('Verified'));

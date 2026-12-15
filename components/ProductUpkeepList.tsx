@@ -10,7 +10,7 @@ export default function ProductUpkeepList({
   businessId,
   listOrigin,
 }: {
-  products: Product[];
+  products: (Product & {is_example?:boolean})[];
   businessId: number;
   listOrigin?: ProductListView;
 }) {
@@ -35,7 +35,7 @@ export default function ProductUpkeepList({
                     {product.image_path ? <img src={product.image_path} alt="" /> : <b aria-hidden="true">◇</b>}
                   </span>
                   <span>
-                    <strong>{product.name}</strong>
+                    <strong>{product.name}</strong>{product.is_example&&<small className="example-badge">{t("Example")}</small>}
                     <small>{product.description}</small>
                   </span>
                 </div>

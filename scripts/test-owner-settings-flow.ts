@@ -31,7 +31,7 @@ test('FE-026 focused account save binds the actor and only permits account/profi
 for(const screen of ['business','account'])test(`FE-026 owner ${screen} opens saved details before one deliberate editor`,async()=>{
   const fixture={user:{id:7,name:'QA Owner',email:'qa@example.invalid',business_id:18,access_role:'client'},business:{id:18,name:'QA Store',handle:'qa-store',logo_path:'',content_version:4},setup:{business:{name:'QA Store',logo_path:'',content_version:4},category:'electronics',proposal:{country_code:'ET',city:'Addis Ababa'},existing:null}};
   const result=await build({entryPoints:[`app/dashboard/${screen}/page.tsx`],bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'owner-page-ports',setup(b){
-    b.onResolve({filter:/^(next\/link|next\/navigation|@\/lib\/(?:i18n\/server|auth|config|catalog-runtime|account-contact-runtime|owner-business-runtime|business-handle-runtime|owner-email-runtime)|@\/components\/|\.\/(actions|handle-actions)$)/},a=>({path:a.path,namespace:'ports'}));
+    b.onResolve({filter:/^(next\/link|next\/navigation|@\/lib\/(?:i18n\/server|auth|config|catalog-runtime|account-contact-runtime|owner-business-runtime|business-handle-runtime|owner-email-runtime|example-visibility-server)|@\/components\/|\.\/(actions|handle-actions)$)/},a=>({path:a.path,namespace:'ports'}));
     b.onLoad({filter:/.*/,namespace:'ports'},a=>({loader:'jsx',contents:
       a.path==='next/link'?`import React from 'react';export default props=><a {...props}/>;`
       :a.path==='next/navigation'?`export const redirect=url=>{throw Error(url);};`
@@ -43,6 +43,8 @@ for(const screen of ['business','account'])test(`FE-026 owner ${screen} opens sa
       :a.path.endsWith('business-handle-runtime')?`export const readHandleSettings=async()=>({handle:'qa-store'});`
       :a.path.endsWith('account-contact-runtime')?`export const accountContactPort={read:async()=>({account_phone:'+12025550123'})};`
       :a.path.endsWith('owner-email-runtime')?`export const ownerEmailChangeEnabled=()=>false;`
+      :a.path.endsWith('example-visibility-server')?`export const hideExamplesOnWeb=async()=>true;`
+      :a.path.endsWith('/ExampleVisibility')?`import React from 'react';export const ExampleVisibilitySetting=p=><label><input type="checkbox" defaultChecked={!p.initialHidden}/>Show examples</label>;`
       :a.path.endsWith('DashboardShell')?`import React from 'react';export default p=><main>{p.children}</main>;`
       :a.path.endsWith('OwnerBusinessForm')?`import React from 'react';export default p=><div data-editor="OwnerBusinessForm" data-return={p.returnTo} data-cancel={p.cancelHref}><a href={p.cancelHref}>Cancel</a></div>;`
       :a.path.endsWith('AccountProfileForm')?`import React from 'react';export default p=><div data-editor="AccountProfileForm" data-return={p.returnTo} data-cancel={p.returnTo==='profile'?'/dashboard/profile':'/dashboard/account'}><button>Cancel</button></div>;`
@@ -61,5 +63,5 @@ for(const screen of ['business','account'])test(`FE-026 owner ${screen} opens sa
   html=await render({returnTo:'profile'});assert.match(html,/data-return="profile"/);assert.match(html,/href="\/dashboard\/profile"/);
   if(screen==='business')assert.match(html,/data-cancel="\/dashboard\/profile"/,'The form owns Cancel and receives the bounded Account return');
   html=await render({edit:'details',returnTo:'https://evil.test'});assert.doesNotMatch(html,/evil\.test/);assert.ok(html.includes(screen==='account'?'data-cancel="/dashboard/account"':`href="/dashboard/${screen}">Cancel`),'An unrecognized origin cannot replace the saved-record Cancel destination');
-  if(screen==='account'){html=await render();assert.match(html,/Manage public contact details/);fixture.user.access_role='team_member';html=await render();assert.doesNotMatch(html,/Manage public contact details/,'Staff private account details do not imply ownership of a showroom');}
+  if(screen==='account'){html=await render();assert.match(html,/Manage public contact details/);assert.match(html,/<input type="checkbox"\/>Show examples/);fixture.user.access_role='team_member';html=await render();assert.doesNotMatch(html,/Manage public contact details/,'Staff private account details do not imply ownership of a showroom');assert.match(html,/Show examples/);}
 });

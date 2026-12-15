@@ -9,8 +9,9 @@ import {disclosedAvailability,disclosedAvailabilityLabels} from '@/lib/offerings
 import {SUPPLY_UNITS} from '@/lib/offering-terms';
 import type {MarketplaceDiscoveryView} from '@/lib/discovery';
 import styles from './IndependentMarket.module.css';
+import type {ExampleVisibility} from '@/lib/example-visibility';
 
-export default function MarketSearchControls({scope,value,onChange,metadata,ready,optionsCurrent=true}:{scope:MarketScope;value:MarketSearch;onChange:(value:MarketSearch)=>void;metadata:Pick<MarketplaceDiscoveryView,'places'|'countries'|'industries'|'subcategories'|'hasMadeToOrder'>;ready:boolean;optionsCurrent?:boolean}) {
+export default function MarketSearchControls({scope,value,onChange,metadata,ready,optionsCurrent=true,exampleVisibility}:{scope:MarketScope;value:MarketSearch;onChange:(value:MarketSearch)=>void;metadata:Pick<MarketplaceDiscoveryView,'places'|'countries'|'industries'|'subcategories'|'hasMadeToOrder'>;ready:boolean;optionsCurrent?:boolean;exampleVisibility?:ExampleVisibility}) {
  const t=useUiText(),locale=useLocale(),dialog=useRef<HTMLDialogElement>(null);
  const filterTrigger=useRef<HTMLButtonElement>(null);
  const [picker,setPicker]=useState(''),[filterText,setFilterText]=useState(''),[fromOverview,setFromOverview]=useState(false);
@@ -50,6 +51,7 @@ export default function MarketSearchControls({scope,value,onChange,metadata,read
  }
  const termsCount=marketOfferingFilterCount(value);
  const activeCount=value.categories.length+Number(Boolean(value.subcategory))+value.countries.length+value.cities.length+Number(value.madeToOrder)+termsCount;
+ const exampleOption=exampleVisibility&&<label className="example-toggle"><input type="checkbox" checked={!exampleVisibility.hideExamples} onChange={event=>exampleVisibility.setHideExamples(!event.target.checked)}/>{t('Show examples')}</label>;
  const filterButtons=(inOverview=false)=><>
    {[{key:'category',label:'Category',count:value.categories.length,Icon:Grid2X2},...(value.categories.length && (metadata?.subcategories?.length || value.subcategory)?[{key:'subcategory' as const,label:'Subcategory',count:Number(Boolean(value.subcategory)),Icon:Grid2X2}]:[]),{key:'country',label:'Country',count:value.countries.length,Icon:Globe},{key:'city',label:'City',count:value.cities.length,Icon:MapPin},{key:'terms',label:'Supply details',count:termsCount,Icon:SlidersHorizontal}].map(f=><button key={f.key} type="button" disabled={!ready||f.key==='city'&&!value.countries.length} aria-haspopup="dialog" data-active={f.count>0} onClick={()=>openPicker(f.key,inOverview)}><f.Icon size={15} aria-hidden="true"/><span>{t(f.label)}</span>{f.count>0?<b>{f.count}</b>:<ChevronDown size={12} aria-hidden="true"/>}</button>)}
    <button type="button" disabled={!ready||(!value.madeToOrder&&(!optionsCurrent||metadata.hasMadeToOrder===false))} aria-pressed={value.madeToOrder} data-active={value.madeToOrder} onClick={()=>change({madeToOrder:!value.madeToOrder})}>{value.madeToOrder&&<Check size={15} aria-hidden="true"/>}<span>{t('Made to order')}</span></button>
@@ -61,10 +63,10 @@ export default function MarketSearchControls({scope,value,onChange,metadata,read
    {hasMarketCriteria(value)&&<button type="button" disabled={!ready} className={styles.clear} aria-label={t('Clear all')} title={t('Clear all')} onClick={()=>{if(ready)onChange(emptyMarketSearch());}}>{t('Clear all')}</button>}
   </form>
   <button ref={filterTrigger} type="button" className={styles.compactFilters} disabled={!ready} aria-label={t('Filters, {count} selected',{count:activeCount})} aria-haspopup="dialog" aria-expanded={isOpen&&fromOverview} data-active={activeCount>0} onClick={()=>openPicker('filters',true)}><SlidersHorizontal size={16} aria-hidden="true"/><span>{t('Filters')}</span>{activeCount>0&&<b aria-hidden="true">{activeCount}</b>}</button>
-  <div className={styles.filters} data-inline-filters>{filterButtons()}</div>
+  <div className={styles.filters} data-inline-filters>{filterButtons()}{exampleOption}</div>
   {picker&&<dialog ref={dialog} className={styles.filterDialog} aria-labelledby={`${scope}-filter-title`} onKeyDown={event=>{if(event.key==='Escape')event.stopPropagation();}} onCancel={event=>{event.preventDefault();setPicker('');}} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)setPicker('');}}}>
    <div className={styles.dialogHeading}>{fromOverview&&!overview&&<button type="button" data-filter-back aria-label={t('Back to filters')} onClick={()=>{setFilterText('');setPicker('filters');}}><ChevronLeft size={20}/></button>}<h2 id={`${scope}-filter-title`}>{t(title)}</h2><button type="button" aria-label={t('Close')} onClick={()=>setPicker('')}><X size={20}/></button></div>
-   {overview?<div className={styles.filterMenu} data-filter-menu>{filterButtons(true)}</div>:showTerms?<div className={styles.terms} data-filter-options>
+   {overview?<div className={styles.filterMenu} data-filter-menu>{filterButtons(true)}{exampleOption}</div>:showTerms?<div className={styles.terms} data-filter-options>
     <div className={styles.termField}><label htmlFor={`${scope}-term-availability`}>{t('Availability')}</label><select id={`${scope}-term-availability`} value={terms.availability||''} onChange={event=>updateTerms({availability:event.target.value})}>
      <option value="">{t('Any availability')}</option>{disclosedAvailability.map(status=><option key={status} value={status}>{t(disclosedAvailabilityLabels[status])}</option>)}
     </select></div>

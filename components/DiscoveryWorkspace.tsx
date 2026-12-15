@@ -3,6 +3,7 @@ import { canInquireForAvailability } from "@/lib/offerings";
 import {hasProducerMapBadge, producerMapLabel} from '@/lib/producer-verification';
 import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
+import {useExampleVisibility} from './ExampleVisibility';
 import independentStyles from './IndependentMarket.module.css';
 import {MARKET_DECK,marketDeckLift,marketDeckTransforms} from '@/lib/market-deck';
 import {useMarketFeed,type MarketBatch} from '@/lib/use-market-feed';
@@ -162,7 +163,7 @@ function MarketplaceSearchResults({discovery,items,loading,hasMore,loadingMore,m
       <span className="discovery-product-result-copy"><small>{product.categoryName}</small><strong>{product.name}</strong><span className={independentStyles.supply}>{t(productSupplyLabel(product.offeringKind || '', product.availability || 'available'))}</span><p>{product.description}</p><em>{discoveryLocationLabel([product.city, product.region])}</em></span>
     </Link>
     <Link className="discovery-product-business" href={`/@${encodeURIComponent(product.businessHandle)}?ref=discovery`} onClick={rememberCurrentPublicWorkspace}>{t("From {business}", { business: product.businessName })}</Link>
-    {product.isDemo && <small className="discovery-product-example">{t("Example business")}</small>}
+    {product.isDemo && <small className="example-badge">{t("Example")}</small>}
     {canInquireForAvailability(product.availability)&&<MarketAddToInquiry id={product.id} handle={product.businessHandle} remember={rememberCurrentPublicWorkspace}/>}
   </article>;
 
@@ -190,7 +191,7 @@ async function loadProductBatch(params:string,signal:AbortSignal) {
  return productBatch(await response.json() as MarketplaceDiscoveryView);
 }
 
-function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:MarketplaceDiscoveryView,initialSearch:MarketSearch,active:boolean,enabled:boolean) {
+function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:MarketplaceDiscoveryView,initialSearch:MarketSearch,active:boolean,enabled:boolean,hideExamples:boolean,initialMatches:boolean) {
  const key=marketSearchParams(scope,search).toString();
  const batch=(data:MarketplaceDiscoveryView)=>({data,items:data.showrooms,page:1,pages:1,total:data.total});
  // Retention is limited to this same-origin public collection. Cached server
@@ -199,13 +200,15 @@ function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:Mark
   const response=await fetch('/api/discovery?'+params,{signal});
   if(!response.ok)throw new Error('Search is unavailable. Try again.');
   return batch(await response.json() as MarketplaceDiscoveryView);
- },batch(initial),{scopeKey:'/api/discovery:public:'+scope,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString(),refreshMs:15000,active,enabled});
- const visible=feed.batch?.data||{...initial,showrooms:[],nearbyGroups:[],searchProducts:[],searchOrder:[],searchBusinesses:[],total:0,resultCounts:{products:0,businesses:0},resultPage:{...initial.resultPage,totalItems:0,totalPages:1,firstItem:0,lastItem:0}};
+ },initialMatches?batch(initial):undefined,{scopeKey:'/api/discovery:public:'+scope+':'+hideExamples,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString(),refreshMs:15000,active,enabled});
+ const visible=feed.batch?.data||{...initial,showrooms:[],nearbyGroups:[],searchProducts:[],searchOrder:[],searchBusinesses:[],countries:[],places:[],subcategories:[],total:0,resultCounts:{products:0,businesses:0},resultPage:{...initial.resultPage,totalItems:0,totalPages:1,firstItem:0,lastItem:0}};
  return {data:visible,pending:feed.loading,settled:feed.snapshotCurrent&&!feed.loading&&!feed.error,snapshotCurrent:feed.snapshotCurrent,error:feed.error,retry:feed.retry};
 }
 
-export default function DiscoveryWorkspace({discovery,productDiscovery,initialBusiness=emptyMarketSearch(),initialProduct=emptyMarketSearch(),view}:{discovery:MarketplaceDiscoveryView;productDiscovery?:MarketplaceDiscoveryView;initialBusiness?:MarketSearch;initialProduct?:MarketSearch;hideIntro?:boolean;view?:DiscoveryViewMode}) {
+export default function DiscoveryWorkspace({discovery,productDiscovery,initialBusiness=emptyMarketSearch(),initialProduct=emptyMarketSearch(),initialHideExamples=false,view}:{discovery:MarketplaceDiscoveryView;productDiscovery?:MarketplaceDiscoveryView;initialBusiness?:MarketSearch;initialProduct?:MarketSearch;initialHideExamples?:boolean;hideIntro?:boolean;view?:DiscoveryViewMode}) {
  const t=useUiText();
+ const exampleVisibility=useExampleVisibility(initialHideExamples);
+ const {hideExamples}=exampleVisibility;
  const incomingKey=useSearchParams().toString();
  const [ready,setReady]=useState(false);
  const [invalidFilters,setInvalidFilters]=useState(false);
@@ -221,9 +224,10 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
   setPanelOpen(next);
  }
 
- const businesses=useIndependentSearch('businesses',businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters);
+ const matchingExampleSnapshot=hideExamples===initialHideExamples;
+ const businesses=useIndependentSearch('businesses',businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters,hideExamples,matchingExampleSnapshot);
  const productKey=marketSearchParams('products',productSearch).toString();
- const products=useMarketFeed(productKey,loadProductBatch,productBatch(productDiscovery||discovery),{scopeKey:'/api/discovery:public:products',initialSnapshotKey:marketSearchParams('products',initialProduct).toString(),refreshMs:15000,active:panelOpen,enabled:!invalidFilters});
+ const products=useMarketFeed(productKey,loadProductBatch,matchingExampleSnapshot?productBatch(productDiscovery||discovery):undefined,{scopeKey:'/api/discovery:public:products:'+hideExamples,initialSnapshotKey:marketSearchParams('products',initialProduct).toString(),refreshMs:15000,active:panelOpen,enabled:!invalidFilters});
  const productData=products.batch?.data||{...(productDiscovery||discovery),searchProducts:[],resultPage:{...(productDiscovery||discovery).resultPage,totalItems:0}};
  const [mapFailed,setMapFailed]=useState(false),[selectedShowroomId,setSelectedShowroomId]=useState<number|null>(null),[activeNearbyGroupKey,setActiveNearbyGroupKey]=useState<string|null>(null),[requestedView,setRequestedView]=useState<MapView|null>(null),[nearMeStatus,setNearMeStatus]=useState('');
  const [mapZoom,setMapZoom]=useState(5);
@@ -384,7 +388,7 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
    </nav>
    </div>
    <div className={independentStyles.activeControls}>
-    <MarketSearchControls key={panelOpen?'products':'businesses'} ready={ready} optionsCurrent={panelOpen?products.snapshotCurrent:businesses.snapshotCurrent} scope={panelOpen?'products':'businesses'} value={panelOpen?productSearch:businessSearch} onChange={panelOpen?setProductSearch:setBusinessSearch} metadata={panelOpen?productData:mapData}/>
+    <MarketSearchControls key={panelOpen?'products':'businesses'} ready={ready} optionsCurrent={panelOpen?products.snapshotCurrent:businesses.snapshotCurrent} scope={panelOpen?'products':'businesses'} value={panelOpen?productSearch:businessSearch} onChange={panelOpen?setProductSearch:setBusinessSearch} metadata={panelOpen?productData:mapData} exampleVisibility={exampleVisibility}/>
     {!panelOpen&&businesses.error&&<div className={independentStyles.error} role="alert">{t(businesses.error)} <button type="button" onClick={businesses.retry}>{t('Try again')}</button></div>}
    </div>
    <div ref={viewport} className={independentStyles.viewport} data-dragging={moving} data-compact={compactDeck} data-tiny={paneGeometry.availableHeight<112}>
@@ -480,13 +484,14 @@ export function NearbyShowroomsViewer({group,showrooms:sourceShowrooms,featuredN
  return <MapPreviewDialog labelledBy="nearby-showroom-title" onClose={onClose} restoreGroupKey={group.key} wide><aside className={`nearby-showroom-viewer${selected?' detail-open':''}`} data-compact={layout.compact} data-scrollable={layout.needsScroll} data-paginated="false" data-capacity={viewport.capacity}>
   <header>{selected?<button ref={backRef} className="nearby-showroom-back" type="button" onClick={onBack}><ArrowLeft aria-hidden="true"/><span>{t('Back to businesses')}</span></button>:<div className="nearby-showroom-heading"><h2 id="nearby-showroom-title">{t('Choose a business')}</h2><p>{showrooms.length===1?t('1 business'):t('{count} businesses',{count:showrooms.length})}</p></div>}<button ref={closeRef} type="button" onClick={onClose} aria-label={t('Close business list')}><X aria-hidden="true"/></button></header>
   {selected?<NearbyShowroomDetail showroom={selected} presence={showroomPresence(selected,featuredNowBusinessId,t)} onOpen={onOpen}/>:<div ref={listRef} className="nearby-showroom-grid" role={layout.needsScroll?'region':undefined} aria-label={layout.needsScroll?t('Choose a business'):undefined} tabIndex={layout.needsScroll?0:undefined} style={{'--group-row-height':`${layout.rowHeight}px`,'--group-columns':viewport.width>=600?2:1,'--group-body-max-height':`${Math.max(0,viewport.height-layout.chromeHeight)}px`} as CSSProperties}>
-   {showrooms.map(showroom=>{const presence=showroomPresence(showroom,featuredNowBusinessId,t),location=showroom.city||showroom.zone||showroom.region||t(showroom.primaryIndustryShortLabel);return <button key={showroom.id} type="button" data-showroom-id={showroom.id} data-industry={showroom.primaryIndustryKey} data-presence={presence.kind||undefined} className={presence.kind||undefined} onClick={()=>onSelect(showroom.id)} aria-label={t('{value1}, {value2}, {value3}.{value4} View details.',{value1:showroom.name,value2:showroom.primaryIndustryLabel,value3:[location,presence.label].filter(Boolean).join('. '),value4:' '+t(producerMapLabel(showroom))+'.'})}><span className="nearby-showroom-media"><ShowroomImage showroom={showroom}/>{presence.kind?<i>{presence.shortLabel}</i>:null}</span><span className="nearby-showroom-copy"><small className="nearby-showroom-location">{location}</small><strong>{showroom.name}</strong><ProducerMapStatus showroom={showroom}/></span></button>;})}
+   {showrooms.map(showroom=>{const presence=showroomPresence(showroom,featuredNowBusinessId,t),location=showroom.city||showroom.zone||showroom.region||t(showroom.primaryIndustryShortLabel);return <button key={showroom.id} type="button" data-showroom-id={showroom.id} data-industry={showroom.primaryIndustryKey} data-presence={presence.kind||undefined} className={presence.kind||undefined} onClick={()=>onSelect(showroom.id)} aria-label={t('{value1}, {value2}, {value3}.{value4} View details.',{value1:showroom.name,value2:showroom.primaryIndustryLabel,value3:[location,presence.label].filter(Boolean).join('. '),value4:' '+t(showroom.isDemo?'Example':producerMapLabel(showroom))+'.'})}><span className="nearby-showroom-media"><ShowroomImage showroom={showroom}/>{presence.kind?<i>{presence.shortLabel}</i>:null}</span><span className="nearby-showroom-copy"><small className="nearby-showroom-location">{location}</small><strong>{showroom.name}</strong><ProducerMapStatus showroom={showroom}/></span></button>;})}
   </div>}
  </aside></MapPreviewDialog>;
 }
 
 function ProducerMapStatus({showroom}:{showroom: DiscoveryShowroom}) {
   const t = useUiText();
+  if(showroom.isDemo)return <small className="example-badge">{t("Example")}</small>;
   const hasBadge = hasProducerMapBadge(showroom);
   return <span className="producer-map-status" data-verified={hasBadge && !showroom.isDemo || undefined} data-example={hasBadge && showroom.isDemo || undefined}>
     {hasBadge && <span aria-hidden="true">✓ </span>}{t(producerMapLabel(showroom))}

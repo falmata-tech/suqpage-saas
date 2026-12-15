@@ -1,3 +1,4 @@
+import {ExampleVisibilityToggle} from './ExampleVisibility';
 import CountrySelector from "./CountrySelector";
 import CitySelector from "./CitySelector";
 import OwnerLocationPicker from "./OwnerLocationPicker";
@@ -149,7 +150,7 @@ function Form({ data, onSaved,onCancel }: { data: Details; onSaved?: () => void;
   );
 }
 export function Settings({ home, onSaved, view }: { home: OwnerHome; onSaved?: () => void; view?:string }) {
-  const { t, ownerRequest, signOut, logoutPending } = useApp(), action = useAction();
+  const { t, ownerRequest, signOut, logoutPending, exampleVisibility } = useApp(), action = useAction();
   const [phone, setPhone] = useState(home.user.phone), [name, setName] = useState(home.user.name);
   const values={name,phone},baseline=useRef(values),signature=JSON.stringify(values);
   const guard=useOwnerEditGuard({dirty:view==='profile'&&signature!==JSON.stringify(baseline.current),signature,busy:action.busy,isBusy:action.isBusy,discard:()=>{setName(baseline.current.name);setPhone(baseline.current.phone);}});
@@ -175,6 +176,7 @@ export function Settings({ home, onSaved, view }: { home: OwnerHome; onSaved?: (
     <Card><Copy muted>{t('Name')}</Copy><Copy>{home.user.name}</Copy><Copy muted>{t('Account email')}</Copy><Copy>{home.user.email}</Copy><Copy muted>{t('Account phone')}</Copy><Copy>{home.user.phone||t('Not configured')}</Copy>
       <Button secondary label={t('Edit account details')} onPress={()=>router.push({pathname:'/owner/[section]',params:{section:'settings',view:'profile',returnTo:'settings'}})}/>
     </Card>
+    {exampleVisibility&&<Card><ExampleVisibilityToggle preference={exampleVisibility}/></Card>}
     <Card><Button secondary label={t('Notifications')} onPress={()=>router.push({pathname:'/owner/[section]',params:{section:'settings',view:'notifications',returnTo:'settings'}})}/></Card>
     <Card><Copy heading>{t('Account security')}</Copy>{nativeOwnerEmailChangeEnabled&&<Button secondary label={t('Change sign-in email')} onPress={()=>router.push({pathname:'/owner/[section]',params:{section:'settings',view:'email',returnTo:'settings'}})}/>}<Button secondary disabled={logoutPending} label={t("Sign out")} onPress={() => void leaveSession()} /><Button secondary label={t("Delete account")} onPress={() => router.push("/account-deletion")} /></Card>
   </>;

@@ -1,3 +1,4 @@
+import {ExampleBadge} from './ExampleVisibility';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect, type Href } from "expo-router";
@@ -58,7 +59,7 @@ function Carousel({ sponsors, visible }: { sponsors: Featured["sponsors"]; visib
     </View>
     <View style={s.viewport}>
       <Animated.View style={{ transform: [{ translateX: offset }] }} accessibilityLiveRegion={rotation.running ? "none" : "polite"}>
-        <Pressable {...interaction} testID={`sponsor-${sponsor.id}`} accessibilityRole="link" accessibilityLabel={sponsor.name}
+        <Pressable {...interaction} testID={`sponsor-${sponsor.id}`} accessibilityRole="link" accessibilityLabel={sponsor.isDemo?`${sponsor.name}. ${t('Example')}`:sponsor.name}
           onPress={() => {
             const route = incomingAfricMadePath(sponsor.href);
             if (sponsor.href.startsWith("/@") && route.startsWith("/shop/")) {
@@ -69,7 +70,7 @@ function Carousel({ sponsors, visible }: { sponsors: Featured["sponsors"]; visib
           }} style={s.card}>
           <View style={{ width: 76 }}><Photo refPath={sponsor.imagePath} height={92} /></View>
           <View style={s.copy}>
-            <Text style={s.name}>{sponsor.name}</Text>
+            <Text style={s.name}>{sponsor.name}</Text>{sponsor.isDemo&&<ExampleBadge/>}
             <Text style={s.details} numberOfLines={2}>{sponsor.details}</Text>
           </View>
           <Icon name="arrow" size={16} color={colors.brand} />

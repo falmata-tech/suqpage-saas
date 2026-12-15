@@ -489,6 +489,7 @@ test('FE-070: localized Market and About metadata retain the explicit AfricMade 
       // The real SEO helpers are pure for metadata; their unused profile fallback
       // imports public-contact fixtures with module-level validation side effects.
       b.onResolve({filter:/^\.\/business-profile$/},args=>args.importer.endsWith('/lib/public-seo.ts')?{path:'seo-profile-port',namespace:'metadata-port'}:undefined);
+      b.onLoad({filter:/example-visibility-server$/,namespace:'metadata-port'},()=>({loader:'js',contents:'export function hideExamplesOnWeb(){throw Error("Metadata must not read the examples preference");}'}));
       b.onLoad({filter:/.*/,namespace:'metadata-port'},args=>({loader:'js',contents:args.path==='@/lib/i18n/server'?'export const getUiText=async()=>globalThis.__text;':args.path==='seo-profile-port'?'export const businessProfileDescription=()=>"";':'export default function Unused(){return null};export const MarketWorkspaceLoading=Unused;export function getIndependentPublicMarketplace(){throw Error("Unexpected catalog read");}export function tryMarketWorkspaceFromParams(){throw Error("Unexpected search read");}'}));
     }}]});
     for(const locale of enabledLocales){

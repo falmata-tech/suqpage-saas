@@ -1,3 +1,4 @@
+import {ExampleBadge} from '../src/ExampleVisibility';
 import { formatEtbOfferPrice, formatSupplyQuantity } from "../../../lib/offering-presentation";
 import { supplyUnitLabel } from "../../../lib/offering-terms";
 import { canInquireForAvailability } from "../../../lib/offerings";
@@ -103,7 +104,7 @@ export default function Product() {
           <View style={{ gap: 6 }}>
             <Copy big heading>{product.name}</Copy>
             <Copy muted>{shop.name}</Copy>
-            {shop.isDemo && <Copy muted>{t("Example business")}</Copy>}
+            {shop.isDemo && <ExampleBadge/>}
             <ProductSupply kind={product.kind} availability={product.availability}/>
             {product.priceMinor !== null ? (
               <Copy big>{formatEtbOfferPrice(product.priceMinor, product.priceQuantity, supplyUnit, t)}</Copy>

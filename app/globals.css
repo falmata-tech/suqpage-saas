@@ -392,3 +392,5 @@ nav.toolbar{margin:0 0 16px}
 .product-task-actions>.error{flex-basis:100%;margin:0}
 @media(max-width:900px){.product-task-actions{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:650px){.product-task-overview{grid-template-columns:minmax(0,1fr)}.product-task-overview .product-upkeep-preview{display:flex;gap:12px;padding:12px;align-items:center}.product-task-overview .product-upkeep-preview>div:last-child{padding:0}.product-task-overview .product-upkeep-preview-image{width:76px;height:76px;flex:none}.product-task-overview .product-upkeep-preview-image img{height:100%;width:100%;object-fit:cover}.product-editor-panel{padding:16px}.product-task-actions>.btn{max-width:none}.product-workspace-form{padding-bottom:12px}}
+
+.example-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;font-size:.875rem;font-weight:650;color:var(--ink);cursor:pointer}.example-toggle input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--brand)}.example-badge{display:inline-block;width:fit-content;padding:2px 6px;border-radius:5px;background:#f0f3f2;color:#42545a;font-size:.6875rem;font-weight:700;line-height:1.4}

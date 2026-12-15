@@ -2831,3 +2831,19 @@ visitor, producer/owner and staff tasks. Baseline `3095b962`; publication held.
       development cache.
 - [x] Restart the preview with desktop, phone and Expo tabs open. Verify the
       demo catalog and one full polling interval with no repeat reloads.
+
+### Example visibility — FE-023 / FE-053 / FE-065
+
+- [x] Identify public demo flags, private starter workflows, and seeded inbox
+      provenance. Place the visitor preference in Marketplace filters.
+- [x] Implement reversible visibility and compact example badges on web and Expo.
+- [x] Verify both visibility states, search and pagination, private starter
+      isolation, and preference persistence.
+
+Local Chrome covered Marketplace, Featured, account settings, signup starters,
+the staff inbox and admin lists. The four active languages passed on web and
+Expo at phone widths, using synthetic map tiles. PostgreSQL verified that real
+records and replies survive the filter. The local production-mode build passed.
+The disposable acceptance stack timed out during startup. The focused acceptance
+journeys passed on the running development stack. Installed Android and rollout
+are pending batch release.

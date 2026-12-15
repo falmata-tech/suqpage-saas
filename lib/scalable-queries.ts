@@ -1,3 +1,4 @@
+import {seededInquirySql,seededStaffSql,workspaceExampleProductIds} from './workspace-examples';
 import { inquiryIdFromReference } from './inquiry-reference';
 import { DISCOVERY_INDUSTRIES } from "./discovery-contract";
 import { runtimeAll, runtimeGet } from "./runtime-sql";
@@ -204,13 +205,13 @@ export type AdminBusinessRow = Business & {
   marketplace_sponsored: number;
 };
 
-export async function listBusinessesPage(input: PageInput & { status?: unknown; location?: unknown }) {
+export async function listBusinessesPage(input: PageInput & { status?: unknown; location?: unknown; hideExamples?:boolean }) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const status = ["active", "draft", "suspended"].includes(String(input.status))
     ? String(input.status)
     : "";
   const params: QueryValue[] = [];
-  let where = " WHERE 1=1";
+  let where = input.hideExamples ? " WHERE b.is_demo=0" : " WHERE 1=1";
   if (status) {
     where += " AND b.status=?";
     params.push(status);
@@ -299,6 +300,7 @@ export async function listBusinessClientAccess(businessId: number) {
 }
 
 export type ManagedClientRow = {
+  is_example?:boolean;
   id: number;
   email: string;
   name: string;
@@ -308,7 +310,7 @@ export type ManagedClientRow = {
   request_type: "onboarding" | "change";
 };
 
-export async function listManagedClientsPage(input: PageInput) {
+export async function listManagedClientsPage(input: PageInput & {hideExamples?:boolean}) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const params: QueryValue[] = [];
   const search = searchClause(
@@ -320,10 +322,10 @@ export async function listManagedClientsPage(input: PageInput) {
     FROM users u
     JOIN user_access_profiles p ON p.user_id=u.id
     JOIN businesses b ON b.id=u.business_id
-    WHERE p.access_role='client'${search}`;
+    WHERE p.access_role='client'${input.hideExamples?' AND b.is_demo=0':''}${search}`;
   return pageRows<ManagedClientRow>(
     `SELECT COUNT(*) total ${from}`,
-    `SELECT u.id,u.email,u.name,u.business_id,b.name business_name,
+    `SELECT u.id,u.email,u.name,u.business_id,b.name business_name,(b.is_demo=1) is_example,
       b.status business_status,
       CASE WHEN b.status='draft' AND b.content_version=1
         AND NOT EXISTS(
@@ -357,6 +359,7 @@ export async function getManagedClient(userId: number) {
 }
 
 export type StaffRow = {
+  is_example?:boolean;
   id: number;
   email: string;
   name: string;
@@ -371,13 +374,14 @@ export type StaffRow = {
   staff_disabled_at: number | null;
 };
 
-export async function listStaffPage(input: PageInput & { role?: unknown; accountStatus?: unknown }) {
+export async function listStaffPage(input: PageInput & { role?: unknown; accountStatus?: unknown; hideExamples?:boolean }) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const role = ["support_agent","transport_agent","team_member", "operations_manager"].includes(String(input.role))
     ? String(input.role)
     : "";
   const params: QueryValue[] = [];
   let where = " WHERE p.access_role IN ('team_member','operations_manager')";
+  if(input.hideExamples)where+=` AND NOT (${seededStaffSql})`;
   if (input.accountStatus === 'active') where += ' AND p.staff_disabled_at IS NULL';
   if (input.accountStatus === 'disabled') where += ' AND p.staff_disabled_at IS NOT NULL';
   if (role) {
@@ -390,7 +394,7 @@ export async function listStaffPage(input: PageInput & { role?: unknown; account
   const from = `FROM users u JOIN user_access_profiles p ON p.user_id=u.id LEFT JOIN support_agent_settings s ON s.user_id=u.id LEFT JOIN staff_business_grants g ON g.user_id=u.id${where}`;
   return pageRows<StaffRow>(
     `SELECT COUNT(*) total ${from}`,
-    `SELECT u.id,u.email,u.name,u.must_change_password,p.access_role,s.queue_scope,
+    `SELECT u.id,u.email,u.name,u.must_change_password,p.access_role,s.queue_scope,(${seededStaffSql}) is_example,
       CASE WHEN p.staff_disabled_at IS NULL THEN COALESCE(g.enabled,0) ELSE 0 END manage_businesses,
       g.version grant_version,p.staff_disabled_at,
       (SELECT COUNT(*) FROM support_conversations c WHERE c.assigned_user_id=u.id AND c.status='open') open_conversations,
@@ -443,7 +447,7 @@ export async function listTeamMemberChoices(search: unknown, selectedId?: number
   `, [...params, selectedId || 0]);
 }
 
-export async function listAssignedBusinessesPage(userId: number, input: PageInput) {
+export async function listAssignedBusinessesPage(userId: number, input: PageInput & {hideExamples?:boolean}) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const params: QueryValue[] = [userId];
   const search = searchClause(request.search, ["b.name", "b.handle"], params);
@@ -451,7 +455,7 @@ export async function listAssignedBusinessesPage(userId: number, input: PageInpu
     FROM businesses b
     WHERE EXISTS(SELECT 1 FROM staff_business_grants g
       JOIN user_access_profiles p ON p.user_id=g.user_id
-      WHERE g.user_id=? AND g.enabled=1 AND p.access_role IN ('team_member','operations_manager'))${search}`;
+      WHERE g.user_id=? AND g.enabled=1 AND p.access_role IN ('team_member','operations_manager'))${input.hideExamples?' AND b.is_demo=0':''}${search}`;
   return pageRows<Business>(
     `SELECT COUNT(*) total ${from}`,
     `SELECT b.* ${from}
@@ -464,12 +468,17 @@ export async function listAssignedBusinessesPage(userId: number, input: PageInpu
 
 export async function listProductsPage(
   businessId: number,
-  input: PageInput,
+  input: PageInput & {hideExamples?:boolean;labelExamples?:boolean},
   includeDrafts = true,
 ) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const params: QueryValue[] = [businessId];
   let where = " WHERE p.business_id=?";
+  const exampleIds=input.hideExamples||input.labelExamples?await workspaceExampleProductIds(businessId):[];
+  if(input.hideExamples&&exampleIds.length){
+    where+=" AND p.id NOT IN (SELECT jsonb_array_elements_text(?::jsonb)::bigint)";
+    params.push(JSON.stringify(exampleIds));
+  }
   if (!includeDrafts) where += " AND p.is_published=1";
   where += searchClause(
     request.search,
@@ -487,7 +496,7 @@ export async function listProductsPage(
   const from = `
     FROM products p
     LEFT JOIN categories category ON category.id=p.category_id${where}`;
-  return pageRows<Product>(
+  const result=await pageRows<Product>(
     `SELECT COUNT(*) total ${from}`,
     `SELECT p.*,category.name category_name ${from}
      ORDER BY p.sort_order,lower(p.name),p.id
@@ -495,8 +504,9 @@ export async function listProductsPage(
     params,
     { page: request.page, q: request.search },
   );
+  const examples=new Set(exampleIds);
+  return {...result,items:result.items.map(product=>({...product,is_example:examples.has(product.id)}))};
 }
-
 export type InquiryListItem = {
   id: number;
   product_name_snapshot: string;
@@ -517,11 +527,12 @@ export type InquiryListRow = {
   item_count: number;
   read_at: string | null;
   items: InquiryListItem[];
+  is_example?:boolean;
 };
 
 export async function listInquiriesPage(
   businessId: number,
-  input: PageInput & { status?: unknown; inquiryId?:unknown },
+  input: PageInput & { status?: unknown; inquiryId?:unknown; hideExamples?:boolean },
 ) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const statuses = ["new", "contacted", "confirmed", "closed", "cancelled"];
@@ -531,6 +542,7 @@ export async function listInquiriesPage(
   const status = statuses.includes(String(input.status)) ? String(input.status) : "";
   const params: QueryValue[] = [businessId];
   let where = " WHERE i.business_id=?";
+  if(input.hideExamples)where+=` AND NOT (${seededInquirySql})`;
   if(input.inquiryId!==undefined&&input.inquiryId!==null&&input.inquiryId!==''){
     const id=Number(input.inquiryId);
     if(Number.isSafeInteger(id)&&id>0){where+=' AND i.id=?';params.push(id);}else where+=' AND FALSE';
@@ -557,7 +569,7 @@ export async function listInquiriesPage(
   );
   const result = await pageRows<Omit<InquiryListRow, "items">>(
     `SELECT COUNT(*) total FROM inquiries i${where}`,
-    `SELECT i.*,
+    `SELECT i.*,(${seededInquirySql}) is_example,
       (SELECT COUNT(*) FROM inquiry_items count_item WHERE count_item.inquiry_id=i.id) item_count
      FROM inquiries i${where}
      ORDER BY i.created_at ${order},i.id ${order}

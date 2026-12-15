@@ -1,3 +1,4 @@
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 
 import { getUiText } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -28,7 +29,7 @@ export default async function ProductsPage({
   const query = await searchParams;
   const business = await resolveProductBusiness(user, query.business);
   if (!business) return null;
-  const products = await listProductsPage(business.id, query, true);
+  const products = await listProductsPage(business.id, {...query,hideExamples:await hideExamplesOnWeb(),labelExamples:true}, true);
   const listOrigin=productListView({q:query.q,page:products.page});
   return (
     <DashboardShell user={user} business={business}>

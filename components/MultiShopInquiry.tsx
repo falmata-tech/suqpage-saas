@@ -279,7 +279,7 @@ export default function MultiShopInquiry({ groups, close }: Props) {
                 <ClipboardList size={18} />
                 {shop?.name || g.handle}
               </h3>
-              {shop?.isDemo && <p className={styles.note}>{t('Example business')} · {t('Practice inquiry')}</p>}
+              {shop?.isDemo && <p className={styles.note}><span className="example-badge">{t("Example")}</span></p>}
               {shop === undefined ? (
                 <ContentSkeleton variant="row" heading={false} label={t('Loading…')}/>
               ) : shop === null ? (

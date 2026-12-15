@@ -9,6 +9,7 @@ import { isCountryCode } from "./countries";
 export class DiscoveryAdminError extends Error {}
 
 export type DiscoveryProfileAdminView = {
+  isExample?:boolean;
   businessId: number;
   businessName: string;
   handle: string;
@@ -31,6 +32,7 @@ export type DiscoveryProfileAdminView = {
 };
 
 type ProfileRow = {
+  is_demo?:number;
   business_id: number;
   business_name: string;
   handle: string;
@@ -54,6 +56,7 @@ type ProfileRow = {
 
 function mapProfile(row: ProfileRow): DiscoveryProfileAdminView {
   return {
+    ...(row.is_demo?{isExample:true}:{}),
     businessId: row.business_id,
     businessName: row.business_name,
     handle: row.handle,
@@ -79,7 +82,7 @@ function mapProfile(row: ProfileRow): DiscoveryProfileAdminView {
 const selectProfile = () => {
   const aggregate = "string_agg";
   return `
-  SELECT b.id business_id,b.name business_name,b.handle,b.status,
+  SELECT b.id business_id,b.name business_name,b.handle,b.status,b.is_demo,
     p.booth_image_path,p.city,p.zone,p.region,p.country_code,p.city_id,p.latitude,p.longitude,
     p.fallback_style,p.is_excluded,p.approved_at,p.production_scale,
     COALESCE((SELECT active FROM discovery_sponsorships s WHERE s.business_id=b.id),0) is_sponsored,
@@ -89,11 +92,11 @@ const selectProfile = () => {
   LEFT JOIN business_discovery_profiles p ON p.business_id=b.id`;
 };
 
-export async function listDiscoveryProfilesPage(input: { page?: unknown; q?: unknown; status?: unknown }) {
+export async function listDiscoveryProfilesPage(input: { page?: unknown; q?: unknown; status?: unknown; hideExamples?:boolean }) {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const status = ["active", "draft", "suspended"].includes(String(input.status)) ? String(input.status) : "";
   const params: Array<string | number> = [];
-  let where = " WHERE 1=1";
+  let where = input.hideExamples?" WHERE b.is_demo=0":" WHERE 1=1";
   if (status) { where += " AND b.status=?"; params.push(status); }
   if (request.search) {
     const pattern = likePattern(request.search);

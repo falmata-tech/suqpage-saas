@@ -1,3 +1,4 @@
+import {ExampleBadge} from './ExampleVisibility';
 import { Attachment, pickSupportFile, supportMessageForm, type PickedSupportFile } from "./support-files";
 import { inquiryReference } from "../../../lib/inquiry-reference";
 import { inquiryContactLinks } from "../../../lib/inquiry-contact-links";
@@ -14,12 +15,14 @@ import { supportIdlePresentation } from '../../../lib/support-idle-contract';
 import {clientChatPresentation,type ClientChatSnapshot} from '../../../lib/support-client-state';
 import ResourceLoading from './ResourceLoading';
 export function Inquiries({focusId}:{focusId?:string}={}) {
-  const {t,ownerRequest,locale}=useApp(),action=useAction();
+  const {t,ownerRequest,locale,exampleVisibility}=useApp(),action=useAction();
   const [page,setPage]=useState(1),[query,setQuery]=useState(""),[status,setStatus]=useState(""),[focus,setFocus]=useState(focusId||""),[focused,setFocused]=useState(false);
+  const hideExamples=Boolean(exampleVisibility?.hideExamples);
+  const [practiceOpen,setPracticeOpen]=useState(false);
   const acknowledged=useRef(new Set<number>());
   useEffect(()=>{setFocus(focusId||"");},[focusId]);
   useFocusEffect(useCallback(()=>{setFocused(true);return()=>setFocused(false);},[]));
-  const load=useLoad(()=>ownerRequest<Page<Inquiry>>(`owner/inquiries?page=${focus?1:page}&q=${focus?"":encodeURIComponent(query)}&status=${focus?"":status}&inquiry=${encodeURIComponent(focus)}`),[page,query,status,focus]);
+  const load=useLoad(()=>ownerRequest<Page<Inquiry>&{practiceInquiry?:boolean}>(`owner/inquiries?page=${focus?1:page}&q=${focus?"":encodeURIComponent(query)}&status=${focus?"":status}&inquiry=${encodeURIComponent(focus)}${hideExamples?"&examples=0":""}`),[page,query,status,focus,hideExamples]);
   const detail=focus?load.data?.items.find(item=>String(item.id)===focus):undefined;
   useEffect(()=>{
     if(!focused||!detail||detail.readAt||acknowledged.current.has(detail.id))return;
@@ -36,13 +39,14 @@ export function Inquiries({focusId}:{focusId?:string}={}) {
     {focus?<Button secondary label={t("Back to inbox")} onPress={()=>setFocus("")}/>:<View style={s.wrap}>{["","follow_up","new","contacted","confirmed","closed","cancelled"].map(value=><Chip key={value} label={t(value==="follow_up"?"Needs follow-up":value?value[0].toUpperCase()+value.slice(1):"All")} selected={value===status} onPress={()=>{setStatus(value);setPage(1);}}/>)}</View>}
     {!focus&&<Field label={t("Customer, phone, product or reference")} value={query} maxLength={120} onChangeText={value=>{setQuery(value);setPage(1);}}/>}
     <ResourceLoading load={load} variant="rows"/><ActionStatus state={action}/>
-    {detail?<Card><Copy big heading>{detail.customerName}</Copy><Copy selectable>{t("Inquiry reference")} · {inquiryReference(detail.id)}</Copy><Copy muted>{new Date(detail.createdAt).toLocaleString(locale)}</Copy><Copy selectable>{detail.contact}</Copy>
+    {detail?<Card><Copy big heading>{detail.customerName}</Copy>{detail.isExample&&<ExampleBadge/>}<Copy selectable>{t("Inquiry reference")} · {inquiryReference(detail.id)}</Copy><Copy muted>{new Date(detail.createdAt).toLocaleString(locale)}</Copy><Copy selectable>{detail.contact}</Copy>
       <View style={s.wrap}>{inquiryContactLinks(detail.contactMethod,detail.contact).map(link=><Button key={link.label} secondary label={t(link.label)} onPress={()=>void action.run(()=>openLink(link.href))}/>)}</View>
       <Copy big>{t("Customer message")}</Copy><Copy selectable>{detail.note}</Copy>
       {detail.items.map((item,index)=><View key={index} style={{gap:6}}><Copy big>{item.name}</Copy><Copy>{t("Quantity:")} {item.quantity||t("Open for discussion")}</Copy>{Object.keys(item.options||{}).length>0&&<Copy>{Object.entries(item.options).map(([k,v])=>`${k}: ${v}`).join(" · ")}</Copy>}</View>)}
       <Copy>{t("Inquiry status")}</Copy><View style={s.wrap}>{["new","contacted","confirmed","closed","cancelled"].map(value=><Chip key={value} label={t(value[0].toUpperCase()+value.slice(1))} selected={value===detail.status} onPress={()=>void action.run(async()=>{await ownerRequest(`owner/inquiries/${detail.id}`,{status:value});load.reload();})}/>)}</View>
-    </Card>:!focus?load.data?.items.map(item=><Card key={item.id}><Copy big>{item.customerName}</Copy><View style={s.wrap}>{!item.readAt&&<Copy>{t("Unread")}</Copy>}<Copy>{t(item.status)}</Copy></View><Copy>{item.note.slice(0,140)}</Copy><Copy muted>{new Date(item.createdAt).toLocaleString(locale)}</Copy><Button secondary label={t("Open inquiry")} onPress={()=>setFocus(String(item.id))}/></Card>):null}
-    {!load.loading&&!load.error&&load.data&&!load.data.items.length&&<Copy>{t(focus?"Inquiry not found.":"No inquiries yet.")}</Copy>}
+    </Card>:!focus?load.data?.items.map(item=><Card key={item.id}><Copy big>{item.customerName}</Copy>{item.isExample&&<ExampleBadge/>}<View style={s.wrap}>{!item.readAt&&<Copy>{t("Unread")}</Copy>}<Copy>{t(item.status)}</Copy></View><Copy>{item.note.slice(0,140)}</Copy><Copy muted>{new Date(item.createdAt).toLocaleString(locale)}</Copy><Button secondary label={t("Open inquiry")} onPress={()=>setFocus(String(item.id))}/></Card>):null}
+    {!focus&&load.data?.practiceInquiry&&<Card><ExampleBadge/><Button secondary label={t(practiceOpen?'Close':'Customer message')} onPress={()=>setPracticeOpen(value=>!value)}/>{practiceOpen&&<Copy>{t("Could you tell me how many you can supply and when they would be ready?")}</Copy>}</Card>}
+    {!load.loading&&!load.error&&load.data&&!load.data.practiceInquiry&&!load.data.items.length&&<Copy>{t(focus?"Inquiry not found.":"No inquiries yet.")}</Copy>}
     {!focus&&load.data&&load.data.pages>1&&<View style={s.row}><Button secondary label={t("Previous")} disabled={page<=1} onPress={()=>setPage(p=>p-1)}/><Copy>{load.data.page} / {load.data.pages}</Copy><Button secondary label={t("Next")} disabled={page>=load.data.pages} onPress={()=>setPage(p=>p+1)}/></View>}
   </>;
 }
@@ -51,7 +55,8 @@ function openSupportThread(id: number) {
 }
 
 export function SupportList() {
-  const { t, ownerRequest } = useApp();
+  const { t, ownerRequest,exampleVisibility } = useApp();
+  const hideExamples=Boolean(exampleVisibility?.hideExamples);
   const action = useAction();
   const [page, setPage] = useState(1);
   const [composing, setComposing] = useState(false);
@@ -60,8 +65,8 @@ export function SupportList() {
   const [attachment, setAttachment] = useState<PickedSupportFile | null>(null);
   const [key, setKey] = useState(() => Crypto.randomUUID());
   const load = useLoad(
-    () => ownerRequest<Page<Conversation>>("owner/support?page=" + page),
-    [page],
+    () => ownerRequest<Page<Conversation>>("owner/support?page=" + page+(hideExamples?"&examples=0":"")),
+    [page,hideExamples],
     true,
   );
 
@@ -119,12 +124,12 @@ export function SupportList() {
           <Pressable
             key={conversation.id}
             accessibilityRole="button"
-            accessibilityLabel={[conversation.subject, unread, status].filter(Boolean).join(", ")}
+            accessibilityLabel={[conversation.subject, conversation.isExample?t("Example"):"", unread, status].filter(Boolean).join(", ")}
             onPress={() => openSupportThread(conversation.id)}
             style={({ pressed }) => [s.card, { gap: 6, opacity: pressed ? 0.75 : 1 }]}
           >
             <Copy muted>{conversation.publicRef}</Copy>
-            <Copy big>{conversation.subject}</Copy>
+            <Copy big>{conversation.subject}</Copy>{conversation.isExample&&<ExampleBadge/>}
             <View style={s.wrap}>
               {conversation.unread && <Copy>{unread}</Copy>}
               <Copy muted>{status}</Copy>
@@ -143,13 +148,14 @@ export function SupportList() {
   );
 }
 export function OwnerChat({ id }: { id: string }) {
-  const { t, ownerRequest, locale,session } = useApp(),
+  const { t, ownerRequest, locale,session,exampleVisibility } = useApp(),
     action = useAction();
+  const hideExamples=Boolean(exampleVisibility?.hideExamples);
   const [attachment,setAttachment]=useState<PickedSupportFile|null>(null);
   const [message, setMessage] = useState(""),
     [key, setKey] = useState(() => Crypto.randomUUID());
   type Thread = {
-    conversation: ClientChatSnapshot & { subject: string; assistanceCategory?:string; publicRef?:string;idleWarningAt?:number|null;idleEndsAt?:number|null;idleEndedAt?:number|null };
+    conversation: ClientChatSnapshot & { isExample?:boolean; subject: string; assistanceCategory?:string; publicRef?:string;idleWarningAt?:number|null;idleEndsAt?:number|null;idleEndedAt?:number|null };
     messages: Message[];
   };
   const [data,setData]=useState<Thread|null>(null),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(''),[revision,setRevision]=useState(0);
@@ -172,7 +178,7 @@ export function OwnerChat({ id }: { id: string }) {
         if (!reading.current&&!commandBusy.current&&(AppState.currentState === "active" || AppState.currentState === null)&&(typeof document==='undefined'||!document.hidden)) {
           reading.current=true;
           try {
-            const value = await ownerRequest<Thread>("owner/support/" + id);
+            const value = await ownerRequest<Thread>("owner/support/" + id+(hideExamples?"?examples=0":""));
             if (!stopped&&generation===version.current) {
               if(value.conversation.assistanceCategory==='shipment_observation'){current.current=null;setData(null);setLoading(false);router.replace({pathname:'/owner/[section]',params:{section:'transport',id,returnTo:'profile'}});return;}
               if(expectedRef&&value.conversation.publicRef!==expectedRef)throw Error('Support could not be updated.');
@@ -193,7 +199,7 @@ export function OwnerChat({ id }: { id: string }) {
         focused.current=false;version.current++;
         clearTimeout(timer);
       };
-    }, [id,ownerRequest,revision]),
+    }, [id,ownerRequest,revision,hideExamples]),
   );
   function runCommand(work:()=>Promise<void>,after?:()=>void){
     if(commandBusy.current||loading||!data)return;
@@ -209,7 +215,7 @@ export function OwnerChat({ id }: { id: string }) {
       <ResourceLoading load={load} variant="thread"/>
       {load.data && (
         <>
-          <Copy big heading>{load.data.conversation.subject}</Copy>
+          <Copy big heading>{load.data.conversation.subject}</Copy>{load.data.conversation.isExample&&<ExampleBadge/>}
           <Copy muted>
             {t(presentation!.statusKey)}
           </Copy>
@@ -228,7 +234,7 @@ export function OwnerChat({ id }: { id: string }) {
                   hour12: true,
                 })}
               </Copy>
-              <Copy>{m.body}</Copy>
+              {m.isExample&&!load.data?.conversation.isExample&&<ExampleBadge/>}<Copy>{m.body}</Copy>
               {m.attachment&&<Attachment conversationId={id} file={m.attachment}/>}
               {m.sender==='owner'?<Copy muted>{t(m.read?'Read':'Sent')}</Copy>:null}
               {m.sender==='staff'?<ChatReadSentinel messageId={m.id}/>:null}

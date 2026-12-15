@@ -1,3 +1,4 @@
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 import { isCallbackRequest } from "@/lib/buying-assistance";
 import SupportThreadRefresh from "@/components/SupportThreadRefresh";
 import styles from "@/components/TransportSupport.module.css";
@@ -35,7 +36,7 @@ export default async function SupportInbox({
   const queue = client ? undefined : 'support';
   const status = client ? ["active","waiting","open","closed","history","resolved"].includes(query.status||'')?query.status:undefined : ["active","needs_reply","overdue","waiting_customer","waiting","open","history","resolved"].includes(query.status||"") ? query.status! : query.status==='closed'?'history':'active';
   const activeView=!client&&['active','needs_reply','overdue','waiting_customer'].includes(status||'');
-  const result = await listSupportConversations(user, { ...query, queue, status });
+  const result = await listSupportConversations(user, { ...query, queue, status, hideExamples:await hideExamplesOnWeb() });
   const view = supportViewState({...query, queue, status, page:String(result.page)});
   const videoTarget = client && (query.video === "header" || query.video === "product") ? query.video : null;
   const videoProduct = videoTarget === "product" ? (await runtimeCatalogByBusinessId(user.business_id!,true))?.products.find(item=>item.id===Number(query.product)) : null;
@@ -106,7 +107,7 @@ export default async function SupportInbox({
           <Link className="support-row" href={supportThreadHref(conversation.id, client ? {} : view)} key={conversation.id}>
             <span>
               <small>{conversation.publicRef} · {conversation.businessName}{conversation.participantKind === "visitor" ? t(" · {value1}", { value1: conversation.assistanceCategory === "buying_assistance" ? t("Buying assistance") : conversation.assistanceCategory === "shipment_observation" ? t("Transport") : t("Get help") }) : ""}</small>
-              <strong>{conversation.assistanceCategory === "buying_assistance" ? t(conversation.subject) : conversation.subject}</strong>
+              <strong>{conversation.assistanceCategory === "buying_assistance" ? t(conversation.subject) : conversation.subject}</strong>{conversation.isExample&&<small className="example-badge">{t("Example")}</small>}
               {!client&&work.replyKey?<span className={styles.workState} data-support-work><strong>{t(work.replyKey)}</strong>{work.overdue?<b className={styles.overdue}>{t('Overdue')}</b>:null}</span>:null}
               {isCallbackRequest(conversation.assistanceCategory) ? <small className={styles.requestExcerpt}>{conversation.requestSummary}</small> : null}
               {client?customer.joined?<small data-client-join>{t(customer.joined.key,customer.joined.values)}</small>:null:<small data-assignment-state>{t(assignment.key, assignment.values)}</small>}

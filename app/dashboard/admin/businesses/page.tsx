@@ -1,3 +1,4 @@
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 import {discoveryLocationLabel} from "@/lib/discovery-contract";
 
 import { getUiText } from "@/lib/i18n/server";
@@ -20,7 +21,7 @@ export default async function AdminBusinesses({ searchParams }: {
   const user = await requireUser();
   if (!hasCapability(user, "platform:admin")) redirect("/dashboard");
   const query = await searchParams;
-  const businesses = await listBusinessesPage({...query, location:undefined});
+  const businesses = await listBusinessesPage({...query, location:undefined,hideExamples:await hideExamplesOnWeb()});
   const origin=businessListOriginParams(query);
   return <DashboardShell user={user} business={null}>
     <nav className="workspace-breadcrumbs" aria-label={t("Breadcrumb")}><Link href="/dashboard/admin">{t("Platform overview")}</Link><span>/</span><strong>{t("Businesses")}</strong></nav>
@@ -33,7 +34,7 @@ export default async function AdminBusinesses({ searchParams }: {
     </CollectionToolbar>
     {businesses.items.length ? <>
       <div className="table-wrap admin-data-surface"><table className="data-table"><thead><tr><th>{t("Business")}</th><th>{t("Access")}</th><th>{t("Discovery setup")}</th><th>{t("Showroom status")}</th><th><span className="sr-only">{t("Workspace")}</span></th></tr></thead><tbody>{businesses.items.map((business)=><tr key={business.id}>
-        <td data-label={t("Business")}><strong>{business.name}</strong><br/><small>@{business.handle}</small></td>
+        <td data-label={t("Business")}><strong>{business.name}</strong> {business.is_demo===1&&<small className="example-badge">{t("Example")}</small>}<br/><small>@{business.handle}</small></td>
         <td data-label={t("Access")}>{business.client_email ? <><strong>{business.client_name}</strong><br/><small>{business.client_email}{business.client_count > 1 ? t(" · {value1} users", { value1: business.client_count }) : ""}</small></> : <span className="muted">{t("Invitation pending")}</span>}</td>
         <td data-label={t("Discovery setup")}><span className={`badge ${business.marketplace_excluded ? "cancelled" : business.marketplace_approved_at ? "active" : "limited"}`}>{business.marketplace_excluded ? t("hidden") : business.marketplace_approved_at ? t("Ready") : t("Setup needed")}</span>{business.marketplace_city || business.marketplace_region ? <><br/><small>{discoveryLocationLabel([business.marketplace_city||"",business.marketplace_region||""])}</small></> : null}</td>
 

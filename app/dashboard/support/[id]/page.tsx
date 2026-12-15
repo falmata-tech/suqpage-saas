@@ -1,3 +1,4 @@
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 import { getVideoRequest } from "@/lib/support-video-requests";
 import styles from "@/components/TransportSupport.module.css";
 import { isCallbackRequest } from "@/lib/buying-assistance";
@@ -59,7 +60,7 @@ export default async function SupportThread({
   const user = await requireUser();
   const id = Number((await params).id);
   const query = await searchParams;
-  const data = Number.isSafeInteger(id) && id > 0 ? await getSupportConversation(user, id).catch(error => {
+  const data = Number.isSafeInteger(id) && id > 0 ? await getSupportConversation(user, id, await hideExamplesOnWeb()).catch(error => {
     if (error instanceof SupportError && error.code === "not_found") return null;
     throw error;
   }) : null;
@@ -109,7 +110,7 @@ export default async function SupportThread({
         <div className={styles.threadHeading}>
           <Link href={inboxHref} className={styles.inboxReturn} aria-label={t('Back to inbox')}><ArrowLeft aria-hidden="true" size={20}/></Link>
           <div className={styles.threadIdentity}>
-            <p>{t(callback?'Transport':'Business support')} · <span>{data.conversation.publicRef}</span></p>
+            <p>{t(callback?'Transport':'Business support')} · <span>{data.conversation.publicRef}</span> {data.conversation.isExample&&<small className="example-badge">{t("Example")}</small>}</p>
             <h1 title={data.conversation.subject}>{data.conversation.assistanceCategory==='buying_assistance'?t(data.conversation.subject):data.conversation.subject}</h1>
           </div>
           <Link className={detailsOnly?styles.backToChat:styles.detailsLink} href={supportThreadHref(id,{...view,panel:detailsOnly?undefined:'details'})}>{t(detailsOnly?'Back to conversation':'Details')}</Link>
@@ -123,7 +124,7 @@ export default async function SupportThread({
       <div className="support-thread-head">
         <div>
           <Link href={inboxHref} className="support-back-link"><ArrowLeft aria-hidden="true" size={17}/>{t("Back to inbox")}</Link>
-          <span className="eyebrow">{data.conversation.publicRef}</span>
+          <span className="eyebrow">{data.conversation.publicRef}</span>{data.conversation.isExample&&<small className="example-badge">{t("Example")}</small>}
           <h1>{data.conversation.assistanceCategory === "buying_assistance" ? t(data.conversation.subject) : data.conversation.subject}</h1>
           {!client&&work.replyKey?<div className={styles.workState} data-support-work><strong>{t(work.replyKey)}</strong>{work.overdue?<b className={styles.overdue}>{t('Overdue')}</b>:null}</div>:null}
           {!client&&work.dueAt!==null?<small className={styles.replyDue}><time dateTime={new Date(work.dueAt).toISOString()}>{t('Reply due {value1}',{value1:dateTime(work.dueAt)})}</time></small>:null}
@@ -145,7 +146,7 @@ export default async function SupportThread({
       <section className="support-thread" aria-label={privateNotes ? t("Request notes") : t("Support message history")} tabIndex={0}>
         {data.messages.map((message) => (
           <article className={`support-message ${message.senderRole === "client" || message.senderRole === "visitor" ? "client" : "staff"}`} key={message.id}>
-            <header><strong>{message.senderName}</strong><time dateTime={new Date(message.createdAt).toISOString()}>{dateTime(message.createdAt)}</time></header>
+            <header><strong>{message.senderName}</strong>{message.isExample&&!data.conversation.isExample&&<small className="example-badge">{t("Example")}</small>}<time dateTime={new Date(message.createdAt).toISOString()}>{dateTime(message.createdAt)}</time></header>
             {buying && message.senderRole !== "visitor" ? <small>{message.visitorVisible ? t("Reply") : t("Internal note")}</small> : null}
             <p>{message.body}</p>
             {message.attachment ? message.attachment.mimeType.startsWith("image/")

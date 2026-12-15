@@ -1,4 +1,5 @@
 import {activeBusinessSupport, BUSINESS_SUPPORT_SQL} from './retired-transport';
+import {seededStaffSql,seededSupportSql,seededSupportThreadSql} from './workspace-examples';
 import {selectTransportCoordinator} from './transport-coordinator';
 import { buyingService, isCallbackRequest, type BuyingService } from "./buying-assistance";
 import { platformCookies } from "./platform-state";
@@ -47,6 +48,7 @@ export const PUBLIC_SUPPORT_CATEGORIES: ReadonlyArray<{
 ] as const;
 
 export type SupportConversation = {
+  isExample?:boolean;
   id: number;
   publicRef: string;
   participantKind: SupportParticipantKind;
@@ -88,6 +90,7 @@ export type SupportConversation = {
 };
 
 export type SupportMessage = {
+  isExample?:boolean;
   visitorVisible: boolean;
   id: number;
   conversationId: number;
@@ -112,6 +115,7 @@ export type SupportAttachmentWrite = Omit<SupportAttachment, "id"> & {
 };
 
 export type SupportAgentWorkload = {
+  isExample?:boolean;
   userId: number;
   accessRole: SessionUser["access_role"];
   name: string;
@@ -136,6 +140,7 @@ export class SupportError extends Error {
 }
 
 type ConversationRow = {
+  is_example?:boolean;
   id: number;
   public_ref: string;
   participant_kind: SupportParticipantKind;
@@ -217,6 +222,7 @@ function conversationView(row: ConversationRow, user: SessionUser, now=Date.now(
   const lastIncoming = user.access_role === 'client' ? row.reply_last_message_id : row.participant_last_message_id;
   return {
     id: row.id,
+    ...(row.is_example?{isExample:true}:{}),
     publicRef: row.public_ref,
     participantKind: row.participant_kind,
     businessId: row.business_id,
@@ -257,7 +263,7 @@ const participantMessageSql="(COALESCE(m.sender_side='participant',m.sender_kind
 
 function baseSelect(includeTransportCompany = false) {
   return `
-    SELECT c.*,${SUPPORT_RESPONSE_EPOCH_SQL} active_assignment_id,current_assignment.assigned_at assignment_at,
+    SELECT c.*,(${seededSupportSql}) is_example,${SUPPORT_RESPONSE_EPOCH_SQL} active_assignment_id,current_assignment.assigned_at assignment_at,
       (SELECT COALESCE(MAX(a.id),0) FROM support_assignments a WHERE a.conversation_id=c.id) assignment_epoch,${includeTransportCompany ? `(SELECT e.detail::jsonb->>'company' FROM support_events e
       WHERE e.conversation_id=c.id AND e.event_type='transport_handoff' ORDER BY e.id DESC LIMIT 1) transport_company,` : ""}
       COALESCE(b.name,c.requester_label) business_name,assignee.name assigned_user_name,
@@ -1250,7 +1256,7 @@ export async function resumePublicSupportConversation(token:unknown,publicRef:un
 
 export async function listSupportConversations(
   user: SessionUser,
-  input: { page?: unknown; q?: unknown; status?: unknown; queue?: unknown },
+  input: { page?: unknown; q?: unknown; status?: unknown; queue?: unknown; hideExamples?:boolean },
 ): Promise<PageResult<SupportConversation>> {
   const request = normalizePageRequest({ page: input.page, search: input.q });
   const now=Date.now();
@@ -1270,6 +1276,7 @@ export async function listSupportConversations(
   } else if (!hasCapability(user, "operations:manage")) {
     throw new SupportError("Support access is required.", "forbidden");
   }
+  if(input.hideExamples)where+=` AND NOT (${seededSupportSql})`;
   if (input.queue === "transport") throw new SupportError("Support queue was not found.", "not_found");
   if (input.status === "active") where += " AND c.status IN ('waiting','open')";
   else if(input.status==='needs_reply'||input.status==='overdue'){
@@ -1302,11 +1309,12 @@ export async function listSupportConversations(
   return pageResult(rows.map((row) => conversationView(row, user,now)), total, request);
 }
 
-export async function getSupportConversation(user: SessionUser, conversationId: number) {
+export async function getSupportConversation(user: SessionUser, conversationId: number, hideExamples = false) {
   const row = await requireConversation(user, conversationId);
   const firstStaffReplyAt=user.access_role==='client'&&row.assistance_category==='shipment_observation'?await firstTransportStaffReplyAt(row.id):null;
   const messages = (await runtimeAll<{
     id: number;
+    is_example?:boolean;
     conversation_id: number;
     sender_user_id: number | null;
     sender_kind: "user" | "visitor";
@@ -1318,6 +1326,7 @@ export async function getSupportConversation(user: SessionUser, conversationId: 
     created_at: number;
   } & AttachmentColumns>(`
     SELECT m.id,m.conversation_id,m.sender_user_id,m.sender_kind,m.sender_side,
+      (${seededSupportThreadSql} AND COALESCE(m.idempotency_key,'') ~ '^demo-support-(client|staff)-[0-9]+$') is_example,
       CASE WHEN m.sender_kind='visitor' THEN c.requester_label ELSE u.name END sender_name,
       CASE WHEN ${participantMessageSql} THEN CASE WHEN m.sender_kind='visitor' THEN 'visitor' ELSE 'client' END
         ELSE COALESCE(NULLIF(p.access_role,'client'),'team_member') END sender_role,
@@ -1325,10 +1334,12 @@ export async function getSupportConversation(user: SessionUser, conversationId: 
       a.mime_type attachment_mime_type,a.byte_size attachment_byte_size
     FROM support_messages m
     JOIN support_conversations c ON c.id=m.conversation_id
+    LEFT JOIN businesses b ON b.id=c.business_id
     LEFT JOIN users u ON u.id=m.sender_user_id
     LEFT JOIN user_access_profiles p ON p.user_id=u.id
     LEFT JOIN support_attachments a ON a.message_id=m.id
     WHERE m.conversation_id=? ${user.access_role==='client'&&isCallbackRequest(row.assistance_category)?'AND m.visitor_visible=TRUE':''}
+      ${hideExamples?`AND NOT (${seededSupportThreadSql} AND COALESCE(m.idempotency_key,'') ~ '^demo-support-(client|staff)-[0-9]+$')`:''}
     ORDER BY m.id DESC LIMIT 100
   `, [conversationId])).reverse();
   const callbackDue=user.access_role==='client'&&await noAgentTransportCallbackDue(row,Date.now(),firstStaffReplyAt);
@@ -1341,6 +1352,7 @@ export async function getSupportConversation(user: SessionUser, conversationId: 
       ...(user.access_role==='client'&&row.assistance_category==='shipment_observation'?await participantTransportPlan(row.id):{})},
     messages: (callbackDue?[]:messages).map((message): SupportMessage => ({
       id: message.id,
+      ...(message.is_example?{isExample:true}:{}),
       conversationId: message.conversation_id,
       senderUserId: message.sender_user_id,
       senderName: message.sender_name,
@@ -1583,15 +1595,16 @@ export async function listSupportAgentWorkloads(user: SessionUser): Promise<Supp
   });
 }
 
-function supportAgentRows() {
+function supportAgentRows(hideExamples=false) {
   return `
     SELECT u.id user_id,u.name,u.email,p.access_role,CASE WHEN s.queue_scope='transport' THEN 0 ELSE COALESCE(s.enabled,0) END enabled,COALESCE(s.queue_scope,'all') queue_scope,
-      COUNT(c.id) open_count
+      (${seededStaffSql}) is_example,COUNT(c.id) ${hideExamples?`FILTER(WHERE NOT (${seededSupportSql}))`:''} open_count
     FROM users u JOIN user_access_profiles p ON p.user_id=u.id
     LEFT JOIN support_agent_settings s ON s.user_id=u.id
     LEFT JOIN support_conversations c
       ON c.assigned_user_id=u.id AND c.status='open' AND ${BUSINESS_SUPPORT_SQL}
-    WHERE p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL
+    ${hideExamples?'LEFT JOIN businesses b ON b.id=c.business_id':''}
+    WHERE p.access_role IN ('team_member','operations_manager') AND p.staff_disabled_at IS NULL ${hideExamples?`AND NOT (${seededStaffSql})`:''}
     GROUP BY u.id,u.name,u.email,p.access_role,s.enabled,s.queue_scope
   `;
 }
@@ -1604,9 +1617,11 @@ function workloadView(row: {
   enabled: number;
   queue_scope: SupportQueueScope;
   open_count: number;
+  is_example?:boolean;
 }): SupportAgentWorkload {
   return {
     userId: row.user_id,
+    ...(row.is_example?{isExample:true}:{}),
     accessRole: row.access_role,
     name: row.name,
     email: row.email,
@@ -1618,7 +1633,7 @@ function workloadView(row: {
 
 export async function listSupportAgentWorkloadsPage(
   user: SessionUser,
-  input: { page?: unknown; q?: unknown; status?: unknown },
+  input: { page?: unknown; q?: unknown; status?: unknown; hideExamples?:boolean },
 ): Promise<PageResult<SupportAgentWorkload>> {
   if (!hasCapability(user, "operations:manage")) {
     throw new SupportError("Operations access is required.", "forbidden");
@@ -1637,7 +1652,7 @@ export async function listSupportAgentWorkloadsPage(
   if (status === "available") conditions.push("enabled=1");
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const total = Number((await runtimeGet<{ count: number }>(`
-    WITH workloads AS (${supportAgentRows()})
+    WITH workloads AS (${supportAgentRows(input.hideExamples)})
     SELECT COUNT(*) count FROM workloads ${where}
   `, values))?.count || 0);
   const window = pageWindow(total, request);
@@ -1649,8 +1664,9 @@ export async function listSupportAgentWorkloadsPage(
     enabled: number;
     queue_scope: SupportQueueScope;
     open_count: number;
+    is_example?:boolean;
   }>(`
-    WITH workloads AS (${supportAgentRows()})
+    WITH workloads AS (${supportAgentRows(input.hideExamples)})
     SELECT * FROM workloads ${where}
     ORDER BY enabled DESC,open_count,lower(name),user_id
     LIMIT ? OFFSET ?
@@ -1658,7 +1674,7 @@ export async function listSupportAgentWorkloadsPage(
   return pageResult(rows.map(workloadView), total, request);
 }
 
-export async function getSupportAgentSummary(user: SessionUser): Promise<SupportAgentSummary> {
+export async function getSupportAgentSummary(user: SessionUser, hideExamples=false): Promise<SupportAgentSummary> {
   if (!hasCapability(user, "operations:manage")) {
     throw new SupportError("Operations access is required.", "forbidden");
   }
@@ -1669,13 +1685,14 @@ export async function getSupportAgentSummary(user: SessionUser): Promise<Support
     open_assignments: number;
     waiting_conversations: number;
   }>(`
-    WITH workloads AS (${supportAgentRows()})
+    WITH workloads AS (${supportAgentRows(hideExamples)})
     SELECT
       COUNT(*) total_agents,
       SUM(CASE WHEN enabled=1 THEN 1 ELSE 0 END) enabled_agents,
       SUM(CASE WHEN enabled=1 THEN 1 ELSE 0 END) available_agents,
       SUM(open_count) open_assignments,
-      (SELECT COUNT(*) FROM support_conversations c WHERE status='waiting' AND ${BUSINESS_SUPPORT_SQL}) waiting_conversations
+      (SELECT COUNT(*) FROM support_conversations c LEFT JOIN businesses b ON b.id=c.business_id
+       WHERE c.status='waiting' AND ${BUSINESS_SUPPORT_SQL} ${hideExamples?`AND NOT (${seededSupportSql})`:''}) waiting_conversations
     FROM workloads
   `))!;
   return {

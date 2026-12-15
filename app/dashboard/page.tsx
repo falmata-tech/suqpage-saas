@@ -1,3 +1,4 @@
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 import {redirect} from "next/navigation";
 import Link from "next/link";
 import {getUiText} from "@/lib/i18n/server";
@@ -29,11 +30,12 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{bu
   const params=await searchParams,business=await resolveBusiness(user,params.business);
   const admin=hasCapability(user,'platform:admin'),operations=hasCapability(user,'operations:manage');
   if(!business) {
-    const businesses=staffGrant?await listAssignedBusinessesPage(user.id,params):admin?await listBusinessesPage(params):null;
+    const listParams={...params,hideExamples:await hideExamplesOnWeb()};
+    const businesses=staffGrant?await listAssignedBusinessesPage(user.id,listParams):admin?await listBusinessesPage(listParams):null;
     return <DashboardShell user={user} business={null}>
       <div className="dashboard-head standard-page-heading"><div><h1>{t('Business workspaces')}</h1><p>{t('Open a business to manage its page, products and customer activity.')}</p></div>{admin?<Link className="btn brand" href="/dashboard/clients/new">{t('Add business')}</Link>:null}</div>
       <CollectionToolbar action="/dashboard" search={params.q||''} placeholder={t('Business name or link name')}/>
-      {businesses?.items.length?<><div className="compact-business-list">{businesses.items.map(item=><Link key={item.id} className="compact-business-row" href={`/dashboard?business=${item.id}`}><span><strong>{item.name}</strong><small>@{item.handle}</small></span><span className={`badge ${item.status}`}>{t(item.status)}</span><b>{t('Open workspace')}</b></Link>)}</div><PaginationNav result={businesses} pathname="/dashboard" params={{q:params.q}}/></>:<div className="empty-state">{t('No businesses match this view.')}</div>}
+      {businesses?.items.length?<><div className="compact-business-list">{businesses.items.map(item=><Link key={item.id} className="compact-business-row" href={`/dashboard?business=${item.id}`}><span><strong>{item.name}</strong>{item.is_demo===1&&<small className="example-badge">{t("Example")}</small>}<small>@{item.handle}</small></span><span className={`badge ${item.status}`}>{t(item.status)}</span><b>{t('Open workspace')}</b></Link>)}</div><PaginationNav result={businesses} pathname="/dashboard" params={{q:params.q}}/></>:<div className="empty-state">{t('No businesses match this view.')}</div>}
     </DashboardShell>;
   }
   const [activity,insights,profile,owners]=await Promise.all([

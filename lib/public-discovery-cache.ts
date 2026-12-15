@@ -47,16 +47,16 @@ export async function getPublicMarketplaceView(input: { industry?: string | read
   return { ...view, showrooms: view.showrooms.map((showroom) => ({ ...showroom, heroImagePath: covers.get(showroom.id) || "" })), searchBusinesses: view.searchBusinesses.map((showroom) => ({ ...showroom, heroImagePath: covers.get(showroom.id) || "" })) };
 }
 
-export async function getPublicFeaturedView(featuredDay?: string) {
-  const view = await cachedFeatured(featuredDay || "", await getFeaturedProgramCacheVersion());
+export async function getPublicFeaturedView(featuredDay?: string, hideExamples = false) {
+  const view = hideExamples ? await getFeaturedShowroomsView({featuredDay,hideExamples}) : await cachedFeatured(featuredDay || "", await getFeaturedProgramCacheVersion());
   if (!ownerPageEditorEnabled()) return view;
   const covers = await runtimeCurrentPageCovers(view.featured.booths.flatMap((booth) => booth.revealed ? [booth.showroom.id] : []));
   return { ...view, featured: { ...view.featured, booths: view.featured.booths.map((booth) => booth.revealed
     ? { ...booth, showroom: { ...booth.showroom, heroImagePath: covers.get(booth.showroom.id) || "" } } : booth) } };
 }
 
-export async function getPublicSponsors() {
-  return cachedSponsors();
+export async function getPublicSponsors(hideExamples = false) {
+  return hideExamples ? getSponsoredShowrooms({hideExamples}) : cachedSponsors();
 }
 
 // This port is installed only after the public-only admission checks below.
@@ -84,13 +84,14 @@ export async function getCachedIndependentMarketplace(options:Parameters<typeof 
  if(!scope)return getMarketplaceDiscoveryView(options);
  const search=normalizeMarketSearch({...options,category:options.industry});
  if(options.excludedBusinessIds?.length||options.readPort||options.now)return getMarketplaceDiscoveryView(options);
- return coalescePublicDiscovery(JSON.stringify([scope,search]),()=>
-  !hasMarketCriteria(search)&&search.page===1?cachedIndependentBrowse(scope):getMarketplaceDiscoveryView({...options,readPort:publicDiscoveryReads}));
+ const hideExamples=Boolean(options.hideExamples);
+ return coalescePublicDiscovery(JSON.stringify([scope,search,hideExamples]),()=>
+  !hideExamples&&!hasMarketCriteria(search)&&search.page===1?cachedIndependentBrowse(scope):getMarketplaceDiscoveryView({...options,readPort:publicDiscoveryReads}));
 }
 
 /** Public web adapter projects current showroom covers and verification. */
-export async function getIndependentPublicMarketplace(scope:MarketScope,search:MarketSearch) {
-  const view=await withProducerMapStatus(await getCachedIndependentMarketplace({scope,q:search.query,industry:search.categories,subcategory:search.subcategory,country:search.countries,city:search.cities,place:search.legacyPlaces,madeToOrder:search.madeToOrder,...marketOfferingFilters(search),page:search.page}));
+export async function getIndependentPublicMarketplace(scope:MarketScope,search:MarketSearch,hideExamples = false) {
+  const view=await withProducerMapStatus(await getCachedIndependentMarketplace({scope,q:search.query,industry:search.categories,subcategory:search.subcategory,country:search.countries,city:search.cities,place:search.legacyPlaces,madeToOrder:search.madeToOrder,...marketOfferingFilters(search),page:search.page,hideExamples}));
   if(!ownerPageEditorEnabled()||!view.showrooms.length)return view;
   const covers=await runtimeCurrentPageCovers(view.showrooms.map(s=>s.id));
   return {...view,showrooms:view.showrooms.map(s=>({...s,heroImagePath:covers.get(s.id)||s.heroImagePath}))};

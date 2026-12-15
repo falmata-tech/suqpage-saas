@@ -1,5 +1,13 @@
 # AfricMade traceability matrix
 
+FE-023 / FE-053 / FE-065 controls example visibility in Marketplace filters
+and signed-in Account settings. The visitor and passwordless signup browser
+tests exercise hiding and restoring examples. Local Chrome covered web and
+Expo in English, Amharic, Afaan Oromo, and Somali, plus admin, staff and
+producer workspaces. PostgreSQL exercises filtering before pagination and
+preservation of real inquiries and replies. Evidence and release status are in
+the [active checklist](../docs/AFRICMADE-TRANSITION-CHECKLIST.md#example-visibility--fe-023--fe-053--fe-065).
+
 FE-065 / FE-053 Market rear-card switch uses the same destination names as
 the top selector. Its upward cue matches the direction that lifts the rear
 card. Focused web and native component tests cover cancellation, keyboard or

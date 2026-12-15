@@ -22,12 +22,14 @@ import {
 import type { StagedImage } from "../media";
 import {isPublicProduct} from '../offerings';
 import {readOrderScope} from '../order-scope';
+import {workspaceExampleProductIds} from '../workspace-examples';
 export async function ownerHome(actor: SessionUser & { business_id: number }) {
-  const [catalog, draft, publication, contacts] = await Promise.all([
+  const [catalog, draft, publication, contacts, exampleProductIds] = await Promise.all([
     runtimeCatalogByBusinessId(actor.business_id, true),
     readOwnerPage(ownerPagePort, actor, actor.business_id),
     pagePublicationPort.latest(actor.business_id),
     accountContactPort.read(actor.id),
+    workspaceExampleProductIds(actor.business_id),
   ]);
   if (!catalog) throw new MobileError("Business not found.", 404);
   const content = draft?.content || initialBusinessProfile(catalog);
@@ -39,6 +41,7 @@ export async function ownerHome(actor: SessionUser & { business_id: number }) {
       phone: contacts?.account_phone || "",
     },
     shop: shopDto(catalog, content, true),
+    exampleProductIds,
     exampleVideoRef: await runtimeCategoryExampleVideo(actor.business_id),
     activity:{visitsTotal:insights.totalVisitors,visits30Days:insights.last30Days,newInquiries:Number(attention.customerInquiries||0),products:catalog.products.filter(p=>Boolean(p.is_published)&&isPublicProduct(p)).length},
     draft: draft ? { version: draft.version, content, assistanceEnabled: draft.assistanceEnabled } : null,

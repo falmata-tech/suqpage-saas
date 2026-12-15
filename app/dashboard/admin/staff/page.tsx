@@ -1,3 +1,4 @@
+import {hideExamplesOnWeb} from '@/lib/example-visibility-server';
 
 import { getUiText } from "@/lib/i18n/server";
 import { authDriver } from "@/lib/config";
@@ -21,7 +22,7 @@ export default async function AdminStaff({ searchParams }: {
   if (!hasCapability(user, "platform:admin")) redirect("/dashboard");
   const managed = authDriver() === "supabase";
   const query = await searchParams;
-  const staff = await listStaffPage(query);
+  const staff = await listStaffPage({...query,hideExamples:await hideExamplesOnWeb()});
   return <DashboardShell user={user} business={null}>
     <div className="dashboard-head"><div><h1>{t("Staff")}</h1><p>{t("Add staff and manage their access.")}</p></div><Link className="btn brand" href="/dashboard/admin/staff/new">{t("Create staff account")}</Link></div>
     <StaffWorkspaceNavigation active="accounts" accountsLabel={t('Accounts')} workloadLabel={t('Workload & availability')}/>
@@ -34,7 +35,7 @@ export default async function AdminStaff({ searchParams }: {
       <div className="table-wrap admin-data-surface"><table className="data-table"><thead><tr>
         <th>{t('Staff member')}</th><th>{t('Role')}</th><th>{t('Open conversations')}</th><th>{t('Manage businesses')}</th><th>{t('Sign-in')}</th><th><span className="sr-only">{t('Manage')}</span></th>
       </tr></thead><tbody>{staff.items.map(member=><tr key={member.id}>
-        <td data-label={t('Staff member')}><strong>{member.name}</strong><br/><small>{member.email}</small></td>
+        <td data-label={t('Staff member')}><strong>{member.name}</strong> {member.is_example&&<small className="example-badge">{t("Example")}</small>}<br/><small>{member.email}</small></td>
         <td data-label={t('Role')}>{t(member.access_role==='operations_manager'?'Operations manager':member.queue_scope==='support'?'Support agent':member.queue_scope==='transport'?'Paused':'Team member')}</td>
         <td data-label={t('Open conversations')}>{member.open_conversations}</td>
         <td data-label={t('Manage businesses')}><span className={`badge ${member.manage_businesses?'active':'draft'}`}>{t(member.manage_businesses?'Business management is on':'Business management is off')}</span></td>

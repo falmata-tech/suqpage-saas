@@ -20,6 +20,31 @@ async function clearCriteria(page:Page) {
  await closeFilterOverview(page);
 }
 
+test('FE-023 visitors can hide and restore examples while keeping their search', async ({page}) => {
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/?view=search&p.q=selam');
+ const examples=page.locator('.discovery-product-card .example-badge');
+ const search=page.getByRole('searchbox',{name:'Search products',exact:true});
+ await expect(examples.first()).toBeVisible();
+
+ const controls=await openFilters(page);
+ const preference=controls.getByRole('checkbox',{name:'Show examples',exact:true});
+ await expect(preference).toBeChecked();
+ await preference.uncheck();
+ await closeFilterOverview(page);
+ await expect(examples).toHaveCount(0);
+ await expect(search).toHaveValue('selam');
+ const results=await (await page.request.get('/api/discovery?scope=products&q=selam')).json();
+ expect(results.searchProducts.every((product:{isDemo?:boolean})=>!product.isDemo)).toBe(true);
+
+ await page.reload();
+ await openFilters(page);
+ await expect(preference).not.toBeChecked();
+ await preference.check();
+ await closeFilterOverview(page);
+ await expect(examples.first()).toBeVisible();
+});
+
 test('FE-065 obsolete filter links recover without a document reload or a search',async({page})=>{
  let documents=0,searches=0;
  page.on('request',request=>{

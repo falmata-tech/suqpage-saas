@@ -407,7 +407,7 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
         style={runtimeTokenVariables as CSSProperties | undefined}
       >
       {!embedded && !businessProfile ? <h1 className="sr-only">{catalog.business.name} {" "}{t("on AfricMade")}</h1> : null}
-      {catalog.business.is_demo && !businessProfile ? <p className="showroom-example-note" role="note">{t("Example business")}</p> : null}
+      {catalog.business.is_demo && !businessProfile ? <span className="example-badge">{t("Example")}</span> : null}
       {businessProfile ? <BusinessProfile {...designProps} profile={businessProfile} previewMode={previewMode} embedded={embedded} showroomFacts={showroomFacts}
         selectedIds={savedCart.map(line => line.product.id)} onContact={contactWithSelections}
         productDetail={selected || routedProduct ? <ProductPage isDemo={Boolean(catalog.business.is_demo)} ready={previewMode || hydratedKey === storageKey} catalogLabel={catalogOfferingLabel(catalog.products.filter(product => product.is_published))} key={selected?.id || "unavailable"} product={selected ? {...selected, category_name: showroomProductCategory(catalog.business.id, categories, selected)?.name} : null}
@@ -486,7 +486,6 @@ export default function ShowroomApp({ catalog, previewMode = false, embedded = f
                   {t(productSupplyLabel(selected.offering_kind, selected.availability))}
                 </span>
                 <h2>{selected.name}</h2>
-                {Boolean(catalog.business.is_demo) && <small>{t("Example business")}</small>}
                 {orderScopeLabels(selected.order_scope).length ? <ul className="product-dialog-order-tags" aria-label={t("Order sizes")}>{orderScopeLabels(selected.order_scope).map(label=><li key={label}>{t(label)}</li>)}</ul> : null}
                 {selected.price_minor !== null ? (
                   <p className="product-dialog-price">{formatEtbOfferPrice(selected.price_minor, selected.price_quantity, selected.supply_unit, t)}</p>
@@ -721,7 +720,7 @@ function InquiryDrawer({
     <aside ref={panel} className={inquiryStyles.panel} role="dialog" aria-modal="true" aria-label={t("Business inquiry")} tabIndex={-1}>
       <header className={inquiryStyles.head}><div><h2>{!cart.length ? t("Contact this business") : cart.length > 1 ? t("Inquire about {value1} items", { value1: cart.length }) : t("Inquire about this {value1}", { value1: t(cart[0] ? offeringNoun(cart[0].product.offering_kind) : "item") })}</h2><p>{catalog.business.name}</p></div><button type="button" className={inquiryStyles.close} aria-label={t("Close inquiry")} disabled={busy} onClick={close}><X size={20} aria-hidden="true" /></button></header>
       <div className={inquiryStyles.scroll}>
-        {Boolean(catalog.business.is_demo) && !receipt && <p className={inquiryStyles.note}>{t("Example business")} · {t("Practice inquiry")}</p>}
+        {Boolean(catalog.business.is_demo) && !receipt && <p className={inquiryStyles.note}><span className="example-badge">{t("Example")}</span></p>}
         {directOnly&&!cart.length?<p role="alert">{t("This product is not available for inquiry.")}</p>:receipt ? <div className={inquiryStyles.platform}><p role="status" className={inquiryStyles.success}>{t(catalog.business.is_demo ? "Practice inquiry sent." : "Inquiry sent to the business.")}</p><CopyableReference label="Inquiry reference" reference={inquiryReference(receipt)}/>{!catalog.business.is_demo && <p>{t("The business can contact you using the phone number you provided.")}</p>}<button type="button" className={inquiryStyles.platformButton} onClick={close}>{t("Done")}</button></div> : <>
           {cart.length > 1 ? <ul className={inquiryStyles.list} aria-label={t("Inquiry items")}>{cart.map((line,index)=><li key={selectionKey(line.product.id,line.options)}>{item(line,index,true)}</li>)}</ul> : cart[0]?item(cart[0],0,!directOnly):null}
           {previewOnly ? <p className={inquiryStyles.note}>{t("Preview only. No inquiry will be sent.")}</p> : <>
