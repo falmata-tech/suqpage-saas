@@ -1,5 +1,11 @@
 # AfricMade traceability matrix
 
+FE-065 / FE-053 December 15 replaces the upward lift with horizontal swipes on
+both clients. The direction and fill track the gesture. Marketplace puts the
+saved inquiry action in the same row. Focused input, layout and inquiry tests
+passed alongside actual Chrome in all four active languages. See the
+[Market checklist](../docs/AFRICMADE-TRANSITION-CHECKLIST.md#market-horizontal-swipe-and-action-row--fe-065--fe-053).
+
 FE-023 / FE-053 / FE-065 controls example visibility in Marketplace filters
 and signed-in Account settings. The visitor and passwordless signup browser
 tests exercise hiding and restoring examples. Local Chrome covered web and

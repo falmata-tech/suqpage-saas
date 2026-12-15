@@ -2847,3 +2847,16 @@ records and replies survive the filter. The local production-mode build passed.
 The disposable acceptance stack timed out during startup. The focused acceptance
 journeys passed on the running development stack. Installed Android and rollout
 are pending batch release.
+
+### Market horizontal swipe and action row — FE-065 / FE-053
+
+- [x] Trace the repeated destination label and the empty inquiry clearance.
+- [x] Replace the lift with directional drag feedback and combine both actions.
+- [x] Verify pointer, touch, cancellation, keyboard, layout and inquiry access.
+
+Installed Chrome verified both directions in the four active languages on web
+and Expo. The local acceptance checks covered reduced motion, short viewports
+and the inquiry drawer. The Chrome replay also opened Featured with a saved
+inquiry and returned to the active Market search. The installed Android QA
+client passed left and right swipes and opposite-direction cancellation after
+relaunch and a longer swipe. Browser and Android checks used synthetic tiles.

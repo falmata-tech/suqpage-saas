@@ -1,11 +1,12 @@
 "use client";
 import { canInquireForAvailability } from "@/lib/offerings";
 import {hasProducerMapBadge, producerMapLabel} from '@/lib/producer-verification';
+import {useMarketInquirySlot} from '@/components/PublicActionDock';
 import MarketAddToInquiry from "./MarketAddToInquiry";
 import MarketSearchControls from './MarketSearchControls';
 import {useExampleVisibility} from './ExampleVisibility';
 import independentStyles from './IndependentMarket.module.css';
-import {MARKET_DECK,marketDeckLift,marketDeckTransforms} from '@/lib/market-deck';
+import {MARKET_DECK,marketDeckSwipe,marketDeckTransforms} from '@/lib/market-deck';
 import {useMarketFeed,type MarketBatch} from '@/lib/use-market-feed';
 import {emptyMarketSearch,carryMarketSearch,marketSearchParams,marketWorkspaceParams,type MarketSearch,type MarketScope} from '@/lib/market-search';
 import {hasExplicitMarketIntent,tryMarketWorkspaceFromParams,parseMarketWorkspaceSnapshot,serializeMarketWorkspaceSnapshot,type MarketWorkspaceState} from '@/lib/market-workspace';
@@ -24,7 +25,7 @@ import CategoryChooser from "./CategoryChooser";
 import { productHref } from "@/lib/product-inquiry";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Crosshair, LocateFixed, Map as MapIcon, Minus, Package, Plus, Search, X, MapPin, PanelLeftOpen, PanelLeftClose } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Crosshair, LocateFixed, Map as MapIcon, Minus, Package, Plus, Search, X, MapPin, PanelLeftOpen, PanelLeftClose } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import MarketplaceMap, { type MarketplaceMapController } from "@/components/MarketplaceMap";
 import type { DiscoveryNearbyGroup, DiscoveryProductResult, DiscoverySearchSuggestion, DiscoveryShowroom, MarketplaceDiscoveryView } from "@/lib/discovery";
@@ -237,6 +238,10 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
  const deckProgress=useRef(panelOpen?1:0),deckAnimation=useRef<number|null>(null);
  const dragStart=useRef<{id:number;x:number;y:number;origin:boolean;progress:number}|null>(null);
  const [moving,setMoving]=useState(false);
+ const swipeTrack=useRef<HTMLButtonElement>(null),inquirySlot=useMarketInquirySlot();
+ function paintSwipe(distance:number){
+  swipeTrack.current?.style.setProperty('--swipe-fill',String(Math.min(1,distance/MARKET_DECK.swipeThreshold)));
+ }
  function paintDeck(value:number,gap?:number){
   deckProgress.current=value;const element=viewport.current;if(!element)return;
   const transforms=marketDeckTransforms(value,element.clientWidth||320,gap??(element.dataset.compact==='true'?8:MARKET_DECK.gap));
@@ -263,11 +268,12 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
    const market=element.closest<HTMLElement>('.public-market-experience'),stage=element.parentElement;
    const availableHeight=market?Math.max(0,market.clientHeight-(element.getBoundingClientRect().top-market.getBoundingClientRect().top+market.scrollTop)-(parseFloat(getComputedStyle(market).paddingBottom)||0)-(stage?parseFloat(getComputedStyle(stage).paddingBottom)||0:0)):height;
    const largeText=parseFloat(getComputedStyle(document.documentElement).fontSize)>16*MARKET_DECK.compactTextScale;
-   const compact=largeText||Math.min(height,availableHeight)<MARKET_DECK.compactHeight;
+   const deckSpace=stage?stage.getBoundingClientRect().bottom-element.getBoundingClientRect().top:height;
+   const compact=largeText||Math.min(deckSpace,availableHeight)<MARKET_DECK.compactHeight;
    setPaneGeometry(previous=>previous.availableHeight===availableHeight&&previous.compact===compact?previous:{availableHeight,compact});
    if(compact&&dragStart.current){
     const {origin}=dragStart.current;
-    dragStart.current=null;setMoving(false);element.dataset.swapping='false';paintDeck(origin?1:0,8);
+    dragStart.current=null;setMoving(false);paintSwipe(0);element.dataset.swapping='false';paintDeck(origin?1:0,8);
    }else paintDeck(deckProgress.current,compact?8:MARKET_DECK.gap);
   };
   measure();const observer=new ResizeObserver(measure);observer.observe(element);if(element.parentElement)observer.observe(element.parentElement);
@@ -279,6 +285,7 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
   if(event.button!==0||!event.isPrimary)return;
   if(deckAnimation.current!==null)cancelAnimationFrame(deckAnimation.current);
   dragged.current=false;
+  paintSwipe(0);
   dragStart.current={id:event.pointerId,x:event.clientX,y:event.clientY,origin:panelOpen,progress:deckProgress.current};
   event.currentTarget.setPointerCapture(event.pointerId);
  }
@@ -286,22 +293,24 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
   const start=dragStart.current;if(!start||event.pointerId!==start.id)return;
   const dx=event.clientX-start.x,dy=event.clientY-start.y;
   if(Math.max(Math.abs(dx),Math.abs(dy))>MARKET_DECK.dragSlop)dragged.current=true;
-  if(!dragged.current||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const lift=marketDeckLift(dx,dy);
+  if(!dragged.current)return;
+  const distance=marketDeckSwipe(dx,dy,start.origin);
+  paintSwipe(distance);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   setMoving(true);viewport.current?.setAttribute('data-swapping','true');
-  paintDeck(Math.max(0,Math.min(1,start.progress+(start.origin?-1:1)*lift/MARKET_DECK.liftTravel)));
+  paintDeck(Math.max(0,Math.min(1,start.progress+(start.origin?-1:1)*distance/MARKET_DECK.swipeTravel)));
  }
  function panelDragEnd(event:React.PointerEvent<HTMLElement>){
   const start=dragStart.current;if(!start||event.pointerId!==start.id)return;
   const dx=event.clientX-start.x,dy=event.clientY-start.y;
   if(Math.max(Math.abs(dx),Math.abs(dy))>MARKET_DECK.dragSlop)dragged.current=true;
-  dragStart.current=null;setMoving(false);
-  const next=marketDeckLift(dx,dy)>=MARKET_DECK.liftThreshold?!start.origin:start.origin;
+  dragStart.current=null;setMoving(false);paintSwipe(0);
+  const next=marketDeckSwipe(dx,dy,start.origin)>=MARKET_DECK.swipeThreshold?!start.origin:start.origin;
   if(next===panelOpen)animateDeck(next);else switchPanel(next);
  }
  function cancelPanelDrag(event:React.PointerEvent<HTMLElement>){
   const start=dragStart.current;if(!start||event.pointerId!==start.id)return;
-  dragStart.current=null;setMoving(false);dragged.current=true;animateDeck(panelOpen);
+  dragStart.current=null;setMoving(false);paintSwipe(0);dragged.current=true;animateDeck(panelOpen);
  }
  const compactDeck=paneGeometry.compact;
  const rearLabel=t(panelOpen?'Business locations':'Product listings');
@@ -395,11 +404,6 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
    <aside id="discovery-search-panel" className={independentStyles.panel} data-open={panelOpen} aria-label={t('Products')} aria-hidden={!panelOpen} inert={!panelOpen} onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented){switchPanel(false);requestAnimationFrame(()=>businessButton.current?.focus());}}}>
     <div className={independentStyles.panelBody}><MarketplaceSearchResults notice={<>{products.error&&<div className={independentStyles.error} role="alert">{t(products.error)} <button type="button" onClick={products.retry}>{t('Try again')}</button></div>}{products.updatesAvailable&&<button type="button" className={independentStyles.refresh} onClick={products.retry}>{t('Refresh')}</button>}</>} discovery={productData} items={products.batch?.items||[]} loading={products.loading} failed={Boolean(products.error)} hasMore={products.hasMore} loadingMore={products.loadingMore} moreError={products.moreError} onMore={products.loadMore} enabled={panelOpen} resetKey={products.displayedSnapshotKey} snapshotCurrent={products.snapshotCurrent}/></div>
    </aside>
-   {!compactDeck&&<button type="button" className={independentStyles.peek} data-side={panelOpen?'map':'products'} disabled={!ready} aria-label={t('Open {value1}',{value1:rearLabel})} aria-controls={panelOpen?'discovery-map-panel':'discovery-search-panel'} onClick={event=>{if(event.detail===0||!dragged.current)switchPanel(!panelOpen);dragged.current=false;}} onPointerDown={panelDragStart} onPointerMove={panelDragMove} onPointerUp={panelDragEnd} onPointerCancel={cancelPanelDrag} onLostPointerCapture={cancelPanelDrag}>
-    <span className={independentStyles.peekIcon} aria-hidden="true">{panelOpen?<MapIcon size={18}/>:<Package size={18}/>}</span>
-    <span className={independentStyles.peekLabel}>{rearLabel}</span>
-    <span className={independentStyles.peekCue} aria-hidden="true"><ArrowUp size={16}/><span>{t('Swipe up')}</span></span>
-   </button>}
    <span className="sr-only" aria-live="polite">{t(nearMeStatus)}</span>
    <div id="discovery-map-panel" className={'discovery-map-shell '+independentStyles.mapPanel} data-open={!panelOpen} data-snapshot-current={businesses.snapshotCurrent} aria-busy={businesses.pending} aria-hidden={panelOpen} inert={panelOpen}><div className="discovery-map-stage">
    {!panelOpen&&businesses.pending&&<div className={independentStyles.mapUpdating}><MarketUpdating/></div>}
@@ -415,6 +419,13 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
     {group&&<NearbyShowroomsViewer viewport={groupViewport} group={group} showrooms={group.showroomIds.flatMap(id=>byId.get(id)?[byId.get(id)!]:[])} featuredNowBusinessId={mapData.featuredNowBusinessId} selectedShowroomId={selectedShowroomId} onSelect={id=>{if(!navigationIsCommitted())return;setSelectedShowroomId(id);rememberNavigation(group.key,id);}} onBack={()=>{setSelectedShowroomId(null);rememberNavigation(group.key,null);}} onClose={()=>{setActiveNearbyGroupKey(null);setSelectedShowroomId(null);rememberNavigation(null,null);}} onOpen={rememberCurrentPublicWorkspace}/>}
     {selected&&!group&&<ShowroomPreview showroom={selected} source="discovery" onClose={()=>{setSelectedShowroomId(null);rememberNavigation(null,null);}} onOpen={rememberCurrentPublicWorkspace} presence={showroomPresence(selected,mapData.featuredNowBusinessId,t)}/>}
    </div></div>
+   </div>
+   <div className={independentStyles.actionRow}>
+   {!compactDeck&&<button ref={swipeTrack} type="button" className={independentStyles.peek} data-side={panelOpen?'map':'products'} disabled={!ready} aria-label={t('Open {value1}',{value1:rearLabel})} aria-controls={panelOpen?'discovery-map-panel':'discovery-search-panel'} onClick={event=>{if(event.detail===0||!dragged.current)switchPanel(!panelOpen);dragged.current=false;}} onPointerDown={panelDragStart} onPointerMove={panelDragMove} onPointerUp={panelDragEnd} onPointerCancel={cancelPanelDrag} onLostPointerCapture={cancelPanelDrag}>
+    <span className={independentStyles.swipeFill} aria-hidden="true"/>
+    <span className={independentStyles.peekCue} aria-hidden="true">{panelOpen?<ArrowRight size={18}/>:<ArrowLeft size={18}/>}<span>{t(panelOpen?'Swipe right':'Swipe left')}</span></span>
+   </button>}
+    <div className={independentStyles.inquirySlot} {...inquirySlot} />
    </div>
   </div>
  </section>;

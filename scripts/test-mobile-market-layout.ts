@@ -178,8 +178,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   const buttonStyle=handle().props.style as(value:{pressed:boolean})=>Array<{minHeight?:number}|false>;
   assert.ok(buttonStyle({pressed:false}).some(value=>value&&Number(value.minHeight)>=48));
   const handleFrame=tree.find(node=>node.props.testID==='market-pane-handle')!;
-  const footerTop=500-Number(style(handleFrame).bottom)-Number(style(handleFrame).height);
-  assert.ok(footerTop>=Number(style(mapPane).top)+Number(map().props.height),'The rear switch never covers the foreground map or list');
+  assert.ok(!nodes(tree.find(node=>node.props.testID==='market-stage')!).includes(handleFrame),'The switch sits below the deck');
   assert.equal(typeof handleFrame.props.onMoveShouldSetResponderCapture,'function','The wrapper owns drag capture because Pressable overwrites supplied responder handlers');
   assert.ok(!('onResponderMove' in handle().props),'Pressable keeps its independent click/keyboard responder');
   const modes = tree.filter(node => node.props.accessibilityRole === "tab");
@@ -188,25 +187,26 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.ok(tree.some(node => node.type === "Text" && node.props.accessibilityRole === "header" && node.props.children === "AfricMade Showrooms"));
   const gesture = state.gesture!;
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 5, dy: 0, vx: 0 }), false);
-  assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 0, dy: -20, vx: 0 }), true);
-  assert.equal(gesture.onMoveShouldSetPanResponderCapture({}, { dx: 0, dy: -20, vx: 0 }), true, "The wrapper can take over a lift from the inner Pressable");
-  assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'package','The rear product card has a recognizable product label and icon');
-  for(const label of ['Product listings','Swipe up'])assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children===label));
-  assert.ok(nodes(handle()).some(node=>node.type==='Icon'&&node.props.name==='up'));
-  for(const motion of [{dx:-90,dy:0},{dx:0,dy:60}]){
+  assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: -20, dy: 0, vx: 0 }), true);
+  assert.equal(gesture.onMoveShouldSetPanResponderCapture({}, { dx: -20, dy: 0, vx: 0 }), true, "The wrapper can take over a horizontal swipe from the inner Pressable");
+  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Swipe left'));
+  assert.ok(!nodes(handle()).some(node=>node.props.children==='Product listings'));
+  assert.ok(nodes(handle()).some(node=>node.type==='Icon'&&node.props.name==='back'));
+  for(const motion of [{dx:90,dy:0},{dx:0,dy:60}]){
    gesture.onPanResponderGrant();gesture.onPanResponderMove({}, {...motion,vx:0});
-   assert.equal(state.values[0].value,0,'A sideways or downward drag does not lift the rear card');
+   assert.equal(state.values[0].value,0,'An opposite or vertical drag leaves the front card in place');
    gesture.onPanResponderRelease({}, {...motion,vx:0});tree=render();
    assert.equal(controls()[0].props.scope,'businesses');
   }
   gesture.onPanResponderGrant();
-  gesture.onPanResponderMove({}, { dx: 0, dy: -40, vx: 0 });
-  gesture.onPanResponderRelease({}, { dx: 0, dy: -40, vx: 0 });
+  gesture.onPanResponderMove({}, { dx: -40, dy: 0, vx: 0 });
+  gesture.onPanResponderRelease({}, { dx: -40, dy: 0, vx: 0 });
   tree=render();assert.equal(controls()[0].props.scope,'businesses','A drag under48px returns to the current selection');
   gesture.onPanResponderGrant();
-  gesture.onPanResponderMove({}, { dx: 0, dy: -68, vx: 0 });
+  gesture.onPanResponderMove({}, { dx: -68, dy: 0, vx: 0 });
+  assert.equal(state.values[1].value,1,"The swipe indicator fills once the threshold is reached");
   assert.ok(state.values[0].value > 0.5 && state.values[0].value < 1, "Panels follow the finger before release");
-  gesture.onPanResponderRelease({}, { dx: 0, dy: -68, vx: 0 });
+  gesture.onPanResponderRelease({}, { dx: -68, dy: 0, vx: 0 });
   tree = render();
   assert.equal(controls()[0].props.scope, "products");
   assert.equal(style(tree.find(node=>node.props.testID==='search-drawer')!).pointerEvents,'none','Touch remains fenced while the granted swipe settles');
@@ -218,9 +218,10 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.equal(tree.filter(node => node.type === "MarketMap").length, 1, "Switching does not conditionally remove the map");
   assert.equal(tree.filter(node => node.type === "FlatList").length, 1, "The same list remains mounted when switching");
   assert.equal(state.values[0].value, 1);
-  assert.equal(nodes(handle()).find(node=>node.type==='Icon')!.props.name,'map','The rear map retains a recognizable label and icon');
+  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Swipe right'));
+  assert.ok(nodes(handle()).some(node=>node.type==='Icon'&&node.props.name==='arrow-right'));
   state.gesture!.onPanResponderGrant();
-  state.gesture!.onPanResponderMove({}, { dx: 0, dy: -68, vx: 0 });
+  state.gesture!.onPanResponderMove({}, { dx: 68, dy: 0, vx: 0 });
   assert.ok(state.values[0].value < 0.5);
   state.gesture!.onPanResponderTerminate();
   tree = render();
@@ -600,7 +601,7 @@ test('FE-053 S140 group picker and retained detail require a current terminal re
 test('FE-053 short portrait and landscape reuse the selector for swaps and preserve map targets',async()=>{
  for(const viewport of[{width:320,height:480,stage:164},{width:844,height:390,stage:74}]){
   const state=fixture();state.dimensions={width:viewport.width,height:viewport.height,fontScale:1};const render=await component('index',state);let tree=render();
-  (tree.find(n=>n.props.testID==='market-stage')!.props.onLayout as(event:unknown)=>void)({nativeEvent:{layout:{height:viewport.stage,width:viewport.width}}});tree=render();
+  for(const id of ['market-stage','market-deck'])(tree.find(n=>n.props.testID===id)!.props.onLayout as(event:unknown)=>void)({nativeEvent:{layout:{height:viewport.stage,width:viewport.width}}});tree=render();
   for(const products of[false,true]){
    selectMode(tree,products);tree=render();const pane=style(tree.find(n=>n.props.testID==='market-map-panel')!),map=tree.find(n=>n.type==='MarketMap')!,tools=style(tree.find(n=>n.props.testID==='map-tools')!);
    assert.equal(tree.filter(n=>n.props.testID==='market-pane-handle').length,0,'A short viewport does not lose another footer lane');
@@ -775,7 +776,7 @@ test('FE-065 rear-card switch stays outside both panes and below the foreground 
  const state=fixture(),render=await component('index',state);let tree=render();selectMode(tree,true);tree=render();
  const header=tree.find(n=>n.props.testID==='product-feed-heading')!,feed=tree.find(n=>n.props.testID==='product-feed')!,handle=tree.find(n=>n.props.testID==='market-pane-handle')!,pane=tree.find(n=>n.props.testID==='search-drawer')!;
  assert.ok(header&&feed&&handle);assert.ok(!nodes(feed).includes(header));assert.ok(!nodes(pane).includes(handle));
- assert.ok(Number(style(handle).height)>=48);assert.ok(Number(style(pane).bottom)>=Number(style(handle).bottom)+Number(style(handle).height),'No feed item or inquiry action can extend beneath the switch');
+ assert.ok(!nodes(tree.find(n=>n.props.testID==='market-stage')!).includes(handle));
  assert.ok(!nodes(tree.find(n=>n.props.testID==='market-map-panel')!).includes(handle));
 });
 
@@ -799,7 +800,7 @@ test('FE-065 enlarged native text reuses intrinsic mode targets instead of a fix
 test('FE-065 filled inquiry reserves its measured lane without wasting the empty Market viewport',async()=>{
  const state=fixture(),render=await component('index',state);let tree=render();
  assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
- state.inquiryGroups=[{id:22,lines:[{}]}];tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,96);
- state.actionClearance=144;tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,144);
+ state.inquiryGroups=[{id:22,lines:[{}]}];tree=render();assert.ok(tree.some(n=>n.type==='PublicActionDock'&&n.props.inline));
+ state.actionClearance=144;tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
  state.inquiryGroups=[];tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
 });

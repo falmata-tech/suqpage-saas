@@ -454,12 +454,11 @@ an accessible Load more fallback; native is virtualized. Map results are capped 
 200 with matching counts and a narrowing prompt. Only anonymous unfiltered first
 pages share the two 20-second defaults; queries, later pages, filters and exclusions
 bypass them. Web and native use two retained layered
-map/product cards, a slightly narrower front surface and a labeled rear-card
-switch in its own lane. The edge uses the other mode's name and an upward swipe
-cue. Lifting or tapping it brings that card forward with reduced-motion support.
-Map and list gestures remain independent. Short decks and enlarged native text
-use the mode buttons. A nonempty inquiry list reserves its measured action lane so it cannot
-cover the card switch; an empty list preserves the full canvas. Short
+map/product cards. The top tabs name both views. The bottom swipe control fills
+as visitors drag left for products or right for the map. Tap and keyboard
+activation reach the same destination. Map and list gestures remain independent.
+A saved inquiry shares the bottom row. Short decks and enlarged text use the top
+tabs and reserve bottom space only for a saved inquiry. Short
 native viewports omit the introductory sentence while retaining the accessible
 page title. Search uses one clear action. Do not add polling to discovery.
 

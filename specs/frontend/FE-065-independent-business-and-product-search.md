@@ -4,7 +4,7 @@ title: Independent business-map and product-card discovery
 status: in_progress
 related: [FE-079, FE-074, FE-026, BE-054, BE-070, DEP-045, FE-030, FE-042, FE-049, FE-053, FE-059, BE-047, ADR-0027, FE-067, BE-044, FE-021, FE-052, FE-070]
 owners: [product, frontend]
-last_updated: 2026-12-13
+last_updated: 2026-12-15
 change_level: L2
 ---
 
@@ -509,30 +509,19 @@ These principles inform Suqpage's own styling; do not add a UI framework.
   Long marketing heading/body are available deliberately through About/intro
   disclosure rather than consuming the map/list viewport permanently. Preserve
   the accepted narrative unchanged in that disclosure and desktop presentation.
-- GIVEN the Market on web or native WHEN either view is selected THEN map and
-  product list form two retained cards. The front card has slightly narrower
-  edges; the rear card remains visible at the sides and below, with a clearly
-  labeled 48px-or-larger switch in its own bottom lane. Both selections use the
-  same geometry, without sliding a full page offscreen. When the available deck
-  height is below 240px or native text scale exceeds 1.3, retain the rear edge and
-  use the labeled mode buttons to switch without adding a bottom lane. Preserve useful content
-  space at 320px/390px, landscape and enlarged text. On web, measure the actual
-space above fixed navigation, including an empty inquiry list. If enlarged
-controls leave less than 112px, keep the compact selector and allow workspace
-scrolling to a 240px map instead of clipping controls. Native direct filters require
-  at least 960px of usable control width; narrower phone/tablet windows retain
-  one Filters entry rather than breaking a label inside a word.
-- GIVEN either Market view is open WHEN the rear card's bottom edge is visible THEN
-  its label matches the other mode button and an up arrow with localized swipe
-  text shows how to bring it forward. Tapping the edge or swiping it upward
-  switches views. The layered cards follow the upward drag and complete the
-  exchange on release. A short, canceled, sideways or downward gesture leaves
-  the selected view in place. Reduced motion switches directly. Keyboard and
-  screen reader users can activate the same labeled destination as a button.
-- GIVEN either card or its pending/error content WHEN switching or scrolling THEN
-  a nonempty saved inquiry reserves a measured action lane outside the deck (including compact layouts); the floating inquiry and rear-card switch remain separately reachable. With an empty list no action lane is reserved. The rear-card switch never covers product/inquiry controls, map tools or legal
-  attribution. Keep it outside both inactive-pane accessibility boundaries. The
-  front pane is interactive; rear controls are inert/hidden to assistive tools.
+- GIVEN the Market on web or native WHEN either view is selected THEN keep both
+  cards mounted and show the edge of the rear card. The top tabs name the views.
+  The bottom control shows the active swipe direction and fills as the gesture
+  approaches the switching point. Swipe left from the map to products and right
+  to return. Tap, click and keyboard activation also switch. A short, canceled,
+  vertical or opposite drag keeps the selected view. Reduced motion keeps the
+  fill feedback and switches the cards without a transition.
+- GIVEN the inquiry list has items THEN place its action next to the swipe
+  control in the same row. On short decks or at enlarged text sizes, use the
+  named tabs and show only the inquiry action if needed. Avoid a blank row when
+  there is no action. Keep the inquiry and swipe controls separately reachable
+  and outside both cards.
+  The   front pane is interactive; rear controls are inert/hidden to assistive tools.
   Map pan/pinch, product vertical scroll and OS edge Back never become deck swipes.
   Preserve keyboard/tap alternatives, Android Back and visible focus recovery.
   Short native viewports omit the introductory sentence but retain the accessible

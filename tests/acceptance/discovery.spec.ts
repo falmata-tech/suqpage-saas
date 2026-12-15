@@ -162,11 +162,11 @@ test('FE-065 centered switch and layered cards support clicks, drag and reduced 
  const stageBox=(await stage.boundingBox())!,switchBox=(await switcher.boundingBox())!;
  expect(Math.abs(switchBox.x+switchBox.width/2-(stageBox.x+stageBox.width/2))).toBeLessThan(2);
  const handle=market.getByRole('button',{name:'Open Product listings',exact:true});const box=(await handle.boundingBox())!;
- await expect(handle.getByText('Swipe up',{exact:true})).toBeVisible();
- await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2,box.y+box.height/2-65,{steps:5});await page.mouse.up();
+ await expect(handle.getByText('Swipe left',{exact:true})).toBeVisible();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-70,box.y+box.height/2,{steps:5});await page.mouse.up();
  await expect(market.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
  await expect(market.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveCount(0);
- const mapHandle=market.locator('button[data-side="map"]');await expect(mapHandle).toBeVisible();await mapHandle.click();await expect(market.getByRole('searchbox',{name:'Search businesses',exact:true})).toBeVisible();
+ const mapHandle=market.locator('button[data-side="map"]');await expect(mapHandle.getByText("Swipe right",{exact:true})).toBeVisible();await mapHandle.click();await expect(market.getByRole('searchbox',{name:'Search businesses',exact:true})).toBeVisible();
 });
 
 
@@ -189,7 +189,7 @@ test('FE-065 saved inquiry stays clear of layered switching on phone, short and 
    const dock=await inquiry.boundingBox(),switcher=page.getByRole('button',{name:'Open Business locations',exact:true});
    if(!dock||dock.y+dock.height>height)return false;
    if(!await switcher.count())return true;
-   const button=await switcher.boundingBox();return !!button&&button.y+button.height<dock.y;
+   const button=await switcher.boundingBox();return !!button&&Math.abs(button.y-dock.y)<=2&&button.x+button.width<=dock.x;
   }).toBe(true);
   await inquiry.click();await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();

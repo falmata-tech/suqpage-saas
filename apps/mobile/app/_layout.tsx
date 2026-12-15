@@ -24,7 +24,7 @@ function Routes() {
   },[session?.user.id,accountEntryReady,rootNavigation?.key,consumeAccountEntry]);
   const path=usePathname(),{bottom}=useSafeAreaInsets(),{width,height}=useWindowDimensions();
   const params=useGlobalSearchParams();
-  const inquiryVisible=publicInquiryPlacement(path,"native")==="shell";
+  const inquiryVisible=path!=="/"&&publicInquiryPlacement(path,"native")==="shell";
   // Showroom selections clear the floating inquiry-list action.
   const [launcherHeight,setLauncherHeight]=useState(72);
   return (

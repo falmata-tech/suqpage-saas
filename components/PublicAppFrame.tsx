@@ -31,7 +31,7 @@ function PublicAppFrameContent({ children, signedIn, accountName, dashboardHref=
   const pathname = usePathname();
   const showroomOpen = pathname.startsWith("/@");
 
-  return <PublicActionDockProvider marketplace enabled={publicInquiryPlacement(pathname,"web")==="shell"}><div className={`public-app-shell${showroomOpen ? " public-app-shell-showroom" : ""}`}>
+  return <PublicActionDockProvider marketplace marketInline={pathname==="/"} enabled={publicInquiryPlacement(pathname,"web")==="shell"}><div className={`public-app-shell${showroomOpen ? " public-app-shell-showroom" : ""}`}>
     <header className="public-app-header">
       <AfricMadeBrand className="public-app-brand" />
       <LanguageSelector />

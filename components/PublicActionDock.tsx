@@ -13,6 +13,8 @@ import styles from "./PublicActionDock.module.css";
 type DockHost = {
   target: HTMLDivElement | null;
   marketplace: boolean;
+  inquiryOpen: boolean;
+  setMarketTarget: (target: HTMLDivElement | null) => void;
   setAccent: (accent?: string) => void;
   setInquiryOpen: (open: boolean) => void;
 };
@@ -33,6 +35,11 @@ export function useShowroomInquiryDock(accent: string | undefined, dialogOpen: b
   return marketplace;
 }
 
+export function useMarketInquirySlot() {
+  const host = useContext(DockContext);
+  return { ref: host?.setMarketTarget, inert: host?.inquiryOpen };
+}
+
 function MarketplaceInquiryAction({ accent }: { accent?: string }) {
   const groups = useQuoteGroups();
   const [review, setReview] = useState(false);
@@ -48,12 +55,14 @@ function MarketplaceInquiryAction({ accent }: { accent?: string }) {
   </>;
 }
 
-export function PublicActionDockProvider({ children, enabled, marketplace = false }: {
+export function PublicActionDockProvider({ children, enabled, marketplace = false, marketInline = false }: {
   children: ReactNode;
   enabled: boolean;
   marketplace?: boolean;
+  marketInline?: boolean;
 }) {
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
+  const [marketTarget, setMarketTarget] = useState<HTMLDivElement | null>(null);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [accent, setAccent] = useState<string>();
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
@@ -66,7 +75,7 @@ export function PublicActionDockProvider({ children, enabled, marketplace = fals
     observer.observe(dock);
     return () => observer.disconnect();
   }, [dock]);
-  return <DockContext.Provider value={{ target, setInquiryOpen, setAccent, marketplace: enabled && marketplace }}>
+  return <DockContext.Provider value={{ target: (marketInline && marketTarget) || target, setMarketTarget, inquiryOpen, setInquiryOpen, setAccent, marketplace: enabled && marketplace }}>
     <div className={styles.scope} style={{ "--public-action-clearance": `${enabled ? height + 24 : 0}px` } as CSSProperties}>
     {children}
     {enabled && marketplace && <MarketplaceInquiryAction accent={accent}/>}

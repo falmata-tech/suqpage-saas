@@ -40,9 +40,10 @@ const compileWorkspace=(realStyles=false,render:'client'|'server'|'hydrate'='cli
 `},bundle:true,write:false,outfile:'workspace.js',format:render==='server'?'cjs':'iife',platform:render==='server'?'node':'browser',external:render==='server'?['react','react-dom/server']:[],jsx:'automatic',loader:{'.module.css':'local-css'},plugins:[{name:'market-navigation-ports',setup(b){
  if(!realStyles)b.onResolve({filter:/\.css$/},args=>({path:args.path,namespace:'css'}));
  b.onLoad({filter:/.*/,namespace:'css'},()=>({loader:'js',contents:'export default new Proxy({}, {get:(_,key)=>String(key)});'}));
- b.onResolve({filter:/^(?:next\/(?:navigation|link|image)|next-intl|@\/lib\/i18n\/ui|@\/components\/MarketplaceMap)$/},args=>({path:args.path,namespace:'ports'}));
+ b.onResolve({filter:/^(?:next\/(?:navigation|link|image)|next-intl|@\/components\/PublicActionDock|@\/lib\/i18n\/ui|@\/components\/MarketplaceMap)$/},args=>({path:args.path,namespace:'ports'}));
  b.onLoad({filter:/.*/,namespace:'ports'},args=>({loader:'jsx',resolveDir:process.cwd(),contents:
   args.path==='@/lib/i18n/ui'?`import {createUiText} from './lib/i18n/core';const t=createUiText(window.fixture.messages);export const useUiText=()=>t;`
+  :args.path==='@/components/PublicActionDock'?`export const useMarketInquirySlot=()=>({});`
   :args.path==='next-intl'?`export const useLocale=()=>window.fixture.locale;`
   :args.path==='next/navigation'?`import {useEffect,useState} from 'react';export const useRouter=()=>({push:href=>window.fixture.go(href),replace:href=>window.fixture.go(href),back:()=>history.back()});export function useSearchParams(){const[value,setValue]=useState(()=>location.search);useEffect(()=>{const update=()=>setValue(location.search);window.addEventListener('fixture-navigation',update);window.addEventListener('popstate',update);return()=>{window.removeEventListener('fixture-navigation',update);window.removeEventListener('popstate',update);};},[]);return new URLSearchParams(value);}`
   :args.path==='next/link'?`export default function Link({href,children,onClick,...props}){return <a {...props} href={href} onClick={event=>{onClick?.(event);event.preventDefault();window.fixture.go(href);}}>{children}</a>;}`
@@ -223,17 +224,19 @@ for(const width of[320,390])test(`FE-065 layered cards swap without losing the s
  const initialMap=(await map.boundingBox())!,rear=(await panel.boundingBox())!;
  assert.ok(initialMap.x>bounds.x&&initialMap.width<bounds.width);assert.ok(rear.width>initialMap.width&&rear.y>initialMap.y,'The rear card is visible around and below the front');
  const edge=page.getByRole('button',{name:'Open Product listings',exact:true});
- await expect(edge.getByText('Product listings',{exact:true})).toBeVisible();
- await expect(edge.getByText('Swipe up',{exact:true})).toBeVisible();
+ await expect(edge.getByText('Product listings',{exact:true})).toHaveCount(0);
+ await expect(edge.getByText('Swipe left',{exact:true})).toBeVisible();
  const handle=await edge.boundingBox();assert.ok(handle);assert.ok(handle.y>=initialMap.y+initialMap.height-1);
  await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await page.mouse.down();
- await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2-65,{steps:6});
+ await page.mouse.move(handle.x+handle.width/2-75,handle.y+handle.height/2,{steps:6});
+ assert.equal(await edge.evaluate(element=>element.style.getPropertyValue('--swipe-fill')),'1');
  const inMotion=(await panel.boundingBox())!;assert.ok(inMotion.x<bounds.x+bounds.width&&inMotion.x+inMotion.width>bounds.x,'Both retained cards remain on screen during the exchange');
  await page.mouse.up();await expect(page.getByRole('button',{name:'Product listings',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');
  const frontProduct=(await panel.boundingBox())!,backMap=(await map.boundingBox())!;assert.ok(frontProduct.width<backMap.width&&frontProduct.y<backMap.y);
  const back=await page.getByRole('button',{name:'Open Business locations',exact:true}).boundingBox();assert.ok(back);assert.ok(back.y>=frontProduct.y+frontProduct.height-1);
+ await expect(page.getByText('Swipe right',{exact:true})).toBeVisible();
  await page.mouse.move(back.x+back.width/2,back.y+back.height/2);await page.mouse.down();
- await page.mouse.move(back.x+back.width/2,back.y+back.height/2-65,{steps:6});await page.mouse.up();
+ await page.mouse.move(back.x+back.width/2+75,back.y+back.height/2,{steps:6});await page.mouse.up();
  await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewport).toHaveAttribute('data-swapping','false');
  assert.deepEqual(await savedView(),expectedView);assert.equal(await mountedMap.evaluate(element=>element.isConnected),true);assert.deepEqual(errors,[]);
 });
@@ -513,13 +516,13 @@ test('FE-065 interrupted swaps and a cancelled drag return to a usable retained 
  await page.getByRole('button',{name:'Open Product listings',exact:true}).click();await page.waitForTimeout(70);
  await page.getByRole('button',{name:'Open Business locations',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
  const handle=page.getByRole('button',{name:'Open Product listings',exact:true}),box=(await handle.boundingBox())!;
- for(const [dx,dy] of [[-90,0],[0,60],[0,-24]]){
+ for(const [dx,dy] of [[90,0],[0,60],[-24,0]]){
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
   await page.mouse.move(box.x+box.width/2+dx,box.y+box.height/2+dy,{steps:5});await page.mouse.up();
   await expect(viewport).toHaveAttribute('data-swapping','false');
   await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');
  }
- await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2,box.y+box.height/2-90,{steps:5});
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-90,box.y+box.height/2,{steps:5});
  await handle.dispatchEvent('pointercancel',{pointerId:1,pointerType:'mouse'});await page.mouse.up();await expect(viewport).toHaveAttribute('data-swapping','false');
  await expect(page.getByRole('button',{name:'Business locations',exact:true})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:'Move fixture map',exact:true}).click();
  assert.equal(await mounted.evaluate(e=>e.isConnected),true);assert.deepEqual(errors,[]);

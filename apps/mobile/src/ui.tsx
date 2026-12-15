@@ -48,6 +48,7 @@ export function Icon({
 }) {
   const paths: Record<string, string> = {
     back: "m15 5-7 7 7 7 M8 12h13",
+    "arrow-right": "m13 5 7 7-7 7 M20 12H3",
     down: "m5 9 7 7 7-7",
     up: "M12 19V5 M5 12l7-7 7 7",
     menu: "M4 5h16 M4 12h16 M4 19h16",
