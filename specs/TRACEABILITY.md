@@ -1,5 +1,12 @@
 # AfricMade traceability matrix
 
+FE-065 / FE-053 December 15 floats the Map and Products selector at the bottom
+and offers a saved toolbar placement. Inquiry access floats separately. Local
+Chrome and Expo checks cover touch, click, localized layouts and inquiry
+clearance. A short-layout acceptance check covers enlarged text and usable map
+controls. See the [Market checklist](../docs/AFRICMADE-TRANSITION-CHECKLIST.md#market-toolbar-and-floating-inquiry--fe-065--fe-053)
+for browser and Android evidence.
+
 FE-065 / FE-053 December 15 replaces the upward lift with horizontal swipes on
 both clients. The direction and fill track the gesture. Marketplace puts the
 saved inquiry action in the same row. Focused input, layout and inquiry tests

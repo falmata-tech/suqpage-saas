@@ -10,7 +10,7 @@ import {useBlockedBusinesses} from './blocked-businesses';
 import {colors,Icon} from './ui';
 
 /** Public navigation only; the composer rehydrates selections before handoff. */
-export default function PublicActionDock({compact=false,hideInquiry=false,placement,horizontal=false,inline=false}:{compact?:boolean;hideInquiry?:boolean;placement?:'market'|'shell';horizontal?:boolean;inline?:boolean}) {
+export default function PublicActionDock({compact=false,hideInquiry=false,placement,horizontal=false,iconOnly=false}:{compact?:boolean;hideInquiry?:boolean;placement?:'market'|'shell';horizontal?:boolean;iconOnly?:boolean}) {
   const {t}=useApp(),path=usePathname(),{width}=useWindowDimensions(),blocked=useBlockedBusinesses();
   const currentPlacement=publicInquiryPlacement(path,'native');
   const inventory=useQuoteInventory();
@@ -19,10 +19,10 @@ export default function PublicActionDock({compact=false,hideInquiry=false,placem
   const handle=path.startsWith('/shop/')?path.slice('/shop/'.length):path==='/product'?params.handle:undefined;
   const accent=storefrontAccent(useInquiryAccent(handle));
   if(!blocked.ready||!currentPlacement||(placement&&placement!==currentPlacement)||count===0||hideInquiry)return null;
-  return <View testID="public-action-dock" style={{width:inline?Math.min(164,width/2-12):Math.min(horizontal?244:compact?168:200,width-24),gap:8,flexDirection:horizontal?'row':'column'}}>
-    {count>0&&!hideInquiry&&<Pressable testID="public-inquiry-list" accessibilityRole="button" accessibilityLabel={`${t('View inquiry list')} (${count})`} onPress={()=>{if(!overlayIsOpen())router.push('/inquiry');}} style={[d.inquiry,accent&&{backgroundColor:accent.accent,borderColor:accent.edge},compact&&{padding:8},inline&&{boxShadow:"none"},horizontal&&{width:68,padding:8,flexShrink:0}]}>
+  return <View testID="public-action-dock" style={{width:Math.min(iconOnly?70:horizontal?244:compact?168:200,width-24),gap:8,flexDirection:horizontal?'row':'column'}}>
+    {count>0&&!hideInquiry&&<Pressable testID="public-inquiry-list" accessibilityRole="button" accessibilityLabel={`${t('View inquiry list')} (${count})`} onPress={()=>{if(!overlayIsOpen())router.push('/inquiry');}} style={[d.inquiry,accent&&{backgroundColor:accent.accent,borderColor:accent.edge},(compact||iconOnly)&&{padding:8},horizontal&&{width:68,padding:8,flexShrink:0}]}>
       <Icon name="package" size={18} color={accent?.on||colors.brand}/>
-      {!horizontal&&<Text style={[d.label,accent&&{color:accent.on},compact&&{fontSize:12}]}>{t('Inquiry list')}</Text>}
+      {!horizontal&&!iconOnly&&<Text style={[d.label,accent&&{color:accent.on},compact&&{fontSize:12}]}>{t('Inquiry list')}</Text>}
       <Text testID="inquiry-list-count" accessibilityElementsHidden style={[d.count,accent&&{backgroundColor:accent.on,color:accent.accent}]}>{count}</Text>
     </Pressable>}
   </View>;

@@ -159,9 +159,9 @@ assert.match(discoveryUi, /function MarketplaceSearchResults/);
 assert.match(discoveryMapUi, /className="discovery-results-heading">\{t\("Products"\)\}/);
 assert.doesNotMatch(discoveryMapUi, /discovery-search-result-types|discovery-result-filters|renderBusiness|toggleResultType/);
 assert.match(marketSearch, /view:mode===['"]products['"]\?['"]search['"]:['"]map['"]/);
-// The exposed card uses the same destination as the mode selector.
-assert.match(discoveryMapUi, /const rearLabel=t\(panelOpen\?'Business locations':'Product listings'\)/);
-assert.match(discoveryMapUi, /aria-label=\{t\('Open \{value1\}',\{value1:rearLabel\}\)\}/);
+// FE-065 one toolbar hosts the named destinations, search and swipe feedback.
+assert.match(discoveryMapUi, /className=\{independentStyles.toolbar\}[\s\S]*data-products-open=\{panelOpen\}[\s\S]*<MarketSearchControls/);
+assert.match(discoveryMapUi, /onPointerMove=\{panelDragMove\}/);
 assert.match(discoveryRuntime, /searchProducts:\s*DiscoveryProductResult\[\]/);
 // FE-065 AC9 keeps bounded SQL pages and replaces visible Previous/Next links
 // with a single-flight append feed, explicit fallback and end announcement.

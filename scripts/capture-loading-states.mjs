@@ -28,7 +28,7 @@ try{
   const skeleton=page.getByTestId('resource-skeleton-search');
   await expect(skeleton).toBeVisible();
   await expect(skeleton.getByRole('progressbar')).toHaveCount(0);
-  await expect(page.getByRole('tab',{name:'Product listings'})).toBeVisible();
+  await expect(page.getByRole('tab',{name:'Products'})).toBeVisible();
   await page.screenshot({path:`${out}/expo-pending-${reduced?'reduced':'animated'}.png`});
   release();
   await expect(page.getByText('Search is unavailable. Try again.',{exact:true})).toBeVisible();

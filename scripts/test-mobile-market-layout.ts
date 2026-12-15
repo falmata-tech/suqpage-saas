@@ -46,7 +46,7 @@ const bundled = build({ entryPoints: ["apps/mobile/app/(tabs)/index.tsx", "apps/
         ` : args.path === "react-native-safe-area-context" ? `export const useSafeAreaInsets=()=>({top:0,bottom:0,left:0,right:0});`
         : args.path === "expo-router" ? `import {useEffect} from 'react';export const router={push:path=>{fixture.routes.push(path);fixture.focused=false;},navigate:path=>fixture.routes.push(path),replace:path=>fixture.routes.push(path)},useIsFocused=()=>fixture.focused,useLocalSearchParams=()=>fixture.params,useFocusEffect=create=>useEffect(()=>fixture.focused?create():undefined,[fixture.focused,create]);`
         : args.path === "use-app-foreground" ? `export const useAppForeground=()=>true;`
-        : args.path === "runtime" ? `export const API='https://suqpage.example',useApp=()=>({t:fixture.t,locale:fixture.locale}),request=async()=>{throw Error('No API request expected in the component fixture');};`
+        : args.path === "runtime" ? `export const secure={getItem:async()=>null,setItem:async()=>{}},API='https://suqpage.example',useApp=()=>({t:fixture.t,locale:fixture.locale}),request=async()=>{throw Error('No API request expected in the component fixture');};`
         : args.path === "use-market-feed" ? `export const useMarketFeed=(_key,_load,_initial,options)=>{fixture.feedEnabled.push(options.enabled);return fixture.feed;};`
         : args.path === "blocked-businesses" ? `export const useBlockedBusinesses=()=>({ready:true,list:[]});`
         : args.path === "MarketMap" ? `export default 'MarketMap';`
@@ -107,7 +107,7 @@ test('FE-065 S181 native Market replaces the marketing paragraph with one compac
  const copy=nodes(intro).filter(node=>node.type==='Text').map(node=>node.props.children);
  assert.deepEqual(copy,[MARKET_COMPACT_COPY.title]);
  assert.ok(!tree.some(node=>node.props.children===MARKET_STOREFRONT_COPY.description),'The supporting paragraph stays off the native map screen');
- assert.ok(tree.indexOf(intro)<tree.findIndex(node=>node.props.testID==='market-mode-row'));
+ assert.ok(tree.indexOf(intro)<tree.findIndex(node=>node.props.testID==='market-toolbar'));
  assert.ok(tree.indexOf(intro)<tree.findIndex(node=>node.props.testID==='market-stage'));
  assert.equal(style(intro).position,undefined,'Introduction takes layout space instead of blocking the map');
 });
@@ -136,7 +136,7 @@ function pressAndroidBack(state:ReturnType<typeof fixture>) {
   return state.back();
 }
 const marketControls=(tree:Element[])=>tree.find(node=>typeof node.type==='function'&&node.type.name==='MarketSearchControls')!;
-const selectMode=(tree:Element[],products:boolean)=>(tree.filter(node=>node.props.accessibilityRole==='tab')[products?1:0].props.onPress as ()=>void)();
+const selectMode=(tree:Element[],products:boolean)=>{const tab=tree.filter(node=>node.props.accessibilityRole==='tab')[products?1:0];(tab.props.onPressIn as (()=>void)|undefined)?.();(tab.props.onPress as ()=>void)();};
 async function component(name: "index" | "about" | "MarketSearchControls", state: ReturnType<typeof fixture>) {
   const output = (await bundled).outputFiles.find(file => file.path.endsWith(`/${name}.js`))!;
   const module = { exports: {} as { default: (props?: Record<string, unknown>) => Element } };
@@ -159,14 +159,14 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   const state = fixture(), render = await component("index", state);
   let tree = render();
   const map = () => tree.find(node => node.type === "MarketMap")!;
-  const handle = () => tree.find(node => node.type === "Pressable" && ["Open Business locations", "Open Product listings"].includes(String(node.props.accessibilityLabel)))!;
+  const handle = () => tree.find(node => node.props.accessibilityRole==="tab"&&!node.props["aria-selected"])!;
   const controls = () => tree.filter(node => typeof node.type === "function" && node.type.name === "MarketSearchControls");
   assert.equal(controls().length, 1, "Only the active search toolbar is rendered");
   assert.equal(controls()[0].props.scope, "businesses");
   (controls()[0].props.onChange as (value: Record<string, unknown>) => void)({ ...(controls()[0].props.value as Record<string, unknown>), query: "Local workshop" });
   tree = render();
   const mapPane=tree.find(node=>node.props.testID==='market-map-panel')!,drawer=tree.find(node=>node.props.testID==='search-drawer')!;
-  assert.equal(Number(map().props.height)+Number(style(mapPane).top)+Number(style(mapPane).bottom),500,'Map height follows the actual front card, including its reserved rear switch lane');
+  assert.equal(Number(map().props.height)+Number(style(mapPane).top)+Number(style(mapPane).bottom),500,'Map height follows the actual front card, after accounting for the card insets');
   for(const pane of[mapPane,drawer]){assert.ok(Number(style(pane).left)>0);assert.equal(Number(style(pane).width)+Number(style(pane).left)*2,390);}
   const mapTransforms=style(mapPane).transform as Array<Record<string,{outputRange:number[]}>>;
   const productTransforms=style(drawer).transform as Array<Record<string,{outputRange:number[]}>>;
@@ -175,22 +175,20 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.ok(mapTransforms[1].translateY.outputRange.at(-1)!>0);assert.ok(productTransforms[1].translateY.outputRange[0]>0);
   assert.equal(style(mapPane).pointerEvents,'auto');assert.equal(style(drawer).pointerEvents,'none');
   assert.ok(!tree.filter(node=>node.type==='AnimatedView').some(node=>Object.hasOwn(node.props,'pointerEvents')),'RNWeb pane hit testing uses supported style properties');
-  const buttonStyle=handle().props.style as(value:{pressed:boolean})=>Array<{minHeight?:number}|false>;
-  assert.ok(buttonStyle({pressed:false}).some(value=>value&&Number(value.minHeight)>=48));
-  const handleFrame=tree.find(node=>node.props.testID==='market-pane-handle')!;
-  assert.ok(!nodes(tree.find(node=>node.props.testID==='market-stage')!).includes(handleFrame),'The switch sits below the deck');
+  assert.ok(Number(style(handle()).minHeight)>=44);
+  const handleFrame=tree.find(node=>node.props.testID==='market-view-selector')!;
+  assert.ok(!nodes(mapPane).includes(handleFrame)&&!nodes(drawer).includes(handleFrame));
   assert.equal(typeof handleFrame.props.onMoveShouldSetResponderCapture,'function','The wrapper owns drag capture because Pressable overwrites supplied responder handlers');
   assert.ok(!('onResponderMove' in handle().props),'Pressable keeps its independent click/keyboard responder');
   const modes = tree.filter(node => node.props.accessibilityRole === "tab");
-  assert.ok(modes.every(mode => Number(style(mode).minHeight)>=48),'Mode tabs keep 48px touch targets');
+  assert.ok(modes.every(mode => Number(style(mode).minHeight)>=44),'Mode tabs keep 44px touch targets');
   assert.deepEqual(modes.map(mode=>mode.props['aria-selected']),[true,false],"Browser selection aliases match the native state");
   assert.ok(tree.some(node => node.type === "Text" && node.props.accessibilityRole === "header" && node.props.children === "AfricMade Showrooms"));
   const gesture = state.gesture!;
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: 5, dy: 0, vx: 0 }), false);
   assert.equal(gesture.onMoveShouldSetPanResponder({}, { dx: -20, dy: 0, vx: 0 }), true);
   assert.equal(gesture.onMoveShouldSetPanResponderCapture({}, { dx: -20, dy: 0, vx: 0 }), true, "The wrapper can take over a horizontal swipe from the inner Pressable");
-  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Swipe left'));
-  assert.ok(!nodes(handle()).some(node=>node.props.children==='Product listings'));
+  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Products'));
   assert.ok(nodes(handle()).some(node=>node.type==='Icon'&&node.props.name==='back'));
   for(const motion of [{dx:90,dy:0},{dx:0,dy:60}]){
    gesture.onPanResponderGrant();gesture.onPanResponderMove({}, {...motion,vx:0});
@@ -218,7 +216,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.equal(tree.filter(node => node.type === "MarketMap").length, 1, "Switching does not conditionally remove the map");
   assert.equal(tree.filter(node => node.type === "FlatList").length, 1, "The same list remains mounted when switching");
   assert.equal(state.values[0].value, 1);
-  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Swipe right'));
+  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Map'));
   assert.ok(nodes(handle()).some(node=>node.type==='Icon'&&node.props.name==='arrow-right'));
   state.gesture!.onPanResponderGrant();
   state.gesture!.onPanResponderMove({}, { dx: 68, dy: 0, vx: 0 });
@@ -230,7 +228,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.equal(state.back!(), true, "Android Back closes the product pane before leaving Market");
   tree = render();
   assert.equal((controls()[0].props.value as { query: string }).query, "Chair");
-  (tree.filter(node => node.props.accessibilityRole === "tab")[1].props.onPress as () => void)();
+  selectMode(tree,true);
   tree = render();
   assert.equal((controls()[0].props.value as { query: string }).query, "Chair", "A switch with the same criteria preserves the product search");
   state.reduce!(true); tree = render();
@@ -245,7 +243,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.equal(style(tree.find(node=>node.props.testID==='map-tools')!).flexDirection,'row','Intermediate heights also keep Reset map clear of the right-side handle');
   (stage.props.onLayout as (event:{nativeEvent:{layout:{height:number}}})=>void)({nativeEvent:{layout:{height:204}}});
   tree=render();
-  assert.equal((tree.find(node=>node.type==='FlatList')!.props.contentContainerStyle as {paddingBottom:number}).paddingBottom,36,'Product actions retain ordinary scroll clearance without the retired dock');
+  assert.equal((tree.find(node=>node.type==='FlatList')!.props.contentContainerStyle as {paddingBottom:number}).paddingBottom,88,'Product actions can scroll clear of the bottom view selector');
   assert.equal(style(tree.find(node=>node.props.testID==='map-tools')!).flexDirection,'row','Short maps keep zoom controls above the right-side handle');
   assert.ok(!tree.some(node=>node.props.accessibilityLabel==='About AfricMade'||node.type==='Sheet'&&node.props.title==='About AfricMade'),'Market leaves its narrative on the dedicated About page');
 });
@@ -267,7 +265,7 @@ test('FE-053 S153 inactive Market panes preserve native hiding and explicitly is
      assert.ok(markup.includes('tabindex="0"'),'The regression contains a real normally keyboard-focusable descendant');
     }
    }
-   const handle=tree.find(node=>node.type==='Pressable'&&['Open Business locations','Open Product listings'].includes(String(node.props.accessibilityLabel)))!;
+   const handle=tree.find(node=>node.props.testID==='market-view-selector')!;
    assert.ok(handle);assert.ok(!nodes(map).includes(handle)&&!nodes(drawer).includes(handle),'The dedicated switch handle stays outside either inert subtree');
    assert.equal(tree.filter(node=>node.type==='MarketMap').length,1);assert.equal(tree.filter(node=>node.type==='FlatList').length,1,'Selection never unmounts the retained panes');
   }
@@ -601,12 +599,12 @@ test('FE-053 S140 group picker and retained detail require a current terminal re
 test('FE-053 short portrait and landscape reuse the selector for swaps and preserve map targets',async()=>{
  for(const viewport of[{width:320,height:480,stage:164},{width:844,height:390,stage:74}]){
   const state=fixture();state.dimensions={width:viewport.width,height:viewport.height,fontScale:1};const render=await component('index',state);let tree=render();
-  for(const id of ['market-stage','market-deck'])(tree.find(n=>n.props.testID===id)!.props.onLayout as(event:unknown)=>void)({nativeEvent:{layout:{height:viewport.stage,width:viewport.width}}});tree=render();
+  (tree.find(n=>n.props.testID==='market-stage')!.props.onLayout as(event:unknown)=>void)({nativeEvent:{layout:{height:viewport.stage,width:viewport.width}}});tree=render();
   for(const products of[false,true]){
    selectMode(tree,products);tree=render();const pane=style(tree.find(n=>n.props.testID==='market-map-panel')!),map=tree.find(n=>n.type==='MarketMap')!,tools=style(tree.find(n=>n.props.testID==='map-tools')!);
-   assert.equal(tree.filter(n=>n.props.testID==='market-pane-handle').length,0,'A short viewport does not lose another footer lane');
-   const modes=tree.find(n=>n.props.accessibilityRole==='tablist')!;assert.ok(modes);assert.equal(modes.props.onMoveShouldSetResponderCapture,undefined);
-   const tabs=nodes(modes).filter(n=>n.props.accessibilityRole==='tab');assert.equal(tabs.length,2);assert.ok(tabs.every(n=>Number(style(n).minHeight)>=48));
+   assert.equal(tree.filter(n=>n.props.testID==='market-view-selector').length,1,'Short viewports keep the toolbar selector');
+   const modes=tree.find(n=>n.props.accessibilityRole==='tablist')!;assert.ok(modes);assert.equal(typeof modes.props.onMoveShouldSetResponderCapture,'function');
+   const tabs=nodes(modes).filter(n=>n.props.accessibilityRole==='tab');assert.equal(tabs.length,2);assert.ok(tabs.every(n=>Number(style(n).minHeight)>=44));
    assert.equal(tools.flexDirection,'row');const buttons=tree.filter(n=>n.type==='IconButton');assert.equal(buttons.length,3);assert.ok(buttons.every(n=>n.props.touchSize===48));
    assert.ok(Number(tools.top)+48<=Number(map.props.height),'Zoom/reset stay inside the foreground map');assert.ok(12+3*48+2*Number(tools.gap)<=Number(pane.width));
    assert.equal(tree.filter(n=>n.type==='MarketMap').length,1);assert.equal(tree.filter(n=>n.type==='FlatList').length,1);
@@ -634,16 +632,20 @@ test('FE-053 Expo short-map toolbar clears its compiled right inset instead of i
   }
 });
 
-test('FE-065 S143 actual Market keeps full-width compact modes and one non-layout heading without an empty status row',async()=>{
+test('FE-065 S143 actual Market shares the toolbar without an empty second row and one non-layout heading without an empty status row',async()=>{
   for(const width of [320,390,844,1440]){
     const state=fixture();state.dimensions={width,height:width===844?390:844,fontScale:1};
     const render=await component('index',state);let tree=render();
     const headings=tree.filter(n=>n.type==='Text'&&n.props.accessibilityRole==='header'&&n.props.children==='AfricMade Showrooms');
     assert.equal(headings.length,1);assert.equal(style(headings[0]).position,'absolute');assert.equal(style(headings[0]).width,1);assert.equal(style(headings[0]).height,1);
-    const row=tree.find(n=>n.props.testID==='market-mode-row')!,children=nodes(row).filter(node=>node.props.accessibilityRole==='tablist');
-    assert.equal(children.length,1);assert.equal(style(row).justifyContent,'center');assert.equal(style(row).paddingBottom,undefined);assert.equal(style(children[0]).padding,undefined);assert.equal(style(children[0]).width,'100%','The phone switch spans the map width');
-    const tabs=nodes(row).filter(n=>n.props.accessibilityRole==='tab');assert.deepEqual(tabs.map(n=>nodes(n).find(c=>c.type==='Text')!.props.children),['Business locations','Product listings']);
-    assert.ok(tabs.every(n=>Number(style(n).minHeight)>=44));assert.equal(nodes(row).filter(n=>n.type==='Icon'&&['map','package'].includes(String(n.props.name))).length,width<=360?0:2,'Only decorative mode icons disappear on the smallest phones');
+    const position=marketControls(tree).props.switchPosition as {setInToolbar:(next:boolean)=>void};
+    position.setInToolbar(true);tree=render();
+    const row=tree.find(n=>n.props.testID==='market-toolbar')!,children=nodes(row).filter(node=>node.props.accessibilityRole==='tablist');
+    assert.equal(children.length,1);assert.equal(style(row).flexDirection,'row');assert.equal(style(children[0]).maxWidth,width<=360?'49%':'43%');
+    assert.ok(nodes(row).includes(marketControls(tree)));
+    const tabs=nodes(row).filter(n=>n.props.accessibilityRole==='tab');assert.deepEqual(tabs.map(n=>n.props.accessibilityLabel),['Map','Products']);
+    assert.ok(tabs.every(n=>Number(style(n).minHeight)>=44));
+    assert.ok(nodes(tabs[1]).some(n=>n.type==='Icon'&&n.props.name==='back'));
     assert.equal(tree.filter(n=>n.type==='Status').length,0,'A settled empty status does not allocate a toolbar gap');
     state.feed.loading=true;tree=render();assert.equal(tree.filter(n=>n.type==='Status'&&n.props.refreshing===true).length,1,'Actual loading remains visible');
     state.feed.loading=false;state.feed.error='Unable to connect';tree=render();assert.equal(tree.filter(n=>n.type==='Status'&&n.props.error==='Unable to connect').length,1,'The same bounded error/retry remains reachable');
@@ -772,11 +774,11 @@ test('FE-065 S181 installed RNWeb filter overview keeps intrinsic rows above act
  }}finally{await browser.close();}
 });
 
-test('FE-065 rear-card switch stays outside both panes and below the foreground content',async()=>{
+test('FE-065 view selector stays in the toolbar outside both panes',async()=>{
  const state=fixture(),render=await component('index',state);let tree=render();selectMode(tree,true);tree=render();
- const header=tree.find(n=>n.props.testID==='product-feed-heading')!,feed=tree.find(n=>n.props.testID==='product-feed')!,handle=tree.find(n=>n.props.testID==='market-pane-handle')!,pane=tree.find(n=>n.props.testID==='search-drawer')!;
+ const header=tree.find(n=>n.props.testID==='product-feed-heading')!,feed=tree.find(n=>n.props.testID==='product-feed')!,handle=tree.find(n=>n.props.testID==='market-view-selector')!,pane=tree.find(n=>n.props.testID==='search-drawer')!;
  assert.ok(header&&feed&&handle);assert.ok(!nodes(feed).includes(header));assert.ok(!nodes(pane).includes(handle));
- assert.ok(!nodes(tree.find(n=>n.props.testID==='market-stage')!).includes(handle));
+ assert.ok(nodes(tree.find(n=>n.props.testID==='market-stage')!).includes(handle));
  assert.ok(!nodes(tree.find(n=>n.props.testID==='market-map-panel')!).includes(handle));
 });
 
@@ -791,16 +793,18 @@ test('FE-065 short native viewports give introductory space back to the product 
 
 test('FE-065 enlarged native text reuses intrinsic mode targets instead of a fixed-height rear strip',async()=>{
  for(const fontScale of[1.5,2]){const state=fixture();state.dimensions={width:390,height:844,fontScale};const render=await component('index',state);let tree=render();
-  assert.ok(!tree.some(n=>n.props.testID==='market-pane-handle'),'A fixed rear strip cannot constrain scaled labels');
-  const target=tree.find(n=>n.props.accessibilityRole==='tablist')!;assert.ok(target);const modes=nodes(target).filter(n=>n.props.accessibilityRole==='tab');assert.equal(modes.length,2);assert.ok(modes.every(n=>Number(style(n).minHeight)>=48));
+  assert.equal(tree.filter(n=>n.props.testID==='market-view-selector').length,1);
+  const target=tree.find(n=>n.props.accessibilityRole==='tablist')!;assert.ok(target);const modes=nodes(target).filter(n=>n.props.accessibilityRole==='tab');assert.equal(modes.length,2);assert.ok(modes.every(n=>Number(style(n).minHeight)>=44));
   selectMode(tree,true);tree=render();assert.equal(marketControls(tree).props.scope,'products');assert.equal(tree.filter(n=>n.type==='MarketMap').length,1);assert.equal(tree.filter(n=>n.type==='FlatList').length,1);
  }
 });
 
-test('FE-065 filled inquiry reserves its measured lane without wasting the empty Market viewport',async()=>{
+test('FE-065 the floating inquiry gives the feed scroll clearance without shrinking the map',async()=>{
  const state=fixture(),render=await component('index',state);let tree=render();
- assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
- state.inquiryGroups=[{id:22,lines:[{}]}];tree=render();assert.ok(tree.some(n=>n.type==='PublicActionDock'&&n.props.inline));
- state.actionClearance=144;tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
- state.inquiryGroups=[];tree=render();assert.equal(style(tree.find(n=>n.props.testID==='market-stage')!).marginBottom,undefined);
+ const height=()=>tree.find(n=>n.type==='MarketMap')!.props.height;
+ const padding=()=> (tree.find(n=>n.type==='FlatList')!.props.contentContainerStyle as {paddingBottom:number}).paddingBottom;
+ const original=height();assert.equal(padding(),88);
+ state.inquiryGroups=[{id:22,lines:[{}]}];state.actionClearance=96;tree=render();
+ assert.equal(height(),original);assert.equal(padding(),116);
+ state.inquiryGroups=[];tree=render();assert.equal(padding(),88);
 });

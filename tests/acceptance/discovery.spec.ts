@@ -1,3 +1,4 @@
+import {swipeMarketSelector} from '../../scripts/testing/market-touch';
 import {test,expect} from './fixtures';
 import type {Page} from '@playwright/test';
 
@@ -73,7 +74,7 @@ test('FE-065 business and product searches carry search and filters in both dire
  const map=page.getByRole('region',{name:'Interactive OpenStreetMap map with clustered AfricMade page locations',exact:true});
  await expect(business).toBeVisible();await expect.poll(async()=>Number(await map.getAttribute('data-map-marker-count'))).toBeGreaterThan(0);
  await business.fill('selam');await expect.poll(async()=>Number(await map.getAttribute('data-map-marker-count'))).toBeGreaterThan(0);
- await page.getByRole('button',{name:'Product listings',exact:true}).click();
+ await page.getByRole('button',{name:'Products',exact:true}).click();
  const product=page.getByRole('searchbox',{name:'Search products',exact:true});await expect(product).toHaveValue('selam');
  await expect(page.locator('.discovery-product-card').first()).toBeVisible();
  const response=await request.get('/api/discovery?scope=products&q=selam');expect(response.ok()).toBeTruthy();const result=await response.json();expect(result.searchProducts.length).toBeGreaterThan(0);
@@ -100,13 +101,13 @@ test('FE-065 business and product searches carry search and filters in both dire
  await page.getByRole('button',{name:'Done',exact:true}).click();
  const selectedFilters=await openFilters(page);await expect(selectedFilters.getByRole('button',{name:'City '+chosen,exact:true})).toBeVisible();await closeFilterOverview(page);
  await openFilter(page,'Country');await page.getByRole('checkbox',{name:'Ethiopia',exact:true}).uncheck();await page.getByRole('button',{name:'Done',exact:true}).click();const clearedCity=await openFilters(page);await expect(clearedCity.getByRole('button',{name:'City',exact:true})).toBeDisabled();await closeFilterOverview(page);
- await page.getByRole('button',{name:'Business locations',exact:true}).click();await expect(business).toHaveValue('selam');
+ await page.getByRole('button',{name:'Map',exact:true}).click();await expect(business).toHaveValue('selam');
  const mapFilters=await openFilters(page);
  await expect(mapFilters.getByRole('button',{name:'Made to order',exact:true})).toHaveAttribute('aria-pressed',String(eligibility.hasMadeToOrder));
  await closeFilterOverview(page);
  await openFilter(page,'Country');await expect(page.getByRole('checkbox',{name:'Ethiopia',exact:true})).not.toBeChecked();await page.getByRole('button',{name:'Done',exact:true}).click();
  await clearCriteria(page);await expect(business).toHaveValue('');await expect.poll(async()=>Number(await map.getAttribute('data-map-marker-count'))).toBeGreaterThan(0);
- await page.getByRole('button',{name:'Product listings',exact:true}).click();await expect(product).toHaveValue('');
+ await page.getByRole('button',{name:'Products',exact:true}).click();await expect(product).toHaveValue('');
  await page.reload();await expect(product).toHaveValue('');await clearCriteria(page);await expect(page.locator('.discovery-product-card').first()).toBeVisible();
 });
 
@@ -137,46 +138,56 @@ test('FE-065 failed searches retry and clearing cancels pending results',async({
 test('FE-065 product scrolling appends bounded pages and retains position across panel switches',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/?view=search');
  const cards=page.locator('.discovery-product-card'),list=page.locator('.discovery-search-results');
- await expect(cards).toHaveCount(12);await expect(page.getByRole('button',{name:'Product listings',exact:true})).toBeEnabled();
+ await expect(cards).toHaveCount(12);await expect(page.getByRole('button',{name:'Products',exact:true})).toBeEnabled();
  const first=await cards.first().locator('strong').innerText();
  const pages:string[]=[];page.on('request',r=>{const url=new URL(r.url());if(url.pathname==='/api/discovery')pages.push(url.searchParams.get('page')||'1');});
  await list.evaluate(el=>{el.scrollTop=el.scrollHeight;});await expect(cards).toHaveCount(24);
  expect(await cards.first().locator('strong').innerText()).toBe(first);
  const position=await list.evaluate(el=>el.scrollTop);expect(position).toBeGreaterThan(0);
- await page.getByRole('button',{name:'Business locations',exact:true}).click();await page.waitForTimeout(400);expect(pages.filter(p=>p==='2')).toHaveLength(1);
- await page.getByRole('button',{name:'Product listings',exact:true}).click();await expect(cards).toHaveCount(24);expect(await list.evaluate(el=>el.scrollTop)).toBe(position);
+ await page.getByRole('button',{name:'Map',exact:true}).click();await page.waitForTimeout(400);expect(pages.filter(p=>p==='2')).toHaveLength(1);
+ await page.getByRole('button',{name:'Products',exact:true}).click();await expect(cards).toHaveCount(24);expect(await list.evaluate(el=>el.scrollTop)).toBe(position);
  await page.getByRole('searchbox',{name:'Search products',exact:true}).fill('selam');await expect.poll(()=>cards.count()).toBeLessThan(12);await expect.poll(()=>list.evaluate(el=>el.scrollTop)).toBe(0);
 });
 
 test('FE-065 failed append preserves cards and retries one page without automatic retry loop',async({page})=>{
- await page.goto('/?view=search');const cards=page.locator('.discovery-product-card');await expect(cards).toHaveCount(12);await expect(page.getByRole('button',{name:'Product listings',exact:true})).toBeEnabled();
+ await page.goto('/?view=search');const cards=page.locator('.discovery-product-card');await expect(cards).toHaveCount(12);await expect(page.getByRole('button',{name:'Products',exact:true})).toBeEnabled();
  let calls=0;await page.route('**/api/discovery?**',async route=>{if(new URL(route.request().url()).searchParams.get('page')==='2'){calls++;await route.fulfill({status:503,contentType:'application/json',body:'{}'});}else await route.continue();});
- await page.locator('.discovery-search-results').evaluate(el=>{el.scrollTop=el.scrollHeight;});await expect(page.getByRole('button',{name:'Try again',exact:true})).toBeVisible();await expect(cards).toHaveCount(12);await expect(page.getByRole('button',{name:'Product listings',exact:true})).toBeEnabled();await page.waitForTimeout(500);expect(calls).toBe(1);
+ await page.locator('.discovery-search-results').evaluate(el=>{el.scrollTop=el.scrollHeight;});await expect(page.getByRole('button',{name:'Try again',exact:true})).toBeVisible();await expect(cards).toHaveCount(12);await expect(page.getByRole('button',{name:'Products',exact:true})).toBeEnabled();await page.waitForTimeout(500);expect(calls).toBe(1);
  await page.unroute('**/api/discovery?**');await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(cards).toHaveCount(24);
 });
 
-test('FE-065 centered switch and layered cards support clicks, drag and reduced motion',async({page})=>{
+test('FE-065 bottom switch and saved toolbar placement support swipes and clicks',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');
- const market=page.getByRole('main').getByRole('region',{name:'AfricMade Showrooms',exact:true});
- const stage=market.locator('.discovery-workbench'),switcher=market.getByRole('navigation',{name:'Search for',exact:true});
- const stageBox=(await stage.boundingBox())!,switchBox=(await switcher.boundingBox())!;
- expect(Math.abs(switchBox.x+switchBox.width/2-(stageBox.x+stageBox.width/2))).toBeLessThan(2);
- const handle=market.getByRole('button',{name:'Open Product listings',exact:true});const box=(await handle.boundingBox())!;
- await expect(handle.getByText('Swipe left',{exact:true})).toBeVisible();
- await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2-70,box.y+box.height/2,{steps:5});await page.mouse.up();
- await expect(market.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
- await expect(market.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveCount(0);
- const mapHandle=market.locator('button[data-side="map"]');await expect(mapHandle.getByText("Swipe right",{exact:true})).toBeVisible();await mapHandle.click();await expect(market.getByRole('searchbox',{name:'Search businesses',exact:true})).toBeVisible();
+ const selector=page.getByRole('navigation',{name:'Search for',exact:true});
+ const mapSearch=page.getByRole('searchbox',{name:'Search businesses',exact:true});
+ await expect(selector.getByRole('button',{name:'Map',exact:true})).toBeEnabled();
+ await expect(selector).toHaveAttribute('data-market-switch','bottom');
+ await swipeMarketSelector(page,selector,-80,0,{beforeRelease:async()=>{
+  expect(await selector.evaluate(element=>element.style.getPropertyValue('--swipe-fill'))).toBe('1');
+ }});
+ await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
+ await selector.getByRole('button',{name:'Map',exact:true}).click();
+ await expect(mapSearch).toBeVisible();
+ await openFilters(page);
+ await page.getByRole('checkbox',{name:'Switch in toolbar',exact:true}).check();
+ await closeFilterOverview(page);
+ await expect(selector).toHaveAttribute('data-market-switch','toolbar');
+ const [modeBox,searchBox]=await Promise.all([selector.boundingBox(),mapSearch.boundingBox()]);
+ expect(modeBox&&searchBox&&modeBox.x+modeBox.width<searchBox.x&&Math.abs(modeBox.y-searchBox.y)<7).toBe(true);
+ await page.reload();
+ await expect(selector).toHaveAttribute('data-market-switch','toolbar');
+ await swipeMarketSelector(page,selector,-80);
+ await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
 });
 
 
 test('FE-065 obsolete append never enters a replacement search and hidden panels do not load more',async({page,request})=>{
  const expected=await (await request.get('/api/discovery?scope=products&q=warka')).json();
- await page.goto('/?view=search');await expect(page.getByRole('button',{name:'Product listings',exact:true})).toBeEnabled();await expect(page.locator('.discovery-product-card')).toHaveCount(12);
+ await page.goto('/?view=search');await expect(page.getByRole('button',{name:'Products',exact:true})).toBeEnabled();await expect(page.locator('.discovery-product-card')).toHaveCount(12);
  let appendCalls=0;await page.route('**/api/discovery?**',async route=>{if(new URL(route.request().url()).searchParams.get('page')==='2'){appendCalls++;const response=await route.fetch();await new Promise(resolve=>setTimeout(resolve,900));await route.fulfill({response}).catch(()=>{});}else await route.continue();});
  const append=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/discovery'&&new URL(r.url()).searchParams.get('page')==='2');await page.locator('.discovery-search-results').evaluate(el=>el.scrollTop=el.scrollHeight);await append;
  await page.getByRole('searchbox',{name:'Search products',exact:true}).fill('warka');await expect(page.locator('.discovery-product-card strong').first()).toHaveText(expected.searchProducts[0].name);await page.waitForTimeout(1200);await expect(page.locator('.discovery-product-card')).toHaveCount(expected.searchProducts.length);expect(appendCalls).toBe(1);
- await page.getByRole('button',{name:'Business locations',exact:true}).click();await page.locator('.discovery-search-results').evaluate(el=>el.scrollTop=el.scrollHeight);await page.waitForTimeout(500);expect(appendCalls).toBe(1);
+ await page.getByRole('button',{name:'Map',exact:true}).click();await page.locator('.discovery-search-results').evaluate(el=>el.scrollTop=el.scrollHeight);await page.waitForTimeout(500);expect(appendCalls).toBe(1);
 });
 
 test('FE-065 saved inquiry stays clear of layered switching on phone, short and desktop views',async({page})=>{
@@ -186,15 +197,14 @@ test('FE-065 saved inquiry stays clear of layered switching on phone, short and 
  for(const [width,height]of[[390,844],[320,480],[844,390],[1440,1000]]){
   await page.setViewportSize({width,height});
   await expect.poll(async()=>{
-   const dock=await inquiry.boundingBox(),switcher=page.getByRole('button',{name:'Open Business locations',exact:true});
-   if(!dock||dock.y+dock.height>height)return false;
-   if(!await switcher.count())return true;
-   const button=await switcher.boundingBox();return !!button&&Math.abs(button.y-dock.y)<=2&&button.x+button.width<=dock.x;
+   const dock=await inquiry.boundingBox(),selector=await page.getByRole('navigation',{name:'Search for'}).boundingBox();
+   return !!dock&&!!selector&&dock.y+dock.height<=height&&(selector.x+selector.width<=dock.x||selector.y+selector.height<=dock.y);
   }).toBe(true);
+  expect(await inquiry.evaluate(el=>getComputedStyle(el.closest('[data-public-action-dock]')!).position)).toBe('fixed');
   await inquiry.click();await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
-  await page.getByRole('button',{name:'Business locations',exact:true}).click();
-  await page.getByRole('button',{name:'Product listings',exact:true}).click();
+  await page.getByRole('button',{name:'Map',exact:true}).click();
+  await page.getByRole('button',{name:'Products',exact:true}).click();
   await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('selam');
  }
 });
@@ -204,18 +214,18 @@ test('FE-065 empty short decks clear fixed navigation and recover after a height
  await expect(page.locator('[data-inquiry-floating]')).toHaveCount(0);
  const viewport=page.locator('[data-dragging]');
  for(const [width,height]of[[320,480],[844,390]]){
-  await page.setViewportSize({width,height});await expect(viewport).toHaveAttribute('data-compact','true');
+  await page.setViewportSize({width,height});await expect(viewport).toBeVisible();
   for(const map of[false,true]){
-   await page.getByRole('button',{name:map?'Business locations':'Product listings',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
+   await page.getByRole('button',{name:map?'Map':'Products',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
    const front=map?page.locator('.discovery-map-shell[data-open=true]'):page.locator('#discovery-search-panel[data-open=true]');
    await expect.poll(async()=>{const b=await front.boundingBox(),nav=page.locator('.public-mobile-tabs'),n=await nav.isVisible()?await nav.boundingBox():null;return !!b&&b.y+b.height<=(n?.y??height)+1;}).toBe(true);
-   await expect(page.locator('[data-side]')).toHaveCount(0);
+   await expect(page.getByRole('navigation',{name:'Search for'})).toBeVisible();
   }
  }
  await page.setViewportSize({width:320,height:420});await page.evaluate(()=>document.documentElement.style.fontSize='32px');await expect(viewport).toHaveAttribute('data-tiny','true');
  const market=page.locator('.public-market-experience');expect(await market.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  const reset=page.getByRole('button',{name:'Reset map',exact:true});await reset.scrollIntoViewIfNeeded();await reset.click();
- await page.setViewportSize({width:320,height:568});await expect(viewport).toHaveAttribute('data-tiny','false');
+ await page.setViewportSize({width:320,height:568});await expect(page.getByRole('navigation',{name:'Search for'})).toBeVisible();
  await page.evaluate(()=>document.documentElement.style.fontSize='16px');await expect(viewport).toHaveAttribute('data-tiny','false');
- await page.getByRole('button',{name:'Product listings',exact:true}).click();await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('selam');
+ await page.getByRole('button',{name:'Products',exact:true}).click();await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('selam');
 });

@@ -47,6 +47,7 @@ export function Icon({
   color?: string;
 }) {
   const paths: Record<string, string> = {
+    sliders: "M4 7h16 M4 17h16 M8 4v6 M16 14v6",
     back: "m15 5-7 7 7 7 M8 12h13",
     "arrow-right": "m13 5 7 7-7 7 M20 12H3",
     down: "m5 9 7 7 7-7",

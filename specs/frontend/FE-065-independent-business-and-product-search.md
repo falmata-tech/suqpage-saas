@@ -510,19 +510,19 @@ These principles inform Suqpage's own styling; do not add a UI framework.
   disclosure rather than consuming the map/list viewport permanently. Preserve
   the accepted narrative unchanged in that disclosure and desktop presentation.
 - GIVEN the Market on web or native WHEN either view is selected THEN keep both
-  cards mounted and show the edge of the rear card. The top tabs name the views.
-  The bottom control shows the active swipe direction and fills as the gesture
-  approaches the switching point. Swipe left from the map to products and right
-  to return. Tap, click and keyboard activation also switch. A short, canceled,
-  vertical or opposite drag keeps the selected view. Reduced motion keeps the
-  fill feedback and switches the cards without a transition.
-- GIVEN the inquiry list has items THEN place its action next to the swipe
-  control in the same row. On short decks or at enlarged text sizes, use the
-  named tabs and show only the inquiry action if needed. Avoid a blank row when
-  there is no action. Keep the inquiry and swipe controls separately reachable
-  and outside both cards.
-  The   front pane is interactive; rear controls are inert/hidden to assistive tools.
-  Map pan/pinch, product vertical scroll and OS edge Back never become deck swipes.
+  cards mounted. Float one compact selector at the bottom by default. Filters
+  or Display options can move it alongside search and filters. Remember the
+  choice locally. Use the labelled destinations Map and Products. The inactive destination shows the
+  switching direction. On touch, drag the selector left to show Products or
+  right to show Map, with a fill that tracks the gesture. Click, tap and
+  keyboard activation use the same selector. A short, canceled, vertical or
+  opposite drag keeps the selected view.
+- GIVEN the inquiry list has items THEN keep its launcher floating. It takes no
+  height from either card. The product feed can scroll past the launcher, and
+  the map attribution and zoom controls remain accessible. Keep the selector
+  outside both cards. The front pane is interactive and its rear counterpart
+  is inert and hidden from assistive tools. Map pan/pinch, product vertical
+  scroll and OS edge Back never become deck swipes.
   Preserve keyboard/tap alternatives, Android Back and visible focus recovery.
   Short native viewports omit the introductory sentence but retain the accessible
   page title. A search field with a separate clear action has no duplicate browser

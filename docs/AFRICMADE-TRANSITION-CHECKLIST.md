@@ -2860,3 +2860,16 @@ and the inquiry drawer. The Chrome replay also opened Featured with a saved
 inquiry and returned to the active Market search. The installed Android QA
 client passed left and right swipes and opposite-direction cancellation after
 relaunch and a longer swipe. Browser and Android checks used synthetic tiles.
+
+### Market toolbar and floating inquiry — FE-065 / FE-053
+
+- [x] Trace the redundant rows, platform gesture support and inquiry placement.
+- [x] Float the selector at the bottom, offer saved toolbar placement and restore the floating inquiry.
+- [x] Verify swipes, saved placement, canvas clearance and inquiry access in the local previews.
+
+Chrome exercised touch swipes and clicks, reduced motion, desktop and phone
+layouts, the saved toolbar choice after reload, and short screens with enlarged
+text. Web and Expo previews covered English, Amharic, Afaan Oromo, and Somali.
+The map and search remain mounted when switching, and opening the inquiry list
+leaves the map height unchanged. The installed Android QA app stalled before
+Market loaded. The emulator and its temporary Metro server were stopped.

@@ -4,7 +4,7 @@ title: Native visitor and business-owner app
 status: in_progress
 related: [FE-070, BE-070, FE-082, DEP-053, FE-079, FE-078, FE-074, FE-066, FE-026, FE-021, FE-061, FE-060, FE-059, FE-058, FE-056, FE-051, FE-055, FE-054, BE-044, DEP-042, FE_BASE, FE-019, FE-049, ADR-0023, FE-036, FE-052, FE-057, FE-062, FE-063, FE-064, FE-065, DEP-043, BE-018, FE-067, FE-041, FE-047, BE-050, BE-023, FE-068, FE-069, BE-058, DEP-048, FE-072, BE-060, FE-073, FE-076, FE-075, FE-081, FE-024]
 owners: [product, frontend, backend, security]
-last_updated: 2026-12-13
+last_updated: 2026-12-15
 change_level: L3
 ---
 
@@ -182,7 +182,9 @@ public actions render THEN content remains visible/scrollable to the bottom
 navigation and no opaque fixed band extends beyond the actual controls. GIVEN
 long labels or a business inquiry count WHEN the measured dock height changes
 THEN the final content can scroll fully above it. Private Account/editor and
-Market now follows FE-065’s nonempty-inquiry exception: its fixed deck reserves the measured action lane only while the saved list contains eligible items; an empty list preserves the full canvas. No copy, role or API change.
+Market uses the measured inset at the end of the feed while a saved inquiry
+floats above the canvas. Both panes retain their layout height. No role or API
+change.
 
 Plan: retain the existing measured root height in a presentation-only inset
 context; clear Stack viewport padding; append the measured inset to the existing
@@ -615,10 +617,11 @@ Mapped focused regressions: `scripts/test-public-transport-launcher.ts`, `script
 ## S109 — spacious native Market (ready)
 
 FE-065 S109 governs compact native exploration: active search/filter controls,
-48px switch targets, two retained layered cards, a left/right swipe control with
-progress feedback and a tap alternative, and the named tabs at all sizes. A saved
-inquiry shares the swipe row. Short or enlarged layouts use the tabs and keep
-room for the inquiry action when present. Preserve reduced motion and map/list state. The accepted
+two retained layered cards and one named Map and Products selector with
+left/right swipe feedback and a tap alternative. It floats at the bottom by
+default. The saved display preference and very short canvases use the search
+toolbar. The inquiry launcher floats separately. Preserve reduced motion and
+map/list state. The accepted
 marketing narrative stays available in an intentional About/intro disclosure.
 Use React Native layout/PanResponder/Animated and existing sheets; do not embed
 web dashboard UI or add a gesture provider merely to restyle this page. Staff and
