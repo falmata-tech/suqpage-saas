@@ -19,7 +19,10 @@ The full local check reached the scale benchmark but timed out inserting its
 10,000-product fixture; it is not a full passing check. Focused current search,
 API and indexing fixtures pass. Reusing one browser renderer brought the
 unchanged short-layout matrix from its 45-second timeout to 10.9 seconds; its
-assertions and deadline remain unchanged.
+assertions and deadline remain unchanged. The category-batch acceptance helper
+now selects Showrooms; its real API, append, retained map/filter/scroll and
+legacy-link journey passes at 1440/390/320. This test-only correction preserves
+the Android runtime inputs compiled from `128cd74c`.
 
 FE-065 / FE-053 December 15 floats the Showrooms and Products selector at the bottom
 and offers a saved toolbar placement. Inquiry access floats separately. Local
