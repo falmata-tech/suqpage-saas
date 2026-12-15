@@ -159,7 +159,7 @@ def capture(name):
 
 def send_saved_inquiry(business):
     find(business)
-    find('Example business · Practice inquiry')
+    find('Example')
     tap('Send to business inboxes', scroll=True)
     type_into('Your name', 'NativeQA')
     type_into('Phone number', '+447700900999')

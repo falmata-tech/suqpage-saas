@@ -4,7 +4,7 @@ title: Complete demo showroom portfolio
 status: in_progress
 related: [FE-014, FE-022, FE-024, BE-013, BE-022, DEP-011, DEP-019]
 owners: [product, frontend, design]
-last_updated: 2026-12-14
+last_updated: 2026-12-15
 change_level: L2
 ---
 
@@ -23,6 +23,11 @@ remain visible. Starter products and the practice inbox message give a new
 producer material to explore. Practice messages have no live recipient, unread
 count, or staff notification. Seeded people and conversations have a compact
 Example badge based on their provenance. The preference never edits records.
+
+Marketplace requests carry the selected visibility explicitly. Toggling it
+preserves the current search and refreshes the two discovery views through the
+discovery API. The default browse cache separates the two visibility states.
+On mobile the first public discovery read waits for the saved preference.
 
 ## Problem and outcome
 

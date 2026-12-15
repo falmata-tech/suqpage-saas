@@ -43,7 +43,7 @@ export default function FeaturedScreen() {
   const sponsorVisible = sponsorBounds.height > 0 && Math.min(sponsorBounds.y + sponsorBounds.height, scrollY + viewportHeight) - Math.max(sponsorBounds.y, scrollY) >= sponsorBounds.height / 2;
   const exclude=blocked.list.map(v=>v.id).join(',');
   const hideExamples=Boolean(exampleVisibility?.hideExamples);
-  const load = useLoad(() => request<Featured>("featured?day=" + day+(exclude?'&exclude='+exclude:'')+(hideExamples?'&examples=0':'')), [day,exclude,hideExamples], true);
+  const load = useLoad(() => request<Featured>("featured?day=" + day+(exclude?'&exclude='+exclude:'')+(hideExamples?'&examples=0':'')), [day,exclude,hideExamples], true, exampleVisibility?.ready!==false&&blocked.ready);
   const program = blocked.ready ? load.data : null,
     current = program?.schedule.find((d) =>
       day ? String(d.weekday) === day : d.isToday,

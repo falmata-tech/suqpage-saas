@@ -193,7 +193,7 @@ async function loadProductBatch(params:string,signal:AbortSignal) {
 }
 
 function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:MarketplaceDiscoveryView,initialSearch:MarketSearch,active:boolean,enabled:boolean,hideExamples:boolean,initialMatches:boolean) {
- const key=marketSearchParams(scope,search).toString();
+ const key=marketSearchParams(scope,search).toString()+`&examples=${hideExamples?0:1}`;
  const batch=(data:MarketplaceDiscoveryView)=>({data,items:data.showrooms,page:1,pages:1,total:data.total});
  // Retention is limited to this same-origin public collection. Cached server
  // props retain their own criteria key; they are never authority for a new one.
@@ -201,14 +201,14 @@ function useIndependentSearch(scope:MarketScope,search:MarketSearch,initial:Mark
   const response=await fetch('/api/discovery?'+params,{signal});
   if(!response.ok)throw new Error('Search is unavailable. Try again.');
   return batch(await response.json() as MarketplaceDiscoveryView);
- },initialMatches?batch(initial):undefined,{scopeKey:'/api/discovery:public:'+scope+':'+hideExamples,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString(),refreshMs:15000,active,enabled});
+ },initialMatches?batch(initial):undefined,{scopeKey:'/api/discovery:public:'+scope+':'+hideExamples,initialSnapshotKey:marketSearchParams(scope,initialSearch).toString()+`&examples=${hideExamples?0:1}`,refreshMs:15000,active,enabled});
  const visible=feed.batch?.data||{...initial,showrooms:[],nearbyGroups:[],searchProducts:[],searchOrder:[],searchBusinesses:[],countries:[],places:[],subcategories:[],total:0,resultCounts:{products:0,businesses:0},resultPage:{...initial.resultPage,totalItems:0,totalPages:1,firstItem:0,lastItem:0}};
  return {data:visible,pending:feed.loading,settled:feed.snapshotCurrent&&!feed.loading&&!feed.error,snapshotCurrent:feed.snapshotCurrent,error:feed.error,retry:feed.retry};
 }
 
 export default function DiscoveryWorkspace({discovery,productDiscovery,initialBusiness=emptyMarketSearch(),initialProduct=emptyMarketSearch(),initialHideExamples=false,view}:{discovery:MarketplaceDiscoveryView;productDiscovery?:MarketplaceDiscoveryView;initialBusiness?:MarketSearch;initialProduct?:MarketSearch;initialHideExamples?:boolean;hideIntro?:boolean;view?:DiscoveryViewMode}) {
  const t=useUiText();
- const exampleVisibility=useExampleVisibility(initialHideExamples);
+ const exampleVisibility=useExampleVisibility(initialHideExamples,false);
  const {hideExamples}=exampleVisibility;
  const incomingKey=useSearchParams().toString();
  const [ready,setReady]=useState(false);
@@ -236,8 +236,8 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
 
  const matchingExampleSnapshot=hideExamples===initialHideExamples;
  const businesses=useIndependentSearch('businesses',businessSearch,discovery,initialBusiness,!panelOpen,!invalidFilters,hideExamples,matchingExampleSnapshot);
- const productKey=marketSearchParams('products',productSearch).toString();
- const products=useMarketFeed(productKey,loadProductBatch,matchingExampleSnapshot?productBatch(productDiscovery||discovery):undefined,{scopeKey:'/api/discovery:public:products:'+hideExamples,initialSnapshotKey:marketSearchParams('products',initialProduct).toString(),refreshMs:15000,active:panelOpen,enabled:!invalidFilters});
+ const productKey=marketSearchParams('products',productSearch).toString()+`&examples=${hideExamples?0:1}`;
+ const products=useMarketFeed(productKey,loadProductBatch,matchingExampleSnapshot?productBatch(productDiscovery||discovery):undefined,{scopeKey:'/api/discovery:public:products:'+hideExamples,initialSnapshotKey:marketSearchParams('products',initialProduct).toString()+`&examples=${hideExamples?0:1}`,refreshMs:15000,active:panelOpen,enabled:!invalidFilters});
  const productData=products.batch?.data||{...(productDiscovery||discovery),searchProducts:[],resultPage:{...(productDiscovery||discovery).resultPage,totalItems:0}};
  const [mapFailed,setMapFailed]=useState(false),[selectedShowroomId,setSelectedShowroomId]=useState<number|null>(null),[activeNearbyGroupKey,setActiveNearbyGroupKey]=useState<string|null>(null),[requestedView,setRequestedView]=useState<MapView|null>(null),[nearMeStatus,setNearMeStatus]=useState('');
  const [mapZoom,setMapZoom]=useState(5);

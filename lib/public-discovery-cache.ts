@@ -25,14 +25,14 @@ const cachedMarketplace = unstable_cache(
 );
 
 const cachedFeatured = unstable_cache(
-  async (featuredDay: string, _scheduleVersion: string): Promise<FeaturedShowroomsView> => getFeaturedShowroomsView({ featuredDay }),
-  ["public-featured-v5-products", String(ownerPageEditorEnabled())],
+  async (featuredDay: string, hideExamples:boolean, _scheduleVersion: string): Promise<FeaturedShowroomsView> => getFeaturedShowroomsView({ featuredDay, hideExamples }),
+  ["public-featured-v6-products", String(ownerPageEditorEnabled())],
   { revalidate: PUBLIC_DISCOVERY_REVALIDATE_SECONDS, tags: ["public-featured"] },
 );
 
 const cachedSponsors = unstable_cache(
-  async (): Promise<SponsorPlacement[]> => getSponsoredShowrooms(),
-  ["public-sponsors-v2-products"],
+  async (hideExamples:boolean): Promise<SponsorPlacement[]> => getSponsoredShowrooms({hideExamples}),
+  ["public-sponsors-v3-products"],
   { revalidate: PUBLIC_DISCOVERY_REVALIDATE_SECONDS, tags: ["public-sponsors"] },
 );
 
@@ -48,7 +48,9 @@ export async function getPublicMarketplaceView(input: { industry?: string | read
 }
 
 export async function getPublicFeaturedView(featuredDay?: string, hideExamples = false) {
-  const view = hideExamples ? await getFeaturedShowroomsView({featuredDay,hideExamples}) : await cachedFeatured(featuredDay || "", await getFeaturedProgramCacheVersion());
+  const weekday = Number.parseInt(featuredDay ?? '', 10);
+  const day = weekday >= 0 && weekday <= 6 ? String(weekday) : '';
+  const view = await cachedFeatured(day, hideExamples, await getFeaturedProgramCacheVersion());
   if (!ownerPageEditorEnabled()) return view;
   const covers = await runtimeCurrentPageCovers(view.featured.booths.flatMap((booth) => booth.revealed ? [booth.showroom.id] : []));
   return { ...view, featured: { ...view.featured, booths: view.featured.booths.map((booth) => booth.revealed
@@ -56,7 +58,7 @@ export async function getPublicFeaturedView(featuredDay?: string, hideExamples =
 }
 
 export async function getPublicSponsors(hideExamples = false) {
-  return hideExamples ? getSponsoredShowrooms({hideExamples}) : cachedSponsors();
+  return cachedSponsors(hideExamples);
 }
 
 // This port is installed only after the public-only admission checks below.
@@ -72,11 +74,11 @@ const publicDiscoveryReads = {
  },
 };
 
-// Only two finite default-browse keys. Arbitrary searches, later pages and
+// Two scopes for each visibility state. Arbitrary searches, later pages and
 // personal exclusions never populate the shared application cache.
 const cachedIndependentBrowse = unstable_cache(
- async (scope:MarketScope) => getMarketplaceDiscoveryView({scope,readPort:publicDiscoveryReads}),
- ['independent-browse-products-v3',String(ownerPageEditorEnabled())],
+ async (scope:MarketScope,hideExamples:boolean) => getMarketplaceDiscoveryView({scope,hideExamples,readPort:publicDiscoveryReads}),
+ ['independent-browse-products-v4',String(ownerPageEditorEnabled())],
  {revalidate:PUBLIC_DISCOVERY_REVALIDATE_SECONDS,tags:['public-marketplace']},
 );
 export async function getCachedIndependentMarketplace(options:Parameters<typeof getMarketplaceDiscoveryView>[0]) {
@@ -86,7 +88,7 @@ export async function getCachedIndependentMarketplace(options:Parameters<typeof 
  if(options.excludedBusinessIds?.length||options.readPort||options.now)return getMarketplaceDiscoveryView(options);
  const hideExamples=Boolean(options.hideExamples);
  return coalescePublicDiscovery(JSON.stringify([scope,search,hideExamples]),()=>
-  !hideExamples&&!hasMarketCriteria(search)&&search.page===1?cachedIndependentBrowse(scope):getMarketplaceDiscoveryView({...options,readPort:publicDiscoveryReads}));
+  !hasMarketCriteria(search)&&search.page===1?cachedIndependentBrowse(scope,hideExamples):getMarketplaceDiscoveryView({...options,readPort:publicDiscoveryReads}));
 }
 
 /** Public web adapter projects current showroom covers and verification. */

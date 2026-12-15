@@ -88,11 +88,14 @@ async function main() {
     assert.equal(variedFailures.length,0,'All 100 distinct public criteria must complete with the ordinary four connections');
     const variedMilliseconds=varied.map(r=>r.status==='fulfilled'?r.value:Infinity).sort((a,b)=>a-b);
     assert.ok(performance.now()-variedStart<15000,'Varied local launch burst completes within the existing 15-second client budget');
+    await db.exec("UPDATE businesses SET is_demo=1 WHERE handle IN (SELECT 'perf-'||n FROM generate_series(1,100) n)");
     const mixedStart=performance.now();
     const mixedVisitors=Promise.all(Array.from({length:100},async(_,i)=>{
-      const view=await getCachedIndependentMarketplace({scope:'products',q:'equipment',industry:'electronics',page:i%10+1});
-      assert.equal(view.resultCounts.products,9500,'Concurrent new private workspaces cannot enter discovery');
+      const hideExamples=i%2===0,page=Math.floor(i/2)%10+1;
+      const view=await getCachedIndependentMarketplace({scope:'products',q:'equipment',industry:'electronics',page,hideExamples});
+      assert.equal(view.resultCounts.products,hideExamples?7600:9500,'Counts honor the filter while new private workspaces stay out of discovery');
       assert.equal(view.searchProducts.length,12);
+      if(hideExamples)assert.ok(view.searchProducts.every(product=>!product.isDemo));
     }));
     const mixedOwners=Promise.all(Array.from({length:100},async(_,i)=>{
       const email=`capacity-owner-${i}@example.invalid`;

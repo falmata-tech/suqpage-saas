@@ -10,6 +10,8 @@ export async function GET(request:Request) {
  if(url.search.length>4000||!['businesses','products'].includes(scope||'')||!validMarketLocationParams(url.searchParams)||!validMarketFilterParams(url.searchParams))return Response.json({error:'Check your search filters.'},{status:400,headers});
  const rate=await consumeRuntimeRateLimit('discovery:'+hashPrivateValue(requestIpFromHeaders(request.headers)),240,60000);
  if(!rate.allowed)return Response.json({error:'Please try again shortly.'},{status:429,headers:{...headers,'Retry-After':'60'}});
- try{return Response.json(await getIndependentPublicMarketplace(scope as 'businesses'|'products',readMarketSearch(url.searchParams),await hideExamplesOnWeb()),{headers});}
+ const examples=url.searchParams.get('examples');
+ const hideExamples=examples==='0'||(examples!=='1'&&await hideExamplesOnWeb());
+ try{return Response.json(await getIndependentPublicMarketplace(scope as 'businesses'|'products',readMarketSearch(url.searchParams),hideExamples),{headers});}
  catch{return Response.json({error:'Search is unavailable. Try again.'},{status:503,headers});}
 }

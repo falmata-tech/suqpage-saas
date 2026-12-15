@@ -5,13 +5,13 @@ import {useRouter} from 'next/navigation';
 import {useUiText} from '@/lib/i18n/ui';
 import {examplePreferenceKey} from '@/lib/example-visibility';
 
-export function useExampleVisibility(initialHidden: boolean) {
+export function useExampleVisibility(initialHidden: boolean, refreshPage = true) {
   const [hideExamples,setHidden]=useState(initialHidden);
   const router=useRouter();
   function setHideExamples(value: boolean) {
     document.cookie=`${examplePreferenceKey}=${value?'1':''}; Path=/; SameSite=Lax; Max-Age=${value?31536000:0}${location.protocol==='https:'?'; Secure':''}`;
     setHidden(value);
-    router.refresh();
+    if(refreshPage)router.refresh();
   }
   return {hideExamples,setHideExamples};
 }

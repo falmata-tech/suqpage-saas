@@ -31,12 +31,28 @@ test('FE-023 visitors can hide and restore examples while keeping their search',
  const controls=await openFilters(page);
  const preference=controls.getByRole('checkbox',{name:'Show examples',exact:true});
  await expect(preference).toBeChecked();
+ const visibilityRequests:string[]=[];
+ let pageReads=0;
+ page.on('request',request=>{
+  const url=new URL(request.url());
+  if(url.pathname==='/'&&(request.isNavigationRequest()||request.headers().rsc==='1'))pageReads++;
+  if(url.pathname==='/api/discovery'&&url.searchParams.get('examples')==='0')visibilityRequests.push(url.searchParams.get('scope')||'');
+ });
+ const refreshed=page.waitForResponse(response=>{
+  const url=new URL(response.url());
+  return url.pathname==='/api/discovery'&&url.searchParams.get('scope')==='products'&&url.searchParams.get('examples')==='0'&&response.ok();
+ });
  await preference.uncheck();
  await closeFilterOverview(page);
+ await refreshed;
  await expect(examples).toHaveCount(0);
  await expect(search).toHaveValue('selam');
+ expect(pageReads).toBe(0);
+ expect(visibilityRequests.filter(scope=>scope==='products')).toHaveLength(1);
  const results=await (await page.request.get('/api/discovery?scope=products&q=selam')).json();
  expect(results.searchProducts.every((product:{isDemo?:boolean})=>!product.isDemo)).toBe(true);
+ const explicit=await (await page.request.get('/api/discovery?scope=products&q=selam&examples=1')).json();
+ expect(explicit.searchProducts.some((product:{isDemo?:boolean})=>product.isDemo)).toBe(true);
 
  await page.reload();
  await openFilters(page);

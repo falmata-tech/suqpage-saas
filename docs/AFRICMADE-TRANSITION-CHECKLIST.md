@@ -2873,3 +2873,15 @@ text. Web and Expo previews covered English, Amharic, Afaan Oromo, and Somali.
 The map and search remain mounted when switching, and opening the inquiry list
 leaves the map height unchanged. The installed Android QA app stalled before
 Market loaded. The emulator and its temporary Metro server were stopped.
+
+### Example visibility release review — FE-023 / FE-053 / FE-065 / DEP-044
+
+- [x] Remove the extra page refresh during Marketplace visibility changes and cache the two default browse variants separately.
+- [x] Wait for the saved preference before starting Android and Expo discovery reads.
+- [x] Verify PostgreSQL signup and example isolation, browser visibility switching, and Android swipes and example restoration.
+- [x] Prepare version 9 release notes, English listing copy and five inspected Android screenshots.
+
+The native walkthrough recovered from a System UI stall on warm launch and
+completed on fictional local catalog data. The signed version 9 artifact and
+provider rollout have separate verification records. The target tracks are
+internal testing and closed Alpha.

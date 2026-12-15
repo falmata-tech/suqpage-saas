@@ -8,7 +8,7 @@ const empty=<T,>(scope:Scope):Snapshot<T>=>({scope,data:null,error:'',loading:tr
 const revoked=(error:unknown)=>Boolean(error&&typeof error==='object'&&'status' in error&&[401,403,404].includes(Number(error.status)));
 
 /** A retained snapshot is readable only within its exact resource/authority scope. */
-export function useResourceLoad<T>(loader:()=>Promise<T>,identity:DependencyList,refreshOnFocus=false){
+export function useResourceLoad<T>(loader:()=>Promise<T>,identity:DependencyList,refreshOnFocus=false,enabled=true){
   const scope=useRef<Scope>({values:[...identity]});
   if(!sameScope(scope.current.values,identity))scope.current={values:[...identity]};
   const currentScope=scope.current,latestLoader=useRef(loader);latestLoader.current=loader;
@@ -21,12 +21,14 @@ export function useResourceLoad<T>(loader:()=>Promise<T>,identity:DependencyList
     setRevision(value=>value+1);
   },[currentScope]);
   useFocusEffect(useCallback(()=>{
+    if(!enabled){focusedScope.current=null;return;}
     // The ordinary effect owns initial/new-scope reads; focus only revalidates a
     // resource this hook has already shown, avoiding a duplicate mount request.
     if(refreshOnFocus&&focusedScope.current===currentScope)reload();
     focusedScope.current=currentScope;
-  },[refreshOnFocus,reload,currentScope]));
+  },[enabled,refreshOnFocus,reload,currentScope]));
   useEffect(()=>{
+    if(!enabled)return;
     let live=true;const request=++generation.current,read=latestLoader.current;
     setSnapshot(old=>old.scope===currentScope?{...old,loading:true,error:''}:empty(currentScope));
     void Promise.resolve().then(read).then(data=>{
@@ -39,8 +41,8 @@ export function useResourceLoad<T>(loader:()=>Promise<T>,identity:DependencyList
       }));
     });
     return()=>{live=false;};
-  },[currentScope,revision]);
-  const visible=snapshot.scope===currentScope?snapshot:empty<T>(currentScope);
+  },[currentScope,revision,enabled]);
+  const visible=enabled&&snapshot.scope===currentScope?snapshot:empty<T>(currentScope);
   const setData=useCallback((value:SetStateAction<T|null>)=>{
     if(scope.current!==currentScope)return;
     // An acknowledged command is newer authority than an earlier read.

@@ -114,7 +114,8 @@ export default function MarketScreen() {
  }),[progress,reduced,settlePanel,swipeFill]);
  const foreground=useAppForeground();
  const hideExamples=Boolean(exampleVisibility?.hideExamples);
- const excluded=blocked.list.map(v=>v.id).join(','),active=focused&&foreground,businesses=useIndependentMarket('businesses',businessSearch,excluded,active&&!panel,!invalidFilters,hideExamples),products=useIndependentMarket('products',productSearch,excluded,active&&panel,!invalidFilters,hideExamples);
+ const discoveryReady=!invalidFilters&&exampleVisibility?.ready!==false&&blocked.ready;
+ const excluded=blocked.list.map(v=>v.id).join(','),active=focused&&foreground,businesses=useIndependentMarket('businesses',businessSearch,excluded,active&&!panel,discoveryReady,hideExamples),products=useIndependentMarket('products',productSearch,excluded,active&&panel,discoveryReady,hideExamples);
   const businessData=blocked.ready?businesses.batch?.data:undefined,productData=blocked.ready?products.batch?.data:undefined;
  const shops=useMemo(()=>blocked.ready?businessData?.showrooms.filter(s=>!blocked.list.some(b=>b.id===s.id))||EMPTY_SHOPS:EMPTY_SHOPS,[blocked.ready,businessData?.showrooms,blocked.list]);
  const currentMapIndex=useMemo(()=>markerIndex(shops,groupCapacity),[shops,groupCapacity]);

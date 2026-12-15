@@ -1,64 +1,69 @@
 {
   "status": "qualified_native_ui_for_listing",
   "captureKind": "genuine_native_android_qa",
-  "captureSource": "Current AfricMade Android API35 QA frames for product discovery and About. The other three genuine frames retain the reviewed showroom, product and sign-in states.",
+  "captureSource": "Five unedited Android API 35 screenshots from the AfricMade QA client running the version 9 UI source through Metro.",
   "androidVersionCode": 1,
   "nativeUiInputsUnchanged": false,
   "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
-  "qualification": "Two genuine Android QA frames capture the revised headline and About copy with fictional Selam Weave Studio data. Three previously captured frames were re-inspected and retained because their visible states match the current copy. Every frame is an unedited 1080 × 1920 PNG. Reviewed the same visible states after the invalid-link recovery change. Rechecked the settled Account screen after the loading changes. The frames show valid links and settled content.",
+  "qualification": "Inspected settled showroom, product search, product details, About and producer sign-in. Marketplace shows the floating selector and compact Example labels. The sample showroom and product detail use the same Example label.",
   "images": [
     {
       "file": "01-digital-showroom.png",
       "sourceCapture": "01-digital-showroom.png",
-      "sha256": "27ae9711ac4608006cc7bf372218edc4b728041494f0233e49eabdb9fb4361be",
+      "sha256": "f3dc553ea90998a6ca9853149ecbe71c200d7c08fc392d56140bc55d0096e823",
       "alt": "Explore the digital showroom of an example producer.",
       "edited": false
     },
     {
       "file": "02-find-producers-products.png",
-      "sourceCapture": "editorial-02-find-producers-products.png",
-      "sha256": "a436c03b61e344b679ac6b76d7511784544d7eac097b96e8fcb59bfebafe5f23",
+      "sourceCapture": "02-find-producers-products.png",
+      "sha256": "26222b0fe801ccbfd951ca766b96405408e0618c98d655694201665dc039215b",
       "alt": "Browse products and return to the producer’s showroom.",
       "edited": false
     },
     {
       "file": "03-product-and-inquiry.png",
       "sourceCapture": "03-product-and-inquiry.png",
-      "sha256": "106cb9509555eb4860922806d7dabda9c555784504c59cfcbd5200519e4b6ade",
+      "sha256": "de227666e460398466377f9cfc27df76319e66dc9ea92d005d7d9a4ded2f5058",
       "alt": "Review an example product’s price and availability and choose an individual or saved-list inquiry.",
       "edited": false
     },
     {
       "file": "04-for-buyers-and-producers.png",
-      "sourceCapture": "editorial-04-for-buyers-and-producers.png",
-      "sha256": "9de158a391140d3819a226a29bbaec8c36e5878b4104aea32d03fd8dd68bca93",
+      "sourceCapture": "04-for-buyers-and-producers.png",
+      "sha256": "86258c8f9a3e19d4093c92e0d305ee4a96f9e5e7baa1f02fa7ef86907c14baa6",
       "alt": "Learn how AfricMade connects producers and buyers through digital showrooms.",
       "edited": false
     },
     {
       "file": "05-producer-sign-in.png",
       "sourceCapture": "05-producer-sign-in.png",
-      "sha256": "29d4f7ee2358f323975ded4330f180f73079faf4b2aae4c6090ceb0d08407276",
+      "sha256": "e1d037ee5137da19f7e2d360cc57a01662c3dd3e26d2fc06ff358159185e01c3",
       "alt": "Producer sign-in explains that buyers can browse without an account.",
       "edited": false
     }
   ],
   "reviewedUiSources": {
     "apps/mobile/app/shop/[handle].tsx": "99812c10b9473254f0494dd1b57739be1a0f8e4e09ae4c2f3a7c8652196d4207",
-    "apps/mobile/src/ShowroomContent.tsx": "a5e07e6504a19661b1eb5821c1316e14d430c0119d24e0b7e10dea34d0b81f04",
-    "apps/mobile/app/product.tsx": "b655ee7a24f140dba9b6ecf417595b0b55cb5c0a5118c355c8747051e5a31fe8",
-    "apps/mobile/app/(tabs)/index.tsx": "a080c29bf893500b91888639704dc01c9a1fbb5d18a1718b1be3f441ad1fd2eb",
+    "apps/mobile/src/ShowroomContent.tsx": "fea6c2d625b48660ecbe1188927f822171096ac3932b12c881038eec7308ee1d",
+    "apps/mobile/app/product.tsx": "8232c9fdb6b93549ee0a5d0730403b66c520b1d7df98e6b021f9663f0e357576",
+    "apps/mobile/app/(tabs)/index.tsx": "90a659e4b6dc532c26a7580fa311f2c3074ec4b85e6f9c213357a2a3980ac279",
     "apps/mobile/app/(tabs)/about.tsx": "351cb00ff4f08bb35dbd0b5fe577207049be64fffe3af993e7c6b65627e977ae",
     "apps/mobile/app/(tabs)/account.tsx": "3ebaabcf58572ac89e9ef89237b4ee8ddf86aa523adcdb95b0c2aee6166cc9b0",
     "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
-    "apps/mobile/src/ui.tsx": "7d47fc6ebf6f4f65c14419180259f36875e175e454dc316d12a065af47229595",
-    "apps/mobile/src/MarketSearchControls.tsx": "d1c1553c4deaf574846e9b406b3008b46846ed572ae1c5a70b40a7255a269dcc",
+    "apps/mobile/src/ui.tsx": "053e94c388673216f1b3e8c4531753357b30de394dd18cf3b121f6baff88d51f",
+    "apps/mobile/src/MarketSearchControls.tsx": "e34fdbeaa7541451ca1dae10f49765058dcfa2875e5b2f33f8d89c0a00464afd",
     "lib/storefront-copy.ts": "2936f4190bc268ddf3349bea7ad10ec99c1a47a254847422153120ae3152d1f8",
     "lib/offering-presentation.ts": "b05a29ce68f3c978055a26e12e4342c735c6f49ca0fc74fb5fba5fd34de7101d",
     "lib/offering-terms.ts": "917fca7a63369febb7d3e629d76ef3f1550280c33750480fa772fdffaace5fdf",
     "apps/mobile/src/main-navigation.tsx": "1139798ed7e014bca191b79a12621723a7f7ee8a4887987a9c4eb2c8013b60ae",
-    "lib/market-deck.ts": "7bceca18f695d3963165fd2b98842a4238b9c9720be431e2e66e34e829586da0",
-    "lib/showroom-art.ts": "a4e07510b212372e6a41bd1637c3bb2b61f3cb1cc59410abd4b0646ca5d1bfbc"
+    "lib/market-deck.ts": "9bb57bc330ea5254a110c518eb60c3fa7230fcd5f104579eac740343fcbf20fa",
+    "lib/showroom-art.ts": "a4e07510b212372e6a41bd1637c3bb2b61f3cb1cc59410abd4b0646ca5d1bfbc",
+    "apps/mobile/src/ExampleVisibility.tsx": "287e779c31f7e9eabd10ec7d5c2be3e24846ede94e3d4d796cd78416d6c9d4dc",
+    "apps/mobile/src/runtime.tsx": "4e349d248d620cbe8125a81e70d17151a01c47f22c81399bcb8e46fe4444edd0",
+    "apps/mobile/app.config.ts": "2e1b3e40df55c52b00b75197ff6c4ecdb89c2f0531382bc9539681d0cdd92ed6",
+    "lib/example-visibility.ts": "4fe36e6ba545272b3d97dfd89814c65d4b40123433e8880e3054932fb3b2ff9a",
+    "lib/market-switch-position.ts": "ef12f507c368bdc70aba2cdbf8f6e3f9f830c1ce65ea95f7e50b2cc933ea58db"
   },
   "previousQualification": {
     "captureSource": "2ef0b0272c1ad7c82c7f4634282ec836fab53c6b",
@@ -68,10 +73,10 @@
     "nativeUiInputsUnchanged": true,
     "qualification": "Admitted combined release: genuine Android QA frames are unedited and inspected; native app/contracts/shared visible UI inputs match version 7 release inputs. Image hashes, current-source parity checks and CI source prove current app appearance using labelled synthetic examples. This qualifies store presentation, not a Google-signed installation or new production-APK capture."
   },
-  "reviewedRuntimeDigest": "4254f31bd9d29d2a00c1e04f8367b3f0a6b264621cb1af620b73fd4237aa356a",
-  "capturedOn": "2026-12-13",
-  "lastPublishedAndroidVersionCode": 7,
-  "listingPublication": "held_for_batch_release",
-  "captureLimitations": "Existing QA development client with synthetic map tiles and fictional examples. The local listing candidates cover the five captured states. Signed release behavior and Play installation need their own evidence.",
-  "reviewedOn": "2026-12-13"
+  "reviewedRuntimeDigest": "7d23a732ec2fe9b9d2c28bdea5df445f71f0c590ad56047b18c0157c812bdfec",
+  "capturedOn": "2026-12-15",
+  "lastPublishedAndroidVersionCode": 8,
+  "listingPublication": "ready_for_version_9_review",
+  "captureLimitations": "Local QA client with synthetic map tiles and fictional Selam Weave Studio data. Android QA captures qualify visible listing content. The signed version 9 bundle is verified separately.",
+  "reviewedOn": "2026-12-15"
 }

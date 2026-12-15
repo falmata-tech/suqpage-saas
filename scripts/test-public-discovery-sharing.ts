@@ -25,8 +25,8 @@ async function fixture(){
 }
 
 test('BE-070 actual public adapter joins cold default and searched reads without retaining settled search results',async()=>{
- for(const options of[{scope:'products' as const},{scope:'businesses' as const},{scope:'businesses' as const,q:'cotton'},{scope:'products' as const,q:'cotton',madeToOrder:true}]){
-  const f=await fixture(),jobs=Array.from({length:100},()=>f.read(options));await new Promise(resolve=>setImmediate(resolve));assert.equal(f.calls.length,1);assert.deepEqual(JSON.parse(JSON.stringify(f.cached)),options.q?[]:[[options.scope]],'Only the two public scope values enter the default cache; no arbitrary criteria become cache arguments');f.release();await Promise.all(jobs);await f.read(options);assert.equal(f.calls.length,2,'Only running work is shared by this boundary');
+ for(const options of[{scope:'products' as const},{scope:'businesses' as const},{scope:'products' as const,hideExamples:true},{scope:'businesses' as const,q:'cotton'},{scope:'products' as const,q:'cotton',madeToOrder:true}]){
+  const f=await fixture(),jobs=Array.from({length:100},()=>f.read(options));await new Promise(resolve=>setImmediate(resolve));assert.equal(f.calls.length,1);assert.deepEqual(JSON.parse(JSON.stringify(f.cached)),options.q?[]:[[options.scope,Boolean(options.hideExamples)]],'Only public scope and visibility enter the default cache');f.release();await Promise.all(jobs);await f.read(options);assert.equal(f.calls.length,2,'Only running work is shared by this boundary');
  }
 });
 
@@ -37,7 +37,7 @@ test('BE-070 personal exclusions, custom readers and explicit times never join p
 });
 
 test('BE-070 distinct public scopes, pages and filters cannot receive a sibling result',async()=>{
- const f=await fixture(),options=[{scope:'businesses' as const,q:'cotton'},{scope:'products' as const,q:'cotton'},{scope:'products' as const,q:'cotton',page:2},{scope:'products' as const,q:'cotton',madeToOrder:true},{scope:'products' as const,q:'cotton',country:'ET'},{scope:'products' as const,q:'cotton',priceListed:true}];
+ const f=await fixture(),options=[{scope:'businesses' as const,q:'cotton'},{scope:'products' as const,q:'cotton'},{scope:'products' as const,q:'cotton',hideExamples:true},{scope:'products' as const,q:'cotton',page:2},{scope:'products' as const,q:'cotton',madeToOrder:true},{scope:'products' as const,q:'cotton',country:'ET'},{scope:'products' as const,q:'cotton',priceListed:true}];
  const jobs=options.map(o=>f.read(o));await new Promise(resolve=>setImmediate(resolve));assert.equal(f.calls.length,options.length);f.release();const views=await Promise.all(jobs);for(let i=0;i<views.length;i++)assert.deepEqual(JSON.parse(JSON.stringify(views[i])),{options:{...options[i],readPort:{productPageBatchSize:60}}});
 });
 
