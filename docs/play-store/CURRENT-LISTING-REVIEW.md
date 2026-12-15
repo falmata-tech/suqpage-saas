@@ -1,6 +1,18 @@
 # AfricMade saved Google Play listing review
 
-## Current admitted delivery readback — December 9, 2026
+## December 15 SEO/search submission
+
+The English full description and discovery screenshot now match shared
+Showrooms/Products search and current labels. All five genuine phone frames
+are saved in the intended order; the four unchanged images reuse version 9
+asset identities after provider deduplication. The matching title, short copy,
+icon and banner remain appropriate. These two listing changes were submitted
+with closed Alpha 10; Console reports Changes in review, with Google quick
+checks/approval pending. Internal 10 is available. Both tracks retain the same
+selected twelve-member AfricMade list. See
+[the current receipt](../../specs/deployment/DEP-044-google-play-testing-rollout.md#december-15-seosearch-release--android-version-10).
+
+## Historical admitted delivery readback — December 9, 2026
 
 The owner admitted the combined release. The expanded English description, new
 banner and five genuine version-7-compatible native screenshots are saved and

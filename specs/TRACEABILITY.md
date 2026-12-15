@@ -14,7 +14,21 @@ qualification separately. No independent reviewer is claimed. The native discove
 and refreshed 1080×1920 discovery screenshot are reviewed. Local input used
 paced ADB typing after a rapid injected word retained only its first character;
 that failed driver attempt and Android startup recovery are retained. Required
-release/native CI and admitted publication remain in progress.
+release/native CI pass on PR head `e167a22c` and merged main `463de947`
+(Quality `49584639441`, Native Android QA `49584639912`). Netlify deploy
+`6b21655eb99ec583b41e534e` publishes that main source. Live Chrome desktop/phone
+passed About → directory → producer sign-in → Market; HTTP and public API
+readbacks confirm indexing directives, shared search and example exclusion.
+Search Console reports sitemap Success, homepage/About indexed and accepted
+recrawl requests. Signed Android version 10 passes production-binding, signer,
+16 KB/four-ABI inspection and an installed emulator journey including example
+visibility across process restart. The owned emulator is closed. The old test
+driver required selecting the clickable Products tab rather than its non-clickable
+heading; this is retained separately from application behavior. Native CI uses
+normal typing and verifies the stored inquiry. Internal version 10 is available. Alpha 10 and the matching English
+listing changes are submitted: Console reports Changes in review with Google
+quick checks pending. Approval, Play-installed behavior and real tester
+enrollment remain separate under DEP-044.
 The full local check reached the scale benchmark but timed out inserting its
 10,000-product fixture; it is not a full passing check. Focused current search,
 API and indexing fixtures pass. Reusing one browser renderer brought the
@@ -1083,7 +1097,7 @@ Protected `.local/s183-native-prep/build-draft/s183-native-v2/result.json`
 `binary-inspection-prep/attempt02/composed-static-inspection.json` under
 `.local/s183-native-prep/` (`9192789e…6a7525`) qualifies composed static admission.
 All 383 source inputs, explicit canonical-v1 upgrade comparison, code2/signer/
-SDK36/Firebase/Hermes bindings, 100 native libraries, 50 64-bit ELF 16-KB alignments
+SDK 36/Firebase/Hermes bindings, 100 native libraries, 50 64-bit ELF 16-KB alignments
 and ZIP alignment pass. The six-high one-artifact build exception is consumed.
 
 The initial inspector cannot resolve its installed `tsx` tool from the clean

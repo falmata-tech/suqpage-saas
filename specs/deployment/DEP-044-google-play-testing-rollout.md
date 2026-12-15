@@ -4,11 +4,57 @@ title: Google Play testing and store rollout
 status: draft
 related: [DEP-053, DEP-042, DEP-043, FE-055, FE-063, BE-051, FE-064, BE-052, BE-053, FE-052, FE-049, DEP-046, DEP-049, DEP-051, FE-070, FE-075]
 owners: [product, operations, security]
-last_updated: 2026-12-12
+last_updated: 2026-12-15
 change_level: L4
 ---
 
 # DEP-044 — Google Play testing and store rollout
+
+## December 15 SEO/search release — Android version 10
+
+The owner admitted the SEO/search batch for web and both existing test tracks.
+PR #157 merged as `463de947`; its tree matches qualified PR head `e167a22c`.
+Main Quality `49584639441` and Native Android QA `49584639912` pass. Netlify
+production deploy `6b21655eb99ec583b41e534e` serves the web and API; live Chrome,
+HTTP and public API readbacks passed. Search Console accepts the sitemap and
+reports homepage/About indexed, with recrawl requests accepted.
+
+One local AAB compilation from `128cd74ca70acdce9714c787f9ded76234ea1717`
+produced the signed bundle and derived universal APK. The two later source
+files change only a browser test helper and traceability, so runtime/build
+inputs match main. No EAS cloud build credits were used. Existing signing key,
+SDK 36, production API/Auth, Firebase client, app links, four ABIs, ZIP 16 KB and
+all 50 native 64-bit ELF alignments passed inspection. AAB SHA256:
+`d5858aeb5b97baaa4663bd66efe08551e492ffa824b78211cea92e5d49548d99`.
+Universal APK SHA256:
+`5f86d168c47751427ae79a3f8d756ba2ff49c97505a8644edff1cbcbaa54638d`.
+The remote Expo counter for the verified standalone project/package was moved
+from 8 to 10 and independently read back to protect the next build number.
+
+The installed signed emulator journey passed product search, hiding examples
+across process restart, restoring examples and producer sign-in. Preserve the
+System UI startup stall and old helper's non-clickable Products-heading
+selection separately from application failures. The owned emulator was closed.
+Native CI additionally verifies full-query return navigation and the persisted
+inquiry. Physical-device, actual push and Play-installed app-link proof remain
+separate; no independent reviewer is claimed.
+
+One exact bundle upload is reused from Play's library. Version 10 is **Available
+to internal testers**. Alpha 10, the English description and current phone images
+are submitted; Publishing overview reports **Changes in review**, with Google
+quick checks/approval pending. Managed publishing remains off. Both independently
+reloaded tracks select only the existing **AfricMade Closed Test** list of 12;
+list membership does not prove opt-in or start the closed-testing clock. Public
+production/open testing, countries and other apps are unchanged. The ordinary
+missing-deobfuscation-file warning is retained; this build disables R8 minification.
+
+The refreshed discovery frame is a genuine unedited Android capture. Four
+unchanged screen images deduplicate to their existing version 9 assets; saved
+order remains showroom, discovery, product/inquiry, About, producer sign-in.
+The icon and banner remain appropriate. The full local quality sequence did
+not complete its 10,000-product fixture insert; existing local concurrent-signup
+pool/scale timing and hosted-load qualification limits remain in the
+[launch checklist](../../docs/operations/PUBLIC-LAUNCH-CHECKLIST.md).
 
 ## December 12 local clarity-batch screenshot follow-up (locally verified; publication held)
 
