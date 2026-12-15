@@ -10,6 +10,16 @@ change_level: L2
 
 # FE-065 — Independent business and product discovery
 
+## Readable localized view selector (2026-12-15)
+
+GIVEN the floating or toolbar selector at 320 px and wider WHEN any active
+language is selected THEN Showrooms and Products have separate padded touch
+areas, readable full labels and a visible destination arrow. Normal-size labels
+stay on one line in the floating selector. Its width follows the text rather
+than a narrow percentage, reserving space beside the floating inquiry launcher.
+Toolbar placement retains a usable search input and filter control; enlarged
+text may wrap without clipping. Neither placement reduces the map canvas height.
+
 ## Recover from an invalid Market link (2026-12-13)
 
 GIVEN a visitor opens an invalid or retired filter link, WHEN Market loads or
@@ -503,7 +513,7 @@ minimum touch targets and system-gesture insets, Ant navigation consistency.
 These principles inform Suqpage's own styling; do not add a UI framework.
 
 - GIVEN phone Market on web or native WHEN it opens THEN one compact app identity
-  and a centered Businesses / Products switch lead to active search and
+  and a compact Showrooms / Products switch lead to active search and
   a compact row of labeled Category/Country/City filter controls. Products also
   has Made to order; labels wrap within balanced cells as required by FE-067.
   Long marketing heading/body are available deliberately through About/intro
@@ -512,9 +522,9 @@ These principles inform Suqpage's own styling; do not add a UI framework.
 - GIVEN the Market on web or native WHEN either view is selected THEN keep both
   cards mounted. Float one compact selector at the bottom by default. Filters
   or Display options can move it alongside search and filters. Remember the
-  choice locally. Use the labelled destinations Map and Products. The inactive destination shows the
+  choice locally. Use the labelled destinations Showrooms and Products. The inactive destination shows the
   switching direction. On touch, drag the selector left to show Products or
-  right to show Map, with a fill that tracks the gesture. Click, tap and
+  right to show Showrooms, with a fill that tracks the gesture. Click, tap and
   keyboard activation use the same selector. A short, canceled, vertical or
   opposite drag keeps the selected view.
 - GIVEN the inquiry list has items THEN keep its launcher floating. It takes no
@@ -567,10 +577,14 @@ Master §§3/5/7/10/11/15/18/19/22 and current product summary are affected.
    Enter or a search-button press. Cancel obsolete requests and never let an
    older response replace newer results. Retain focus, text and keyboard during
    updates; show loading, errors and retry without a click-only activation step.
-3. GIVEN business search WHEN it changes THEN only business markers change;
-   product text alone must not match a business. GIVEN product search WHEN it
-   changes THEN only product cards/feed change. Preserve the other scope/map
-   center; never reuse one scope's filtered data as the other's authority.
+3. GIVEN Showrooms or Products search WHEN it changes THEN match public business
+   names, handles, descriptions, published stories, locations and published product
+   names/descriptions/capacity details. Showrooms returns eligible mapped producers
+   of matching items and Products returns matching items. Each text match and
+   offering filter must apply to one published offering in the same business.
+   Exclude drafts, services, private profile fields and unavailable map locations.
+   Transfer all criteria on switching while preserving the mounted map position.
+   Counts, facets and bounded typo suggestions follow the same eligibility.
 4. GIVEN a product card THEN show its photo/name, a bounded description excerpt
    and a clearly identified, separately clickable source business. Product opens
    item details; source business opens the business page. Descriptions are literal
@@ -583,7 +597,7 @@ Master §§3/5/7/10/11/15/18/19/22 and current product summary are affected.
    a visible edge and draggable, labeled handle for the other view on both sides.
    The selected panel slides over the other; the mounted map retains its position.
    The product panel covers/hides map search controls; a centered, persistent
-   Businesses / Products switch makes both destinations clear. Retain map visibility and touch access on
+   Showrooms / Products switch makes both destinations clear. Retain map visibility and touch access on
    desktop, mobile web and native; dialogs fit the viewport with bounded scrolling.
 7. GIVEN new-owner setup THEN Country and City are required, searchable and shown
    together with other initial details. Changing country invalidates city. The

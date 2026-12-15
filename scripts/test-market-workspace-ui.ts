@@ -140,7 +140,7 @@ test('FE-081 the phone supply filters apply together, preserve criteria across v
  await dialog.getByRole('button',{name:'Apply filters',exact:true}).click();
  await expect(dialog).toHaveCount(0);await expect(trigger).toBeFocused();
  await expect(page).toHaveURL(url=>url.searchParams.get('p.availability')==='limited'&&url.searchParams.get('p.capacityListed')==='true'&&url.searchParams.get('p.orderQuantity')==='20');
- await page.getByRole('button',{name:'Map',exact:true}).click();
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();
  await expect(page).toHaveURL(url=>url.searchParams.get('b.priceListed')==='true'&&url.searchParams.get('b.supplyUnit')==='kg');
  await page.locator('[data-search-scope="businesses"]').getByRole('button',{name:/Filters, 4 selected/}).click();
  await dialog.getByRole('button',{name:/Supply details/}).click();
@@ -207,7 +207,7 @@ for(const width of[320,390])test(`FE-065 S181 compact filters keep one dialog, c
  await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('');
  await expect(page).toHaveURL(url=>url.searchParams.get('b.q')==='Wood'&&url.searchParams.get('b.category')==='textiles'&&url.searchParams.get('b.country')==='KE'&&!url.searchParams.has('p.q')&&!url.searchParams.has('p.madeToOrder'));
  await dialog.getByRole('button',{name:'Done',exact:true}).click();await expect(trigger('products')).toBeFocused();
- await page.getByRole('button',{name:'Map',exact:true}).click();
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();
  await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveValue('');
  await expect(trigger('businesses')).toHaveAttribute('aria-label','Filters, 0 selected');
  assert.deepEqual(errors,[]);
@@ -233,9 +233,9 @@ for(const width of[320,390])test(`FE-065 layered cards swap without losing the s
  await expect(selector.getByRole('button',{name:'Products'})).toHaveAttribute('aria-pressed','true');
  await expect(viewport).toHaveAttribute('data-swapping','false');
  const frontProduct=(await panel.boundingBox())!,backMap=(await map.boundingBox())!;assert.ok(frontProduct.width<backMap.width&&frontProduct.y<backMap.y);
- await expect(selector.getByRole('button',{name:'Map'}).locator('svg')).toBeVisible();
+ await expect(selector.getByRole('button',{name:'Showrooms'}).locator('svg')).toBeVisible();
  await swipeMarketSelector(page,selector,76);
- await expect(selector.getByRole('button',{name:'Map'})).toHaveAttribute('aria-pressed','true');
+ await expect(selector.getByRole('button',{name:'Showrooms'})).toHaveAttribute('aria-pressed','true');
  await expect(viewport).toHaveAttribute('data-swapping','false');
  assert.deepEqual(await savedView(),expectedView);assert.equal(await mountedMap.evaluate(element=>element.isConnected),true);assert.deepEqual(errors,[]);
 });
@@ -302,7 +302,7 @@ test('FE-065 actual web workspace restores before its first write and keeps map/
  await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('Cup');
  await expect(page.getByRole('button',{name:'Made to order',exact:true})).toHaveAttribute('aria-pressed','true');
  const writes=await savedWrites(page);assert.ok(writes.length);assert.ok(writes.every(params=>new URLSearchParams(params).get('view')==='search'),'No default-map write precedes restoration');
- await page.getByRole('button',{name:'Map',exact:true}).click();await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveValue('Cup');
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveValue('Cup');
  await expect.poll(()=>page.evaluate(()=>(window as unknown as{fixture:Fixture}).fixture.requests.some(url=>{
   const params=new URL(url,location.href).searchParams;
   return params.get('scope')==='businesses'&&params.get('q')==='Cup';
@@ -315,7 +315,7 @@ test('FE-065 actual web workspace restores before its first write and keeps map/
  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),RETURN_KEY),'/featured?day=2');
  await page.getByRole('button',{name:'Return Market',exact:true}).click();
  await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('Cup');
- await page.getByRole('button',{name:'Map',exact:true}).click();await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-view',JSON.stringify({center:[1.25,36.75],zoom:11}));
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();await expect(page.locator('[data-fixture-map]')).toHaveAttribute('data-view',JSON.stringify({center:[1.25,36.75],zoom:11}));
  assert.deepEqual(errors,[]);
 });
 
@@ -327,7 +327,7 @@ test('FE-065 actual web Products survives detail Back and About to bare Market',
  await page.getByRole('button',{name:'Browser Back',exact:true}).click();await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('Cup');
  await page.getByRole('button',{name:'Open About',exact:true}).click();await page.getByRole('button',{name:'Return Market',exact:true}).click();
  await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('Cup');
- await page.getByRole('button',{name:'Map',exact:true}).click();await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveValue('Cup');
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveValue('Cup');
  await page.getByRole('button',{name:'Open About',exact:true}).click();await page.getByRole('button',{name:'Return Market',exact:true}).click();
  await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveValue('Cup');assert.deepEqual(errors,[]);
 });
@@ -369,7 +369,7 @@ test('FE-065 queued router state cannot let local persistence overwrite incoming
 test('FE-065 S143 no information overlay and About return preserves criteria and switching carries them',async t=>{
  const {page,errors}=await boot(t,{url:'/?view=map&b.q=Workshop&p.q=Cup'});
  await expect(page.getByRole('heading',{name:'AfricMade Showrooms',exact:true})).toHaveClass('sr-only');
- const businesses=page.getByRole('button',{name:'Map',exact:true}),products=page.getByRole('button',{name:'Products',exact:true});
+ const businesses=page.getByRole('button',{name:'Showrooms',exact:true}),products=page.getByRole('button',{name:'Products',exact:true});
  await expect(businesses).toHaveAttribute('aria-pressed','true');await expect(products).toBeVisible();
  await expect(page.getByRole('button',{name:'About AfricMade',exact:true})).toHaveCount(0);await expect(page.locator('dialog')).toHaveCount(0);
  await page.getByRole('button',{name:'Open About',exact:true}).click();await expect(page.getByRole('heading',{name:'/about',exact:true})).toBeVisible();await page.getByRole('button',{name:'Return Market',exact:true}).click();
@@ -499,13 +499,13 @@ test('FE-065 old browser preferences do not exclude current public listings',asy
 
 for(const width of[320,390,1440])test(`FE-065 floating view selector leaves the product canvas available at ${width}px`,async t=>{
  const {page,errors}=await boot(t,{url:'/?view=search&p.q=Cup',realStyles:true,width});
- const handle=page.getByRole('button',{name:'Map',exact:true});
+ const handle=page.getByRole('button',{name:'Showrooms',exact:true});
  const card=page.locator('.discovery-product-card').first();await expect(card).toBeVisible();
  const action=card.getByRole('button',{name:'Add to inquiry list',exact:true});await expect(action).toBeVisible();
  const control=await handle.boundingBox(),product=await card.boundingBox();assert.ok(control&&product);
  assert.ok(control.width>=44&&control.height>=44);
  const surface=await page.locator('#discovery-search-panel').boundingBox();assert.ok(surface&&control.y>=surface.y+surface.height/2&&control.y+control.height<=surface.y+surface.height+1,'The compact switch floats inside the canvas');
- await handle.focus();await page.keyboard.press('Enter');await expect(page.getByRole('button',{name:'Map',exact:true})).toHaveAttribute('aria-pressed','true');
+ await handle.focus();await page.keyboard.press('Enter');await expect(page.getByRole('button',{name:'Showrooms',exact:true})).toHaveAttribute('aria-pressed','true');
  assert.deepEqual(errors,[]);
 });
 
@@ -513,16 +513,16 @@ test('FE-065 interrupted swaps and a cancelled drag return to a usable retained 
  const {page,errors}=await boot(t,{realStyles:true,width:390,withShops:true,seedShops:true});const viewport=page.locator('[data-dragging]');
  const mounted=await page.locator('[data-fixture-map]').elementHandle();assert.ok(mounted);
  await page.getByRole('button',{name:'Products',exact:true}).click();await page.waitForTimeout(70);
- await page.getByRole('button',{name:'Map',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
  const selector=page.getByRole('navigation',{name:'Search for'});
  for(const [dx,dy] of [[90,0],[0,60],[-24,0]]){
   await swipeMarketSelector(page,selector,dx,dy);
   await expect(viewport).toHaveAttribute('data-swapping','false');
-  await expect(selector.getByRole('button',{name:'Map'})).toHaveAttribute('aria-pressed','true');
+  await expect(selector.getByRole('button',{name:'Showrooms'})).toHaveAttribute('aria-pressed','true');
  }
  await swipeMarketSelector(page,selector,-90,0,{cancel:true});
  await expect(viewport).toHaveAttribute('data-swapping','false');
- await expect(page.getByRole('button',{name:'Map',exact:true})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:'Move fixture map',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Showrooms',exact:true})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:'Move fixture map',exact:true}).click();
  assert.equal(await mounted.evaluate(e=>e.isConnected),true);assert.deepEqual(errors,[]);
 });
 
@@ -547,6 +547,6 @@ test('FE-065 enlarged web text leaves the two readable mode buttons available',a
  await page.getByRole('button',{name:'Products',exact:true}).click();
  await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
  await page.evaluate(()=>{document.documentElement.style.fontSize='';});
- await expect(page.getByRole('button',{name:'Map',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Showrooms',exact:true})).toBeVisible();
  assert.deepEqual(errors,[]);
 });

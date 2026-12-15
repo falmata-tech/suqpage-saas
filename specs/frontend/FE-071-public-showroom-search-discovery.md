@@ -70,6 +70,14 @@ without changing the approved visual design or promising search placement.
 
 ## Contracts and invariants
 
+- Account, invitation, draft preview and completion pages send explicit
+  `X-Robots-Tag: noindex, nofollow, noarchive` response headers in addition to
+  existing robots exclusions. Login and signup metadata also declare noindex.
+  Public showroom media remains crawlable. Robots exclusions alone are not
+  evidence that an externally linked account URL is excluded from search.
+  The public login and setup entry URLs allow crawling so engines can observe
+  their noindex responses. Authenticated workspaces and token URLs stay excluded.
+
 - A public business URL is `/@{current-handle}`. A product URL is
   `/@{current-handle}?product={published-product-id}`. `ref`, search, filter and
   view parameters do not create more canonical pages.
@@ -91,10 +99,11 @@ without changing the approved visual design or promising search placement.
   over the business-name and published-profile fallbacks in showroom title,
   description and social metadata. They do not replace the visible merchant
   identity or a product detail's product-specific title and description.
-- Public tracking HTML entry pages keep their existing `noindex` and
-  email-verification boundary, but robots permits their HTML to be crawled so
-  a crawler can see that directive. Tracking APIs and private account paths
-  remain disallowed; robots is never treated as access control.
+- Retired tracking and transport entry URLs respond 410 with noindex.
+- Public Google site-verification metadata identifies the authorized MarketVision
+  Search Console property. It contains no sign-in credential; provider ownership
+  and sitemap acceptance require separate deployed readback.
+  Private account paths remain disallowed; robots is never access control.
 - Sitemap pages contain at most 10,000 entries each. Database reads are bounded
   and return only handles and product IDs; a database failure does not produce a
   seemingly complete but stale index. Robots points to the actual pages.
@@ -147,12 +156,12 @@ Scenario: Owner-edited search and sharing copy is used on the showroom
   THEN its title, description and social metadata use those saved fields
   AND a published product detail retains its own product-specific metadata
 
-Scenario: A crawler can read the tracking noindex directive
-  GIVEN a public shipment-tracking entry URL requiring recipient verification
-  WHEN a crawler reads robots and opens the HTML entry page
-  THEN robots permits crawling that HTML URL and the response says noindex
+Scenario: A crawler sees that shipment tracking is retired
+  GIVEN a retired public shipment-tracking URL
+  WHEN a crawler opens the entry URL
+  THEN the response is 410 with a noindex header
   AND tracking APIs and authenticated account paths remain disallowed
-  AND the crawler cannot view a recipient's shipment without verification
+  AND no recipient data is exposed
 
 Scenario: Private and misleading entries stay out of search discovery
   GIVEN demo, draft, suspended, service-only or unpublished catalog data
@@ -217,6 +226,7 @@ log customer data, raw merchant text or credentials for SEO verification.
 | Paged sitemap/public-only projection | focused and PostgreSQL | `scripts/test-public-seo.ts` |
 | JSON-LD escaping and no invented offers | focused | `scripts/test-public-seo.ts` |
 | Product href and server-visible content | Chrome desktop/phone + HTTP | FE-071 local review receipt |
+| Publication, approval, demo/suspension/exclusion and draft/service sitemap boundaries | PostgreSQL | `scripts/test-public-seo-postgres.ts` |
 | Directory link/eligibility/keyset pagination and empty-directory destination | focused + Chrome desktop/phone | `scripts/test-public-seo.ts`, `scripts/test-public-seo-http.ts`, `scripts/test-platform-narrative.mjs`, S157 browser receipt |
 | Missing/draft showroom HTTP status and noindex | local HTTP and installed Chrome | `scripts/test-public-seo-http.ts`, `scripts/test-showroom-status-origin.ts` |
 | Hosted origin and publication | release and operator review | DEP-049 guarded cutover; separate evidence |
@@ -251,9 +261,8 @@ crawlable, and demo pages and cross-business/stale product IDs are excluded or
 passed with Amharic selector interaction and no uncontrolled public map tiles;
 the local catalog had no 25th listing to show the Next control in a live browser.
 The focused peer follow-up proved saved Page title/Search and sharing description
-reach real showroom HTML while product titles stay product-specific. Public
-tracking HTML is crawlable so its existing `noindex` is visible, while the
-tracking APIs remain blocked and recipient access still requires verification.
+reach real showroom HTML while product titles stay product-specific. Retired public
+tracking URLs now return 410 with noindex; private APIs remain blocked.
 The missing/draft soft-404 correction is locally implemented and verified by
 `scripts/test-public-seo-http.ts`: unknown and encoded handles and a local draft
 return true 404 with `noindex`, while the real showroom remains 200 and the

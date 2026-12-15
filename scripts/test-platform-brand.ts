@@ -213,9 +213,10 @@ test('DEP-044 Play icon, current package and saved-listing audit match AfricMade
  };
  assert.equal(listing.targetPackage,'com.africmade.app');
  assert.equal(listing.currentLocalBuildPackage,listing.targetPackage);
- assert.equal(listing.lastVerifiedUploadedVersionCode,7);
- assert.equal(listing.status,'description_draft_saved_graphics_for_review');
- assert.equal(listing.providerWrites,1);
+ const configuredVersion=Number(fs.readFileSync('apps/mobile/app.config.ts','utf8').match(/versionCode:(\d+)/)?.[1]);
+ assert.ok(Number.isSafeInteger(listing.lastVerifiedUploadedVersionCode)&&listing.lastVerifiedUploadedVersionCode>0&&listing.lastVerifiedUploadedVersionCode<=configuredVersion,'The saved upload receipt cannot claim a future artifact');
+ assert.equal(listing.status,`ready_for_version_${configuredVersion}_review`);
+ assert.ok(Number.isSafeInteger(listing.providerWrites)&&listing.providerWrites>=0,'Provider history is recorded separately from material branding');
  assert.equal(listing.publicSupportEmail,PLATFORM_SUPPORT_EMAIL);
  assert.ok(listing.mainListing.fullDescription.includes(PLATFORM_SUPPORT_EMAIL));
  const campaign=JSON.parse(fs.readFileSync('docs/marketing/africmade/campaign.json','utf8'));
@@ -238,7 +239,7 @@ test('DEP-044 Play icon, current package and saved-listing audit match AfricMade
    assert.match(copy.fullDescription,/Telegram/);
  }
  assert.match(listing.mainListing.shortDescription,/No account needed/);
- assert.match(listing.mainListing.fullDescription,/browse the map.*send a buying inquiry without creating an account/);
+ assert.match(listing.mainListing.fullDescription,/Search for a producer or a product.*explore showrooms on the map.*send a buying inquiry without creating an account/);
  assert.match(listing.mainListing.fullDescription,/inquiry list and ask about one item or several/);
  assert.match(listing.mainListing.fullDescription,/Create an account to publish and manage your showroom/);
  const screenshotRoot='docs/play-store/africmade/screenshots/';

@@ -1,11 +1,11 @@
 {
   "status": "qualified_native_ui_for_listing",
   "captureKind": "genuine_native_android_qa",
-  "captureSource": "Five unedited Android API 35 screenshots from the AfricMade QA client running the version 9 UI source through Metro.",
+  "captureSource": "Four unchanged genuine Android QA captures retained from the version 9 UI; discovery recaptured unedited at 1080×1920 from the current version 10 UI through Metro on Android API 35.",
   "androidVersionCode": 1,
   "nativeUiInputsUnchanged": false,
   "data": "Existing local fictional Selam Weave Studio examples; no personal account, customer or tester information.",
-  "qualification": "Inspected settled showroom, product search, product details, About and producer sign-in. Marketplace shows the floating selector and compact Example labels. The sample showroom and product detail use the same Example label.",
+  "qualification": "Reviewed current Showrooms / Products discovery and exact Selam search results. The other four screenshots retain unchanged screen/navigation sources. Local Android startup warnings and emulator recovery are retained separately; this is QA UI evidence, not signed-release cold-start evidence.",
   "images": [
     {
       "file": "01-digital-showroom.png",
@@ -17,9 +17,10 @@
     {
       "file": "02-find-producers-products.png",
       "sourceCapture": "02-find-producers-products.png",
-      "sha256": "26222b0fe801ccbfd951ca766b96405408e0618c98d655694201665dc039215b",
+      "sha256": "a572279f4af5e7270219d1e442591dff473b2581bb6226ef237d25771d925354",
       "alt": "Browse products and return to the producer’s showroom.",
-      "edited": false
+      "edited": false,
+      "captureSource": "Current version 10 UI; Android QA; unedited; fictional local producer."
     },
     {
       "file": "03-product-and-inquiry.png",
@@ -47,7 +48,7 @@
     "apps/mobile/app/shop/[handle].tsx": "99812c10b9473254f0494dd1b57739be1a0f8e4e09ae4c2f3a7c8652196d4207",
     "apps/mobile/src/ShowroomContent.tsx": "fea6c2d625b48660ecbe1188927f822171096ac3932b12c881038eec7308ee1d",
     "apps/mobile/app/product.tsx": "8232c9fdb6b93549ee0a5d0730403b66c520b1d7df98e6b021f9663f0e357576",
-    "apps/mobile/app/(tabs)/index.tsx": "90a659e4b6dc532c26a7580fa311f2c3074ec4b85e6f9c213357a2a3980ac279",
+    "apps/mobile/app/(tabs)/index.tsx": "a50cc9b16dd660b71318827ba822d274e47867160c7760ef5f8a86d349f9d06f",
     "apps/mobile/app/(tabs)/about.tsx": "351cb00ff4f08bb35dbd0b5fe577207049be64fffe3af993e7c6b65627e977ae",
     "apps/mobile/app/(tabs)/account.tsx": "3ebaabcf58572ac89e9ef89237b4ee8ddf86aa523adcdb95b0c2aee6166cc9b0",
     "apps/mobile/src/chrome.tsx": "8c3798cc933c92092607febe82426e55eb3b31dedf6d102bd35342ef0de76e78",
@@ -61,7 +62,7 @@
     "lib/showroom-art.ts": "a4e07510b212372e6a41bd1637c3bb2b61f3cb1cc59410abd4b0646ca5d1bfbc",
     "apps/mobile/src/ExampleVisibility.tsx": "287e779c31f7e9eabd10ec7d5c2be3e24846ede94e3d4d796cd78416d6c9d4dc",
     "apps/mobile/src/runtime.tsx": "4e349d248d620cbe8125a81e70d17151a01c47f22c81399bcb8e46fe4444edd0",
-    "apps/mobile/app.config.ts": "2e1b3e40df55c52b00b75197ff6c4ecdb89c2f0531382bc9539681d0cdd92ed6",
+    "apps/mobile/app.config.ts": "b8a1581794a61be889d4efa4193c1739e1c62bf30a4dbe7b6ed04a11ccf59665",
     "lib/example-visibility.ts": "4fe36e6ba545272b3d97dfd89814c65d4b40123433e8880e3054932fb3b2ff9a",
     "lib/market-switch-position.ts": "ef12f507c368bdc70aba2cdbf8f6e3f9f830c1ce65ea95f7e50b2cc933ea58db"
   },

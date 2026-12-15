@@ -10,6 +10,20 @@ change_level: L3
 
 # FE-053 — Native visitor and business-owner app
 
+## Shared public search links
+
+GIVEN a public Market link with country, city, made-to-order or supply criteria
+WHEN Android receives it on a cold or warm open
+THEN retain the normalized criteria and the selected map or product view.
+Apply the same validation as web search. Duplicate or invalid supply fields
+recover to the public entry and never enter a broader partially filtered search.
+Private account and Auth links retain their existing browser and authorization
+boundaries. Retired tracking links recover to the public entry.
+
+Verification uses `scripts/test-mobile-app-links.ts`, including independent
+query expectations and denied malformed inputs. Signed OS domain association
+and Play signing identity remain separate release checks under DEP-042.
+
 ## Initial Android screen loading
 
 Use the existing resource skeletons during first-load checks for Account,

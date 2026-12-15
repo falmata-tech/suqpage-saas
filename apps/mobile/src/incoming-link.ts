@@ -1,7 +1,8 @@
 import { parseBusinessHandle } from '../../../lib/business-handle';
 import { normalizeDiscoveryCategories, discoveryPlaceKey } from '../../../lib/discovery-contract';
-import {readMarketSearch,marketWorkspaceParams} from '../../../lib/market-search';
+import {hasMarketCriteria,marketSearchParams,readMarketSearch,marketWorkspaceParams,MARKET_OFFERING_FILTER_KEYS} from '../../../lib/market-search';
 import {isRetiredTransportPath} from '../../../lib/retired-transport';
+import {marketWorkspaceFromParams} from '../../../lib/market-workspace';
 
 type Param = string | string[] | undefined;
 export type MarketLinkInput = { q?: Param; category?: Param; industry?: Param; place?: Param; page?: Param; view?: Param; _intent?: Param };
@@ -48,7 +49,8 @@ export function incomingAfricMadePath(input: string): string {
     }
     if (path === '/' || path === '/market') {
       if([...url.searchParams.keys()].some(key=>key.startsWith('b.')||key.startsWith('p.'))) {
-        return '/?'+marketWorkspaceParams(url.searchParams.get('view')==='search'?'products':'businesses',readMarketSearch(url.searchParams,'b.'),readMarketSearch(url.searchParams,'p.'));
+        const state=marketWorkspaceFromParams(url.searchParams);
+        return '/?'+marketWorkspaceParams(state.mode,state.business,state.product);
       }
       const state = marketLinkState({q:url.searchParams.get('q') || undefined,category:url.searchParams.getAll('category'),industry:url.searchParams.getAll('industry'),place:url.searchParams.getAll('place'),page:url.searchParams.get('page') || undefined,view:url.searchParams.get('view') || undefined});
       const params = new URLSearchParams();
@@ -62,7 +64,17 @@ export function incomingAfricMadePath(input: string): string {
       }
       if(state.place)params.set('place',state.place);
       if(state.page>1)params.set('page',String(state.page));
-      if(state.open)params.set('view','search');else if(url.searchParams.get('view')==='map')params.set('view','map');
+      const criteria=new URLSearchParams(url.searchParams);
+      criteria.delete('category');
+      state.categories.forEach(category=>criteria.append('category',category));
+      const search=readMarketSearch(criteria);
+      const normalized=marketSearchParams('products',search);
+      if(search.query)params.set('q',search.query);else params.delete('q');
+      for(const key of ['country','city','madeToOrder',...MARKET_OFFERING_FILTER_KEYS]) {
+        for(const value of normalized.getAll(key))params.append(key,value);
+      }
+      if(url.searchParams.get('view')==='map')params.set('view','map');
+      else if(state.open||hasMarketCriteria(search))params.set('view','search');
       return params.size ? `/?${params}` : '/';
     }
     if (path === '/featured' || path === '/about') return path;

@@ -410,7 +410,7 @@ export default function DiscoveryWorkspace({discovery,productDiscovery,initialBu
     onPointerDown={panelDragStart} onPointerMove={panelDragMove} onPointerUp={panelDragEnd} onPointerCancel={cancelPanelDrag} onLostPointerCapture={cancelPanelDrag}>
     <span className={independentStyles.swipeFill} aria-hidden="true"/>
     <button ref={businessButton} type="button" disabled={!ready} aria-pressed={!panelOpen} onClick={event=>selectMode(event,false)}>
-      <span>{t('Map')}</span>{panelOpen&&<ArrowRight size={14} aria-hidden="true"/>}
+      <span>{t('Showrooms')}</span>{panelOpen&&<ArrowRight size={14} aria-hidden="true"/>}
     </button>
     <button type="button" disabled={!ready} aria-pressed={panelOpen} onClick={event=>selectMode(event,true)}>
       {!panelOpen&&<ArrowLeft size={14} aria-hidden="true"/>}<span>{t('Products')}</span>

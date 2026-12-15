@@ -69,42 +69,44 @@ test('DEP-042 Android claims only registered signing identities and exact public
  const [filter]=fixture([qualified]).androidAppLinks('com.africmade.app');assert.equal(filter.autoVerify,true);
  assert.deepEqual(androidAppLinks('com.africmade.app'),JSON.parse(JSON.stringify(fixture([qualified]).androidAppLinks('com.africmade.app'))),'The new package claims only the reviewed host, paths and certificate');
  assert.equal(fixture([qualified],{...policy,dataTargets:{}}).androidAppLinks('com.africmade.app').length,0,'Withdrawing the production target disables Android claims');
- for(const item of filter.data){assert.equal(item.scheme,'https');assert.equal(item.host,'africmade.com');assert.ok(['/@','/tracking/'].includes(item.pathPrefix||'')||['/','/market','/featured','/about','/login','/account','/transport-plan','/tracking'].includes(item.path||''));}
+ for(const item of filter.data){assert.equal(item.scheme,'https');assert.equal(item.host,'africmade.com');assert.ok(['/@'].includes(item.pathPrefix||'')||['/','/market','/featured','/about','/login','/account'].includes(item.path||''));}
  for(const fingerprints of [['invalid'],['AB:'.repeat(31)+'AB'],[...registry[0].target.sha256_cert_fingerprints,...registry[0].target.sha256_cert_fingerprints]])assert.throws(()=>fixture([{...qualified,target:{...qualified.target,sha256_cert_fingerprints:fingerprints}}]).androidAppLinks('com.africmade.app'));
  assert.deepEqual(androidAppLinks('evil.package'),[]);
  assert.doesNotMatch(JSON.stringify(registry),/password|privateKey|access_token|secret/i);
 });
 
-test('FE-069 tracking AppLinks are locators only; legacy capabilities are dropped on cold/warm opens',()=>{
- const cap='a'.repeat(64),reference='SHP-'+'A'.repeat(20);
- for(const initial of [true,false]){
-  assert.equal(redirectSystemPath({path:'https://africmade.com/tracking',initial}),'/tracking');
-  assert.equal(redirectSystemPath({path:'https://africmade.com/tracking/'+reference,initial}),'/tracking?reference='+reference);
-  assert.equal(redirectSystemPath({path:'https://africmade.com/transport-plan#'+cap,initial}),'/tracking');
-  assert.equal(redirectSystemPath({path:'https://suqpage.com/tracking',initial}),'/tracking');
-  assert.equal(redirectSystemPath({path:'https://suqpage.com/tracking/'+reference,initial}),'/tracking?reference='+reference);
-  assert.equal(redirectSystemPath({path:'https://suqpage.com/transport-plan#'+cap,initial}),'/tracking');
-  assert.equal(redirectSystemPath({path:'https://mirtpage.com/tracking',initial}),'/tracking');
-  assert.equal(redirectSystemPath({path:'https://mirtpage.com/tracking/'+reference,initial}),'/tracking?reference='+reference);
-  assert.equal(redirectSystemPath({path:'https://mirtpage.com/transport-plan#'+cap,initial}),'/tracking');
- }
- assert.equal(incomingAfricMadePath('/tracking/'+reference),'/tracking?reference='+reference);
- for(const fragment of ['', '#'+cap, '#malformed&session=secret'])assert.equal(incomingAfricMadePath('https://suqpage.com/transport-plan'+fragment),'/tracking');
- for(const path of [
-  'suqpage://tracking','suqpage:///tracking/'+reference,
-  'https://evil.test/tracking/'+reference,'https://suqpage.com.evil.test/tracking',
-  'http://suqpage.com/tracking','https://suqpage.com:8443/tracking',
-  'https://user@suqpage.com/tracking','https://suqpage.com/tracking?email=private',
-  'https://suqpage.com/tracking#'+cap,'https://suqpage.com/tracking/',
-  'https://suqpage.com/%74racking','https://suqpage.com/tracking/'+reference.toLowerCase(),
-  'https://suqpage.com/tracking/'+reference+'/extra','https://suqpage.com/tracking/'+reference+'?token='+cap,
-  'https://suqpage.com/transport-plan?key='+cap,
- ])assert.equal(incomingAfricMadePath(path),'/',path);
- for(const path of ['mirtpage://tracking','mirtpage:///tracking/'+reference,'https://mirtpage.com/tracking?email=private','https://mirtpage.com/tracking#'+cap,'https://mirtpage.com/tracking/','https://mirtpage.com/%74racking','https://mirtpage.com/tracking/'+reference+'?token='+cap,'https://mirtpage.com/transport-plan?key='+cap])assert.equal(incomingAfricMadePath(path),'/',path);
+test('FE-053 retired tracking links recover to the public entry on cold and warm opens',()=>{
+ const reference='SHP-'+'A'.repeat(20),cap='a'.repeat(64);
+ for(const host of ['africmade.com','mirtpage.com','suqpage.com'])
+  for(const suffix of ['/tracking','/tracking/'+reference,'/tracking/'+reference+'?email=private','/transport-plan#'+cap])
+   for(const initial of [true,false]){
+    const path=redirectSystemPath({path:'https://'+host+suffix,initial});
+    const result=new URL(path,'https://africmade.com');
+    assert.equal(result.pathname,'/');
+    assert.deepEqual([...result.searchParams.keys()],['_intent']);
+    assert.equal(result.hash,'');
+   }
+ assert.equal(incomingAfricMadePath('/tracking/'+reference),'/');
 });
 
 test('FE-065 independent country/city searches survive incoming app links',()=>{
  const input='https://suqpage.com/?view=search&b.q=Studio&b.country=ET&b.city=ET%3Aplace-553e667e63bb8da0&p.q=Grass&p.country=KE&p.offeringType=products&p.madeToOrder=true&p.page=2';
  const path=incomingAfricMadePath(input),p=new URL(path,'https://suqpage.com').searchParams;
  assert.equal(p.get('b.q'),'Studio');assert.equal(p.get('p.q'),'Grass');assert.equal(p.get('b.country'),'ET');assert.equal(p.get('p.country'),'KE');assert.equal(p.get('b.city'),'ET:place-553e667e63bb8da0');assert.equal(p.has('p.offeringType'),false);assert.equal(p.get('p.madeToOrder'),'true');assert.equal(p.get('p.page'),'2');assert.equal(p.get('view'),'search');
+});
+
+test('FE-053 ordinary public search links preserve geographic and supply intent',()=>{
+ const query='q=cotton&category=fashion-textiles&country=ET&city=ET%3Aplace-553e667e63bb8da0&madeToOrder=true&availability=available&priceListed=true&capacityListed=true&orderQuantity=50&supplyUnit=piece&page=2';
+ for(const view of ['map','search'])for(const initial of [true,false]){
+  const actual=new URL(redirectSystemPath({path:'https://africmade.com/market?'+query+'&view='+view,initial}),'https://africmade.com').searchParams;
+  const expected=new URLSearchParams(query+'&view='+view);
+  for(const [key,value]of expected)assert.equal(actual.get(key),value,key);
+ }
+ const countryOnly=new URL(incomingAfricMadePath('https://africmade.com/?country=ET'),'https://africmade.com');
+ assert.equal(countryOnly.searchParams.get('country'),'ET');
+ assert.equal(countryOnly.searchParams.get('view'),'search');
+ const longSearch=new URL(incomingAfricMadePath('https://africmade.com/?q='+'x'.repeat(300)),'https://africmade.com');
+ assert.equal(longSearch.searchParams.get('q')?.length,80,'Shared searches fit the interactive query limit');
+ for(const query of ['orderQuantity=-1&supplyUnit=piece','priceListed=true&priceListed=false','availability=made-up','offeringType=service','p.q=cotton&availability=made-up','b.country=ET&offeringType=service'])
+  assert.equal(incomingAfricMadePath('https://africmade.com/?'+query),'/');
 });

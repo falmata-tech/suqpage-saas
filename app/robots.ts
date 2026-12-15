@@ -8,7 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/", "/api/page-media/"],
       disallow: [
         "/api/", "/auth", "/auth/", "/dashboard", "/dashboard/", "/preview/",
-        "/request", "/login",
         "/invite/", "/contact-success", "/account-deletion", "/offline", "/blocked-businesses",
       ],
     },

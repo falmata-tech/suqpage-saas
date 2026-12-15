@@ -516,6 +516,14 @@ suggestions, not a paid geocoding call or region filter. City/home-area display 
 approximate and must not imply exact home GPS. Known coverage gaps and attribution
 belong in [COUNTRY-CITY-CATALOG.md](docs/operations/COUNTRY-CITY-CATALOG.md).
 
+The discovery selector reads Showrooms / Products on web and Android. Both
+views search published business and product text. Showroom text and offering
+filters apply to one eligible product, and switching carries the complete
+criteria while retaining the mounted map. Shared public Market links retain
+geographic and supply filters when opened in
+the native app. Account and private workflow responses explicitly declare
+noindex in addition to robots exclusions.
+
 SEO keeps real canonical links, accurate metadata and a bounded public directory/
 sitemap for eligible non-demo businesses and goods. Demo/hidden/empty pages may be
 shared where otherwise authorized but remain noindex; drafts/private/support/tracking

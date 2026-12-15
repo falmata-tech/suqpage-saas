@@ -97,7 +97,12 @@ async function main() {
   assert.equal(cityPinRow?.locationMode,'area');assert.equal(cityPinRow?.latitude,addis.latitude);assert.equal(cityPinRow?.longitude,addis.longitude,'City-only map pins use the validated canonical anchor, not rounded or guessed coordinates');
   const cityPinFuzzy=await get('businesses',{q:'city-pinn'});assert.ok(cityPinFuzzy.showrooms.some(shop=>shop.id===cityPin),'Business spelling fallback retains eligible city-area pins');
   const cityOnlyProducts=await get('products',{q:'Grass',country:'ET',city:'ET:City-only City'});assert.equal(cityOnlyProducts.searchProducts.length,1);assert.equal(cityOnlyProducts.searchProducts[0].businessId,cityOnly,'City-only businesses remain discoverable through product listings');
-  assert.equal((await get('businesses',{q:'Grass'})).showrooms.length,0,'Offering-only query must not match businesses');
+  assert.deepEqual((await get('businesses',{q:'Grass'})).showrooms.map(s=>s.id).sort((a,b)=>a-b),[et,ke,cityPin].sort((a,b)=>a-b),'Showrooms finds the producers of matching published products');
+  assert.deepEqual((await get('businesses',{q:'Grass',...offeringFilters})).showrooms.map(s=>s.id),[et],'Text and supply criteria match the same offering');
+  assert.equal((await get('businesses',{q:'Grass',madeToOrder:true})).showrooms.length,0,'A different made-to-order product cannot satisfy the text match');
+  assert.deepEqual((await get('businesses',{q:'Grasss',...offeringFilters})).showrooms.map(s=>s.id),[et],'Typo suggestions retain the same offering criteria');
+  assert.deepEqual((await get('businesses',{q:'250',...offeringFilters})).showrooms.map(s=>s.id),[et],'Published capacity is searchable');
+  assert.equal((await get('businesses',{q:'Grass cutting'})).showrooms.length,0,'Retired services do not enter showroom search');
   assert.equal((await get('businesses',{q:'business-a'})).showrooms[0]?.id,et);
   assert.equal((await get('businesses',{q:'busines-a'})).showrooms[0]?.id,et,'Business spelling fallback');
   const product=await get('products',{q:'gras'});assert.equal(product.searchProducts[0].name,'Grass');assert.deepEqual(product.showrooms,[]);assert.match(product.searchProducts[0].description,/Detailed/);assert.equal(product.featuredNowBusinessId,null,'Product batches omit unrelated Featured map presence');
@@ -117,6 +122,8 @@ async function main() {
   assert.equal((await api('market?scope=products&offeringType=services')).status,400);
   const mobileTerms=await api('market?scope=products&availability=limited&priceListed=true&capacityListed=true&supplyUnit=kg&orderQuantity=20');
   assert.equal(mobileTerms.status,200);assert.equal((await mobileTerms.json()).total,1);
+  const nativeShowrooms=await (await api('market?scope=businesses&q=Grass&availability=limited&priceListed=true&capacityListed=true&supplyUnit=kg&orderQuantity=20',true)).json();
+  assert.deepEqual(nativeShowrooms.showrooms.map((shop:{id:number})=>shop.id),[et],'The native API applies text and supply filters to the same showroom offering');
   assert.equal((await api('market?scope=products&orderQuantity=20')).status,400);
   const legacyMarket = await (await api('market?scope=products&country=KE&q=Grass')).json();
   const showroomMarket = await (await api('market?scope=products&country=KE&q=Grass',true)).json();

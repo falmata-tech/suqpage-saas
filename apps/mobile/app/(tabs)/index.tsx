@@ -164,9 +164,9 @@ export default function MarketScreen() {
  const largeText=fontScale>MARKET_DECK.compactTextScale&&width<540;
  const toolbarSwitch=switchInToolbar||cardHeight<136;
  const viewSelector=(
-   <View testID="market-view-selector" accessibilityRole="tablist" accessibilityLabel={t('Search for')} {...handleGesture.panHandlers} style={[m.modeSwitch,!toolbarSwitch&&m.bottomSwitch,width<=360&&{maxWidth:toolbarSwitch?"49%":"46%"},largeText&&{maxWidth:toolbarSwitch?"100%":"72%"},Platform.OS==='web'&&{touchAction:'pan-y'}]}>
+   <View testID="market-view-selector" accessibilityRole="tablist" accessibilityLabel={t('Search for')} {...handleGesture.panHandlers} style={[m.modeSwitch,!toolbarSwitch&&m.bottomSwitch,width<=540&&toolbarSwitch&&{maxWidth:"55%"},!toolbarSwitch&&{width:Math.min(248,width<540?width-104:width-32)},largeText&&{maxWidth:"100%"},Platform.OS==='web'&&{touchAction:'pan-y'}]}>
     <Animated.View aria-hidden style={[m.swipeFill,{transform:[{scaleX:swipeFill}],transformOrigin:panel?'left center':'right center'}]}/>
-    {[{products:false,label:'Map'},{products:true,label:'Products'}].map(mode=>{
+    {[{products:false,label:'Showrooms'},{products:true,label:'Products'}].map(mode=>{
       const selected=panel===mode.products;
       const select=()=>{if(!dragged.current)settlePanel(mode.products);dragged.current=false;};
       return <Pressable key={mode.label} accessibilityRole="tab" accessibilityLabel={t(mode.label)} accessibilityState={{selected}} aria-selected={selected}
@@ -208,7 +208,7 @@ export default function MarketScreen() {
      ListFooterComponent={<View style={{paddingVertical:10}}><Status refreshing={products.loadingMore} error={products.moreError} retry={products.loadMore}/>{products.hasMore&&!products.loadingMore&&!products.moreError?<Button secondary label={t('Load more')} onPress={products.loadMore}/>:items.length>0&&products.snapshotCurrent&&!products.loading&&!products.error&&!products.hasMore?<Text accessibilityLiveRegion="polite" style={m.small}>{t("You've seen all the results.")}</Text>:null}</View>}/>
     {!panel&&!swapping&&<View style={[m.rearSurface,{backgroundColor:"white"}]}/>}
    </Animated.View>
-   {!toolbarSwitch&&<View style={[m.bottomSwitchAnchor,largeText&&{bottom:76}]}>{viewSelector}</View>}
+   {!toolbarSwitch&&<View style={[m.bottomSwitchAnchor,!panel&&width<540&&{bottom:Math.max(54,attributionHeight+30)},width<540&&{left:12,right:88},largeText&&{bottom:76}]}>{viewSelector}</View>}
   </View>
   {nearby.length>0&&<MapGroupPicker visible={focused&&mapReady&&!selectedShop} shops={nearby} initialPage={pickerPosition.page} initialAnchor={pickerPosition.anchor} onPositionChange={rememberPosition} onClose={closeGroup} onSelect={shop=>{if(mapReady){rememberPosition({...pickerPosition,anchor:shop.id});setSelected(shop);}}}/>}
   <Sheet visible={focused&&Boolean(selectedShop)} title={t('Business')} onClose={()=>nearbyIds.length?closeGroup():setSelected(null)}>{selectedShop&&<>{nearby.length>0&&<Button secondary label={t('Back to businesses')} onPress={()=>setSelected(null)}/>}<Copy big>{selectedShop.name}</Copy>{selectedShop.isDemo?<ExampleBadge/>:<Copy>{hasProducerMapBadge(selectedShop)?'✓ ':''}{t(producerMapLabel(selectedShop))}</Copy>}{Boolean(selectedLocation)&&<Copy muted>{selectedLocation}</Copy>}<Photo refPath={selectedShop.heroImagePath} height={180}/><Copy>{selectedShop.description}</Copy><Button label={t('Explore this business')} onPress={()=>{const handle=selectedShop.handle;saveReturn();setSelected(null);router.push({pathname:'/shop/[handle]',params:{handle}});}}/></>}</Sheet>
@@ -220,13 +220,13 @@ const m=StyleSheet.create({
  introTitle:{fontSize:16,lineHeight:21,fontWeight:'800',color:colors.ink},
  controlRow:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:8,paddingTop:4,paddingBottom:6,backgroundColor:'white'},
  searchTools:{flex:1,minWidth:0},
- modeSwitch:{maxWidth:'43%',flexDirection:'row',gap:2,padding:2,overflow:'hidden',borderWidth:1,borderColor:colors.line,borderRadius:12,backgroundColor:'#edf2ef'},
- modeButton:{flexShrink:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,minWidth:44,minHeight:44,paddingHorizontal:6,paddingVertical:3,borderRadius:9},
- narrowMode:{flexDirection:'column',gap:1},
+ modeSwitch:{maxWidth:'43%',flexDirection:'row',gap:6,padding:2,overflow:'hidden',borderWidth:1,borderColor:colors.line,borderRadius:12,backgroundColor:'#edf2ef'},
+ modeButton:{flexGrow:1,flexShrink:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,minWidth:44,minHeight:44,paddingHorizontal:6,paddingVertical:3,borderRadius:9},
+ narrowMode:{flexDirection:'column',gap:2,paddingHorizontal:6},
  bottomSwitchAnchor:{position:'absolute',left:0,right:0,bottom:34,zIndex:16,alignItems:'center',pointerEvents:'box-none'},
- bottomSwitch:{maxWidth:'58%',backgroundColor:'#edf2ef',boxShadow:'0 3px 14px #20353726'},
+ bottomSwitch:{maxWidth:'100%',backgroundColor:'#edf2ef',boxShadow:'0 3px 14px #20353726'},
  activeMode:{backgroundColor:'white'},
- modeText:{fontSize:12,fontWeight:'700',color:colors.ink,flexShrink:1,textAlign:'center'},
+ modeText:{minWidth:0,fontSize:12,fontWeight:'700',color:colors.ink,flexShrink:1,textAlign:'center'},
  updating:{pointerEvents:'none',position:'absolute',top:12,left:12,backgroundColor:'white',padding:6,borderRadius:5},
  mapPanel:{borderRadius:16,borderWidth:1,borderColor:colors.line,boxShadow:'0 6px 18px #20353720',position:'absolute',left:MARKET_DECK.inset,top:8,bottom:14,overflow:'hidden',backgroundColor:'#dfe9e8'},
  mapTools:{position:'absolute',right:12,top:12,gap:7},mapHint:{position:'absolute',top:12,left:12,right:70,backgroundColor:'#fffffff5',padding:10,borderRadius:10,borderWidth:1,borderColor:colors.line,gap:7},mapHintAction:{alignSelf:'flex-start',minHeight:44,justifyContent:'center',paddingHorizontal:12,borderRadius:8,backgroundColor:colors.brand},mapHintActionText:{color:'white',fontWeight:'700',fontSize:12},mapLimit:{position:'absolute',left:12,bottom:100,right:65,padding:8,borderRadius:8,backgroundColor:'white'},

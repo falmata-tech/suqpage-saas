@@ -64,7 +64,7 @@ try {
       await expectCategoryCount(page, 1);
       await expect(page.locator('.discovery-pagination,.discovery-business-results')).toHaveCount(0);
 
-      await page.getByRole('button', {name: 'Map', exact: true}).click();
+      await page.getByRole('button', {name: 'Showrooms', exact: true}).click();
       await expect(page.getByRole('searchbox', {name: 'Search businesses', exact: true})).toHaveValue('');
       await expectCategoryCount(page, 1);
       assert.equal(new URL(page.url()).searchParams.get('b.category'), 'electronics');
@@ -82,7 +82,7 @@ try {
       const scrollTop = await list.evaluate(element => element.scrollTop);
       assert.ok(scrollTop > 0, 'Products scroll inside their own pane');
 
-      await page.getByRole('button', {name: 'Map', exact: true}).click();
+      await page.getByRole('button', {name: 'Showrooms', exact: true}).click();
       await expect(map).toBeVisible();
       await expect(map).toHaveAttribute('data-category-retained', retained);
       await expect(page.getByRole('searchbox', {name: 'Search businesses', exact: true})).toHaveValue('');
@@ -97,7 +97,7 @@ try {
       await expect.poll(() => productIds(page)).toEqual(firstIds);
       await expectCategoryCount(page, 1);
       assert.equal(new URL(page.url()).searchParams.get('p.category'), 'electronics');
-      await page.getByRole('button', {name: 'Map', exact: true}).click();
+      await page.getByRole('button', {name: 'Showrooms', exact: true}).click();
       await expect(page.getByRole('searchbox', {name: 'Search businesses', exact: true})).toHaveValue('');
       await expectCategoryCount(page, 1);
       assert.equal(new URL(page.url()).searchParams.get('b.category'), 'electronics');

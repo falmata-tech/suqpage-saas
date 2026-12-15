@@ -2885,3 +2885,27 @@ The native walkthrough recovered from a System UI stall on warm launch and
 completed on fictional local catalog data. The signed version 9 artifact and
 provider rollout have separate verification records. The target tracks are
 internal testing and closed Alpha.
+
+### SEO and shared-link launch audit — FE-071 / FE-053 / DEP-049
+
+- [x] Read existing indexing eligibility, sitemap, metadata and app-link contracts.
+- [x] Check live crawler HTML, robots, sitemap and public Android association.
+- [x] Fix shared Market URLs losing geographic and supply criteria in Android.
+- [x] Verify denied inputs, cold/warm parsing and existing public link routes.
+- [x] Record prioritized launch actions and distinguish tested from pending items: [public launch checklist](operations/PUBLIC-LAUNCH-CHECKLIST.md).
+- [ ] Commit the reviewed local batch and complete the admitted publication.
+
+### Showrooms and Products shared search — FE-065 / FE-053
+
+Owner admitted this SEO/search batch for web deployment and Android test-track
+publication after local verification. Keep one frozen release and use existing
+internal/closed Alpha tester lists.
+
+- [x] Replace selector labels with Showrooms / Products in web, Expo and native.
+- [x] Widen and pad localized selectors after the owner's Oromo screenshot; actual Chrome web/Expo at 320/390 in all four active languages verifies one-line labels and clearance from a populated inquiry launcher. Toolbar, short-screen and enlarged-text fixtures pass.
+- [x] Match published product text in showroom search and retain one-offering filter consistency.
+- [x] Verify search/filter transfer, typo suggestions, private/example exclusion and bounded reads.
+- [x] Review real Chrome desktop/phone and Expo layouts in all active languages.
+- [ ] Run focused and required release gates, update store presentation when affected.
+  Current native QA discovery → product → showroom → About → producer login passes; the refreshed discovery capture is inspected and source-bound. Android startup/typing driver failures are retained separately.
+- [ ] Deploy web, produce one signed Android build, publish admitted testing tracks and read back results.

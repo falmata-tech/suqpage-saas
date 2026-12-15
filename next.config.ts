@@ -110,6 +110,9 @@ const nextConfig: NextConfig = {
       { key: "Cache-Control", value: "public, max-age=3600, must-revalidate" },
     ] },
     { source: "/(.*)", headers: securityHeaders },
+    ...["/login", "/request", "/dashboard/:path*", "/invite/:path*", "/preview/:path*", "/auth/:path*", "/contact-success", "/blocked-businesses", "/offline"].map(source=>({source,headers:[
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+    ]})),
     ...["/tracking/:path*", "/api/tracking/:path*", "/api/mobile/v1/tracking/:path*"].map(source=>({source,headers:[
       { key: "Cache-Control", value: "private, no-store" },
       { key: "Referrer-Policy", value: "no-referrer" },

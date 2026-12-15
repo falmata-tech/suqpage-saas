@@ -118,7 +118,7 @@ test('FE-065 business and product searches carry search and filters in both dire
  await page.getByRole('button',{name:'Done',exact:true}).click();
  const selectedFilters=await openFilters(page);await expect(selectedFilters.getByRole('button',{name:'City '+chosen,exact:true})).toBeVisible();await closeFilterOverview(page);
  await openFilter(page,'Country');await page.getByRole('checkbox',{name:'Ethiopia',exact:true}).uncheck();await page.getByRole('button',{name:'Done',exact:true}).click();const clearedCity=await openFilters(page);await expect(clearedCity.getByRole('button',{name:'City',exact:true})).toBeDisabled();await closeFilterOverview(page);
- await page.getByRole('button',{name:'Map',exact:true}).click();await expect(business).toHaveValue('selam');
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();await expect(business).toHaveValue('selam');
  const mapFilters=await openFilters(page);
  await expect(mapFilters.getByRole('button',{name:'Made to order',exact:true})).toHaveAttribute('aria-pressed',String(eligibility.hasMadeToOrder));
  await closeFilterOverview(page);
@@ -161,7 +161,7 @@ test('FE-065 product scrolling appends bounded pages and retains position across
  await list.evaluate(el=>{el.scrollTop=el.scrollHeight;});await expect(cards).toHaveCount(24);
  expect(await cards.first().locator('strong').innerText()).toBe(first);
  const position=await list.evaluate(el=>el.scrollTop);expect(position).toBeGreaterThan(0);
- await page.getByRole('button',{name:'Map',exact:true}).click();await page.waitForTimeout(400);expect(pages.filter(p=>p==='2')).toHaveLength(1);
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();await page.waitForTimeout(400);expect(pages.filter(p=>p==='2')).toHaveLength(1);
  await page.getByRole('button',{name:'Products',exact:true}).click();await expect(cards).toHaveCount(24);expect(await list.evaluate(el=>el.scrollTop)).toBe(position);
  await page.getByRole('searchbox',{name:'Search products',exact:true}).fill('selam');await expect.poll(()=>cards.count()).toBeLessThan(12);await expect.poll(()=>list.evaluate(el=>el.scrollTop)).toBe(0);
 });
@@ -177,13 +177,13 @@ test('FE-065 bottom switch and saved toolbar placement support swipes and clicks
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');
  const selector=page.getByRole('navigation',{name:'Search for',exact:true});
  const mapSearch=page.getByRole('searchbox',{name:'Search businesses',exact:true});
- await expect(selector.getByRole('button',{name:'Map',exact:true})).toBeEnabled();
+ await expect(selector.getByRole('button',{name:'Showrooms',exact:true})).toBeEnabled();
  await expect(selector).toHaveAttribute('data-market-switch','bottom');
  await swipeMarketSelector(page,selector,-80,0,{beforeRelease:async()=>{
   expect(await selector.evaluate(element=>element.style.getPropertyValue('--swipe-fill'))).toBe('1');
  }});
  await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toBeVisible();
- await selector.getByRole('button',{name:'Map',exact:true}).click();
+ await selector.getByRole('button',{name:'Showrooms',exact:true}).click();
  await expect(mapSearch).toBeVisible();
  await openFilters(page);
  await page.getByRole('checkbox',{name:'Switch in toolbar',exact:true}).check();
@@ -204,7 +204,7 @@ test('FE-065 obsolete append never enters a replacement search and hidden panels
  let appendCalls=0;await page.route('**/api/discovery?**',async route=>{if(new URL(route.request().url()).searchParams.get('page')==='2'){appendCalls++;const response=await route.fetch();await new Promise(resolve=>setTimeout(resolve,900));await route.fulfill({response}).catch(()=>{});}else await route.continue();});
  const append=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/discovery'&&new URL(r.url()).searchParams.get('page')==='2');await page.locator('.discovery-search-results').evaluate(el=>el.scrollTop=el.scrollHeight);await append;
  await page.getByRole('searchbox',{name:'Search products',exact:true}).fill('warka');await expect(page.locator('.discovery-product-card strong').first()).toHaveText(expected.searchProducts[0].name);await page.waitForTimeout(1200);await expect(page.locator('.discovery-product-card')).toHaveCount(expected.searchProducts.length);expect(appendCalls).toBe(1);
- await page.getByRole('button',{name:'Map',exact:true}).click();await page.locator('.discovery-search-results').evaluate(el=>el.scrollTop=el.scrollHeight);await page.waitForTimeout(500);expect(appendCalls).toBe(1);
+ await page.getByRole('button',{name:'Showrooms',exact:true}).click();await page.locator('.discovery-search-results').evaluate(el=>el.scrollTop=el.scrollHeight);await page.waitForTimeout(500);expect(appendCalls).toBe(1);
 });
 
 test('FE-065 saved inquiry stays clear of layered switching on phone, short and desktop views',async({page})=>{
@@ -220,7 +220,7 @@ test('FE-065 saved inquiry stays clear of layered switching on phone, short and 
   expect(await inquiry.evaluate(el=>getComputedStyle(el.closest('[data-public-action-dock]')!).position)).toBe('fixed');
   await inquiry.click();await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
-  await page.getByRole('button',{name:'Map',exact:true}).click();
+  await page.getByRole('button',{name:'Showrooms',exact:true}).click();
   await page.getByRole('button',{name:'Products',exact:true}).click();
   await expect(page.getByRole('searchbox',{name:'Search products',exact:true})).toHaveValue('selam');
  }
@@ -233,7 +233,7 @@ test('FE-065 empty short decks clear fixed navigation and recover after a height
  for(const [width,height]of[[320,480],[844,390]]){
   await page.setViewportSize({width,height});await expect(viewport).toBeVisible();
   for(const map of[false,true]){
-   await page.getByRole('button',{name:map?'Map':'Products',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
+   await page.getByRole('button',{name:map?'Showrooms':'Products',exact:true}).click();await expect(viewport).toHaveAttribute('data-swapping','false');
    const front=map?page.locator('.discovery-map-shell[data-open=true]'):page.locator('#discovery-search-panel[data-open=true]');
    await expect.poll(async()=>{const b=await front.boundingBox(),nav=page.locator('.public-mobile-tabs'),n=await nav.isVisible()?await nav.boundingBox():null;return !!b&&b.y+b.height<=(n?.y??height)+1;}).toBe(true);
    await expect(page.getByRole('navigation',{name:'Search for'})).toBeVisible();

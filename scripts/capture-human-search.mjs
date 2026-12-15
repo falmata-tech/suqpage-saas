@@ -71,7 +71,7 @@ try {
   await expect(page.getByRole('checkbox',{name:'Businesses',exact:true})).toHaveCount(0);
   await expect(market(page).locator('.discovery-business-results')).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Products',exact:true,level:2})).toBeVisible();
-  await page.getByRole('button',{name:'Map',exact:true}).click();
+  await page.getByRole('button',{name:'Showrooms',exact:true}).click();
   await expect(page.getByRole('searchbox',{name:'Search businesses',exact:true})).toHaveValue('lotion');
   await expectCategoryCount(page,1);
   await expect(page).toHaveURL(url=>url.searchParams.get('b.q')==='lotion'&&url.searchParams.get('b.category')==='beauty-wellness');
