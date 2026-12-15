@@ -216,7 +216,7 @@ test("FE-053 actual Market component preserves the mounted panes and follows onl
   assert.equal(tree.filter(node => node.type === "MarketMap").length, 1, "Switching does not conditionally remove the map");
   assert.equal(tree.filter(node => node.type === "FlatList").length, 1, "The same list remains mounted when switching");
   assert.equal(state.values[0].value, 1);
-  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Map'));
+  assert.ok(nodes(handle()).some(node=>node.type==='Text'&&node.props.children==='Showrooms'));
   assert.ok(nodes(handle()).some(node=>node.type==='Icon'&&node.props.name==='arrow-right'));
   state.gesture!.onPanResponderGrant();
   state.gesture!.onPanResponderMove({}, { dx: 68, dy: 0, vx: 0 });
@@ -641,9 +641,9 @@ test('FE-065 S143 actual Market shares the toolbar without an empty second row a
     const position=marketControls(tree).props.switchPosition as {setInToolbar:(next:boolean)=>void};
     position.setInToolbar(true);tree=render();
     const row=tree.find(n=>n.props.testID==='market-toolbar')!,children=nodes(row).filter(node=>node.props.accessibilityRole==='tablist');
-    assert.equal(children.length,1);assert.equal(style(row).flexDirection,'row');assert.equal(style(children[0]).maxWidth,width<=360?'49%':'43%');
+    assert.equal(children.length,1);assert.equal(style(row).flexDirection,'row');assert.equal(style(children[0]).maxWidth,width<=540?'55%':'43%');
     assert.ok(nodes(row).includes(marketControls(tree)));
-    const tabs=nodes(row).filter(n=>n.props.accessibilityRole==='tab');assert.deepEqual(tabs.map(n=>n.props.accessibilityLabel),['Map','Products']);
+    const tabs=nodes(row).filter(n=>n.props.accessibilityRole==='tab');assert.deepEqual(tabs.map(n=>n.props.accessibilityLabel),['Showrooms','Products']);
     assert.ok(tabs.every(n=>Number(style(n).minHeight)>=44));
     assert.ok(nodes(tabs[1]).some(n=>n.type==='Icon'&&n.props.name==='back'));
     assert.equal(tree.filter(n=>n.type==='Status').length,0,'A settled empty status does not allocate a toolbar gap');

@@ -431,8 +431,8 @@ function selectSponsoredSql() {
 }
 
 // Every term must match one offering plus its business, never different products.
-const BUSINESS_SEARCH_TEXT = "concat_ws(' ',b.name,b.handle,b.tagline,COALESCE(publication.content_json::jsonb->>'about',b.description),p.city,p.zone,p.region)";
-const OFFERING_SEARCH_TEXT = `concat_ws(' ',product.name,product.description,${BUSINESS_SEARCH_TEXT})`;
+const BUSINESS_SEARCH_TEXT = "concat_ws(' ',b.name,b.handle,b.tagline,COALESCE(NULLIF(publication.content_json::jsonb->>'about',''),b.description),publication.content_json::jsonb->>'introduction',publication.content_json::jsonb->>'productionCapacity',p.city,p.zone,p.region)";
+const OFFERING_SEARCH_TEXT = `concat_ws(' ',product.name,product.description,product.capacity_summary,${BUSINESS_SEARCH_TEXT})`;
 function wordMatch(document: string, terms = "?") {
   const plain = `normalize(${document}, NFKC)`;
   const folded = `translate(regexp_replace(normalize(${document}, NFKD), '[\u0300-\u036f]', '', 'g'), '${SEARCH_SEPARATORS}', '${' '.repeat(SEARCH_SEPARATORS.length)}')`;
@@ -783,9 +783,9 @@ async function independentFacets(port:DiscoveryReadPort, scope:MarketScope, sear
     excludedBusinessIds:excluded,hideExamples,exactBusinessIds:[],discovery:{scope,countries:[],cities:[],madeToOrder:false,publicMapLocations:map,...offeringFilters}},port) : []);
   const criteria={categories:search.categories,countries:search.countries,cities:search.cities,sub:search.subcategory||'',custom:search.madeToOrder,...offeringFilters};
   const id=map?'b.id':'product.id';
-  const fuzzyIds=fuzzy.filter(m=>m.kind===(map?'business':'product')).map(m=>m.id);
-  const queryFilter=search.query?` AND (${wordMatch(map?BUSINESS_SEARCH_TEXT:OFFERING_SEARCH_TEXT)}
-    OR ${id}=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint)))`:'';
+  const fuzzyIds=fuzzy.filter(m=>m.kind==='product').map(m=>m.id);
+  const queryFilter=search.query?` AND (${wordMatch(OFFERING_SEARCH_TEXT)}
+    OR product.id=ANY(ARRAY(SELECT jsonb_array_elements_text(?::jsonb)::bigint)))`:'';
   type Row={facet:string;key:string;label:string;country:string;n:number};
   const rows=await port.all<Row>(`WITH criteria AS (SELECT ?::jsonb AS f),
     offerings AS (
@@ -806,14 +806,14 @@ async function independentFacets(port:DiscoveryReadPort, scope:MarketScope, sear
         (f->>'sub'='' OR f->>'sub'=sub) AS sub_ok,
         (NOT (f->>'custom')::boolean OR custom) AS custom_ok,
         (f->'categories'='[]'::jsonb OR jsonb_exists(f->'categories',industry)) AS product_category_ok,
-        CASE WHEN (f->>'custom')::boolean OR f->>'sub'<>'' OR ${activeOfferingFilters?'TRUE':'FALSE'} THEN ARRAY[industry] ELSE business_categories END AS categories
+        CASE WHEN (f->>'custom')::boolean OR f->>'sub'<>'' OR ${activeOfferingFilters||Boolean(search.query)?'TRUE':'FALSE'} THEN ARRAY[industry] ELSE business_categories END AS categories
       FROM offerings o CROSS JOIN criteria
     ), scoped AS (
       SELECT *, (f->'categories'='[]'::jsonb OR categories && ARRAY(SELECT jsonb_array_elements_text(f->'categories'))) AS category_ok FROM filtered
     )
     SELECT 'country' AS facet,country AS key,country AS label,country,count(DISTINCT id) AS n FROM scoped WHERE country<>'' AND category_ok AND sub_ok AND custom_ok GROUP BY country
     UNION ALL SELECT 'city',country||':'||city_key,min(city),country,count(DISTINCT id) FROM scoped WHERE country<>'' AND city_key<>'' AND country_ok AND category_ok AND sub_ok AND custom_ok GROUP BY country,city_key
-    UNION ALL SELECT 'category',k,k,'',count(DISTINCT id) FROM scoped CROSS JOIN LATERAL unnest(CASE WHEN (f->>'custom')::boolean OR ${activeOfferingFilters?'TRUE':'FALSE'} THEN ARRAY[industry] ELSE business_categories END) k WHERE country_ok AND city_ok AND custom_ok GROUP BY k
+    UNION ALL SELECT 'category',k,k,'',count(DISTINCT id) FROM scoped CROSS JOIN LATERAL unnest(CASE WHEN (f->>'custom')::boolean OR ${activeOfferingFilters||Boolean(search.query)?'TRUE':'FALSE'} THEN ARRAY[industry] ELSE business_categories END) k WHERE country_ok AND city_ok AND custom_ok GROUP BY k
     UNION ALL SELECT 'subcategory',sub,sub,'',count(DISTINCT id) FROM scoped WHERE country_ok AND city_ok AND product_category_ok AND custom_ok AND sub IS NOT NULL GROUP BY sub
     UNION ALL SELECT 'custom','custom','custom','',count(DISTINCT id) FROM scoped WHERE country_ok AND city_ok AND product_category_ok AND sub_ok AND custom HAVING count(*)>0
     ORDER BY label,key`, [JSON.stringify(criteria),...eligibilityParams,...(search.query?[searchTerms(search.query),JSON.stringify(fuzzyIds)]:[])]);
@@ -861,8 +861,12 @@ async function buildIndependentMarketplace(options:DiscoveryOptions,port:Discove
  let total=0,searchOrder:{kind:'product'|'business';id:number}[]=[];
  const request=normalizePageRequest({page:search.page},MARKET_PRODUCT_BATCH_SIZE);
  {
-  const queryWhere=` AND ${wordMatch(BUSINESS_SEARCH_TEXT)}`;
-  const businessParams=[mapIndustry,mapIndustry,searchTerms(query),...scopeParams];
+  const searchOfferings=options.scope==='businesses'&&Boolean(query);
+  const queryWhere=searchOfferings?` AND EXISTS (SELECT 1 FROM products product ${MARKET_TAXONOMY_JOIN}
+    WHERE product.business_id=b.id AND product.is_published=1 AND product.offering_kind<>'service'
+    AND (?='all' OR department.industry=ANY(string_to_array(?,',')))${subcategoryWhere}${kindWhere}${offeringWhere}
+    AND ${wordMatch(OFFERING_SEARCH_TEXT)})`:` AND ${wordMatch(BUSINESS_SEARCH_TEXT)}`;
+  const businessParams=[mapIndustry,mapIndustry,...(searchOfferings?[industry.key,industry.key,...(search.subcategory?[search.subcategory]:[]),...(activeOfferingFilters?[JSON.stringify(offeringFilters)]:[])]:[]),searchTerms(query),...scopeParams];
   if(options.scope==='businesses')rows=await port.all<DiscoveryRow>(selectSql(queryWhere+scopeWhere,'LIMIT ?'),[...businessParams,MARKET_MAP_LIMIT]);
   const productWhere=scopeWhere+kindWhere;
   const productParams=[industry.key,industry.key,searchTerms(query),...scopeParams];

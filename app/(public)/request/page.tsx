@@ -10,7 +10,7 @@ import { currentSupabaseProviderIdentity } from "@/lib/supabase-auth";
 
 export async function generateMetadata() {
   const t = await getUiText();
-  return { title: t("Set up your business."), description: t("Start with a name, category, and contact number.") };
+  return { title: t("Set up your business."), description: t("Start with a name, category, and contact number."), robots: { index: false, follow: false } };
 }
 
 export default async function RequestPage() {

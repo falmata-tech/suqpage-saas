@@ -7,6 +7,8 @@ import PasswordlessLoginForm from "@/components/PasswordlessLoginForm";
 import { supabaseAuthConfig, supabaseAuthEnabled } from "@/lib/config";
 import { currentSupabaseProviderIdentity } from "@/lib/supabase-auth";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function Login({searchParams}:{searchParams:Promise<{error?:string;next?:string}>}){
   const t = await getUiText();
   await connection();

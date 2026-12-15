@@ -29,6 +29,11 @@ NEXT_TELEMETRY_DISABLED=1 node node_modules/next/dist/bin/next build
 printf '\n=== Output-file trace privacy validation ===\n'
 node scripts/test-build-trace.mjs
 
+printf '\n=== Public indexing and shared-search validation ===\n'
+node --import tsx scripts/test-public-seo.ts
+node --import tsx scripts/test-public-seo-postgres.ts
+node --import tsx scripts/test-independent-discovery.ts
+
 printf '\n=== Provider-backed production HTTP smoke tests ===\n'
 if [[ "${SUQPAGE_DELEGATE_PROVIDER_SMOKE:-0}" == "1" ]]; then
   printf 'Delegated to the required provider-backed browser CI job.\n'

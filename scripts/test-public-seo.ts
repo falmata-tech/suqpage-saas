@@ -11,6 +11,8 @@ import {
 import { runtimeAll, runtimeGet } from "../lib/runtime-sql";
 import type { Business, Product } from "../lib/types";
 import { publicSiteOrigin } from "../lib/public-site-origin";
+import nextConfig from "../next.config";
+import robots from "../app/robots";
 
 const business = {
   id: 19, handle: "real-showroom", name: "Sample Weaving Studio",
@@ -25,6 +27,18 @@ const product = {
 } as unknown as Product;
 
 async function main() {
+  const rules = robots().rules;
+  assert.ok(!Array.isArray(rules));
+  assert.ok(!rules.disallow?.includes('/login') && !rules.disallow?.includes('/request'),
+    'Crawlers must be able to observe the public account entry noindex directive');
+  const headers = await nextConfig.headers!();
+  for (const source of ["/login", "/request", "/dashboard/:path*", "/invite/:path*", "/preview/:path*", "/auth/:path*", "/contact-success", "/blocked-businesses", "/offline"]) {
+    assert.ok(headers.some(rule => rule.source === source && rule.headers.some(header =>
+      header.key === 'X-Robots-Tag' && header.value === 'noindex, nofollow, noarchive')),
+    `Account and private workflow ${source} must explicitly reject indexing`);
+  }
+  assert.ok(!headers.some(rule => rule.source === '/(.*)' && rule.headers.some(header =>
+    header.key === 'X-Robots-Tag' && header.value.includes('noindex'))), 'Public pages remain indexable');
   assert.equal(publicSiteOrigin({ NODE_ENV: "production", NEXT_PUBLIC_APP_URL: "https://mirtpage.com" }), "https://africmade.com");
   assert.equal(publicSiteOrigin({ NODE_ENV: "development", NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3102/" }), "http://127.0.0.1:3102");
   const previousOrigin = process.env.NEXT_PUBLIC_APP_URL;

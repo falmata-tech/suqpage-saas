@@ -203,7 +203,7 @@ def visit_featured_sponsor(business_id, business_name):
     find('Next sponsor', scroll=True)
     capture('01-featured-sponsor-return')
     tap('Showrooms')
-    find('Map')
+    find('Showrooms')
 
 
 def wait_backend():
@@ -245,7 +245,7 @@ try:
     launch = 'exp+africmade-qa://expo-development-client/?url=' + urllib.parse.quote('http://localhost:8081', safe='')
     launch += '&disableOnboarding=1&disableFab=1&disableAutoLaunch=1'
     adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(launch), APP)
-    find('Map', timeout=180)
+    find('Showrooms', timeout=180)
     capture('01-market-map')
     visit_featured_sponsor(fixture['businessId'], fixture['businessName'])
     tap('Products')

@@ -64,9 +64,8 @@ async function main() {
 
     for (const path of ["/tracking", "/tracking/local-noindex-review", "/transport-plan"]) {
       const entry = await publicGet(path, `noindex HTML ${path}`);
-      assert.equal(entry.status, 200, `Expected public tracking entry ${path}`);
-      assert.match(entry.body, /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/,
-        `${path} must explicitly opt out of indexing`);
+      assert.equal(entry.status, 410, `Retired tracking entry ${path} stays unavailable`);
+      assert.match(entry.robots, /noindex/, `${path} must explicitly opt out of indexing`);
     }
 
     const market = await publicGet("/", "Market");

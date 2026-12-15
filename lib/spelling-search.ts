@@ -114,7 +114,6 @@ export async function findSpellingMatches(scope: SpellingScope, port: SpellingSe
    sql=sql.replace('SELECT ?::', 'SELECT ?::jsonb discovery,?::');
    sql=sql.replaceAll("b.status='active'",`(scope.discovery->>'legacyCountry' IS NULL OR p.country_code=scope.discovery->>'legacyCountry') AND (jsonb_array_length(scope.discovery->'countries')=0 OR p.country_code IN(SELECT jsonb_array_elements_text(scope.discovery->'countries')))
     AND (jsonb_array_length(scope.discovery->'cities')=0 OR EXISTS(SELECT 1 FROM jsonb_to_recordset(scope.discovery->'cities') loc(country text,city text) WHERE p.country_code=loc.country AND (p.city_id=loc.city OR p.city=loc.city))) AND b.status='active'`);
-   if(scope.discovery.scope==='products') {
     const productScope=`(scope.industry='all' OR department.industry=ANY(string_to_array(scope.industry,',')))
       AND (scope.discovery->>'subcategory' IS NULL OR ${MARKET_SUBCATEGORY_SQL}=scope.discovery->>'subcategory')${offeringWhere}`;
     sql=sql.replaceAll(businessCategory,'TRUE')
@@ -123,19 +122,12 @@ export async function findSpellingMatches(scope: SpellingScope, port: SpellingSe
      .replace('/* product group */', `AND ${productScope}`)
      .replace(`JOIN businesses b ON b.id=product.business_id ${businessJoin} ${publicationJoin}`,
       `JOIN businesses b ON b.id=product.business_id ${businessJoin} ${publicationJoin} ${MARKET_TAXONOMY_JOIN}`);
-   } else if(scope.discovery.subcategory||scope.discovery.madeToOrder||hasOfferingFilters) {
-    sql=sql.replaceAll(businessCategory,'TRUE').replaceAll("b.status='active'",`EXISTS(SELECT 1 FROM products product ${MARKET_TAXONOMY_JOIN}
-      WHERE product.business_id=b.id AND product.is_published=1 AND product.offering_kind<>'service'
-      AND (scope.industry='all' OR department.industry=ANY(string_to_array(scope.industry,',')))
-      AND (scope.discovery->>'subcategory' IS NULL OR ${MARKET_SUBCATEGORY_SQL}=scope.discovery->>'subcategory')
-      AND (NOT COALESCE((scope.discovery->>'madeToOrder')::boolean,FALSE) OR product.offering_kind='made_to_order')${offeringWhere}) AND b.status='active'`);
-   }
    if(scope.discovery.publicMapLocations)sql=sql.replaceAll("b.status='active'",`EXISTS(SELECT 1 FROM owner_location_proposals map_location WHERE map_location.business_id=b.id AND (
     (map_location.location_mode='storefront' AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL) OR
     (map_location.location_mode='area' AND map_location.place_id IS NOT NULL AND map_location.place_latitude IS NOT NULL AND map_location.place_longitude IS NOT NULL AND p.country_code<>'' AND map_location.place_id=p.city_id)
    )) AND b.status='active'`);
-   if(scope.discovery.scope==='businesses')sql=sql.replace("WHERE NOT(s.business_id=ANY(scope.exact_businesses))", "WHERE s.kind='business' AND NOT(s.business_id=ANY(scope.exact_businesses))");
-   if(scope.discovery.scope==='products'&&scope.discovery.madeToOrder) {
+   if(scope.discovery.scope==='businesses')sql=sql.replace("WHERE NOT(s.business_id=ANY(scope.exact_businesses))", "WHERE s.kind='product' AND NOT(s.business_id=ANY(scope.exact_businesses))");
+   if(scope.discovery.madeToOrder) {
     sql=sql.replaceAll('product.is_published=1',"product.is_published=1 AND product.offering_kind='made_to_order'")
      .replace('WHERE business_id=seed.business_id AND is_published=1',"WHERE business_id=seed.business_id AND is_published=1 AND offering_kind='made_to_order'");
    }

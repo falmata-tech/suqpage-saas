@@ -1,6 +1,27 @@
 # AfricMade traceability matrix
 
-FE-065 / FE-053 December 15 floats the Map and Products selector at the bottom
+FE-071 / FE-065 / FE-053 December 15 SEO and shared-search batch changes the
+selector to Showrooms / Products and matches published product and business
+text in both views. PostgreSQL and native API fixtures prove same-item supply
+filters, exact/typo matching and eligibility; eight link tests retain ordinary
+shared-link filters and deny invalid/private inputs. Chrome web and Expo checks
+cover all four active languages at 320/390; localized compact and enlarged-text
+fixtures pass. Login/setup/private routes explicitly reject indexing, and About
+again links to the public directory. Source types, localization and spec checks
+pass. The [launch checklist](../docs/operations/PUBLIC-LAUNCH-CHECKLIST.md)
+records production, Search Console, capacity and upstream canonical-navigation
+qualification separately. No independent reviewer is claimed. The native discovery → product → showroom → About → producer sign-in journey
+and refreshed 1080×1920 discovery screenshot are reviewed. Local input used
+paced ADB typing after a rapid injected word retained only its first character;
+that failed driver attempt and Android startup recovery are retained. Required
+release/native CI and admitted publication remain in progress.
+The full local check reached the scale benchmark but timed out inserting its
+10,000-product fixture; it is not a full passing check. Focused current search,
+API and indexing fixtures pass. Reusing one browser renderer brought the
+unchanged short-layout matrix from its 45-second timeout to 10.9 seconds; its
+assertions and deadline remain unchanged.
+
+FE-065 / FE-053 December 15 floats the Showrooms and Products selector at the bottom
 and offers a saved toolbar placement. Inquiry access floats separately. Local
 Chrome and Expo checks cover touch, click, localized layouts and inquiry
 clearance. A short-layout acceptance check covers enlarged text and usable map

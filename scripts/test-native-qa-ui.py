@@ -32,7 +32,7 @@ selected = [n for n in source.body if isinstance(n, (ast.FunctionDef, ast.ClassD
             and n.name in {'UiHierarchyNotReady', 'tree', 'bounds', 'find', 'dismiss_keyboard',
                            'public_crash_summary', 'covered_by_inquiry_dock'}]
 code = compile(ast.Module(body=selected, type_ignores=[]), 'actual-native-driver', 'exec')
-xml = '<hierarchy><node text="Map" enabled="true" clickable="true" bounds="[0,0][100,40]"/></hierarchy>'
+xml = '<hierarchy><node text="Showrooms" enabled="true" clickable="true" bounds="[0,0][100,40]"/></hierarchy>'
 
 
 def fixture(root, busy, broken=False):
@@ -62,18 +62,18 @@ def fixture(root, busy, broken=False):
 
 with tempfile.TemporaryDirectory() as root:
     state, find = fixture(root, busy=1)
-    assert find('Map', timeout=3).get('text') == 'Map'
+    assert find('Showrooms', timeout=3).get('text') == 'Showrooms'
     assert state['time'] == 1 and state['clears'] == state['dumps'] == 2
     state, find = fixture(root, busy=100)
     try:
-        find('Map', timeout=3)
+        find('Showrooms', timeout=3)
         raise AssertionError('Permanent non-readiness was accepted')
     except AssertionError as error:
         assert 'Missing native control' in str(error)
     assert state['time'] == 3 and state['clears'] == 3
     _, find = fixture(root, busy=0, broken=True)
     try:
-        find('Map', timeout=3)
+        find('Showrooms', timeout=3)
         raise AssertionError('A disconnection was hidden')
     except ConnectionError:
         pass
@@ -178,7 +178,7 @@ assert sponsor_events == [
     ['find', 'Fixture producer'], ['adb', 'shell', 'dumpsys', 'window', 'displays'],
     ['find', 'Search this business'], ['capture', '01-featured-sponsor-showroom'],
     ['adb', 'shell', 'input', 'keyevent', '4'], ['find', 'Next sponsor'],
-    ['capture', '01-featured-sponsor-return'], ['tap', 'Showrooms'], ['find', 'Map']]
+    ['capture', '01-featured-sponsor-return'], ['tap', 'Showrooms'], ['find', 'Showrooms']]
 sponsor_state.update(current=2, outside=True)
 try:
     sponsor_ports['visit_featured_sponsor'](1, 'Fixture producer')
