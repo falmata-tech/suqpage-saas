@@ -55,9 +55,10 @@ test('FE-023 visitors can hide and restore examples while keeping their search',
  expect(explicit.searchProducts.some((product:{isDemo?:boolean})=>product.isDemo)).toBe(true);
 
  await page.reload();
- await openFilters(page);
- await expect(preference).not.toBeChecked();
- await preference.check();
+ await page.getByRole('button',{name:/^Filters, \d+ selected$/}).click();
+ const savedPreference=page.getByRole('dialog').getByRole('checkbox',{name:'Show examples',exact:true});
+ await expect(savedPreference).not.toBeChecked();
+ await savedPreference.check();
  await closeFilterOverview(page);
  await expect(examples.first()).toBeVisible();
 });
